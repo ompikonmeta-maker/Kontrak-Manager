@@ -12,7 +12,7 @@ def rep(a, b):
 
 rep('<title>Panduan Uji F3</title>', '<title>Panduan Uji F4a</title>')
 i = s.index('<div class="eyebrow">Status Kontrak Manager'); j = s.index('</h1>', i) + 5
-s = s[:i] + '<div class="eyebrow">Status Kontrak Manager · F4a v4.0.0</div><h1>Panduan uji F4a</h1>' + s[j:]
+s = s[:i] + '<div class="eyebrow">Status Kontrak Manager · F4a v4.0.1</div><h1>Panduan uji F4a</h1>' + s[j:]
 i = s.index(' <div class="card"><h2>Persiapan</h2>')
 j = s.index(' <section class="sec" id="secF3"></section>')
 s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
@@ -33,10 +33,10 @@ rep(' <section class="sec" id="secF3"></section>', ' <section class="sec" id="se
 i = s.index('var F3=[')
 j = s.index("var KEY='skm-uji-f3';")
 langkah = r"""var F4=[
- ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.0.0 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
+ ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.0.1 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
  ['Buat salinan sheet unit','Di Google Drive akun FF buka Billcom (atau Mansol) → <b>File › Make a copy</b> → beri nama mis. <i>UJI SKM Billcom</i>.','Salinan terbuka dan pemiliknya akun FF. Catat nama tab yang dipakai (mis. <span class="mono">NOV 2026</span>) dan judul kolom milik FF.'],
- ['Wizard: script & kode','SKM › Google Sheet › <b>Tambah target</b>. Isi nama, klik <b>Salin script penerima</b>, lalu <b>Buat kode acak</b> dan <b>Salin kode</b>.','Script tersalin (±150 baris, diawali <span class="mono">SKM · Script Penerima</span>). Kode rahasia 24 karakter muncul.'],
- ['Pasang script penerima','Di salinan: <b>Extensions › Apps Script</b> → hapus isi Code.gs → tempel script. Ganti <span class="mono">ISI-KODE-RAHASIA</span> dengan kode tadi, simpan. Pilih fungsi <span class="mono">pasang</span> → <b>Run</b> → izinkan. Lalu <b>Deploy › New deployment › Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → salin Web app URL.','Log Apps Script menulis <i>Pencatat edit manual terpasang…</i>. Ada URL berakhiran <span class="mono">/exec</span>.'],
+ ['Wizard: script & kode','SKM › Google Sheet › <b>Tambah target</b>. Isi nama, klik <b>Salin script penerima</b>, lalu <b>Buat kode acak</b> dan <b>Salin kode</b>.','Script tersalin (±160 baris, diawali <span class="mono">SKM · Script Penerima</span>). Kode rahasia 24 karakter muncul.'],
+ ['Pasang script penerima','Disarankan: buka <b>script.google.com → New project</b> (akun FF), tempel script di Code.gs, isi <span class="mono">SKM_SHEET_ID</span> dengan ID salinan (bagian URL di antara <span class="mono">/d/</span> dan <span class="mono">/edit</span>). Atau di salinan: <b>Extensions › Apps Script › + › Script</b> → file baru <i>SKM_Penerima</i>; <b>jangan menghapus script lain yang sudah ada</b>. Ganti <span class="mono">ISI-KODE-RAHASIA</span> dengan kode tadi, simpan. Pilih fungsi <span class="mono">skmPasang</span> → <b>Run</b> → izinkan. Lalu <b>Deploy › New deployment › Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → salin Web app URL.','Log Apps Script menulis <i>Pencatat edit manual terpasang…</i>. Ada URL berakhiran <span class="mono">/exec</span>.'],
  ['Tes koneksi','Tempel URL di wizard → <b>Tes koneksi</b>.','Muncul catatan hijau: <i>Terhubung ke UJI SKM Billcom · N tab · script v1 · pencatat edit terpasang</i>. Tombol Lanjut aktif. (Coba juga satu huruf kode salah → pesan "Kode rahasia tidak cocok", lalu betulkan.)'],
  ['Tab','Billcom: pilih <b>Tab berganti tiap bulan</b>, pola <span class="mono">MMM YYYY</span> (sesuaikan dengan nama tab). Mansol: <b>Tab tetap</b> → pilih tab.','Pratinjau menandai tab bulan terbaru <i>· terbaru</i>; tab lain (REKAP dll.) masuk daftar "Tidak cocok".'],
  ['Pemetaan kolom','Lanjut. Periksa baris judul dan kolom yang terpilih otomatis; betulkan bila perlu. Coba pilih kolom yang sama untuk dua field TULIS.','Baris judul terdeteksi benar; kolom kunci = kolom nomor kontrak; contoh isi masuk akal. Saat dua field memakai kolom sama muncul error merah dan Lanjut terkunci.'],
@@ -63,7 +63,7 @@ i = s.index("sec('secF3'"); j = s.index('\n', i)
 s = s[:i] + "sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito.',F4);" + s[j:]
 rep("[['D',F3]].forEach(", "[['E',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F3"); j = s.index("];", i) + 2
-s = s[:i] + "var lines=['Laporan uji SKM F4a v4.0.0'];" + s[j:]
+s = s[:i] + "var lines=['Laporan uji SKM F4a v4.0.1'];" + s[j:]
 rep("[['D','F3',F3]].forEach(", "[['E','F4a',F4]].forEach(")
 open(R + 'install/uji-f4a.html', 'w', encoding='utf-8').write(s)
 print('ok')

@@ -125,3 +125,8 @@ bagian simpan yang dikunci dipersingkat.
   kolom disisipkan, judul diganti, urutan berubah saat menulis, web app tanpa akses, tab bulan baru, izin), `f4a.ui` (wizard → simpan + Update,
   status di Dashboard/Perlu Perhatian/detail, STAFF). Semua 105 tes lulus.
 - Panduan uji: install/uji-f4a.html (22 langkah, di salinan sheet). Halaman pasang: install/install-f4a.html.
+
+### F4a v4.0.1 (30 Nov 2026) — sebelum uji
+- Sheet salinan Mansol ternyata sudah punya script lain (dashboard dengan `doGet` dan `const SHEET_ID`). Script penerima diubah supaya aman
+  berdampingan: tidak punya `doGet`, semua nama berawalan `skm`/`SKM_` (`SKM_SECRET`, `skmPasang`, `skmCatatEdit`), dan bisa dipasang di
+  **project terpisah** dengan mengisi `SKM_SHEET_ID`. Tes baru: berdampingan dengan script dashboard, dan mode project terpisah.

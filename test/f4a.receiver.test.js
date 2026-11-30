@@ -22,9 +22,9 @@ test('penerima: kode rahasia wajib & harus cocok; info berisi versi, tab, status
   assert.equal(i.ok, true); assert.equal(i.versi, 1); assert.equal(i.nama, 'Billcom Telkomsat 2026');
   assert.deepEqual(i.tabs.map(x => x.nama), ['OKT 2026', 'NOV 2026', 'REKAP']);
   assert.equal(i.pencatat, false);
-  u.ctx.pasang(); u.ctx.pasang();
+  u.ctx.skmPasang(); u.ctx.skmPasang();
   i = minta(u, { aksi: 'info' });
-  assert.equal(i.pencatat, true); assert.equal(u.triggers.length, 1, 'pasang() aman dijalankan ulang');
+  assert.equal(i.pencatat, true); assert.equal(u.triggers.length, 1, 'skmPasang() aman dijalankan ulang');
   assert.equal(minta(u, { aksi: 'hapusSemua' }).kode, 'AKSI');
 });
 
@@ -64,7 +64,7 @@ test('penerima: tulis hanya sel yang diminta; judul/urutan berubah → dibatalka
 
 test('penerima: pencatat edit manual mencatat kolom milik FF saja, dengan pelaku & waktu', () => {
   const u = createUnit({ tabs: BILLCOM(), secret: 'rahasia-1' });
-  u.ctx.pasang();
+  u.ctx.skmPasang();
   minta(u, { aksi: 'tulis', tab: 'NOV 2026', hdrRow: 3, harap: [], kunci: { c: 2, baris: {} }, sel: [], pantau: { judul: ['STATUS BAST FF', 'KETERANGAN FF'], hdr: { 'NOV 2026': 3 } } });
   u.edit('NOV 2026', 4, 4, 'BAST DONE', 'rina@contoh.id');
   u.edit('NOV 2026', 4, 3, 'PT Telkom Indonesia', 'rina@contoh.id');   // kolom BACA: tidak dicatat
@@ -129,4 +129,23 @@ test('SKD.rencana: tulis, sama, rumus, diubah luar, update FF menang, CLOSE sele
   // kontrak reopen (CLOSE → OPEN): ditulis lagi
   DB['KL.3'].k.StatusKontrak = 'OPEN'; DB['KL.3'].k.KendalaUmum = 'REVISI DOKUMEN';
   assert.equal(SKD.rencana({ baris: [baris[3]], tulis: ['KENDALA_UMUM'], cari, jejak, ref }).rows[0].st, 'TULIS');
+});
+
+test('penerima berdampingan dengan script lain (doGet + const SHEET_ID milik dashboard) tanpa bentrok', () => {
+  const kodeLain = "const SHEET_ID = '1bQKyhbNaVt3AHoYibyiDso22if0S9nxs8mNHRDiEpfM';\nfunction doGet() { return 'DASHBOARD MANSOL'; }\nfunction getData() { return SHEET_ID; }";
+  const u = createUnit({ tabs: BILLCOM(), secret: 'rahasia-1', kodeLain });
+  assert.equal(u.ctx.doGet(), 'DASHBOARD MANSOL', 'doGet dashboard tetap milik script lama');
+  assert.equal(u.ctx.getData(), '1bQKyhbNaVt3AHoYibyiDso22if0S9nxs8mNHRDiEpfM');
+  assert.equal(minta(u, { aksi: 'info' }).ok, true);
+  u.ctx.skmPasang();
+  assert.equal(minta(u, { aksi: 'info' }).pencatat, true);
+});
+
+test('penerima di project terpisah (SKM_SHEET_ID diisi) membaca & menulis sheet lewat ID', () => {
+  const u = createUnit({ tabs: BILLCOM(), secret: 'rahasia-1', terpisah: true, id: 'ID-SALINAN' });
+  const i = minta(u, { aksi: 'info' });
+  assert.equal(i.ok, true); assert.equal(i.id, 'ID-SALINAN');
+  const r = minta(u, { aksi: 'tulis', tab: 'NOV 2026', hdrRow: 3, harap: [{ c: 4, judul: 'STATUS BAST FF' }], kunci: { c: 2, baris: { 4: 'KL.0001/TSAT/2026' } }, sel: [{ r: 4, c: 4, v: 'BAST DONE' }] });
+  assert.equal(r.ditulis, 1); assert.equal(u.tab('NOV 2026').sel(4, 4), 'BAST DONE');
+  u.ctx.skmPasang(); assert.equal(u.triggers.length, 1);
 });
