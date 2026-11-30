@@ -15,10 +15,12 @@ function cekUrl_(url) {
 function panggilPenerima_(url, secret, aksi, data) {
   var body = { secret: secret, aksi: aksi }; for (var k in (data || {})) body[k] = data[k];
   var res;
-  try { res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true, followRedirects: true }); }
+  try { res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true, followRedirects: true,
+    // token akun SKM: perlu bila web app sheet unit diset "Siapa saja yang memiliki Akun Google"; tidak berpengaruh bila "Siapa saja"
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }); }
   catch (e) { throw Repo.galat('KONEKSI', 'Tidak bisa menghubungi script penerima: ' + e.message); }
   var code = res.getResponseCode(), teks = res.getContentText ? res.getContentText() : '', j = null;
-  if (code === 401 || code === 403) throw Repo.galat('KONEKSI', 'Web app sheet unit menolak akses (HTTP ' + code + '). Minta pemilik sheet deploy ulang dengan "Who has access: Anyone".');
+  if (code === 401 || code === 403) throw Repo.galat('KONEKSI', 'Web app sheet unit menolak akses (HTTP ' + code + '). Di sheet unit buka Deploy › Manage deployments › Edit, lalu pilih Who has access: "Anyone" / "Siapa saja" (bukan "Siapa saja yang memiliki Akun Google"), Version: New version › Deploy.');
   if (code !== 200) throw Repo.galat('KONEKSI', 'Script penerima menjawab HTTP ' + code + '. Cek URL dan deployment-nya.');
   try { j = JSON.parse(teks); } catch (e) { throw Repo.galat('KONEKSI', 'Jawaban bukan dari script penerima SKM. Pastikan URL berakhiran /exec dan akses web app "Anyone".'); }
   if (!j.ok) throw Repo.galat(j.kode === 'KODE_SALAH' || j.kode === 'BELUM_DIISI' ? 'KODE_RAHASIA' : (j.kode || 'PENERIMA'), j.pesan || 'Script penerima menolak permintaan.');

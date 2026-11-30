@@ -165,7 +165,8 @@ test('pengaman kolom: kolom disisipkan tetap benar; judul diganti → tab dilewa
   assert.equal(g.logTab('Sinkron').slice(-1)[0].Jenis, 'BATAL');
   // web app tidak bisa diakses
   unit.mati = 403;
-  assert.match(g.api(t, 'target.cek', { id }).pesan, /Who has access: Anyone/);
+  assert.match(g.api(t, 'target.cek', { id }).pesan, /bukan "Siapa saja yang memiliki Akun Google"/);
+  assert.equal(g.fetches.slice(-1)[0][1].headers.Authorization, 'Bearer token-uji', 'token akun SKM ikut dikirim');
   assert.equal(g.tab('Target')[0].StatusTerakhir, 'ERROR');
   unit.mati = 0;
 });
