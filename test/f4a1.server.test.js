@@ -199,3 +199,21 @@ test('v4.1.2: Cek di wizard memakai filter wizard (pratinjau, tidak mengisi Antr
   assert.deepEqual(an.filter(a => a.Status === 'BARU').map(a => a.NoKontrak).sort(), ['KL.0099/TSAT/2026', 'KL 0003/TSAT/2026'].sort());
   void unit;
 });
+
+test('v4.1.3: jawaban bukan JSON dicoba ulang sekali; tetap gagal → pesan memuat isi jawaban; catatan waktu ikut di hasil', () => {
+  const { g, t, unit } = siapkan(3);
+  const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
+  const tes = ok(g.api(t, 'target.tes', { id }));
+  assert.ok(tes.waktu && tes.waktu.sheet.length === 1 && tes.waktu.sheet[0].aksi === 'info');
+  assert.deepEqual(Object.keys(tes.tabs[0]), ['nama']);
+  unit.galatHtml = 1;                                   // gangguan sesaat → coba ulang berhasil
+  const c = ok(g.api(t, 'target.cek', { id }));
+  assert.deepEqual(c.waktu.sheet.map(x => x.aksi), ['ambil', 'ambil']);
+  assert.ok(c.waktu.total >= c.waktu.skm);
+  unit.galatHtml = 2;                                   // gagal dua kali → pesan jelas
+  const r = g.api(t, 'target.cek', { id });
+  assert.equal(r.ok, false); assert.match(JSON.stringify(r), /Kesalahan — Maaf, tidak dapat membuka file saat ini/);
+  // Update: ambil + tulis tercatat
+  const u = ok(g.api(t, 'target.update', { id }));
+  assert.deepEqual(u.waktu.sheet.map(x => x.aksi), ['ambil', 'tulis']);
+});

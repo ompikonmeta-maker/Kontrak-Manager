@@ -12,6 +12,7 @@ Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mo
 - Kontrak yang masih perlu verifikasi tidak dikirim ke sheet. Kolom UIC berjudul tanggal (mingguan) dipetakan ulang manual.
 - v4.1.1: daftar UIC aktif = SO-FF, SO-SLAM, COMM-ENS, COMM-LBCS, COMM-GOS, COMM-OLOS, AR (BILLCO, REVAS dinonaktifkan sekali lewat migrasi). Saran terjemahan diambil dari **daftar dropdown** kolom sheet (script penerima v3), nilai yang sama terisi otomatis, nilai SKM yang tidak ada di daftar ditandai **tidak tersedia di sheet** (sel dibiarkan, status info, bukan alarm). Nilai UIC baru bisa ditambah langsung dari wizard.
 - v4.1.2: Cek saja di wizard (target yang sudah ada) memakai pengaturan wizard yang belum disimpan (filter, tab, terjemahan) sebagai **pratinjau** dan tidak mengisi Antrian. Setiap Cek tersimpan menutup otomatis nomor Antrian yang ternyata ada di baris unit lain (status BUKAN_FF).
+- v4.1.3: panggilan ke sheet unit dicoba ulang sekali bila jawabannya bukan JSON atau HTTP 5xx; pesan galat memuat cuplikan jawaban. Hasil Tes koneksi, Cek saja, dan Update menampilkan rincian waktu (total, tiap panggilan ke sheet, sisa di SKM). Script penerima v3: info hanya mengirim nama tab (lebih cepat).
 
 **Perubahan v1.16** (build F4a, `mockup/f4a.html`)
 - Script penerima v1 langsung lengkap, termasuk pencatat edit manual (`pasang()`), supaya pemilik sheet cukup memasang sekali; catatan editnya dipakai SKM mulai F4b (§8.0).

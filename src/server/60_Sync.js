@@ -12,17 +12,34 @@ function cekUrl_(url) {
   return url;
 }
 /** Panggil script penerima. Galat yang dimengerti pengguna bila URL/akses/kode salah. */
+var WAKTU_ = { t0: 0, sheet: [] };   // catatan waktu satu aksi (Cek/Update/Tes): total & tiap panggilan ke sheet unit
+function mulaiWaktu_() { WAKTU_ = { t0: Date.now(), sheet: [] }; }
+function ringkasWaktu_() { var tot = WAKTU_.t0 ? Date.now() - WAKTU_.t0 : 0, sh = WAKTU_.sheet.reduce(function (a, x) { return a + x.ms; }, 0); return { total: tot, sheet: WAKTU_.sheet.slice(), skm: Math.max(0, tot - sh) }; }
+/** Isi jawaban yang bukan JSON (halaman galat Google), dipendekkan untuk pesan. */
+function cuplik_(teks) {
+  var t = String(teks || ''), m = t.match(/<title>([^<]*)<\/title>/i), isi = t.replace(/<head[\s\S]*?<\/head>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  return ((m && m[1].trim() ? m[1].trim() + ' — ' : '') + isi).slice(0, 220);
+}
 function panggilPenerima_(url, secret, aksi, data) {
   var body = { secret: secret, aksi: aksi }; for (var k in (data || {})) body[k] = data[k];
-  var res;
-  try { res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true, followRedirects: true,
+  var opsi = { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true, followRedirects: true,
     // token akun SKM: perlu bila web app sheet unit diset "Siapa saja yang memiliki Akun Google"; tidak berpengaruh bila "Siapa saja"
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }); }
-  catch (e) { throw Repo.galat('KONEKSI', 'Tidak bisa menghubungi script penerima: ' + e.message); }
-  var code = res.getResponseCode(), teks = res.getContentText ? res.getContentText() : '', j = null;
-  if (code === 401 || code === 403) throw Repo.galat('KONEKSI', 'Web app sheet unit menolak akses (HTTP ' + code + '). Di sheet unit buka Deploy › Manage deployments › Edit, lalu pilih Who has access: "Anyone" / "Siapa saja" (bukan "Siapa saja yang memiliki Akun Google"), Version: New version › Deploy.');
-  if (code !== 200) throw Repo.galat('KONEKSI', 'Script penerima menjawab HTTP ' + code + '. Cek URL dan deployment-nya.');
-  try { j = JSON.parse(teks); } catch (e) { throw Repo.galat('KONEKSI', 'Jawaban bukan dari script penerima SKM. Pastikan URL berakhiran /exec dan akses web app "Anyone".'); }
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } };
+  var res, code, teks, j = null, coba = 0, t0;
+  // jawaban bukan JSON / HTTP 5xx biasanya gangguan sesaat di Google: coba sekali lagi (aman juga untuk "tulis": nilai sama & kunci dicek ulang)
+  while (true) {
+    coba++; t0 = Date.now();
+    try { res = UrlFetchApp.fetch(url, opsi); }
+    catch (e) { WAKTU_.sheet.push({ aksi: aksi, ms: Date.now() - t0, gagal: 1 }); throw Repo.galat('KONEKSI', 'Tidak bisa menghubungi script penerima: ' + e.message); }
+    WAKTU_.sheet.push({ aksi: aksi, ms: Date.now() - t0 });
+    code = res.getResponseCode(); teks = res.getContentText ? res.getContentText() : ''; j = null;
+    if (code === 401 || code === 403) throw Repo.galat('KONEKSI', 'Web app sheet unit menolak akses (HTTP ' + code + '). Di sheet unit buka Deploy › Manage deployments › Edit, lalu pilih Who has access: "Anyone" / "Siapa saja" (bukan "Siapa saja yang memiliki Akun Google"), Version: New version › Deploy.');
+    if (code === 200) { try { j = JSON.parse(teks); } catch (e) { j = null; } }
+    if (j || coba >= 2 || (code !== 200 && code < 500)) break;
+    Utilities.sleep(1500);
+  }
+  if (code !== 200) throw Repo.galat('KONEKSI', 'Script penerima menjawab HTTP ' + code + (coba > 1 ? ' (sudah dicoba 2×)' : '') + '. Cek URL dan deployment-nya. Isi jawaban: ' + cuplik_(teks));
+  if (!j) throw Repo.galat('KONEKSI', 'Jawaban bukan dari script penerima SKM (sudah dicoba 2×). Isi jawaban: "' + cuplik_(teks) + '". Bila isinya pesan galat Google, buka project script penerima › Eksekusi untuk melihat penyebabnya. Pastikan juga URL berakhiran /exec dan akses web app "Siapa saja".');
   if (!j.ok) throw Repo.galat(j.kode === 'KODE_SALAH' || j.kode === 'BELUM_DIISI' ? 'KODE_RAHASIA' : (j.kode || 'PENERIMA'), j.pesan || 'Script penerima menolak permintaan.');
   return j;
 }
@@ -126,6 +143,7 @@ function bacaV2_(c, tab, filter) {
  * Script penerima v2: 1 panggilan; v1: 3 panggilan.
  */
 function jalankanCek_(c) {
+  mulaiWaktu_();
   var t = c.t, v2 = Number(t.VersiScript || 0) >= 2, filter = filterTarget_(t), a = null, tabs, info;
   var kunci = c.kolom.filter(function (k) { return k.Arah === 'KUNCI'; })[0];
   wajib_(kunci, 'Target belum punya kolom kunci.');
@@ -209,7 +227,7 @@ function ringkasCek_(r) {
   return { target: r.target, nama: r.nama, tab: r.tab, tabBaru: r.tabBaru, titikAwal: r.titikAwal, hdrRow: r.hdrRow, info: r.info, batal: !!r.batal, warn: r.warn || [],
            pos: r.pos || {}, huruf: Object.keys(r.pos || {}).reduce(function (o, f) { o[f] = SKD.huruf(r.pos[f]); return o; }, {}),
            alarm: r.alarm, n: r.rencana ? r.rencana.n : null, rows: rows, tulis: r.tulis || [], filter: r.filter || null, hurufFilter: r.posFilter ? SKD.huruf(r.posFilter) : '',
-           baru: (r.baru || []).length, antrianBaru: r.antrianBaru || 0, antrianBersih: r.antrianBersih || 0, pratinjau: !!r.pratinjau };
+           baru: (r.baru || []).length, antrianBaru: r.antrianBaru || 0, antrianBersih: r.antrianBersih || 0, pratinjau: !!r.pratinjau, waktu: ringkasWaktu_() };
 }
 function catatHasil_(id, patch, logRow, cek) {
   Repo.kunci(function () {
@@ -249,9 +267,10 @@ AKSI['target.rahasia'] = { izin: 'target.kelola', fn: function (ctx) {
 AKSI['target.tes'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
   var p = ctx.payload, c = p.id && !p.url ? targetLengkap_(p.id) : { t: { WebAppUrl: cekUrl_(p.url) }, secret: String(p.rahasia || (p.id ? rahasia_(p.id) : '')) };
   wajib_(c.secret, 'Kode rahasia belum diisi.');
+  mulaiWaktu_();
   var i = panggilPenerima_(c.t.WebAppUrl, c.secret, 'info', {});
   if (p.id && !p.url) Repo.kunci(function () { Repo.ubah('Target', p.id, { VersiScript: String(i.versi), SpreadsheetID: i.id, NamaFile: i.nama }, ctx.user.Username); });
-  return { nama: i.nama, id: i.id, versi: i.versi, versiTerbaru: RECEIVER_VERSI, pencatat: i.pencatat, tabs: i.tabs, zona: i.zona };
+  return { nama: i.nama, id: i.id, versi: i.versi, versiTerbaru: RECEIVER_VERSI, pencatat: i.pencatat, tabs: i.tabs, zona: i.zona, waktu: ringkasWaktu_() };
 } };
 /** 15 baris teratas sebuah tab (wizard langkah pemetaan). */
 AKSI['target.header'] = { izin: 'target.kelola', fn: function (ctx) {

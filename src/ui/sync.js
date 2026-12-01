@@ -1,5 +1,8 @@
 /* ================= F4a · Google Sheet: target, wizard, Cek saja, Update (§8) ================= */
 Object.assign(S, { gs: null, gsCek: {}, gsF: {}, gsSibuk: {}, wz: null, posisi: {} });
+const dtk = ms => (ms / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dtk';
+/** Rincian waktu: total, tiap panggilan ke sheet unit, dan sisanya di SKM (baca/tulis database). */
+const waktuHtml = w => `Waktu ${dtk(w.total)} · ke sheet unit: ${w.sheet.map(x => x.aksi + ' ' + dtk(x.ms) + (x.gagal ? ' (gagal)' : '')).join(', ') || '—'} · di SKM ${dtk(w.skm)}`;
 const ACT_GS = { TIDAK_ADA: ['p-dim', 'Nilai tidak tersedia di sheet · tidak ditulis'], VERIF: ['p-info', 'Perlu verifikasi · belum dikirim'], TANPA_TERJEMAH: ['p-crit', 'Belum ada terjemahan nilai'], TULIS: ['p-acc', 'Tulis'], SAMA: ['p-dim', 'Sudah sama'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], LUAR: ['p-warn', 'Diubah di luar SKM · tidak ditimpa'],
   FORMULA: ['p-crit', 'Berisi rumus · tidak ditimpa'], TANPA_ATURAN: ['p-crit', 'Tanpa aturan Nilai Push'], MULTI: ['p-crit', 'Lebih dari satu nomor'], BARU: ['p-info', 'Belum terdaftar di SKM'],
   BUKAN: ['p-dim', 'Bukan nomor kontrak'], ARSIP: ['p-dim', 'Kontrak lama (arsip) · dilewati'], DIARSIPKAN: ['p-dim', 'Diarsipkan · dilewati'] };
@@ -78,6 +81,7 @@ function hasilCekHtml(t, res, f) {
   const besar = ['KOLOM_BERUBAH', 'TAB_BERGANTI'];
   return `<div style="display:flex;flex-direction:column;gap:10px;animation:rise .45s var(--ease) both">
    <div class="row"><b>${res.ditulis !== undefined ? 'Hasil Update' : 'Hasil Cek saja'}</b><span class="muted">· tab ${esc(res.tab || '—')}${res.hdrRow ? ' · judul di baris ' + res.hdrRow : ''}${res.ditulis !== undefined ? ' · <b>' + res.ditulis + ' sel ditulis</b>' : ' · tidak ada yang ditulis'}${res.titikAwal && res.ditulis === undefined ? ' · tab pertama kali dipakai: nilai yang ada jadi titik awal' : ''}${res.filter && n.diluarFilter ? ` · <b>${n.diluarFilter} baris bukan milik FF dilewati</b>` : ''}${res.info && res.info.panggilan ? ` · ${res.info.panggilan} panggilan ke sheet` : ''}</span><span class="sp"></span><button class="btn sm ghost" data-gtutup="${t.TargetID}">Tutup</button></div>
+   ${res.waktu ? `<div class="muted" style="font-size:12px">${waktuHtml(res.waktu)}</div>` : ''}
    ${res.antrianBersih ? `<div class="note">${ic('check', 's')}<span class="tx">${res.antrianBersih} nomor di Antrian ternyata milik unit lain (bukan FF) dan ditutup otomatis (status BUKAN_FF).</span></div>` : ''}
    ${res.baru ? `<div class="note info">${ic('inbox', 's')}<span class="tx" style="flex:1"><b>${res.baru} nomor kontrak baru</b> (baris milik FF yang belum ada di SKM)${res.pratinjau || t.TargetID === 'WZ' ? ' · pratinjau, masuk Antrian setelah target disimpan' : res.antrianBaru ? ` · ${res.antrianBaru} baru masuk Antrian` : ' · sudah ada di Antrian'}.</span>${t.TargetID !== 'WZ' ? '<button class="btn sm ton" data-go2="antrian">Buka Antrian</button>' : ''}</div>` : ''}
    ${res.batalTulis ? `<div class="note crit">${ic('warn', 's')}<span class="tx"><b>${esc(res.batalTulis.kode)}</b> · ${esc(res.batalTulis.pesan)}</span></div>` : ''}
@@ -165,7 +169,7 @@ function viewWizard() {
       <button class="btn sm" id="wGen" ${sib ? 'disabled' : ''}>Buat kode acak</button>${W.rahasia ? `<button class="btn sm ghost" id="wCopyKode">${ic('copy', 's')}Salin kode</button>` : ''}</div>
      <label class="of"><span>Web App URL dari pemilik sheet</span><input class="inp mono" id="wUrl" value="${esc(W.t.WebAppUrl)}" placeholder="https://script.google.com/macros/s/…/exec" style="font-size:12.5px"></label>
      <div class="row"><button class="btn pri sm" id="wTes" ${sib ? 'disabled' : ''}>${W.sibuk === 'tes' ? '<span class="bspin"></span>Menghubungi…' : ic('link', 's') + 'Tes koneksi'}</button>${W.tes ? '' : '<span class="muted" style="font-size:12px">Wajib berhasil sebelum lanjut.</span>'}</div>
-     ${W.tes ? `<div class="note ok">${ic('check', 's')}<span class="tx">Terhubung ke <b>${esc(W.tes.nama)}</b> · ${W.tes.tabs.length} tab · script v${W.tes.versi}${W.tes.versi < W.tes.versiTerbaru ? ' (versi terbaru v' + W.tes.versiTerbaru + ')' : ''} · pencatat edit ${W.tes.pencatat ? '<b>terpasang</b>' : '<b style="color:var(--warn)">belum dipasang</b>'}.</span></div>` : ''}
+     ${W.tes ? `<div class="note ok">${ic('check', 's')}<span class="tx">Terhubung ke <b>${esc(W.tes.nama)}</b> · ${W.tes.tabs.length} tab · script v${W.tes.versi}${W.tes.versi < W.tes.versiTerbaru ? ' (versi terbaru v' + W.tes.versiTerbaru + ')' : ''} · pencatat edit ${W.tes.pencatat ? '<b>terpasang</b>' : '<b style="color:var(--warn)">belum dipasang</b>'}.${W.tes.waktu ? ' <span class="muted">' + waktuHtml(W.tes.waktu) + '</span>' : ''}</span></div>` : ''}
     </div>`;
   }
   if (st === 2) {

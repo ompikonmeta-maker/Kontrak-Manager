@@ -59,7 +59,7 @@ function skmPasang() {
 function skmInfo_() {
   var ss = skmSs_();
   return { ok: true, versi: SKM_VERSI, nama: ss.getName(), id: ss.getId(), zona: ss.getSpreadsheetTimeZone(),
-           tabs: ss.getSheets().map(function (sh) { return { nama: sh.getName(), baris: sh.getLastRow(), kolom: sh.getLastColumn() }; }),
+           tabs: ss.getSheets().map(function (sh) { return { nama: sh.getName() }; }),   // nama saja: menghitung baris tiap tab memperlambat Tes koneksi
            pencatat: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'skmCatatEdit'; }),
            catatan: skmDaftarEdit_().length };
 }

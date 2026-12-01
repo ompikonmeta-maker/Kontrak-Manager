@@ -12,7 +12,7 @@ def rep(a, b):
 
 rep('<title>Panduan Uji F3</title>', '<title>Panduan Uji F4a</title>')
 i = s.index('<div class="eyebrow">Status Kontrak Manager'); j = s.index('</h1>', i) + 5
-s = s[:i] + '<div class="eyebrow">Status Kontrak Manager · F4a v4.1.2</div><h1>Panduan uji F4a</h1>' + s[j:]
+s = s[:i] + '<div class="eyebrow">Status Kontrak Manager · F4a v4.1.3</div><h1>Panduan uji F4a</h1>' + s[j:]
 i = s.index(' <div class="card"><h2>Persiapan</h2>')
 j = s.index(' <section class="sec" id="secF3"></section>')
 s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
@@ -33,7 +33,7 @@ rep(' <section class="sec" id="secF3"></section>', ' <section class="sec" id="se
 i = s.index('var F3=[')
 j = s.index("var KEY='skm-uji-f3';")
 langkah = r"""var F4=[
- ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.1.2 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
+ ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.1.3 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
  ['Buat salinan sheet unit','Di Google Drive akun FF buka Billcom (atau Mansol) → <b>File › Make a copy</b> → beri nama mis. <i>UJI SKM Billcom</i>.','Salinan terbuka dan pemiliknya akun FF. Catat nama tab yang dipakai (mis. <span class="mono">NOV 2026</span>) dan judul kolom milik FF.'],
  ['Wizard: script & kode','SKM › Google Sheet › <b>Tambah target</b>. Isi nama, klik <b>Salin script penerima</b>, lalu <b>Buat kode acak</b> dan <b>Salin kode</b>.','Script tersalin (±160 baris, diawali <span class="mono">SKM · Script Penerima</span>). Kode rahasia 24 karakter muncul.'],
  ['Pasang script penerima','Disarankan: buka <b>script.google.com → New project</b> (akun FF), tempel script di Code.gs, isi <span class="mono">SKM_SHEET_ID</span> dengan ID salinan (bagian URL di antara <span class="mono">/d/</span> dan <span class="mono">/edit</span>). Atau di salinan: <b>Extensions › Apps Script › + › Script</b> → file baru <i>SKM_Penerima</i>; <b>jangan menghapus script lain yang sudah ada</b>. Ganti <span class="mono">ISI-KODE-RAHASIA</span> dengan kode tadi, simpan. Pilih fungsi <span class="mono">skmPasang</span> → <b>Run</b> → izinkan. Lalu <b>Deploy › New deployment › Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone / Siapa saja</b> (bukan "Siapa saja yang memiliki Akun Google") → salin Web app URL.','Log Apps Script menulis <i>Pencatat edit manual terpasang…</i>. Ada URL berakhiran <span class="mono">/exec</span>.'],
@@ -48,7 +48,7 @@ langkah = r"""var F4=[
  ['Kolom disisipkan','Di salinan, sisipkan satu kolom kosong di sebelah kiri kolom FF. Di SKM klik <b>Cek saja</b> lalu ubah satu kontrak dan <b>Update</b>.','Huruf kolom di kartu/hasil bergeser (mis. R → S) dan nilai tetap masuk ke kolom FF yang benar, bukan kolom sisipan.'],
  ['Judul kolom berubah','Di salinan ganti judul kolom FF (mis. tambahkan "X"). Di SKM klik <b>Cek saja</b>, lalu <b>Update</b>.','Alarm <b>KOLOM_BERUBAH</b> "tidak ditemukan… tab dilewati"; Update ditahan dan tidak ada yang ditulis. Kembalikan judulnya, Cek saja lagi → normal.'],
  ['Sel berisi rumus','Di salinan isi satu sel kolom FF (baris kontrak terdaftar) dengan rumus, mis. <span class="mono">=A1</span>. Ubah kontrak itu di SKM lalu <b>Update</b>.','Baris itu <b>Berisi rumus · tidak ditimpa</b>; rumus di salinan tetap utuh.'],
- ['Baris diurutkan','Di salinan urutkan data (Data › Sort range) berdasarkan kolom lain. Ubah satu kontrak di SKM lalu <b>Update</b>.','Nilai masuk ke baris kontrak yang benar (SKM membaca ulang urutan baris sebelum menulis).'],
+ ['Baris diurutkan','Di salinan urutkan data (Data › Sort range) berdasarkan kolom lain. Ubah satu kontrak di SKM lalu <b>Update</b>.','Nilai masuk ke baris kontrak yang benar (SKM membaca ulang urutan baris sebelum menulis). Bila muncul galat KONEKSI, salin pesannya utuh (sekarang memuat isi jawaban Google) dan buka project script penerima › <b>Eksekusi</b>: catat baris yang merah.'],
  ['Tab bulan baru','(Mode tab bulanan) Di salinan duplikat tab bulan terbaru dan beri nama bulan berikutnya (mis. <span class="mono">DES 2026</span>). Di SKM klik <b>Cek saja</b>, lalu <b>Update</b>.','Alarm <b>TAB_BERGANTI</b>; Update ditahan. Klik <b>Pakai tab baru</b> → Cek saja menyebut "titik awal" → Update menulis ke tab DES 2026; tab NOV tidak diubah lagi.'],
  ['Kontrak CLOSE','Pindahkan satu kontrak di salinan ke tahap BAST Takeout di SKM → <b>Update</b>. Lalu ketik nilai lain di sel itu → <b>Update</b> lagi.','Update pertama menulis <span class="mono">BAST TAKEOUT/SERTIM AR</span>. Setelah itu baris berstatus <b>CLOSE · tidak ditulis lagi</b>; ketikan manual dibiarkan.'],
  ['Dashboard & Perlu Perhatian','Buka Dashboard, lalu Perlu Perhatian.','Kartu <b>Status sinkron</b> menampilkan target, tab, hasil terakhir, waktu cek & update. Perlu Perhatian punya kelompok <b>Target error / sel diubah di luar SKM</b> berisi alarm terakhir.'],
@@ -66,10 +66,10 @@ langkah = r"""var F4=[
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f3';", "var KEY='skm-uji-f4a';")
 i = s.index("sec('secF3'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito. E22–E27: fitur F4a.1 (v4.1.2).',F4);" + s[j:]
+s = s[:i] + "sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito. E22–E27: fitur F4a.1 (v4.1.3).',F4);" + s[j:]
 rep("[['D',F3]].forEach(", "[['E',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F3"); j = s.index("];", i) + 2
-s = s[:i] + "var lines=['Laporan uji SKM F4a v4.1.2'];" + s[j:]
+s = s[:i] + "var lines=['Laporan uji SKM F4a v4.1.3'];" + s[j:]
 rep("[['D','F3',F3]].forEach(", "[['E','F4a',F4]].forEach(")
 open(R + 'install/uji-f4a.html', 'w', encoding='utf-8').write(s)
 print('ok')

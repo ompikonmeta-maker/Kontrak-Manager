@@ -151,3 +151,9 @@ bagian simpan yang dikunci dipersingkat.
   untuk target yang sudah ada memakai pengaturan TERSIMPAN (belum ada filter), dan hasilnya langsung mengisi Antrian. Perbaikan: pratinjau
   wizard memakai filter/tab/terjemahan wizard dan tidak mengisi Antrian; Cek tersimpan menutup otomatis nomor yang ada di baris non-FF
   (status BUKAN_FF). Tes baru di f4a1.server.
+
+### Laporan uji pengguna F4a v4.1.2 (1 Des 2026)
+- E1–E15, E17 OK. E5, E9, E10 lambat. **E16 GAGAL**: Update setelah baris diurutkan → "KONEKSI · Jawaban bukan dari script penerima SKM".
+  Isi jawaban tidak tercatat, penyebab belum pasti. E18–E28 belum diuji.
+- v4.1.3: coba ulang sekali untuk jawaban bukan JSON / HTTP 5xx, pesan galat memuat cuplikan jawaban Google, rincian waktu di hasil
+  (untuk melihat lambatnya di sheet atau di SKM), info script penerima hanya nama tab. Tes baru di f4a1.server. Semua 117 tes lulus.

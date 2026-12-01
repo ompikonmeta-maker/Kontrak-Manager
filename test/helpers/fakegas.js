@@ -128,7 +128,7 @@ function createGas(opts = {}) {
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
       computeDigest(alg, s) { return [...crypto.createHash(alg).update(String(s), 'utf8').digest()].map(b => (b > 127 ? b - 256 : b)); },
-      getUuid: () => crypto.randomUUID(),
+      getUuid: () => crypto.randomUUID(), sleep() {},
       base64Encode: b => Buffer.from(b.map(x => (x + 256) % 256)).toString('base64'),
       formatDate(d, tz, f) {
         if (tz !== 'Asia/Jakarta') throw new Error('Zona tidak didukung tiruan: ' + tz);
@@ -144,7 +144,7 @@ function createGas(opts = {}) {
       fetches.push([url, opt]);
       // sheet unit tiruan (F4a): POST ke /exec diteruskan ke doPost script penerima
       const unit = (units || []).find(u => u.url === url);
-      if (unit) { if (unit.mati) return { getResponseCode: () => unit.mati, getContentText: () => '<html>error</html>' }; const isi = JSON.stringify(unit.post(opt.payload)); return { getResponseCode: () => 200, getContentText: () => isi }; }
+      if (unit) { if (unit.galatHtml > 0) { unit.galatHtml--; return { getResponseCode: () => 200, getContentText: () => '<!DOCTYPE html><html><head><title>Kesalahan</title><style>x{}</style></head><body><div>Maaf, tidak dapat membuka file saat ini.</div></body></html>' }; } if (unit.mati) return { getResponseCode: () => unit.mati, getContentText: () => '<html>error</html>' }; const isi = JSON.stringify(unit.post(opt.payload)); return { getResponseCode: () => 200, getContentText: () => isi }; }
       if (/^https:\/\/script\.google\.com\/macros\//.test(url)) return { getResponseCode: () => 200, getContentText: () => '<!doctype html><title>Google Drive</title>' };
       const isi = 'XLSX:' + url; return { getResponseCode: () => (opts.fetchGagal ? 500 : 200), getBlob: () => ({ getBytes: () => [...Buffer.from(isi)] }) }; } },
     DriveApp: {

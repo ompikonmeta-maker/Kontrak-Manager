@@ -56,7 +56,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status Kontrak Manager · F4a v4.1.2</div><h1>Panduan uji F4a</h1>
+ <div><div class="eyebrow">Status Kontrak Manager · F4a v4.1.3</div><h1>Panduan uji F4a</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -83,7 +83,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 
 <script>
 var F4=[
- ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.1.2 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
+ ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.1.3 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
  ['Buat salinan sheet unit','Di Google Drive akun FF buka Billcom (atau Mansol) → <b>File › Make a copy</b> → beri nama mis. <i>UJI SKM Billcom</i>.','Salinan terbuka dan pemiliknya akun FF. Catat nama tab yang dipakai (mis. <span class="mono">NOV 2026</span>) dan judul kolom milik FF.'],
  ['Wizard: script & kode','SKM › Google Sheet › <b>Tambah target</b>. Isi nama, klik <b>Salin script penerima</b>, lalu <b>Buat kode acak</b> dan <b>Salin kode</b>.','Script tersalin (±160 baris, diawali <span class="mono">SKM · Script Penerima</span>). Kode rahasia 24 karakter muncul.'],
  ['Pasang script penerima','Disarankan: buka <b>script.google.com → New project</b> (akun FF), tempel script di Code.gs, isi <span class="mono">SKM_SHEET_ID</span> dengan ID salinan (bagian URL di antara <span class="mono">/d/</span> dan <span class="mono">/edit</span>). Atau di salinan: <b>Extensions › Apps Script › + › Script</b> → file baru <i>SKM_Penerima</i>; <b>jangan menghapus script lain yang sudah ada</b>. Ganti <span class="mono">ISI-KODE-RAHASIA</span> dengan kode tadi, simpan. Pilih fungsi <span class="mono">skmPasang</span> → <b>Run</b> → izinkan. Lalu <b>Deploy › New deployment › Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone / Siapa saja</b> (bukan "Siapa saja yang memiliki Akun Google") → salin Web app URL.','Log Apps Script menulis <i>Pencatat edit manual terpasang…</i>. Ada URL berakhiran <span class="mono">/exec</span>.'],
@@ -98,7 +98,7 @@ var F4=[
  ['Kolom disisipkan','Di salinan, sisipkan satu kolom kosong di sebelah kiri kolom FF. Di SKM klik <b>Cek saja</b> lalu ubah satu kontrak dan <b>Update</b>.','Huruf kolom di kartu/hasil bergeser (mis. R → S) dan nilai tetap masuk ke kolom FF yang benar, bukan kolom sisipan.'],
  ['Judul kolom berubah','Di salinan ganti judul kolom FF (mis. tambahkan "X"). Di SKM klik <b>Cek saja</b>, lalu <b>Update</b>.','Alarm <b>KOLOM_BERUBAH</b> "tidak ditemukan… tab dilewati"; Update ditahan dan tidak ada yang ditulis. Kembalikan judulnya, Cek saja lagi → normal.'],
  ['Sel berisi rumus','Di salinan isi satu sel kolom FF (baris kontrak terdaftar) dengan rumus, mis. <span class="mono">=A1</span>. Ubah kontrak itu di SKM lalu <b>Update</b>.','Baris itu <b>Berisi rumus · tidak ditimpa</b>; rumus di salinan tetap utuh.'],
- ['Baris diurutkan','Di salinan urutkan data (Data › Sort range) berdasarkan kolom lain. Ubah satu kontrak di SKM lalu <b>Update</b>.','Nilai masuk ke baris kontrak yang benar (SKM membaca ulang urutan baris sebelum menulis).'],
+ ['Baris diurutkan','Di salinan urutkan data (Data › Sort range) berdasarkan kolom lain. Ubah satu kontrak di SKM lalu <b>Update</b>.','Nilai masuk ke baris kontrak yang benar (SKM membaca ulang urutan baris sebelum menulis). Bila muncul galat KONEKSI, salin pesannya utuh (sekarang memuat isi jawaban Google) dan buka project script penerima › <b>Eksekusi</b>: catat baris yang merah.'],
  ['Tab bulan baru','(Mode tab bulanan) Di salinan duplikat tab bulan terbaru dan beri nama bulan berikutnya (mis. <span class="mono">DES 2026</span>). Di SKM klik <b>Cek saja</b>, lalu <b>Update</b>.','Alarm <b>TAB_BERGANTI</b>; Update ditahan. Klik <b>Pakai tab baru</b> → Cek saja menyebut "titik awal" → Update menulis ke tab DES 2026; tab NOV tidak diubah lagi.'],
  ['Kontrak CLOSE','Pindahkan satu kontrak di salinan ke tahap BAST Takeout di SKM → <b>Update</b>. Lalu ketik nilai lain di sel itu → <b>Update</b> lagi.','Update pertama menulis <span class="mono">BAST TAKEOUT/SERTIM AR</span>. Setelah itu baris berstatus <b>CLOSE · tidak ditulis lagi</b>; ketikan manual dibiarkan.'],
  ['Dashboard & Perlu Perhatian','Buka Dashboard, lalu Perlu Perhatian.','Kartu <b>Status sinkron</b> menampilkan target, tab, hasil terakhir, waktu cek & update. Perlu Perhatian punya kelompok <b>Target error / sel diubah di luar SKM</b> berisi alarm terakhir.'],
@@ -122,7 +122,7 @@ function sec(id,kode,judul,intro,list){
    list.map(function(s,i){var k=kode+'-'+(i+1);return '<div class="step" id="st-'+k+'"><div class="num">'+kode+(i+1)+'</div><div class="body"><h3>'+s[0]+(s[3]?'<span class="opt">opsional</span>':'')+'</h3><div class="do">'+s[1]+'</div><div class="exp"><b>Harusnya:</b> '+s[2]+'</div>'+
     '<div class="ctl"><button type="button" class="okb" data-k="'+k+'" data-v="OK">OK</button><button type="button" class="failb" data-k="'+k+'" data-v="GAGAL">Gagal</button><input type="text" data-n="'+k+'" placeholder="Catatan (opsional)" aria-label="Catatan '+k+'"></div></div></div>';}).join('');
 }
-sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito. E22–E27: fitur F4a.1 (v4.1.2).',F4);
+sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito. E22–E27: fitur F4a.1 (v4.1.3).',F4);
 function paint(){
   document.querySelectorAll('[data-k]').forEach(function(b){var v=(st[b.dataset.k]||{}).v;b.classList.toggle('on',v===b.dataset.v);});
   document.querySelectorAll('[data-n]').forEach(function(i){if(document.activeElement!==i)i.value=(st[i.dataset.n]||{}).n||'';});
@@ -132,7 +132,7 @@ function paint(){
   document.getElementById('rep').textContent=report();
 }
 function report(){
-  var lines=['Laporan uji SKM F4a v4.1.2'];
+  var lines=['Laporan uji SKM F4a v4.1.3'];
   [['E','F4a',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }
