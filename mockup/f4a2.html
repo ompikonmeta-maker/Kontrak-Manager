@@ -135,11 +135,16 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
               <div><div class="n">4</div>Sirkulir Dokumen</div><div><div class="n">5</div>BAST Done</div><div><div class="n">6</div>BAST Takeout / Sertim AR</div>
             </div>
             <div class="muted" style="font-size:12.5px"><span class="tag t-del">HAPUS</span> Cakupan order, cakupan lokasi, no. dokumen, keterangan per BAST (tampil lagi hanya bila BAST <b>parsial</b>: jumlah lokasi parsial).</div>
+            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+              <div class="row"><span class="eyebrow">Kendala tahap ini</span><span class="tag t-ubah">PINDAH ke bawah tahap</span><span class="sp"></span><button class="btn ton" type="button">Buka kendala</button></div>
+              <div class="row" style="background:var(--warn-bg);border-radius:var(--r-sm);padding:8px 12px;font-size:13px"><span class="pill p-warn">5 hr</span><b>Menunggu eviden Witel</b><span class="muted">· dibuka omPik 26/11</span><span class="sp"></span><button class="btn" type="button">Selesai</button></div>
+              <small class="dim">Penjelasan kenapa tahap tidak jalan. Hanya tampil bila ada; bila tidak ada, cukup tombol Buka kendala. Aging kendala tetap dihitung di Perlu Perhatian.</small>
+            </div>
           </div>
 
           <!-- UPDATE DETIL -->
           <div class="sub" style="border-color:var(--accent)">
-            <div class="row"><h3>Update detil</h3><span class="tag t-new">BARU</span><span class="sp"></span><span class="dim" style="font-size:12px">ganti <span class="strike">Kendala Detil</span> & kotak <span class="strike">Kendala</span></span></div>
+            <div class="row"><h3>Update detil</h3><span class="tag t-new">BARU</span><span class="sp"></span><span class="dim" style="font-size:12px">ganti <span class="strike">Kendala Detil</span> (kolom sheet) & isian per BAST</span></div>
             <label class="of"><span class="dim" style="font-weight:500">Update terkini kontrak ini (dikirim ke kolom Update Detil di sheet)</span>
               <textarea id="m-upd">Eviden dari Witel sudah 18/24 lokasi, sisa 6 lokasi menunggu foto instalasi. Target lengkap 05/12.</textarea>
               <small>Simpan saat kotak ditinggalkan. Tiap perubahan masuk Riwayat (siapa, kapan, isi lama → baru).</small></label>
@@ -177,6 +182,7 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
             <dt>Segment</dt><dd class="muted">—</dd>
             <dt>Nilai</dt><dd class="num">Rp 15.968.600</dd>
             <dt>SO / MI</dt><dd class="mono">SO 4100012345, SO 4100012399, MI 22-0451 <span class="tag t-new">BARU</span></dd>
+            <dt>SO / MI kosong</dt><dd><label class="row" style="gap:6px;font-size:13px"><input type="checkbox" class="chk" id="m-sobelum"> <b>Belum ditemukan</b> <span class="tag t-new">BARU</span></label><small class="dim">Dicentang bila SO/MI memang belum ketemu. Kelengkapan dihitung terisi, ditandai "belum ditemukan". Hilang sendiri begitu SO/MI diisi.</small></dd>
             <dt>Nomor lama</dt><dd class="muted">—</dd>
           </dl>
           <div class="muted" style="font-size:12px"><span class="tag t-del">HAPUS</span> <span class="strike">Jenis dok</span> · <span class="strike">Populasi</span> · <span class="strike">Jumlah lokasi</span> · <span class="strike">Sumber</span> · <span class="strike">tabel SO/MI + tombol Tambah</span>. SO/MI diisi lewat <b>Ubah</b>: satu kotak, pisah koma.</div>
@@ -190,8 +196,8 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
       <div class="sub" style="background:var(--surface)">
         <div class="row"><h3>Kelengkapan data</h3><span class="muted" style="font-size:12.5px">4/6 terisi</span><span class="tag t-ubah">UBAH</span><span class="sp"></span><span class="pill p-warn">2 belum lengkap</span></div>
         <div style="height:8px;border-radius:99px;background:var(--surface3);overflow:hidden"><div style="width:66%;height:100%;background:var(--ok)"></div></div>
-        <div class="row"><span class="pill p-warn">Segment</span><span class="pill p-warn">SO/MI</span>
-          <span class="muted" style="font-size:12px">Wajib (usulan): Customer, End customer, Tahun, Nilai, Segment, SO/MI. <span class="strike">Populasi</span> keluar dari daftar.</span></div>
+        <div class="row"><span class="pill p-warn">Segment</span><span class="pill p-warn">SO/MI</span><span class="pill p-dim">contoh lain: SO/MI · belum ditemukan</span>
+          <span class="muted" style="font-size:12px">Wajib: Customer, End customer, Tahun, Nilai, Segment, SO/MI (atau centang <b>Belum ditemukan</b>). <span class="strike">Populasi</span> keluar dari daftar.</span></div>
       </div>
     </div>
   </section>
@@ -202,7 +208,7 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
     <div class="g3">
       <div class="card"><span class="eyebrow">BAST terakhir masuk BAST Takeout / Sertim AR</span><p>Kontrak jadi <span class="pill p-ok">CLOSE</span>.</p></div>
       <div class="card"><span class="eyebrow">otomatis</span><p>UIC diganti <b>SO-FF → AR</b>, tercatat di Riwayat (oleh SISTEM). Update ke GSheet berikutnya menulis <b>AR</b> di kolom UIC, lalu kontrak berhenti ditulis.</p></div>
-      <div class="card"><span class="eyebrow">reopen (usulan)</span><p>Kalau BAST dibuka lagi, UIC kembali ke <b>SO-FF</b>. Update detil tetap diisi manual oleh PIC.</p></div>
+      <div class="card"><span class="eyebrow">reopen · disetujui</span><p>Kalau BAST dibuka lagi, UIC kembali ke <b>SO-FF</b> (oleh SISTEM, tercatat di Riwayat). Update detil tetap diisi manual oleh PIC.</p></div>
     </div>
   </section>
 
@@ -266,11 +272,12 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
   </section>
 
   <section class="card" aria-labelledby="s6">
-    <h2 id="s6">Perlu bos putuskan saat review</h2>
+    <h2 id="s6">Keputusan bos (1 Des)</h2>
     <ul class="chg">
-      <li><b>Reopen:</b> UIC kembali ke SO-FF (usulan di ②). Atau tetap AR sampai diganti manual?</li>
-      <li><b>Kelengkapan wajib:</b> Customer, End customer, Tahun, Nilai, Segment, SO/MI. Ada yang mau ditambah atau dikurangi?</li>
-      <li><b>Kendala lama:</b> kendala terbuka yang sudah ada tetap tersimpan, tapi kotaknya hilang dari detail. Perlu Perhatian berhenti menghitung aging kendala dan memakai aging tahap saja.</li>
+      <li><b>Reopen:</b> UIC kembali ke SO-FF.</li>
+      <li><b>Kelengkapan wajib:</b> Customer, End customer, Tahun, Nilai, Segment, SO/MI. SO/MI boleh dicentang <b>Belum ditemukan</b>.</li>
+      <li><b>Kendala tetap ada</b>, dipindah ke bawah tahap di kotak Proses sebagai penjelasan kenapa tahap tidak jalan. Aging kendala tetap di Perlu Perhatian. Yang diganti hanya kolom sheet Kendala Detil → Update detil.</li>
+      <li><b>Masih terbuka:</b> script penerima v4 untuk mempercepat "ambil" (catat waktu per langkah + baca satu blok). Butuh pasang ulang script penerima.</li>
     </ul>
     <p class="muted">Kalau setuju, tulis <b>build</b>. Kalau ada yang mau diubah, sebutkan nomor layarnya (①–⑤).</p>
   </section>
