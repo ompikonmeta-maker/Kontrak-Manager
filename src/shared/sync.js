@@ -5,6 +5,7 @@ var SKD = (function () {
   function s(v) { return v === undefined || v === null ? '' : String(v); }
   function t(v) { return s(v).trim(); }
   /** Judul header dibandingkan tanpa peduli huruf besar/kecil, spasi, dan tanda baca (§8.3). */
+  var TIDAK_ADA = '__TIDAK_ADA__';   // terjemahan khusus: nilai SKM ini tidak tersedia di daftar sheet → tidak ditulis (F4a.1)
   function normHeader(v) { return s(v).normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]+/g, ''); }
   function normKey(x) { return s(x).normalize('NFKC').toUpperCase().replace(/[‐-―−]/g, '-').replace(/\s+/g, '').replace(/\.+$/, ''); }
   function huruf(c) { var r = ''; while (c > 0) { var m = (c - 1) % 26; r = String.fromCharCode(65 + m) + r; c = Math.floor((c - 1) / 26); } return r; }
@@ -180,7 +181,7 @@ var SKD = (function () {
    * Hasil: {rows: [{r, raw, kid, st, sel: [{field, now, next, act, why}]}], tulis: [{r, field, v, kid, nk, now}], alarm: [...], n: {...}}
    */
   function rencana(o) {
-    var out = { rows: [], tulis: [], alarm: [], n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, diluarFilter: (o.luar || []).length } };
+    var out = { rows: [], tulis: [], alarm: [], n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
     (o.luar || []).forEach(function (x) { var h = o.cari(normKey(x.kunci)); if (h && h.status === 'AKTIF') out.alarm.push({ j: 'PINDAH_UIC', r: x.r, kid: h.bundle.k.KontrakID, txt: h.bundle.k.NoKontrak + ': di sheet ini tertulis "' + t(x.fv) + '" (bukan milik FF). Tidak diupdate SKM.' }); });
     var fields = (o.tulis || []).filter(function (f) { return f !== 'TGL_UPDATE'; }), adaTgl = (o.tulis || []).indexOf('TGL_UPDATE') >= 0;
     (o.baris || []).forEach(function (b) {
@@ -198,10 +199,12 @@ var SKD = (function () {
       if (s(k.PerluVerifikasi).toUpperCase() === 'TRUE') { row.st = 'VERIF'; out.n.verif++; out.rows.push(row); return; }   // data belum diverifikasi PIC: belum dikirim ke sheet unit
       fields.forEach(function (f) {
         var cur = (b.sel || {})[f] || {}, now = t(cur.v), asli = nilaiField(hit.bundle, f, o.ref, o), tj = (o.terjemah || {})[f], next = asli;
-        if (asli !== null && tj) next = Object.prototype.hasOwnProperty.call(tj, asli) && t(tj[asli]) ? t(tj[asli]) : undefined;
+        var tidakAda = !!(asli !== null && tj && tj[asli] === TIDAK_ADA);
+        if (asli !== null && tj && !tidakAda) next = Object.prototype.hasOwnProperty.call(tj, asli) && t(tj[asli]) ? t(tj[asli]) : undefined;
         var jj = (o.jejak || {})[nkK + '|' + f], c = { field: f, now: now, next: next === undefined ? asli : next };
         if (tj && asli !== null && asli !== next) c.asli = asli;
-        if (next === undefined) { c.act = 'TANPA_TERJEMAH'; out.n.terjemah++; out.alarm.push({ j: 'TANPA_TERJEMAH', r: b.r, kid: row.kid, txt: 'Nilai SKM "' + asli + '" belum punya terjemahan untuk ' + infoField(f)[1] + ' di sheet ini. Tidak ditulis; tambahkan di Pemetaan › Terjemahan nilai.' }); }
+        if (tidakAda) { c.act = 'TIDAK_ADA'; c.next = now; c.asli = asli; out.n.tidakAda++; }   // nilai SKM memang tidak ada di daftar sheet: sel dibiarkan, bukan alarm
+        else if (next === undefined) { c.act = 'TANPA_TERJEMAH'; out.n.terjemah++; out.alarm.push({ j: 'TANPA_TERJEMAH', r: b.r, kid: row.kid, txt: 'Nilai SKM "' + asli + '" belum punya terjemahan untuk ' + infoField(f)[1] + ' di sheet ini. Tidak ditulis; tambahkan di Pemetaan › Terjemahan nilai.' }); }
         else if (next === null) { c.act = 'TANPA_ATURAN'; out.alarm.push({ j: 'TANPA_ATURAN', r: b.r, kid: row.kid, txt: k.NoKontrak + ': tidak ada aturan Nilai Push yang cocok; ' + infoField(f)[1] + ' tidak ditulis.' }); }
         else if (cur.formula) { c.act = 'FORMULA'; out.n.formula++; out.alarm.push({ j: 'FORMULA', r: b.r, kid: row.kid, txt: 'Sel ' + infoField(f)[1] + ' baris ' + b.r + ' berisi rumus. Tidak ditimpa.' }); }
         else if (close && jj !== undefined && jj === now && jj === next) c.act = 'SELESAI';
@@ -214,15 +217,15 @@ var SKD = (function () {
       if (adaTgl) { var cur2 = (b.sel || {}).TGL_UPDATE || {}, nowT = t(cur2.v); row.sel.push({ field: 'TGL_UPDATE', now: nowT, next: adaTulis && !cur2.formula ? fmtTanggal(o.hariIni, o.fmtTgl) : nowT, act: adaTulis && !cur2.formula ? 'TULIS' : 'SAMA' }); }
       row.sel.forEach(function (c) { if (c.act === 'TULIS') out.tulis.push({ r: b.r, field: c.field, v: c.next, now: c.now, kid: row.kid, nk: nkK, no: k.NoKontrak }); });
       var acts = row.sel.map(function (c) { return c.act; });
-      row.st = acts.indexOf('TULIS') >= 0 ? 'TULIS' : acts.indexOf('TANPA_TERJEMAH') >= 0 ? 'TANPA_TERJEMAH' : acts.indexOf('LUAR') >= 0 ? 'LUAR' : acts.indexOf('FORMULA') >= 0 ? 'FORMULA' : acts.indexOf('TANPA_ATURAN') >= 0 ? 'TANPA_ATURAN' : acts.indexOf('SELESAI') >= 0 ? 'SELESAI' : 'SAMA';
-      if (row.st === 'SAMA') out.n.sama++; if (row.st === 'SELESAI') out.n.selesai++;
+      row.st = acts.indexOf('TULIS') >= 0 ? 'TULIS' : acts.indexOf('TANPA_TERJEMAH') >= 0 ? 'TANPA_TERJEMAH' : acts.indexOf('LUAR') >= 0 ? 'LUAR' : acts.indexOf('FORMULA') >= 0 ? 'FORMULA' : acts.indexOf('TANPA_ATURAN') >= 0 ? 'TANPA_ATURAN' : acts.indexOf('TIDAK_ADA') >= 0 ? 'TIDAK_ADA' : acts.indexOf('SELESAI') >= 0 ? 'SELESAI' : 'SAMA';
+      if (row.st === 'SAMA') out.n.sama++; if (row.st === 'TIDAK_ADA') out.n.barisTidakAda++; if (row.st === 'SELESAI') out.n.selesai++;
       out.rows.push(row);
     });
     out.n.tulis = out.tulis.length;
     return out;
   }
 
-  return { normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
+  return { TIDAK_ADA: TIDAK_ADA, normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
            cariBarisHeader: cariBarisHeader, petakan: petakan, validasi: validasi, polaRegex: polaRegex, tabCocok: tabCocok, pilihTab: pilihTab,
            fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, rencana: rencana };
 })();

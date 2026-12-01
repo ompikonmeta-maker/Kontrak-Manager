@@ -51,7 +51,7 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     await page.fill('#wUrl', URL);
     assert.equal(await page.$eval('#wNext', b => b.disabled), true, 'lanjut dikunci sebelum tes koneksi');
     await page.click('#wTes'); await page.waitForSelector('.note.ok');
-    assert.match(await page.textContent('#content'), /Terhubung ke Billcom Telkomsat 2026 · 3 tab · script v2/);
+    assert.match(await page.textContent('#content'), /Terhubung ke Billcom Telkomsat 2026 · 3 tab · script v3/);
     await page.click('#wNext');
     // --- wizard 2: tab terbaru
     await page.check('input[name=wm][value=TERBARU]'); await page.waitForSelector('#wPola');

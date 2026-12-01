@@ -529,6 +529,19 @@ var Repo = (function () {
       });
     }
     if (!meta('IZIN_IMPORT_F3')) setMeta('IZIN_IMPORT_F3', sekarang());
+    if (!meta('UIC_F4A11')) {
+      // F4a.1 v4.1.1: daftar UIC disederhanakan. Nilai lama yang tidak dipakai lagi dinonaktifkan (tidak dihapus), COMM-OLOS ditambah.
+      var uicLama = semua('Ref_UIC');
+      if (uicLama.length) {
+        var baru = REF_AWAL.Ref_UIC.map(function (x) { return x.Kode; }), adaU = {};
+        uicLama.forEach(function (u) { adaU[u.Kode] = u; });
+        var hasil = baru.map(function (k, i) { var u = adaU[k] || { Kode: k, Label: k }; return { Kode: k, Label: u.Label || k, Aktif: 'TRUE', Urutan: String(i + 1), UpdatedBy: oleh }; })
+          .concat(uicLama.filter(function (u) { return baru.indexOf(u.Kode) < 0; }).map(function (u, i) { return { Kode: u.Kode, Label: u.Label || u.Kode, Aktif: ['BILLCO', 'REVAS'].indexOf(u.Kode) >= 0 ? 'FALSE' : u.Aktif, Urutan: String(baru.length + i + 1), UpdatedBy: oleh }; }));
+        gantiSemua('Ref_UIC', hasil);
+        catatan.push('Ref_UIC disesuaikan: ' + baru.join(', ') + ' (BILLCO, REVAS dinonaktifkan bila ada)');
+      }
+      setMeta('UIC_F4A11', sekarang());
+    }
     Object.keys(REF_AWAL).forEach(function (tab) {
       if (semua(tab).length) return;
       gantiSemua(tab, REF_AWAL[tab].map(function (o) { var x = {}; for (var k in o) x[k] = o[k]; x.UpdatedBy = oleh; return x; }));

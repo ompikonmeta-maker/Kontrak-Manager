@@ -34,15 +34,15 @@ const sel = (u, r, c) => u.tab('Data Mansol').sel(r, c);
 
 test('UIC: referensi awal, field kontrak, diubah staff (ATUR_UIC), ikut ke browser', () => {
   const { g, t } = siapkan(2);
-  assert.deepEqual(g.tab('Ref_UIC').map(x => x.Kode), ['SO-FF', 'SO-SLAM', 'BILLCO', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'AR', 'REVAS']);
+  assert.deepEqual(g.tab('Ref_UIC').map(x => x.Kode), ['SO-FF', 'SO-SLAM', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'COMM-OLOS', 'AR']);
   assert.equal(g.tab('Kontrak')[0].UIC, 'SO-FF');
   const r = ok(g.api(t, 'users.simpan', { baru: true, username: 'edo', nama: 'Edo', alias: 'Edo', role: 'STAFF' }));
   const ts = g.api(null, 'login', { username: 'edo', password: r.passwordAcak }).data.token; ok(g.api(ts, 'gantiPassword', { baru: 'Staf2026x' }));
   const k = g.tab('Kontrak')[0];
-  ok(g.api(ts, 'kontrak.op', { op: 'kontrak.ubah', kid: k.KontrakID, versi: k.Version, bundle: { bast: g.tab('BAST').filter(b => b.KontrakID === k.KontrakID), order: [], kend: [], alias: [] }, data: { f: { UIC: 'BILLCO' } } }));
-  assert.equal(g.tab('Kontrak')[0].UIC, 'BILLCO');
-  assert.ok(g.tab('Log').some(l => l.Aksi === 'ATUR_UIC' && l.NilaiBaru === 'BILLCO'));
-  assert.ok(ok(g.api(t, 'data.ref')).ref.uic.length === 8);
+  ok(g.api(ts, 'kontrak.op', { op: 'kontrak.ubah', kid: k.KontrakID, versi: k.Version, bundle: { bast: g.tab('BAST').filter(b => b.KontrakID === k.KontrakID), order: [], kend: [], alias: [] }, data: { f: { UIC: 'COMM-ENS' } } }));
+  assert.equal(g.tab('Kontrak')[0].UIC, 'COMM-ENS');
+  assert.ok(g.tab('Log').some(l => l.Aksi === 'ATUR_UIC' && l.NilaiBaru === 'COMM-ENS'));
+  assert.ok(ok(g.api(t, 'data.ref')).ref.uic.length === 7);
 });
 
 test('penerima v2: Cek saja 1 panggilan, filter FF, terjemahan nilai, PINDAH_UIC, kontrak perlu verifikasi tidak dikirim, nomor baru → Antrian', () => {
@@ -132,4 +132,47 @@ test('wizard: isi berbeda di satu kolom untuk saran terjemahan', () => {
   const { g, t } = siapkan(2);
   const v = ok(g.api(t, 'target.nilaiKolom', { url: URL, rahasia: 'r-mansol', tab: 'Data Mansol', hdrRow: 1, c: 8 })).nilai;
   assert.deepEqual(v.map(x => x.v), ['Proses kompulir eviden', 'Selesai']);
+});
+
+test('v4.1.1: daftar UIC lama disesuaikan sekali (BILLCO, REVAS nonaktif; COMM-OLOS ditambah)', () => {
+  const { g } = siapkan(3);
+  const R = g.ctx.Repo;
+  R.gantiSemua('Ref_UIC', ['SO-FF', 'SO-SLAM', 'BILLCO', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'AR', 'REVAS'].map((x, i) => ({ Kode: x, Label: x, Aktif: 'TRUE', Urutan: String(i + 1) })));
+  R.ubah('_Meta', 'UIC_F4A11', { Nilai: '' }, 'uji'); R._reset();
+  g.ctx.setup(); g.baru();
+  const u = g.tab('Ref_UIC');
+  assert.deepEqual(u.filter(x => x.Aktif === 'TRUE').map(x => x.Kode), ['SO-FF', 'SO-SLAM', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'COMM-OLOS', 'AR']);
+  assert.deepEqual(u.filter(x => x.Aktif !== 'TRUE').map(x => x.Kode), ['BILLCO', 'REVAS'], 'tidak dihapus, hanya nonaktif');
+  // setup berikutnya tidak mengubah lagi (mis. admin mengaktifkan BILLCO kembali)
+  R.ubah('Ref_UIC', 'BILLCO', { Aktif: 'TRUE' }, 'uji'); R._reset(); g.ctx.setup(); g.baru();
+  assert.equal(g.tab('Ref_UIC').find(x => x.Kode === 'BILLCO').Aktif, 'TRUE');
+});
+
+test('v4.1.1: saran terjemahan dari daftar dropdown sheet (penerima v3); v2 → daftar null', () => {
+  const { g, t, unit } = siapkan(3);
+  unit.tab('Data Mansol').pilihan(7, ['AR', 'AR/BILLCO', 'BILLCO', 'SO-FF', 'SO-SLAM', 'COMM-LBCS', 'COMM-ENS', 'COMM-GOS', 'PAID', 'TBC', 'Takeout']);
+  const r = ok(g.api(t, 'target.nilaiKolom', { url: URL, rahasia: 'r-mansol', tab: 'Data Mansol', hdrRow: 1, c: 7 }));
+  assert.deepEqual(r.daftar, ['AR', 'AR/BILLCO', 'BILLCO', 'SO-FF', 'SO-SLAM', 'COMM-LBCS', 'COMM-ENS', 'COMM-GOS', 'PAID', 'TBC', 'Takeout']);
+  assert.deepEqual(r.nilai.map(x => x.v), ['BILLCO'], 'isi sel tetap dikirim');
+  const lama = siapkan(2);
+  assert.equal(ok(lama.g.api(lama.t, 'target.nilaiKolom', { url: URL, rahasia: 'r-mansol', tab: 'Data Mansol', hdrRow: 1, c: 7 })).daftar, null);
+});
+
+test('v4.1.1: nilai SKM "tidak tersedia di sheet" → sel dibiarkan, status TIDAK_ADA, bukan alarm', () => {
+  const { g, t, unit } = siapkan(3);
+  const kol = KOLOM.map(k => (k.Field === 'UIC' ? Object.assign({}, k, { Terjemah: 'TRUE' }) : k));
+  const nilai = NILAI.concat([{ Field: 'UIC', NilaiSKM: 'SO-FF', NilaiSheet: 'SO-FF' }, { Field: 'UIC', NilaiSKM: 'COMM-OLOS', NilaiSheet: '__TIDAK_ADA__' }]);
+  const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: kol, nilai, rahasia: 'r-mansol' })).id;
+  ok(g.api(t, 'target.tes', { id }));
+  const k1 = g.tab('Kontrak').find(k => k.KontrakID === 'K-000001');
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.ubah', kid: k1.KontrakID, versi: k1.Version, bundle: { bast: g.tab('BAST').filter(b => b.KontrakID === k1.KontrakID), order: [], kend: [], alias: [] }, data: { f: { UIC: 'COMM-OLOS' } } }));
+  unit.tab('Data Mansol').set(2, 7, 'TBC');
+  const c = ok(g.api(t, 'target.cek', { id })), row2 = c.rows.find(r => r.r === 2), u = row2.sel.find(x => x.field === 'UIC');
+  assert.equal(u.act, 'TIDAK_ADA'); assert.equal(u.asli, 'COMM-OLOS'); assert.equal(u.next, 'TBC');
+  assert.equal(c.n.tidakAda, 1);
+  assert.ok(!c.alarm.some(a => /COMM-OLOS/.test(a.txt)), 'bukan alarm');
+  assert.equal(row2.st, 'TULIS', 'kolom lain tetap ditulis');
+  ok(g.api(t, 'target.update', { id }));
+  assert.equal(sel(unit, 2, 7), 'TBC', 'sel UIC tidak disentuh');
+  assert.equal(sel(unit, 2, 8), 'Review customer');
 });

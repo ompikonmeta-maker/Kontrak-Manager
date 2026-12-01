@@ -139,3 +139,9 @@ bagian simpan yang dikunci dipersingkat.
 - UIC per kontrak, filter baris FF, terjemahan nilai per sheet, Cek saja 1 panggilan (penerima v2, fallback v1), Antrian kontrak baru.
 - Tes baru `f4a1.server` (filter FF + pindah UIC, terjemahan, v2 satu panggilan & fallback v1, antrian daftar/alias/abaikan, verifikasi tidak dikirim).
   Semua 112 tes lulus. Panduan uji: install/uji-f4a.html langkah E22–E27.
+
+### F4a.1 v4.1.1 (1 Des 2026) — dari uji pengguna
+- Saran terjemahan UIC menampilkan isi kolom lain (TELKOM/TELKOMSAT), bukan dropdown kolom AX: saran dulu disimpan per field dan tidak
+  dimuat ulang saat pemetaan diganti. Sekarang dimuat ulang per kolom, dan script penerima v3 membaca daftar dropdown (validasi data).
+- Daftar UIC diganti, tambah nilai UIC dari wizard, status "Nilai tidak tersedia di sheet" (TIDAK_ADA). Tes baru: migrasi UIC sekali,
+  daftar dropdown v3 (v2 → null), TIDAK_ADA tidak menulis dan bukan alarm. Semua 115 tes lulus.

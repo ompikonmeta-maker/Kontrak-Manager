@@ -174,7 +174,7 @@ PHASES.f4a = {
       <div><i></i><span>Cek saja & Update ke GSheet; edit manual tidak ditimpa; kontrak CLOSE tidak ditulis lagi</span></div>
       <div><i></i><span>Pengaman: kolom disisipkan tetap benar; judul berubah / urutan bergeser → dibatalkan; tab bulan baru perlu konfirmasi</span></div>
       <div><i></i><span>Status sinkron di Dashboard, Perlu Perhatian, dan detail kontrak</span></div>
-      <div><i></i><span>F4a.1: UIC per kontrak, filter baris milik FF, terjemahan nilai per sheet, Antrian kontrak baru dari sheet, Cek saja 1 panggilan (script penerima v2)</span></div></div></div>`,
+      <div><i></i><span>F4a.1: UIC per kontrak, filter baris milik FF, terjemahan nilai per sheet (saran dari dropdown sheet, status "tidak tersedia di sheet"), Antrian kontrak baru dari sheet, Cek saja 1 panggilan (script penerima v3)</span></div></div></div>`,
   steps: {
     'Update project yang sudah ada': [
       ['Buka project yang sama', 'Login dengan <b>akun Gmail khusus FF</b>, buka <b>script.google.com</b> → project <b>Status Kontrak Manager</b>.'],

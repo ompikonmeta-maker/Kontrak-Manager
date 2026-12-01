@@ -7,7 +7,7 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.1.0',
+  VERSI: '4.1.1',
   FASE: 'F4a',
   SKEMA: 5,                 // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
@@ -75,7 +75,7 @@ var REF_AWAL = {
   Ref_JenisDok: ['KL', 'WO', 'SPK', 'PO', 'Nota Pesanan', 'Surat Pesanan'].map(function (x, i) { return { Kode: x, Label: x, Aktif: 'TRUE', Urutan: String(i + 1) }; }),
   Ref_Populasi: ['TREG', 'SDA', 'PRM', 'DIRECT'].map(function (x, i) { return { Kode: x, Label: x, Aktif: 'TRUE', Urutan: String(i + 1) }; }),
   Ref_Segment: ['LBCS', 'GOS', 'ENS', 'OLOS'].map(function (x, i) { return { Kode: x, Label: x, Aktif: 'TRUE', Urutan: String(i + 1) }; }),
-  Ref_UIC: ['SO-FF', 'SO-SLAM', 'BILLCO', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'AR', 'REVAS'].map(function (x, i) { return { Kode: x, Label: x, Aktif: 'TRUE', Urutan: String(i + 1) }; }),
+  Ref_UIC: ['SO-FF', 'SO-SLAM', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'COMM-OLOS', 'AR'].map(function (x, i) { return { Kode: x, Label: x, Aktif: 'TRUE', Urutan: String(i + 1) }; }),
   Ref_DokTagih: [['BAST', 'Berita Acara Serah Terima'], ['BAA', 'Berita Acara Aktivasi (dipakai sebagai dokumen tagih)']].map(function (x, i) {
     return { Kode: x[0], Label: x[1], Aktif: 'TRUE', Urutan: String(i + 1) }; })
 };

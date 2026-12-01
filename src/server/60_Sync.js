@@ -367,9 +367,11 @@ AKSI['target.posisi'] = { izin: 'kontrak.lihat', fn: function (ctx) {
 /** Isi berbeda di satu kolom sheet unit (wizard: pilihan terjemahan nilai). */
 AKSI['target.nilaiKolom'] = { izin: 'target.kelola', fn: function (ctx) {
   var p = ctx.payload, c = p.id && !p.url ? targetLengkap_(p.id) : { t: { WebAppUrl: cekUrl_(p.url) }, secret: String(p.rahasia || (p.id ? rahasia_(p.id) : '')) };
-  var d = panggilPenerima_(c.t.WebAppUrl, c.secret, 'baca', { tab: String(p.tab || ''), dari: (Number(p.hdrRow) || 1) + 1, kolom: [Number(p.c)] }), hit = {};
+  var d = panggilPenerima_(c.t.WebAppUrl, c.secret, 'baca', { tab: String(p.tab || ''), dari: (Number(p.hdrRow) || 1) + 1, kolom: [Number(p.c)], validasi: [Number(p.c)] }), hit = {};
   (d.kolom[Number(p.c)] || []).forEach(function (v) { v = String(v).trim(); if (v && v.length <= 120) hit[v] = (hit[v] || 0) + 1; });
-  return { nilai: Object.keys(hit).sort(function (a, b) { return hit[b] - hit[a]; }).slice(0, 80).map(function (v) { return { v: v, n: hit[v] }; }) };
+  // daftar = isi dropdown kolom itu (script penerima v3); null = script lama, belum bisa membaca dropdown
+  return { nilai: Object.keys(hit).sort(function (a, b) { return hit[b] - hit[a]; }).slice(0, 80).map(function (v) { return { v: v, n: hit[v] }; }),
+           daftar: d.validasi ? (d.validasi[Number(p.c)] || []) : null };
 } };
 
 // ---------------- Antrian: nomor kontrak dari sheet unit (baris milik FF) yang belum ada di SKM (§9)

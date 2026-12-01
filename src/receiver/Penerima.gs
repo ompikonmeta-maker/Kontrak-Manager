@@ -27,7 +27,7 @@
  */
 var SKM_SECRET = 'ISI-KODE-RAHASIA';
 var SKM_SHEET_ID = '';      // isi bila script dipasang di project terpisah (cara A)
-var SKM_VERSI = 2;
+var SKM_VERSI = 3;
 var SKM_MAKS_CATATAN = 300; // catatan edit manual yang disimpan
 
 function doPost(e) {
@@ -63,7 +63,7 @@ function skmInfo_() {
            pencatat: ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'skmCatatEdit'; }),
            catatan: skmDaftarEdit_().length };
 }
-/** {tab, header: jumlah baris teratas, dari: baris data pertama, kolom: [c…], formula: [c…]} */
+/** {tab, header: jumlah baris teratas, dari: baris data pertama, kolom: [c…], formula: [c…], validasi: [c…] (v3: daftar pilihan dropdown)} */
 function skmBaca_(req) {
   var sh = skmTab_(req.tab), last = sh.getLastRow(), lastCol = Math.max(sh.getLastColumn(), 1), out = { ok: true, tab: sh.getName(), lastRow: last, lastCol: lastCol, kolom: {}, formula: {} };
   if (req.header) out.header = last ? sh.getRange(1, 1, Math.min(req.header, last), lastCol).getDisplayValues() : [];
@@ -74,7 +74,25 @@ function skmBaca_(req) {
     f.forEach(function (r, i) { if (r[0]) idx.push(dari + i); });
     out.formula[c] = idx;
   });
+  if (req.validasi) out.validasi = {};
+  (req.validasi || []).forEach(function (c) { out.validasi[c] = skmDaftarPilihan_(sh, dari, c, n); });
   return out;
+}
+/** v3 · isi daftar pilihan (dropdown / validasi data) di satu kolom: gabungan semua daftar yang dipakai sel kolom itu. */
+function skmDaftarPilihan_(sh, dari, c, n) {
+  var jml = Math.max(1, Math.min(n > 0 ? n : 1, 3000)), dv = sh.getRange(dari, c, jml, 1).getDataValidations(), kr = SpreadsheetApp.DataValidationCriteria;
+  var out = [], ada = {}, sudah = {};
+  dv.forEach(function (r) {
+    var v = r[0]; if (!v) return;
+    var tipe = v.getCriteriaType(), arg = v.getCriteriaValues() || [], isi = [];
+    if (tipe === kr.VALUE_IN_LIST) isi = arg[0] || [];
+    else if (tipe === kr.VALUE_IN_RANGE && arg[0]) {
+      var kunci = arg[0].getSheet().getName() + '!' + arg[0].getA1Notation(); if (sudah[kunci]) return; sudah[kunci] = 1;
+      isi = arg[0].getDisplayValues().reduce(function (a, x) { return a.concat(x); }, []);
+    } else return;
+    isi.forEach(function (x) { x = String(x).trim(); if (x && !ada[x]) { ada[x] = 1; out.push(x); } });
+  });
+  return out.slice(0, 200);
 }
 /**
  * v2 · satu panggilan untuk Cek saja: cari baris judul & kolom lewat JUDUL, saring baris (mis. UIC berisi "FF"),
