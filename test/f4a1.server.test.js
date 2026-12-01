@@ -176,3 +176,26 @@ test('v4.1.1: nilai SKM "tidak tersedia di sheet" → sel dibiarkan, status TIDA
   assert.equal(sel(unit, 2, 7), 'TBC', 'sel UIC tidak disentuh');
   assert.equal(sel(unit, 2, 8), 'Review customer');
 });
+
+test('v4.1.2: Cek di wizard memakai filter wizard (pratinjau, tidak mengisi Antrian); nomor bukan FF di Antrian ditutup otomatis', () => {
+  const { g, t, unit } = siapkan(3);
+  // target lama tanpa filter → Cek → semua nomor baru masuk Antrian (kasus di lapangan)
+  const tanpa = Object.assign({}, TARGET, { FilterJudul: '', FilterTeks: '' });
+  const id = ok(g.api(t, 'target.simpan', { target: tanpa, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
+  ok(g.api(t, 'target.tes', { id }));
+  ok(g.api(t, 'target.cek', { id }));
+  assert.deepEqual(g.tab('Antrian').filter(a => a.Status === 'BARU').map(a => a.NoKontrak).sort(), ['KL.0099/TSAT/2026', 'KL.0777/TSAT/2026', 'KL 0003/TSAT/2026'].sort());
+  // wizard: filter dinyalakan, Cek saja sebelum disimpan → filter dipakai, Antrian tidak berubah
+  const t0 = g.tab('Target').find(x => x.TargetID === id);
+  const pv = ok(g.api(t, 'target.cek', { id, konfig: { target: Object.assign({}, t0, { FilterJudul: 'UIC TSAT 21/11', FilterTeks: 'FF' }), kolom: KOLOM, nilai: NILAI } }));
+  assert.equal(pv.pratinjau, true); assert.equal(pv.n.diluarFilter, 2); assert.equal(pv.antrianBersih, 0);
+  assert.equal(g.tab('Antrian').filter(a => a.Status === 'BARU').length, 3, 'pratinjau tidak mengubah Antrian');
+  // simpan dengan filter → Cek → KL.0777 (COMM-GOS) ditutup otomatis
+  ok(g.api(t, 'target.simpan', { target: Object.assign({}, TARGET, { TargetID: id }), kolom: KOLOM, nilai: NILAI, version: g.tab('Target').find(x => x.TargetID === id).Version }));
+  const c = ok(g.api(t, 'target.cek', { id }));
+  assert.equal(c.antrianBersih, 1);
+  const an = g.tab('Antrian'), x = an.find(a => a.NoKontrak === 'KL.0777/TSAT/2026');
+  assert.equal(x.Status, 'BUKAN_FF'); assert.match(x.Catatan, /COMM-GOS/);
+  assert.deepEqual(an.filter(a => a.Status === 'BARU').map(a => a.NoKontrak).sort(), ['KL.0099/TSAT/2026', 'KL 0003/TSAT/2026'].sort());
+  void unit;
+});

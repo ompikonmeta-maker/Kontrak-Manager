@@ -12,7 +12,7 @@ def rep(a, b):
 
 rep('<title>Panduan Uji F3</title>', '<title>Panduan Uji F4a</title>')
 i = s.index('<div class="eyebrow">Status Kontrak Manager'); j = s.index('</h1>', i) + 5
-s = s[:i] + '<div class="eyebrow">Status Kontrak Manager · F4a v4.1.1</div><h1>Panduan uji F4a</h1>' + s[j:]
+s = s[:i] + '<div class="eyebrow">Status Kontrak Manager · F4a v4.1.2</div><h1>Panduan uji F4a</h1>' + s[j:]
 i = s.index(' <div class="card"><h2>Persiapan</h2>')
 j = s.index(' <section class="sec" id="secF3"></section>')
 s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
@@ -33,7 +33,7 @@ rep(' <section class="sec" id="secF3"></section>', ' <section class="sec" id="se
 i = s.index('var F3=[')
 j = s.index("var KEY='skm-uji-f3';")
 langkah = r"""var F4=[
- ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.1.1 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
+ ['Pasang F4a','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup menulis migrasi <span class="mono">v3 → v4</span> (tab Target, TargetKolom, JejakSel). Kiri bawah <b>Versi 4.1.2 · F4a</b>; menu kiri punya <b>Google Sheet</b>. Dashboard menampilkan kartu "Status sinkron" berisi <i>Belum ada sheet unit yang terhubung</i>.'],
  ['Buat salinan sheet unit','Di Google Drive akun FF buka Billcom (atau Mansol) → <b>File › Make a copy</b> → beri nama mis. <i>UJI SKM Billcom</i>.','Salinan terbuka dan pemiliknya akun FF. Catat nama tab yang dipakai (mis. <span class="mono">NOV 2026</span>) dan judul kolom milik FF.'],
  ['Wizard: script & kode','SKM › Google Sheet › <b>Tambah target</b>. Isi nama, klik <b>Salin script penerima</b>, lalu <b>Buat kode acak</b> dan <b>Salin kode</b>.','Script tersalin (±160 baris, diawali <span class="mono">SKM · Script Penerima</span>). Kode rahasia 24 karakter muncul.'],
  ['Pasang script penerima','Disarankan: buka <b>script.google.com → New project</b> (akun FF), tempel script di Code.gs, isi <span class="mono">SKM_SHEET_ID</span> dengan ID salinan (bagian URL di antara <span class="mono">/d/</span> dan <span class="mono">/edit</span>). Atau di salinan: <b>Extensions › Apps Script › + › Script</b> → file baru <i>SKM_Penerima</i>; <b>jangan menghapus script lain yang sudah ada</b>. Ganti <span class="mono">ISI-KODE-RAHASIA</span> dengan kode tadi, simpan. Pilih fungsi <span class="mono">skmPasang</span> → <b>Run</b> → izinkan. Lalu <b>Deploy › New deployment › Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone / Siapa saja</b> (bukan "Siapa saja yang memiliki Akun Google") → salin Web app URL.','Log Apps Script menulis <i>Pencatat edit manual terpasang…</i>. Ada URL berakhiran <span class="mono">/exec</span>.'],
@@ -58,7 +58,7 @@ langkah = r"""var F4=[
  ['UIC','Pengaturan › Tahap &amp; aturan › Referensi › <b>UIC</b>: cek daftar unit. Buka detail satu kontrak → ganti <b>UIC</b>. Buka Kontrak → filter <b>UIC</b>.','Daftar aktif: SO-FF, SO-SLAM, COMM-ENS, COMM-LBCS, COMM-GOS, COMM-OLOS, AR. BILLCO dan REVAS nonaktif (tidak dihapus). UIC kontrak tersimpan, tercatat di Riwayat, filter bekerja.'],
  ['Pemetaan UIC + filter FF','Google Sheet › ⋮ › <b>Ubah pemetaan</b> → langkah 3: petakan <b>UIC</b> ke kolom UIC terbaru (mis. UIC TSAT 30/11), PIC "tidak dipakai", <b>Keterangan update terakhir</b> ke kolom update bebas. Nyalakan <b>Filter baris milik FF</b>: kolom UIC minggu lalu, teks <span class="mono">FF</span>.','Cek saja di langkah 4 menulis "N baris bukan milik FF dilewati"; hanya baris SO-FF/FF yang tampil.'],
  ['Terjemahan nilai','Di langkah 3 nyalakan <b>Terjemahan nilai · UIC</b> (kolom UIC TSAT 30/11 yang punya dropdown) dan bila perlu <b>Kendala Umum</b>. Klik kotak isian, lihat saran. Isi kotak <b>Nilai UIC baru</b> (mis. COMM-UJI) → <b>Tambah nilai</b>. Klik <b>Tidak ada di sheet</b> / <b>Isi terjemahan</b> pada satu baris.','Saran = isi <b>dropdown kolom AX</b> (AR, AR/BILLCO, BILLCO, SO-FF, … Takeout), bukan isi kolom lain. Nilai yang sama otomatis terisi; COMM-OLOS otomatis <b>Tidak tersedia di sheet</b>. Nilai baru muncul di tabel dan di Pengaturan › UIC. Cek saja: kontrak dengan nilai tidak tersedia berstatus <b>Nilai tidak tersedia di sheet · tidak ditulis</b> (bukan alarm). Nilai yang kosong tetap alarm <b>Belum ada terjemahan nilai</b>.'],
- ['Antrian','Simpan target, lalu <b>Cek saja</b>. Buka menu <b>Antrian</b>.','Nomor kontrak milik FF yang belum ada di SKM muncul sekali per nomor, dengan sumber (tab, baris), data dari sheet, dan keterangan update terakhir. Kontrak SKM yang di sheet milik unit lain muncul sebagai alarm <b>PINDAH_UIC</b> (tidak diupdate).'],
+ ['Antrian','Simpan target, lalu <b>Cek saja</b> dari halaman Google Sheet. Buka menu <b>Antrian</b>. (Cek saja di langkah 4 wizard hanya pratinjau: memakai filter wizard, tidak mengisi Antrian.)','Nomor yang dulu masuk Antrian padahal milik unit lain (mis. TEL.1101/LG.270/DR3-1110000/2017, UIC COMM-LBCS) <b>ditutup otomatis</b> berstatus <b>BUKAN FF</b>, tampil di "Sudah diproses". Hasil Cek menulis "N nomor di Antrian ternyata milik unit lain…". Nomor kontrak milik FF yang belum ada di SKM muncul sekali per nomor, dengan sumber (tab, baris), data dari sheet, dan keterangan update terakhir. Kontrak SKM yang di sheet milik unit lain muncul sebagai alarm <b>PINDAH_UIC</b> (tidak diupdate).'],
  ['Daftarkan / aliaskan','Di Antrian: centang beberapa → <b>Daftarkan</b>. Satu nomor yang beda tulis → <b>Aliaskan</b> ke kontrak yang ada. Satu baris sampah → <b>Abaikan</b> + alasan.','Kontrak baru dibuat <b>tanpa BAST</b>, UIC SO-FF, <b>perlu verifikasi</b>, dengan catatan "Dari sheet unit: … update terakhir …" di panel detail. Selama belum diverifikasi, Cek saja menandainya "Perlu verifikasi · belum dikirim". Nomor yang dialiaskan dikenali pada Cek saja berikutnya.'],
  ['Log','Sistem › Buka log audit bulan ini. Buka juga file <span class="mono">SKM_LOG_2026</span> di Drive.','Log berisi <span class="mono">BUAT_TARGET</span>, <span class="mono">SINKRON_UPDATE</span>, <span class="mono">TAB_BARU</span>. File log punya tab <span class="mono">Sinkron-2026-11</span> (riwayat cek/update) dan <span class="mono">Push-2026-11</span> (setiap sel yang ditulis). Kode rahasia tidak muncul di mana pun.']
 ];
@@ -66,10 +66,10 @@ langkah = r"""var F4=[
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f3';", "var KEY='skm-uji-f4a';")
 i = s.index("sec('secF3'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito. E22–E27: fitur F4a.1 (v4.1.1).',F4);" + s[j:]
+s = s[:i] + "sec('secF4a','E','Uji F4a: sinkron ke salinan sheet unit','Pakai SALINAN sheet unit, bukan aslinya. E21 butuh akun STAFF di jendela Incognito. E22–E27: fitur F4a.1 (v4.1.2).',F4);" + s[j:]
 rep("[['D',F3]].forEach(", "[['E',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F3"); j = s.index("];", i) + 2
-s = s[:i] + "var lines=['Laporan uji SKM F4a v4.1.1'];" + s[j:]
+s = s[:i] + "var lines=['Laporan uji SKM F4a v4.1.2'];" + s[j:]
 rep("[['D','F3',F3]].forEach(", "[['E','F4a',F4]].forEach(")
 open(R + 'install/uji-f4a.html', 'w', encoding='utf-8').write(s)
 print('ok')

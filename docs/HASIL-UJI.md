@@ -145,3 +145,9 @@ bagian simpan yang dikunci dipersingkat.
   dimuat ulang saat pemetaan diganti. Sekarang dimuat ulang per kolom, dan script penerima v3 membaca daftar dropdown (validasi data).
 - Daftar UIC diganti, tambah nilai UIC dari wizard, status "Nilai tidak tersedia di sheet" (TIDAK_ADA). Tes baru: migrasi UIC sekali,
   daftar dropdown v3 (v2 → null), TIDAK_ADA tidak menulis dan bukan alarm. Semua 115 tes lulus.
+
+### F4a.1 v4.1.2 (1 Des 2026) — dari uji pengguna
+- Antrian berisi kontrak milik unit lain (contoh TEL.1101/LG.270/DR3-1110000/2017, UIC COMM-LBCS). Sebab: Cek saja di langkah 4 wizard
+  untuk target yang sudah ada memakai pengaturan TERSIMPAN (belum ada filter), dan hasilnya langsung mengisi Antrian. Perbaikan: pratinjau
+  wizard memakai filter/tab/terjemahan wizard dan tidak mengisi Antrian; Cek tersimpan menutup otomatis nomor yang ada di baris non-FF
+  (status BUKAN_FF). Tes baru di f4a1.server.
