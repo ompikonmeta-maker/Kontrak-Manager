@@ -157,3 +157,17 @@ bagian simpan yang dikunci dipersingkat.
   Isi jawaban tidak tercatat, penyebab belum pasti. E18–E28 belum diuji.
 - v4.1.3: coba ulang sekali untuk jawaban bukan JSON / HTTP 5xx, pesan galat memuat cuplikan jawaban Google, rincian waktu di hasil
   (untuk melihat lambatnya di sheet atau di SKM), info script penerima hanya nama tab. Tes baru di f4a1.server. Semua 117 tes lulus.
+
+### Laporan uji pengguna F4a v4.1.3 (1 Des 2026)
+- E1–E28 OK (E16 baris diurutkan kini OK). Catatan: Antrian menulis "sudah ada di Antrian" padahal kosong (nomor berstatus diabaikan).
+  Waktu Update: total 33 dtk (ambil 24,9 · tulis 3 · SKM 5,1).
+- Masukan 9 poin → mockup F4a.2 (`mockup/f4a2.html`), keputusan: Update detil per kontrak; UPDATE SI = Kendala/Tahap; Update detil;
+  satu kendala prioritas; CLOSE → AR, reopen → SO-FF; verifikasi dihapus (146 kontrak ditandai terverifikasi); Antrian → BAST Kompulir;
+  SO/MI boleh "belum ditemukan"; script penerima v4.
+
+## F4a.2 v4.2.0 — dibangun 1 Des 2026 (menunggu uji)
+- Tes baru: `f4a2.server` (UPDATE SI ke sheet, CLOSE → AR, Antrian diabaikan & BUKAN_FF dibuka lagi, migrasi data sekali, waktu penerima v4),
+  `f4a2.ui` (detail ringkas, Update detil + Kendala, SO/MI teks + belum ditemukan, PIC/UIC sekaligus, CLOSE → AR, ponsel).
+  Tes lama disesuaikan dengan aturan baru (nilai sheet kini label tahap/kendala). Semua 122 tes lulus.
+- Ditemukan & diperbaiki saat tes: menyimpan Update detil di tengah event blur membuat panel digambar ulang → galat DOM; simpan ditunda.
+- Panduan uji: install/uji-f4a.html langkah E28–E38.

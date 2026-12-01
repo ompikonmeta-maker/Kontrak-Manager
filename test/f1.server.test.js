@@ -47,7 +47,7 @@ test('setup: membuat database, tab skema v2, isi awal, admin awal; Sheet1 bawaan
   assert.match(admin.PasswordHash, /^sha256\$500\$[0-9a-f]{64}$/);
   assert.ok(!JSON.stringify(g.tab('Users')).includes(pwAdmin), 'password tersimpan polos');
   assert.deepEqual(g.tab('Log').map(l => l.Aksi), ['MIGRASI_SKEMA', 'SETUP']);
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '5');
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '6');
   assert.ok(g.db().getSheetByName('Users').frozen === 1);
 });
 
@@ -81,7 +81,7 @@ test('migrasi: kolom baru ditambahkan di akhir tanpa menghapus data lama; berjal
   g.baru(); g.ctx.doGet();
   assert.equal(users.data[0][users.data[0].length - 1], 'SesiVersi');
   assert.deepEqual(users.data[1].slice(0, sebelum.length), sebelum);
-  assert.equal(g.props.SKEMA_TERPASANG, '5');
+  assert.equal(g.props.SKEMA_TERPASANG, '6');
   assert.match(g.tab('Log').at(-1).Catatan, /kolom ditambah SesiVersi/);
 });
 
@@ -326,7 +326,7 @@ test('sistem: info & pemeriksaan kesehatan; file database dibagikan ke banyak or
   const { g, pwAdmin } = siapkan();
   const t = adminLogin(g, pwAdmin);
   const info = g.api(t, 'sistem.info').data;
-  assert.equal(info.skemaDb, '5');
+  assert.equal(info.skemaDb, '6');
   assert.equal(info.riwayat.length, 1);
   assert.equal(info.akunFF, 'ff.unit@gmail.com');
   assert.ok(g.api(t, 'sistem.cek').data.hasil.every(h => h.ok));

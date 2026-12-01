@@ -84,46 +84,25 @@ var KD = (function () {
   function bucket(h, batas) { batas = batas || [7, 14, 30]; return h === null ? '' : h <= batas[0] ? 'fresh' : h <= batas[1] ? 'warm' : h <= batas[2] ? 'stale' : 'cold'; }
   function kendalaAktif(bundle) { return (bundle.kend || []).filter(function (x) { return x.Status === 'AKTIF'; }); }
 
-  // ------------------------------------------------------------------ Nilai Push (§5.5)
-  function cocokKondisi(kond, st, tahap, aktif, adaBast) {
-    if (kond === 'CLOSE') return st.status === 'CLOSE';
-    if (kond === 'SISA_LOKASI') return st.menunggu;
-    if (kond === 'BELUM_ADA_BAST') return !adaBast;
-    if (kond === 'KENDALA:*') return aktif.length > 0;
-    if (kond.indexOf('KENDALA:') === 0) return aktif.some(function (x) { return x.Jenis === kond.slice(8); });
-    if (kond.indexOf('TAHAP:') === 0) return st.status !== 'CLOSE' && tahap === kond.slice(6);
-    return false;
-  }
+  // ------------------------------------------------------------------ UPDATE SI (F4a.2, menggantikan Nilai Push §5.5)
+  /** Kendala prioritas: satu kendala aktif (bila data lama punya lebih dari satu, yang paling awal dibuka). */
+  function kendalaUtama(bundle) { return kendalaAktif(bundle).slice().sort(function (a, b) { return s(a.Mulai) < s(b.Mulai) ? -1 : 1; })[0] || null; }
+  /**
+   * Isi kolom UPDATE SI di sheet unit: "Kendala; Update detil" bila ada kendala aktif, selain itu "Tahap BAST; Update detil".
+   * Hasil {nilai: bagian depan (label kendala/tahap), detil: Update detil, kondisi: KENDALA:x | TAHAP:x | CLOSE | BELUM_ADA_BAST, cocok: true}.
+   */
   function evalPush(bundle, ref, st, tahap) {
     st = st || statusKontrak(bundle, ref); tahap = tahap === undefined ? tahapKontrak(bundle, ref) : tahap;
-    var aktif = kendalaAktif(bundle).slice().sort(function (a, b) { return s(a.Mulai) < s(b.Mulai) ? -1 : 1; });
-    var b = hidup(bundle.bast), aturan = ref.push.filter(function (r) { return r.Aktif; });
-    for (var i = 0; i < aturan.length; i++) {
-      var r = aturan[i];
-      if (!cocokKondisi(r.Kondisi, st, tahap, aktif, b.length > 0)) continue;
-      var detil = '', lain = aktif.length;
-      if (r.Kondisi.indexOf('KENDALA:') === 0) {
-        var k = r.Kondisi === 'KENDALA:*' ? aktif[0] : aktif.filter(function (x) { return x.Jenis === r.Kondisi.slice(8); })[0];
-        detil = s(k && k.Keterangan); lain = aktif.length - 1;
-      } else if (b.length) {
-        var terbaru = b.slice().sort(function (x, y) { return s(x.UpdatedAt) < s(y.UpdatedAt) ? 1 : -1; })[0];
-        detil = s(terbaru.Keterangan);
-      }
-      if (lain > 0) detil = (detil ? detil + ' ' : '') + '(+' + lain + ')';
-      return { nilai: r.Nilai, detil: detil, kondisi: r.Kondisi, urutan: r.Urutan, cocok: true };
-    }
-    return { nilai: '', detil: '', kondisi: '', cocok: false };
+    var detil = t(bundle.k && bundle.k.UpdateDetil), ku = kendalaUtama(bundle), b = hidup(bundle.bast);
+    if (ku && st.status !== 'CLOSE') { var kj = ref.KD[ku.Jenis]; return { nilai: kj ? kj.Label : s(ku.Jenis), detil: detil, kondisi: 'KENDALA:' + s(ku.Jenis), cocok: true }; }
+    if (!b.length) return { nilai: 'Belum ada BAST', detil: detil, kondisi: 'BELUM_ADA_BAST', cocok: true };
+    if (st.menunggu) return { nilai: 'Menunggu BAST lanjutan', detil: detil, kondisi: 'SISA_LOKASI', cocok: true };
+    var tt = ref.T[tahap];
+    return { nilai: tt ? tt.Label : s(tahap), detil: detil, kondisi: st.status === 'CLOSE' ? 'CLOSE' : 'TAHAP:' + s(tahap), cocok: true };
   }
-  /** Tahap & kendala aktif yang tidak tercakup aturan mana pun (peringatan halaman pengaturan). */
-  function celahAturan(ref) {
-    var kond = ref.push.filter(function (r) { return r.Aktif; }).map(function (r) { return r.Kondisi; }), out = [];
-    var adaKendalaUmum = kond.indexOf('KENDALA:*') >= 0;
-    ref.tahap.forEach(function (x) { if (x.Aktif && !x.Penutup && kond.indexOf('TAHAP:' + x.Kode) < 0) out.push('Tahap ' + x.Label + ' (' + x.Kode + ')'); });
-    if (penutup(ref) && kond.indexOf('CLOSE') < 0) out.push('Kontrak CLOSE');
-    if (!adaKendalaUmum) ref.kendala.forEach(function (x) { if (x.Aktif && kond.indexOf('KENDALA:' + x.Kode) < 0) out.push('Kendala ' + x.Label + ' (' + x.Kode + ')'); });
-    if (kond.indexOf('BELUM_ADA_BAST') < 0) out.push('Kontrak tanpa BAST');
-    return out;
-  }
+  function updateSI(bundle, ref) { var p = evalPush(bundle, ref); return p.nilai + (p.detil ? '; ' + p.detil : ''); }
+  /** Aturan Nilai Push tidak dipakai lagi sejak F4a.2: tidak ada celah. */
+  function celahAturan() { return []; }
 
   // ------------------------------------------------------------------ turunan kontrak
   var KOL_TURUNAN = ['JenisCustomer', 'TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah', 'TglClose'];
@@ -136,11 +115,12 @@ var KD = (function () {
   }
   function terapkanTurunan(bundle, ref, now) { var o = turunan(bundle, ref, now); for (var c in o) bundle.k[c] = o[c]; return bundle; }
   /** Field wajib yang masih kosong (§5.6, Config.FIELD_WAJIB). */
+  var FIELD_WAJIB_AWAL = 'Customer,EndCustomer,TahunProject,NilaiKontrak,Segment,OrderInternal';
   function fieldKurang(bundle, cfg) {
-    var k = bundle.k, daftar = s((cfg || {}).FIELD_WAJIB || 'Customer,EndCustomer,NilaiKontrak,Segment,Populasi,OrderInternal').split(',').map(t).filter(Boolean);
+    var k = bundle.k, daftar = s((cfg || {}).FIELD_WAJIB || FIELD_WAJIB_AWAL).split(',').map(t).filter(Boolean);
     var isi = { Customer: k.NamaPelanggan, EndCustomer: k.EndCustomer, NilaiKontrak: k.NilaiKontrak, Segment: k.Segment, Populasi: k.Populasi,
                 JumlahLokasi: k.JumlahLokasi, PIC: k.PIC, TahunProject: k.TahunProject, JenisDok: k.JenisDok,
-                OrderInternal: hidup(bundle.order).length ? 'ada' : '' };
+                OrderInternal: hidup(bundle.order).length || bool(k.SOBelum) ? 'ada' : '' };   // SO/MI boleh ditandai "belum ditemukan"
     return daftar.filter(function (f) { return f in isi && !t(isi[f]); });
   }
 
@@ -181,9 +161,9 @@ var KD = (function () {
   }
 
   // ------------------------------------------------------------------ operasi kontrak
-  var FIELD_KONTRAK = ['NoKontrak', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment', 'NilaiKontrak', 'JumlahLokasi', 'PIC', 'UIC'];
+  var FIELD_KONTRAK = ['NoKontrak', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment', 'NilaiKontrak', 'JumlahLokasi', 'PIC', 'UIC', 'UpdateDetil', 'SOBelum'];
   var LABEL = { NoKontrak: 'No. kontrak', JenisDok: 'Jenis dok', TahunProject: 'Tahun', Populasi: 'Populasi', NamaPelanggan: 'Customer', EndCustomer: 'End customer',
-                JudulKontrak: 'Judul', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', UIC: 'UIC',
+                JudulKontrak: 'Judul', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', UIC: 'UIC', UpdateDetil: 'Update detil', SOBelum: 'SO/MI belum ditemukan',
                 DokTagih: 'Dok tagih', CakupanOrder: 'Cakupan order', CakupanLokasi: 'Cakupan lokasi', NoDokBAST: 'No. dokumen', Keterangan: 'Keterangan' };
   function punya(ctx, izin) { return (ctx.izin || []).indexOf(izin) >= 0; }
   function cekIzin(ctx, izin) { if (!punya(ctx, izin)) throw galat('IZIN_DITOLAK', 'Anda tidak punya izin untuk aksi ini (' + izin + ').'); }
@@ -196,6 +176,8 @@ var KD = (function () {
     if ('TahunProject' in o && o.TahunProject !== '') wajib(/^(19|20)\d\d$/.test(o.TahunProject), 'Tahun project harus 4 digit, mis. 2026.');
     if ('NoKontrak' in o) { wajib(o.NoKontrak, 'No. kontrak wajib diisi.'); wajib(o.NoKontrak.length <= 120, 'No. kontrak terlalu panjang.'); }
     if ('JudulKontrak' in o) wajib(o.JudulKontrak, 'Judul kontrak wajib diisi.');
+    if ('UpdateDetil' in o) { o.UpdateDetil = o.UpdateDetil.replace(/\s*\n\s*/g, ' '); wajib(o.UpdateDetil.length <= 500, 'Update detil maksimal 500 karakter.'); }
+    if ('SOBelum' in o) o.SOBelum = bool(f.SOBelum) ? 'TRUE' : '';
     return o;
   }
   function barisOrder(kid, n, o, ctx) {
@@ -249,8 +231,9 @@ var KD = (function () {
       var kid = data.KontrakID || ctx.idKontrak();
       k = b.k = { KontrakID: kid, NoKontrak: f.NoKontrak, NoKontrakNorm: normKey(f.NoKontrak), JenisDok: s(f.JenisDok), TahunProject: s(f.TahunProject), Populasi: s(f.Populasi),
         NamaPelanggan: s(f.NamaPelanggan), EndCustomer: s(f.EndCustomer), JudulKontrak: f.JudulKontrak, Segment: s(f.Segment), NilaiKontrak: s(f.NilaiKontrak), JumlahLokasi: s(f.JumlahLokasi),
-        PIC: s(f.PIC), UIC: s(f.UIC), InfoSumber: t(data.infoSumber), JenisCustomer: '', TahapKontrak: '', StatusKontrak: '', SisaLokasi: '', KendalaUmum: '', KendalaDetil: '', TglStatusBerubah: ctx.now,
-        PerluVerifikasi: data.verifikasi ? 'TRUE' : 'FALSE', Arsip: 'FALSE', AlasanArsip: '', SumberAwal: t(data.sumber) || 'MANUAL', TglClose: '',
+        PIC: s(f.PIC), UIC: s(f.UIC), UpdateDetil: s(f.UpdateDetil), SOBelum: s(f.SOBelum), InfoSumber: t(data.infoSumber), JenisCustomer: '', TahapKontrak: '', StatusKontrak: '', SisaLokasi: '', KendalaUmum: '', KendalaDetil: '', TglStatusBerubah: ctx.now,
+        PerluVerifikasi: 'FALSE',   // F4a.2: tanpa verifikasi (import & Antrian dianggap sudah benar)
+        Arsip: 'FALSE', AlasanArsip: '', SumberAwal: t(data.sumber) || 'MANUAL', TglClose: '',
         CreatedAt: ctx.now, CreatedBy: ctx.user, UpdatedAt: ctx.now, UpdatedBy: ctx.user, Version: '0' };
       var seen = {};
       (data.orders || []).filter(function (o) { return t(o.NoOrder); }).forEach(function (o, i) {
@@ -262,7 +245,7 @@ var KD = (function () {
           CakupanOrder: b.order.map(function (o) { return o.NoOrder; }).join(', ') });
         b.bast.push(nb); out.riwayat.push(riwayat(nb, nb.KodeTahap, ctx, 'BAST dibuat'));
         lg('BUAT_BAST', 'BAST', nb.BASTID, 'DokTagih', '', nb.DokTagih, 'dibuat bersama kontrak');
-        (data.kendala ? [].concat(data.kendala) : []).forEach(function (kd0, i) {
+        (data.kendala ? [].concat(data.kendala).slice(0, 1) : []).forEach(function (kd0, i) {
           var kj = ctx.ref.KD[kd0.Jenis], kid2 = nb.BASTID + '-K' + (i + 1);
           wajib(kj && kj.Aktif, 'Jenis kendala tidak dikenal.');
           if (kj.WajibKeterangan) wajib(t(kd0.Keterangan), 'Keterangan kendala wajib diisi.');
@@ -284,7 +267,7 @@ var KD = (function () {
         }
         k.NoKontrakNorm = normKey(p.NoKontrak);
       }
-      ubah.forEach(function (c) { lg(c === 'PIC' ? 'ATUR_PIC' : c === 'UIC' ? 'ATUR_UIC' : 'UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL[c] || c, k[c], p[c], c === 'NoKontrak' ? 'nomor lama disimpan sebagai alias' : ''); k[c] = p[c]; });
+      ubah.forEach(function (c) { lg(c === 'PIC' ? 'ATUR_PIC' : c === 'UIC' ? 'ATUR_UIC' : c === 'UpdateDetil' ? 'UPDATE_DETIL' : 'UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL[c] || c, k[c], p[c], c === 'NoKontrak' ? 'nomor lama disimpan sebagai alias' : ''); k[c] = p[c]; });
       if (!ubah.length) out.kosong = true;
     } else if (op === 'kontrak.pic') {
       cekIzin(ctx, 'pic.atur');
@@ -320,6 +303,45 @@ var KD = (function () {
           if (s(ada[c]) !== s(r[c])) { if (c !== 'NoOrderNorm') lg('UBAH_ORDER', 'OrderInternal', ada.OrderID, c, ada[c], r[c]); ada[c] = r[c]; } });
         ada.UpdatedAt = ctx.now; ada.UpdatedBy = ctx.user; ada.Version = s(num(ada.Version) + 1);
       } else { b.order.push(r); lg('TAMBAH_ORDER', 'OrderInternal', r.OrderID, 'NoOrder', '', r.NoOrder, r.JenisOrder); }
+    } else if (op === 'order.daftar') {
+      // SO/MI sebagai satu daftar teks "SO 4100012345, MI 22-0451" (F4a.2): yang hilang dihapus, yang baru ditambah
+      cekIzin(ctx, 'kontrak.update');
+      var mau = [], lihat = {};
+      pecahNomor(data.teks).forEach(function (x) {
+        var m = x.match(/^(SO|MI)\b[\s:.\-]*(.+)$/i), j = m ? m[1].toUpperCase() : 'SO', no = t(m ? m[2] : x), nn = normKey(no);
+        wajib(no, 'Nomor SO/MI kosong.'); if (lihat[nn]) return; lihat[nn] = 1; mau.push({ JenisOrder: j, NoOrder: no, nn: nn });
+      });
+      var hid = hidup(b.order), adaUbahO = false;
+      hid.forEach(function (x) { if (!lihat[x.NoOrderNorm]) { x.Dihapus = 'TRUE'; x.UpdatedAt = ctx.now; x.UpdatedBy = ctx.user; x.Version = s(num(x.Version) + 1); lg('HAPUS_ORDER', 'OrderInternal', x.OrderID, 'NoOrder', x.NoOrder, '', ''); adaUbahO = true; } });
+      mau.forEach(function (o2) {
+        var lama2 = hid.filter(function (x) { return x.NoOrderNorm === o2.nn; })[0];
+        if (lama2) { if (lama2.JenisOrder !== o2.JenisOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'JenisOrder', lama2.JenisOrder, o2.JenisOrder); lama2.JenisOrder = o2.JenisOrder; lama2.UpdatedAt = ctx.now; lama2.Version = s(num(lama2.Version) + 1); adaUbahO = true; } return; }
+        var r2 = barisOrder(k.KontrakID, b.order.length + 1, o2, ctx); b.order.push(r2); lg('TAMBAH_ORDER', 'OrderInternal', r2.OrderID, 'NoOrder', '', r2.NoOrder, r2.JenisOrder); adaUbahO = true;
+      });
+      if (mau.length && bool(k.SOBelum)) { k.SOBelum = ''; lg('UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL.SOBelum, 'ya', 'tidak', 'SO/MI sudah diisi'); adaUbahO = true; }
+      if (!adaUbahO) out.kosong = true;
+    } else if (op === 'kendala.pilih') {
+      // dropdown Kendala di detail (F4a.2): satu kendala aktif per kontrak. Jenis kosong = tidak ada kendala (yang aktif ditutup).
+      cekIzin(ctx, 'kontrak.update');
+      var jenis = t(data.Jenis), aktifK = kendalaAktif(b), jp = jenis ? ctx.ref.KD[jenis] : null;
+      if (jenis) wajib(jp && jp.Aktif, 'Jenis kendala tidak dikenal atau nonaktif.');
+      if (aktifK.length === 1 && aktifK[0].Jenis === jenis) { out.kosong = true; }
+      else {
+        var ketP = t(data.Keterangan) || t(k.UpdateDetil);
+        if (jp && jp.WajibKeterangan) wajib(ketP, 'Kendala ' + jp.Label + ' wajib disertai keterangan. Isi Update detil dulu.');
+        aktifK.forEach(function (x) { x.Status = 'SELESAI'; x.Selesai = ctx.now; x.DiselesaikanOleh = ctx.user; x.CatatanSelesai = jp ? 'diganti kendala ' + jp.Label : 'tidak ada kendala'; x.Version = s(num(x.Version) + 1);
+          lg('TUTUP_KENDALA', 'Kendala', x.KendalaID, 'Status', 'AKTIF', 'SELESAI', x.CatatanSelesai); });
+        if (jp) {
+          var bo = bastOpen(b, ctx.ref).sort(function (x, y) { return num((ctx.ref.T[x.KodeTahap] || {}).Urutan, 999) - num((ctx.ref.T[y.KodeTahap] || {}).Urutan, 999); });
+          var bp = bo[0] || hidup(b.bast).slice(-1)[0];
+          wajib(bp, 'Kontrak ini belum punya BAST. Tambahkan BAST dulu.');
+          wajib(!bastClose(bp, ctx.ref), 'Kontrak sudah CLOSE. Untuk membuka lagi, pakai kendala pemicu reopen di kartu BAST.', 'SUDAH_CLOSE');
+          var nk2 = b.kend.filter(function (x) { return x.BASTID === bp.BASTID; }).length + 1;
+          var kp = { KendalaID: bp.BASTID + '-K' + nk2, BASTID: bp.BASTID, KontrakID: k.KontrakID, Jenis: jp.Kode, Keterangan: ketP, Status: 'AKTIF', Mulai: ctx.now,
+                     DibuatOleh: ctx.user, Selesai: '', DiselesaikanOleh: '', CatatanSelesai: '', Version: '1' };
+          b.kend.push(kp); lg('BUKA_KENDALA', 'Kendala', kp.KendalaID, 'Jenis', '', jp.Kode, ketP);
+        }
+      }
     } else if (op === 'order.hapus') {
       cekIzin(ctx, 'kontrak.update');
       var oh = cariBaris(b.order, 'OrderID', data.id, 'SO/MI');
@@ -360,6 +382,8 @@ var KD = (function () {
       cekIzin(ctx, 'kontrak.update');
       var bk = cariBaris(b.bast, 'BASTID', data.bastId, 'BAST'), jk = ctx.ref.KD[data.Jenis], ket = t(data.Keterangan);
       wajib(jk && jk.Aktif, 'Jenis kendala tidak dikenal atau nonaktif.');
+      var sudah = kendalaUtama(b);   // F4a.2: satu kendala aktif per kontrak (kendala prioritas)
+      wajib(!sudah, 'Masih ada kendala aktif (' + ((ctx.ref.KD[sudah && sudah.Jenis] || {}).Label || (sudah && sudah.Jenis)) + '). Selesaikan dulu, baru buka kendala berikutnya.', 'KENDALA_AKTIF');
       if (jk.WajibKeterangan) wajib(ket, 'Keterangan kendala wajib diisi.');
       if (bastClose(bk, ctx.ref)) {
         wajib(jk.MemicuReopen, 'BAST ini sudah close. Hanya kendala pemicu reopen (mis. Revisi Dokumen, Return Customer) yang bisa dibuka.', 'SUDAH_CLOSE');
@@ -384,7 +408,12 @@ var KD = (function () {
       throw galat('AKSI_TIDAK_DIKENAL', 'Operasi "' + op + '" tidak dikenal.');
     }
 
+    var stLama = op === 'kontrak.buat' ? '' : s(bundleLama && bundleLama.k && bundleLama.k.StatusKontrak);
     terapkanTurunan(b, ctx.ref, ctx.now);
+    // F4a.2: kontrak CLOSE → UIC AR; dibuka lagi (reopen) → kembali SO-FF
+    var stBaru = s(b.k.StatusKontrak);
+    if (stBaru === 'CLOSE' && stLama !== 'CLOSE' && t(b.k.UIC) !== 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', b.k.UIC, 'AR', 'otomatis: kontrak CLOSE'); b.k.UIC = 'AR'; out.kosong = false; }
+    else if (stLama === 'CLOSE' && stBaru === 'OPEN' && t(b.k.UIC) === 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', 'AR', 'SO-FF', 'otomatis: kontrak dibuka lagi'); b.k.UIC = 'SO-FF'; out.kosong = false; }
     if (!out.kosong) { b.k.UpdatedAt = ctx.now; b.k.UpdatedBy = ctx.user; b.k.Version = s(num(b.k.Version) + 1); }
     return out;
   }
@@ -649,7 +678,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, beda: beda, KUNCI_TAB: KUNCI_TAB, TAB_BUNDLE: TAB_BUNDLE,
     KOL_UPLOAD: KOL_UPLOAD, KOL_SO: KOL_SO, pecahNomor: pecahNomor, petaKolom: petaKolom, barisDariAoa: barisDariAoa, periksaUpload: periksaUpload, perubahanUpload: perubahanUpload, periksaSO: periksaSO

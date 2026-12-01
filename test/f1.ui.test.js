@@ -121,7 +121,7 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
     await page.click('[data-go="sistem"]'); await page.waitForSelector('#health');
     await page.click('#health'); await page.waitForSelector('#hres .check');
     const cekTotal = await page.$$eval('#hres .check', e => e.length);
-    assert.ok(cekTotal >= 10, 'pemeriksaan F2 ikut tampil');
+    assert.ok(cekTotal >= 9, 'pemeriksaan F2 ikut tampil');
     assert.equal(await page.$$eval('#hres .d.y', e => e.length), cekTotal, 'semua pemeriksaan hijau');
 
     // --- keluar, login sebagai staff

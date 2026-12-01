@@ -1,6 +1,7 @@
 /* ================= F2 · Pengaturan: tahap, kendala, Nilai Push, referensi, config (§5.1, §5.2, §5.5) ================= */
 S.set = { tab: 'tahap', draft: null, refJenis: 'populasi', cfg: null };
-const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['push', 'Nilai Push'], ['ref', 'Referensi'], ['config', 'Config']];
+// F4a.2: tab Nilai Push disembunyikan (UPDATE SI = kendala atau tahap; update detil). Data aturan lama tetap tersimpan.
+const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['config', 'Config']];
 const NAMA_REF = { uic: 'UIC', jenisDok: 'Jenis dok', populasi: 'Populasi', segment: 'Segment', dokTagih: 'Dokumen tagih' };
 const salinList = l => (l || []).map(x => Object.assign({}, x));
 function draftAwal() {

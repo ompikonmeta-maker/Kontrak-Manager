@@ -111,13 +111,13 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     await page.click('#overlay-root .acts .btn.pri');
     await page.waitForSelector('.udone', { timeout: 20000 });
     assert.equal(g.tab('Kontrak').length, 13);
-    assert.equal(g.tab('Kontrak').filter(k => k.PerluVerifikasi === 'TRUE').length, 7);
+    assert.equal(g.tab('Kontrak').filter(k => k.PerluVerifikasi === 'TRUE').length, 0, 'F4a.2: hasil import langsung dipakai');
     assert.ok(g.tab('Ref_Populasi').some(r => r.Kode === 'TELKOMSEL'));
     assert.ok(!g.tab('Ref_Populasi').some(r => r.Kode === 'MARITIM'));
     assert.equal(g.tab('Kontrak').find(k => k.NoKontrak === 'WO/0188/TSAT/IX/2025').StatusKontrak, 'CLOSE');
     assert.ok(await page.evaluate(() => semuaKontrak().length === 13), 'hasil import langsung ada di browser');
-    await page.click('[data-go2="perhatian"]'); await page.waitForSelector('[data-pverif]');
-    assert.match(await page.textContent('#content'), /BAST parsial: lengkapi cakupan/);
+    await page.click('[data-go2="perhatian"]'); await page.waitForSelector('.attn, .empty, #content .card');
+    assert.equal(await page.$('[data-pverif]'), null, 'tidak ada lagi item verifikasi');
     // impor ulang file yang sama: semua terbaca sudah ada
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('[data-go2="upload"]'); await page.click('[data-go2="upload"]');
     await page.click('[data-go2="import"]'); await page.waitForSelector('#impFile', { state: 'attached' });

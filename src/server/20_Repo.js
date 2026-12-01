@@ -15,7 +15,7 @@ var Repo = (function () {
   var KOL_DATA = {
     Kontrak: ['KontrakID', 'NoKontrak', 'NoKontrakNorm', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment',
       'NilaiKontrak', 'JumlahLokasi', 'PIC', 'JenisCustomer', 'TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah',
-      'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'UIC', 'InfoSumber'],
+      'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'UIC', 'InfoSumber', 'UpdateDetil', 'SOBelum'],
     OrderInternal: ['OrderID', 'KontrakID', 'JenisOrder', 'NoOrder', 'NoOrderNorm', 'JenisLayanan', 'JenisPekerjaan', 'JumlahLokasi', 'Keterangan', 'Dihapus',
       'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
     BAST: ['BASTID', 'KontrakID', 'Urutan', 'DokTagih', 'KodeTahap', 'Siklus', 'CakupanOrder', 'CakupanLokasi', 'DaftarLokasi', 'NoDokBAST', 'TglTahapMulai',
@@ -563,6 +563,8 @@ var Repo = (function () {
       catatan.push('Log F1 disalin ke file Log per bulan (' + rows.length + ' baris); tab Log lama di SKM_DB dibiarkan sebagai cadangan');
     }
 
+    // F4a.2 · data: tanpa verifikasi, CLOSE → AR, pemetaan UPDATE SI, turunan dihitung ulang (fungsi di 60_Sync.js)
+    if (!meta('F4A2_DATA')) { if (typeof migrasiF4a2_ === 'function') migrasiF4a2_(catatan, oleh); setMeta('F4A2_DATA', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);
     if (dari < APP.SKEMA || langkah.length) {
       if (!meta('DB_DIBUAT')) setMeta('DB_DIBUAT', sekarang());

@@ -33,7 +33,7 @@ test('normKey & jenis customer (§5.7, §8.2)', () => {
   assert.equal(KD.dokDefault('BELUM', cfg), 'BAST');
 });
 
-test('buat kontrak: BAST-1 otomatis, dok tagih usulan, turunan & Nilai Push', () => {
+test('buat kontrak: BAST-1 otomatis, dok tagih usulan, turunan & UPDATE SI', () => {
   const r = buat({ NamaPelanggan: 'Bank Permata', EndCustomer: 'PT Bank Permata Tbk', NilaiKontrak: 'Rp 95,352,000.00', JumlahLokasi: '6' }, { orders: [{ JenisOrder: 'so', NoOrder: 'SO-1', JumlahLokasi: '6' }] });
   const b = r.bundle;
   assert.equal(b.k.NilaiKontrak, '95352000');
@@ -47,7 +47,7 @@ test('buat kontrak: BAST-1 otomatis, dok tagih usulan, turunan & Nilai Push', ()
   assert.equal(b.order[0].OrderID, b.k.KontrakID + '-O1');
   assert.equal(b.k.StatusKontrak, 'OPEN');
   assert.equal(b.k.TahapKontrak, 'KOMPULIR');
-  assert.equal(b.k.KendalaUmum, 'KOMPULIR EVIDEN');
+  assert.equal(b.k.KendalaUmum, 'Kompulir Eviden');
   assert.equal(b.k.Version, '1');
   assert.equal(r.riwayat.length, 1);
   assert.deepEqual(r.log.map(l => l.aksi), ['BUAT_KONTRAK', 'BUAT_BAST']);
@@ -76,15 +76,18 @@ test('pindah tahap: riwayat, mundur wajib keterangan, penutup → CLOSE, close t
   let r = KD.jalankan('bast.tahap', b, { id, ke: 'REVIEW_CUST' }, ctx());
   b = r.bundle;
   assert.equal(b.bast[0].KodeTahap, 'REVIEW_CUST');
-  assert.equal(b.k.KendalaUmum, 'DRAFT REVIEW CUSTOMER');
+  assert.equal(b.k.KendalaUmum, 'Draft Review Customer');
   assert.equal(r.riwayat[0].KodeTahap, 'REVIEW_CUST');
   assert.throws(() => KD.jalankan('bast.tahap', b, { id, ke: 'KOMPULIR' }, ctx()), /keterangan/);
   b = KD.jalankan('bast.tahap', b, { id, ke: 'KOMPULIR', ket: 'eviden kurang' }, ctx()).bundle;
-  b = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT' }, ctx({ now: '2026-11-25 09:00:00' })).bundle;
+  const rc = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT' }, ctx({ now: '2026-11-25 09:00:00' }));
+  b = rc.bundle;
   assert.equal(b.bast[0].Status, 'CLOSE');
+  assert.equal(b.k.UIC, 'AR', 'F4a.2: CLOSE → UIC AR');
+  assert.ok(rc.log.some(l => l.aksi === 'ATUR_UIC' && l.baru === 'AR' && /otomatis/.test(l.catatan)));
   assert.equal(b.k.StatusKontrak, 'CLOSE');
   assert.equal(b.k.TglClose, '2026-11-25 09:00:00');
-  assert.equal(b.k.KendalaUmum, 'BAST TAKEOUT/SERTIM AR');
+  assert.equal(b.k.KendalaUmum, KD.penutup(ref).Label);
   assert.throws(() => KD.jalankan('bast.tahap', b, { id, ke: 'DRAFTING', ket: 'x' }, ctx()), e => e.kode === 'SUDAH_CLOSE');
 });
 
@@ -97,7 +100,7 @@ test('parsial: CLOSE hanya bila cakupan ≥ jumlah lokasi; satu BAST tanpa cakup
   b = KD.jalankan('bast.tahap', b, { id: b1, ke: 'TAKEOUT' }, ctx()).bundle;
   assert.equal(b.k.StatusKontrak, 'OPEN');
   assert.equal(b.k.SisaLokasi, '4');
-  assert.equal(b.k.KendalaUmum, 'BAST PARSIAL - MENUNGGU SISA LOKASI');
+  assert.equal(b.k.KendalaUmum, 'Menunggu BAST lanjutan');
   assert.throws(() => KD.jalankan('bast.tambah', b, { CakupanLokasi: '5' }, ctx()), /melebihi/);
   b = KD.jalankan('bast.tambah', b, { CakupanLokasi: '4' }, ctx()).bundle;
   assert.equal(b.bast[1].BASTID, b.k.KontrakID + '-B2');
@@ -108,34 +111,43 @@ test('parsial: CLOSE hanya bila cakupan ≥ jumlah lokasi; satu BAST tanpa cakup
   // tanpa BAST selalu OPEN
   const nb = buat({}, { buatBast: false }).bundle;
   assert.equal(nb.k.StatusKontrak, 'OPEN');
-  assert.equal(nb.k.KendalaUmum, 'BELUM DIPROSES');
+  assert.equal(nb.k.KendalaUmum, 'Belum ada BAST');
 });
 
-test('kendala: Nilai Push urutan atas menang, detil + (+n); kendala biasa di BAST close ditolak; reopen', () => {
-  let b = buat({}).bundle;
+test('kendala (F4a.2): satu kendala aktif; UPDATE SI = Kendala; Update detil / Tahap; Update detil; kendala.pilih; CLOSE → AR, reopen → SO-FF', () => {
+  let b = buat({ UIC: 'SO-FF', UpdateDetil: 'eviden 18/24' }).bundle;
   const id = b.bast[0].BASTID;
+  assert.equal(KD.updateSI(b, ref), 'Kompulir Eviden; eviden 18/24');
   assert.throws(() => KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'LAINNYA' }, ctx()), /Keterangan/);
   b = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'KENDALA_CUST', Keterangan: 'PIC customer cuti' }, ctx()).bundle;
-  assert.equal(b.k.KendalaUmum, 'KENDALA CUSTOMER');
-  assert.equal(b.k.KendalaDetil, 'PIC customer cuti');
-  b = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'REV_DOKUMEN', Keterangan: 'salah nilai' }, ctx({ now: '2026-11-20 11:00:00' })).bundle;
-  assert.equal(b.k.KendalaUmum, 'REVISI DOKUMEN');
-  assert.equal(b.k.KendalaDetil, 'salah nilai (+1)');
-  assert.equal(b.kend[1].KendalaID, id + '-K2');
-  b = KD.jalankan('kendala.tutup', b, { id: id + '-K2' }, ctx()).bundle;
-  b = KD.jalankan('kendala.tutup', b, { id: id + '-K1', catatan: 'beres' }, ctx()).bundle;
-  assert.equal(b.k.KendalaUmum, 'KOMPULIR EVIDEN');
+  assert.equal(b.k.KendalaUmum, 'Kendala Sisi Customer');
+  assert.equal(b.k.KendalaDetil, 'eviden 18/24', 'detil = Update detil');
+  assert.equal(KD.updateSI(b, ref), 'Kendala Sisi Customer; eviden 18/24');
+  assert.throws(() => KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'REV_DOKUMEN', Keterangan: 'salah nilai' }, ctx()), e => e.kode === 'KENDALA_AKTIF');
+  // dropdown: ganti kendala → yang lama ditutup, yang baru dibuka; kosong → ditutup
+  let r = KD.jalankan('kendala.pilih', b, { Jenis: 'REV_DOKUMEN' }, ctx({ now: '2026-11-20 11:00:00' }));
+  b = r.bundle;
+  assert.deepEqual(r.log.map(l => l.aksi), ['TUTUP_KENDALA', 'BUKA_KENDALA']);
+  assert.equal(KD.kendalaAktif(b).length, 1); assert.equal(b.kend[1].KendalaID, id + '-K2'); assert.equal(b.kend[1].Keterangan, 'eviden 18/24');
+  assert.equal(b.k.KendalaUmum, 'Revisi Dokumen');
+  b = KD.jalankan('kendala.pilih', b, { Jenis: '' }, ctx()).bundle;
+  assert.equal(KD.kendalaAktif(b).length, 0); assert.equal(b.k.KendalaUmum, 'Kompulir Eviden');
+  b = KD.jalankan('kontrak.ubah', b, { f: { UpdateDetil: '' } }, ctx()).bundle;
+  assert.throws(() => KD.jalankan('kendala.pilih', b, { Jenis: 'LAINNYA' }, ctx()), /Isi Update detil dulu/);
+  b = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'KENDALA_CUST', Keterangan: 'x' }, ctx()).bundle;
+  b = KD.jalankan('kendala.tutup', b, { id: KD.kendalaAktif(b)[0].KendalaID, catatan: 'beres' }, ctx()).bundle;
   assert.throws(() => KD.jalankan('kendala.tutup', b, { id: id + '-K1' }, ctx()), /sudah selesai/);
   // close lalu reopen
   b = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT' }, ctx()).bundle;
   assert.throws(() => KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'KENDALA_CUST', Keterangan: 'x' }, ctx()), e => e.kode === 'SUDAH_CLOSE');
-  const r = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'RETURN_CUST', Keterangan: 'dikembalikan customer' }, ctx());
+  r = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'RETURN_CUST', Keterangan: 'dikembalikan customer' }, ctx());
   b = r.bundle;
   assert.equal(b.bast[0].Siklus, '2');
   assert.equal(b.bast[0].KodeTahap, 'DRAFTING');
+  assert.equal(b.k.UIC, 'SO-FF', 'reopen → UIC kembali SO-FF');
   assert.equal(b.k.StatusKontrak, 'OPEN');
   assert.equal(b.k.TglClose, '');
-  assert.equal(b.k.KendalaUmum, 'RETURN CUSTOMER');
+  assert.equal(b.k.KendalaUmum, 'Return Customer');
   assert.ok(r.log.some(l => l.aksi === 'REOPEN'));
 });
 
@@ -170,10 +182,16 @@ test('beda(): hanya baris yang berubah', () => {
 
 test('celah aturan & field kurang', () => {
   assert.deepEqual(KD.celahAturan(ref), []);
-  const r2 = KD.siapkanRef({ ...RAW, push: RAW.push.filter(p => p.Kondisi !== 'TAHAP:SIRKULIR') });
-  assert.deepEqual(KD.celahAturan(r2), ['Tahap Sirkulir Dokumen (SIRKULIR)']);
-  const b = buat({ NamaPelanggan: 'A' }).bundle;
-  assert.deepEqual(KD.fieldKurang(b, {}), ['EndCustomer', 'NilaiKontrak', 'Segment', 'Populasi', 'OrderInternal']);
+  const b = buat({ NamaPelanggan: 'A', TahunProject: '' }).bundle;
+  assert.deepEqual(KD.fieldKurang(b, {}), ['EndCustomer', 'TahunProject', 'NilaiKontrak', 'Segment', 'OrderInternal']);
+  // SO/MI "belum ditemukan" dihitung terisi; daftar teks SO/MI
+  let x = KD.jalankan('kontrak.ubah', b, { f: { SOBelum: true } }, ctx()).bundle;
+  assert.ok(!KD.fieldKurang(x, {}).includes('OrderInternal'));
+  x = KD.jalankan('order.daftar', x, { teks: 'SO 4100012345, MI 22-0451, 4100099999' }, ctx()).bundle;
+  assert.deepEqual(KD.hidup(x.order).map(o => o.JenisOrder + ' ' + o.NoOrder), ['SO 4100012345', 'MI 22-0451', 'SO 4100099999']);
+  assert.equal(x.k.SOBelum, '', 'tanda belum ditemukan hilang setelah SO/MI diisi');
+  x = KD.jalankan('order.daftar', x, { teks: 'MI 22-0451' }, ctx()).bundle;
+  assert.deepEqual(KD.hidup(x.order).map(o => o.NoOrder), ['22-0451']);
 });
 
 test('baca rupiah & tanggal Excel', () => {

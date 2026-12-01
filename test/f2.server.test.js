@@ -65,7 +65,7 @@ test('operasi: tahap, kendala, reopen; versi lama → KONFLIK; data.perubahan me
   const seq0 = ok(g.api(t, 'data.perubahan', { sejak: 0 })).seq;
   const r1 = ok(op(g, t, b, 'bast.tahap', { id: kid + '-B1', ke: 'SIRKULIR' }));
   assert.equal(g.tab('BAST')[0].KodeTahap, 'SIRKULIR');
-  assert.equal(g.tab('Kontrak')[0].KendalaUmum, 'SIRKULIR DOKUMEN');
+  assert.equal(g.tab('Kontrak')[0].KendalaUmum, 'Sirkulir Dokumen');
   assert.equal(g.tab('Indeks')[0].TahapKontrak, 'SIRKULIR');
   // versi lama
   const k = op(g, t, b, 'bast.tahap', { id: kid + '-B1', ke: 'BAST_DONE' });
@@ -76,15 +76,17 @@ test('operasi: tahap, kendala, reopen; versi lama → KONFLIK; data.perubahan me
   b = r1.bundle;
   b = ok(op(g, t, b, 'kendala.buka', { bastId: kid + '-B1', Jenis: 'KENDALA_CUST', Keterangan: 'PIC cuti' })).bundle;
   assert.equal(g.tab('Kendala')[0].KendalaID, kid + '-B1-K1');
-  assert.equal(g.tab('Kontrak')[0].KendalaUmum, 'KENDALA CUSTOMER');
+  assert.equal(g.tab('Kontrak')[0].KendalaUmum, 'Kendala Sisi Customer');
   b = ok(op(g, t, b, 'kendala.tutup', { id: kid + '-B1-K1' })).bundle;
   b = ok(op(g, t, b, 'bast.tahap', { id: kid + '-B1', ke: 'TAKEOUT' })).bundle;
   assert.equal(g.tab('Kontrak')[0].StatusKontrak, 'CLOSE');
   assert.equal(g.tab('Indeks')[0].StatusKontrak, 'CLOSE');
+  assert.equal(g.tab('Kontrak')[0].UIC, 'AR', 'F4a.2: CLOSE → UIC AR');
   b = ok(op(g, t, b, 'kendala.buka', { bastId: kid + '-B1', Jenis: 'REV_DOKUMEN', Keterangan: 'revisi nilai' })).bundle;
   assert.equal(g.tab('BAST')[0].Siklus, '2');
   assert.equal(g.tab('BAST')[0].KodeTahap, 'DRAFTING');
   assert.equal(g.tab('Kontrak')[0].StatusKontrak, 'OPEN');
+  assert.equal(g.tab('Kontrak')[0].UIC, 'SO-FF', 'reopen → UIC SO-FF');
   assert.equal(g.tab('RiwayatTahap').length, 4);
   // riwayat + log per kontrak
   const rw = ok(g.api(t, 'kontrak.riwayat', { kid }));
@@ -147,7 +149,7 @@ test('upload: buat banyak, SO ikut, peringatan & error, ulang = sudah ada, mode 
   assert.equal(r.so, 2);
   assert.equal(r.bundles.length, 3);
   const k = g.tab('Kontrak').find(x => x.NoKontrak === 'WO/0377/TSAT/X/2026');
-  assert.equal(k.SumberAwal, 'UPLOAD'); assert.equal(k.KendalaUmum, 'KENDALA CUSTOMER'); assert.equal(k.TahapKontrak, 'REVIEW_CUST');
+  assert.equal(k.SumberAwal, 'UPLOAD'); assert.equal(k.KendalaUmum, 'Kendala Sisi Customer'); assert.equal(k.TahapKontrak, 'REVIEW_CUST');
   assert.equal(g.tab('BAST').find(b => b.KontrakID === k.KontrakID).DokTagih, 'BAST');
   const kp = g.tab('Kontrak').find(x => x.NoKontrak === 'KL.0112/TSAT/I/2026');
   assert.equal(g.tab('BAST').find(b => b.KontrakID === kp.KontrakID).TglTahapMulai, '2026-11-03 08:00:00');
@@ -222,15 +224,10 @@ test('arsip tahunan: CLOSE > 90 hari dipindah; tetap bisa dicari, dibuka, dan di
   ok(op(g, t, b2, 'kendala.tutup', { id: b2.kend[0].KendalaID }));
 });
 
-test('pengaturan: aturan Nilai Push dihitung ulang; tahap aktif dengan BAST OPEN tidak bisa dinonaktifkan; pindah massal', () => {
+test('pengaturan: label tahap diganti → UPDATE SI dihitung ulang; tahap aktif dengan BAST OPEN tidak bisa dinonaktifkan; pindah massal', () => {
   const { g, t } = siapkan();
   ok(buat(g, t, { NoKontrak: 'P-1' })); ok(buat(g, t, { NoKontrak: 'P-2' }));
   const ref = ok(g.api(t, 'data.ref')).ref;
-  const push = ref.push.map(p => p.Kondisi === 'TAHAP:KOMPULIR' ? { ...p, Nilai: 'KOMPULIR EVIDENCE' } : p);
-  const r = ok(g.api(t, 'pengaturan.push', { list: push }));
-  assert.equal(r.berubah, true); assert.equal(r.dihitungUlang, 2);
-  assert.ok(g.tab('Kontrak').every(k => k.KendalaUmum === 'KOMPULIR EVIDENCE'));
-  assert.equal(g.api(t, 'pengaturan.push', { list: [...push, { Kondisi: 'TAHAP:TIDAKADA', Nilai: 'X', Aktif: 'TRUE' }] }).kode, 'VALIDASI');
   // tahap baru + nonaktifkan KOMPULIR (masih dipakai)
   const tahap = ref.tahap.map(x => ({ ...x }));
   const nonaktif = tahap.map(x => x.Kode === 'KOMPULIR' ? { ...x, Aktif: 'FALSE' } : x);
@@ -244,9 +241,9 @@ test('pengaturan: aturan Nilai Push dihitung ulang; tahap aktif dengan BAST OPEN
   assert.equal(pindah.dipindah, 2);
   assert.ok(g.tab('BAST').every(b => b.KodeTahap === 'VERIF_AR'));
   ok(g.api(t, 'pengaturan.tahap', { list: tambah.map(x => x.Kode === 'KOMPULIR' ? { ...x, Aktif: 'FALSE' } : x) }));
-  // celah aturan: VERIF_AR belum punya aturan → sistem.cek memperingatkan
-  const cek = ok(g.api(t, 'sistem.cek')).hasil.find(h => /Nilai Push/.test(h.nama));
-  assert.equal(cek.ok, false); assert.match(cek.catatan, /Verifikasi AR/);
+  // F4a.2: UPDATE SI memakai label tahap → kontrak di tahap baru langsung tampil "Verifikasi AR"; tidak ada lagi pemeriksaan aturan Nilai Push
+  assert.ok(g.tab('Kontrak').every(k => k.KendalaUmum === 'Verifikasi AR'));
+  assert.ok(!ok(g.api(t, 'sistem.cek')).hasil.some(h => /Nilai Push/.test(h.nama)));
   // referensi & kendala
   const pop = ref.populasi.concat([{ Kode: 'TELKOMSEL', Label: 'Telkomsel', Aktif: 'TRUE' }]);
   ok(g.api(t, 'pengaturan.ref', { jenis: 'populasi', list: pop }));
@@ -287,7 +284,7 @@ test('log per bulan & migrasi Log F1 ke file Log', () => {
   g.props.SKEMA_TERPASANG = '1';
   g.ctx.Repo.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '1' });
   g.baru(); g.ctx.doGet();
-  assert.equal(g.props.SKEMA_TERPASANG, '5');
+  assert.equal(g.props.SKEMA_TERPASANG, '6');
   const f = g.fileBernama('SKM_LOG_2026');
   assert.ok(f.getSheetByName('Log-2026-10').data.some(r => r[2] === 'LOGIN'));
   assert.ok(db.getSheetByName('Log'), 'tab Log lama dibiarkan sebagai cadangan');

@@ -14,37 +14,42 @@ var SKD = (function () {
   var FIELD = [
     ['KUNCI', 'KUNCI', 'No. kontrak (kunci)', ['NO KONTRAK', 'NOMOR KONTRAK', 'NO KL', 'NO WO/SPK/KL', 'NOMOR KL', 'NO WO SPK KL', 'NO. KONTRAK']],
     ['UIC', 'TULIS', 'UIC (unit penanggung jawab)', ['UIC', 'UIC FF']],
-    ['KENDALA_UMUM', 'TULIS', 'Kendala Umum', ['KENDALA UMUM', 'STATUS BAST FF', 'STATUS BAST']],
-    ['KENDALA_DETIL', 'TULIS', 'Kendala Detil', ['KENDALA DETIL', 'KETERANGAN FF', 'KENDALA DETAIL']],
-    ['TAHAP', 'TULIS', 'Tahap', ['TAHAP', 'PROGRESS BAST', 'TAHAP BAST']],
-    ['TGL_UPDATE', 'TULIS', 'Tanggal update', ['TGL UPDATE', 'TGL UPDATE FF', 'TANGGAL UPDATE']],
-    ['PIC', 'TULIS', 'PIC', ['PIC', 'PIC FF']],
-    ['NO_BAST', 'TULIS', 'No. dokumen BAST/BAA', ['NO BAST', 'NOMOR BAST', 'NO BAA']],
-    ['DOK_TAGIH', 'TULIS', 'Dokumen tagih (BAST/BAA)', ['DOK TAGIH', 'DOKUMEN TAGIH']],
-    ['PARSIAL', 'TULIS', 'Info parsial', ['PARSIAL', 'INFO PARSIAL']],
+    ['UPDATE_SI', 'TULIS', 'UPDATE SI (kendala atau tahap; update detil)', ['UPDATE SI', 'UPDATE SI FF', 'KENDALA UMUM', 'STATUS BAST FF', 'STATUS BAST']],
+    // field lama (sebelum F4a.2): tidak ditawarkan lagi di wizard; pemetaan lama diubah/dibuang saat setup()
+    ['KENDALA_UMUM', 'TULIS', 'Kendala Umum', [], 1],
+    ['KENDALA_DETIL', 'TULIS', 'Kendala Detil', [], 1],
+    ['TAHAP', 'TULIS', 'Tahap', [], 1],
+    ['TGL_UPDATE', 'TULIS', 'Tanggal update', [], 1],
+    ['PIC', 'TULIS', 'PIC', [], 1],
+    ['NO_BAST', 'TULIS', 'No. dokumen BAST/BAA', [], 1],
+    ['DOK_TAGIH', 'TULIS', 'Dokumen tagih (BAST/BAA)', [], 1],
+    ['PARSIAL', 'TULIS', 'Info parsial', [], 1],
     ['PELANGGAN', 'BACA', 'Customer', ['NAMA CUSTOMER', 'CUSTOMER', 'NAMA PELANGGAN', 'PELANGGAN']],
     ['END_CUSTOMER', 'BACA', 'End customer', ['END CUSTOMER', 'END USER']],
     ['JUDUL', 'BACA', 'Judul', ['JUDUL', 'JUDUL KONTRAK', 'NAMA LAYANAN']],
     ['NILAI', 'BACA', 'Nilai kontrak', ['NILAI KONTRAK', 'NILAI']],
     ['TAHUN', 'BACA', 'Tahun', ['TAHUN', 'TAHUN PROJECT']],
-    ['POPULASI', 'BACA', 'Populasi', ['POPULASI', 'POP']],
-    ['SEGMENT', 'BACA', 'Segment', ['SEGMENT', 'SEGMENT TSAT', 'SEG']],
+    ['POPULASI', 'BACA', 'Populasi', [], 1],
+    ['SEGMENT', 'BACA', 'Segment', [], 1],
     ['NO_ORDER', 'BACA', 'No. SO/MI', ['NO SO', 'NO ORDER', 'SO', 'NO MI']],
-    ['JUMLAH_LOKASI', 'BACA', 'Jumlah lokasi', ['JUMLAH LOKASI', 'JML LOKASI']],
+    ['JUMLAH_LOKASI', 'BACA', 'Jumlah lokasi', [], 1],
     ['KET_UPDATE', 'BACA', 'Keterangan update terakhir', []]
   ];
   function infoField(f) {
-    if (f.indexOf('TGL_TAHAP:') === 0) return ['TULIS', 'Tanggal masuk tahap ' + f.slice(10), []];
+    if (f.indexOf('TGL_TAHAP:') === 0) return ['TULIS', 'Tanggal masuk tahap ' + f.slice(10), [], 1];
     if (f.indexOf('INFO:') === 0) return ['BACA', 'Info · ' + f.slice(5), []];
     var x = FIELD.filter(function (r) { return r[0] === f; })[0];
-    return x ? [x[1], x[2], x[3]] : ['BACA', f, []];
+    return x ? [x[1], x[2], x[3], x[4] || 0] : ['BACA', f, []];
   }
+  /** Field yang sudah tidak dipakai sejak F4a.2 (dibuang dari pemetaan saat setup()). */
+  function fieldLama(f) { return !!infoField(f)[3]; }
   function arahField(f) { return infoField(f)[0]; }
 
   /** Usulan pemetaan dari satu baris header: { field: indeks kolom (1-based) }. */
   function sarankan(header) {
     var hs = (header || []).map(normHeader), out = {};
     FIELD.forEach(function (f) {
+      if (f[4]) return;
       var al = f[3].map(normHeader);
       for (var i = 0; i < hs.length; i++) if (hs[i] && al.indexOf(hs[i]) >= 0) { out[f[0]] = i + 1; break; }
     });
@@ -147,6 +152,7 @@ var SKD = (function () {
   function nilaiField(b, field, ref, o) {
     o = o || {};
     var k = b.k, bast = hidup(b.bast).slice().sort(function (x, y) { return Number(x.Urutan) - Number(y.Urutan); });
+    if (field === 'UPDATE_SI') return k.KendalaUmum ? s(k.KendalaUmum) + (t(k.KendalaDetil) ? '; ' + t(k.KendalaDetil) : '') : null;   // F4a.2: "Kendala/Tahap; Update detil"
     if (field === 'KENDALA_UMUM') return k.KendalaUmum ? s(k.KendalaUmum) : null;
     if (field === 'KENDALA_DETIL') return s(k.KendalaDetil);
     if (field === 'TAHAP') { var tt = ref && ref.T && ref.T[k.TahapKontrak]; return tt ? tt.Label : s(k.TahapKontrak); }
@@ -225,7 +231,7 @@ var SKD = (function () {
     return out;
   }
 
-  return { TIDAK_ADA: TIDAK_ADA, normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
+  return { TIDAK_ADA: TIDAK_ADA, fieldLama: fieldLama, normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
            cariBarisHeader: cariBarisHeader, petakan: petakan, validasi: validasi, polaRegex: polaRegex, tabCocok: tabCocok, pilihTab: pilihTab,
            fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, rencana: rencana };
 })();

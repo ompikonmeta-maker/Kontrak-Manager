@@ -14,7 +14,7 @@ function cekUrl_(url) {
 /** Panggil script penerima. Galat yang dimengerti pengguna bila URL/akses/kode salah. */
 var WAKTU_ = { t0: 0, sheet: [] };   // catatan waktu satu aksi (Cek/Update/Tes): total & tiap panggilan ke sheet unit
 function mulaiWaktu_() { WAKTU_ = { t0: Date.now(), sheet: [] }; }
-function ringkasWaktu_() { var tot = WAKTU_.t0 ? Date.now() - WAKTU_.t0 : 0, sh = WAKTU_.sheet.reduce(function (a, x) { return a + x.ms; }, 0); return { total: tot, sheet: WAKTU_.sheet.slice(), skm: Math.max(0, tot - sh) }; }
+function ringkasWaktu_() { var tot = WAKTU_.t0 ? Date.now() - WAKTU_.t0 : 0, sh = WAKTU_.sheet.reduce(function (a, x) { return a + x.ms; }, 0); return { total: tot, sheet: WAKTU_.sheet.slice(), skm: Math.max(0, tot - sh), penerima: WAKTU_.penerima || null }; }
 /** Isi jawaban yang bukan JSON (halaman galat Google), dipendekkan untuk pesan. */
 function cuplik_(teks) {
   var t = String(teks || ''), m = t.match(/<title>([^<]*)<\/title>/i), isi = t.replace(/<head[\s\S]*?<\/head>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -136,7 +136,9 @@ function bacaV1_(c, tab, filter) {
 /** Script penerima v2: satu panggilan "ambil" (penerima mencari kolom lewat judul dan menyaring baris). */
 function bacaV2_(c, tab, filter) {
   var kol = c.kolom.map(function (k) { return { f: k.Field, arah: k.Arah, judul: k.JudulHeader, alias: k.Field === 'KUNCI' ? String(k.AliasHeader || c.t.AliasHeaderKunci || '') : String(k.AliasHeader || '') }; });
-  return panggilPenerima_(c.t.WebAppUrl, c.secret, 'ambil', { tab: tab, hdrRow: Number(c.t.BarisHeader) || 0, kolom: kol, filter: filter });
+  var a = panggilPenerima_(c.t.WebAppUrl, c.secret, 'ambil', { tab: tab, hdrRow: Number(c.t.BarisHeader) || 0, kolom: kol, filter: filter });
+  if (a && a.ms) WAKTU_.penerima = a.ms;   // v4: rincian waktu di dalam script penerima
+  return a;
 }
 /**
  * Inti Cek saja: pilih tab → cari kolom lewat judul → (saring baris milik FF) → rencana. Tidak menulis apa pun ke sheet unit.
@@ -192,6 +194,10 @@ function jalankanCek_(c) {
   out.tulis = tulis;
   // kontrak baru dari sheet (baris milik FF yang nomornya belum ada di SKM) → Antrian
   var perBaris = {}; baris.forEach(function (b) { perBaris[b.r] = b; });
+  // nomor yang dulu sudah diabaikan di Antrian tidak dihitung lagi sebagai nomor baru (F4a.2)
+  var statusAntrian = {}; Repo.semua('Antrian').forEach(function (a) { statusAntrian[a.NoKontrakNorm] = a.Status; });
+  out.rencana.n.abai = 0;
+  out.rencana.rows.forEach(function (x) { if (x.st === 'BARU' && statusAntrian[SKD.normKey(x.raw)] === 'DIABAIKAN') { x.st = 'ABAI'; out.rencana.n.baru--; out.rencana.n.abai++; } });
   out.baru = out.rencana.rows.filter(function (x) { return x.st === 'BARU'; }).map(function (x) { return { r: x.r, raw: x.raw, baca: perBaris[x.r].baca }; });
   out.luar = a.luar || []; out.pratinjau = !!c.pratinjau;
   return out;
@@ -203,7 +209,11 @@ function simpanAntrian_(id, tab, baru) {
   Repo.semua('Antrian').forEach(function (a) { ada[a.NoKontrakNorm] = a; });
   baru.forEach(function (x) {
     var nk = SKD.normKey(x.raw), a = ada[nk], data = JSON.stringify(x.baca || {});
-    if (a) { if (a.Status === 'BARU') Repo.ubah('Antrian', a.AntrianID, { TargetID: id, Tab: tab, Baris: String(x.r), Data: data, TerakhirDilihat: now }); return; }
+    if (a) {
+      if (a.Status === 'BARU') Repo.ubah('Antrian', a.AntrianID, { TargetID: id, Tab: tab, Baris: String(x.r), Data: data, TerakhirDilihat: now });
+      else if (a.Status === 'BUKAN_FF') { Repo.ubah('Antrian', a.AntrianID, { Status: 'BARU', TargetID: id, Tab: tab, Baris: String(x.r), Data: data, TerakhirDilihat: now, Catatan: 'dibuka lagi: kini di baris milik FF', DiprosesOleh: '', DiprosesPada: '' }); a.Status = 'BARU'; n++; }   // kini baris milik FF
+      return;
+    }
     var aid = 'A-' + ('0000' + Repo.nomorBaru('ANTRIAN')).slice(-4);
     Repo.tambah('Antrian', { AntrianID: aid, TargetID: id, Tab: tab, Baris: String(x.r), NoKontrak: String(x.raw).trim(), NoKontrakNorm: nk, Data: data, Status: 'BARU', PertamaDilihat: now, TerakhirDilihat: now });
     ada[nk] = { Status: 'BARU', AntrianID: aid }; n++;
@@ -421,7 +431,7 @@ function daftarAntrian_() {
   return { baru: rows.filter(function (a) { return a.Status === 'BARU'; }), selesai: rows.filter(function (a) { return a.Status !== 'BARU'; }).sort(function (a, b) { return a.DiprosesPada < b.DiprosesPada ? 1 : -1; }).slice(0, 40) };
 }
 AKSI['antrian.list'] = { izin: 'kontrak.lihat', fn: function () { return daftarAntrian_(); } };
-/** Daftarkan dari Antrian: kontrak tanpa BAST, perlu verifikasi, tahap ditentukan PIC dari keterangan update terakhir di sheet. */
+/** Daftarkan dari Antrian (F4a.2): langsung 1 BAST di tahap pertama, tanpa verifikasi; Update detil diisi keterangan update terakhir di sheet. */
 AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx) {
   var items = ctx.payload.items || [], c = ctxKD_(ctx), peta = petaNomor_(), now = Repo.sekarang(), out = { dibuat: [], gagal: [] };
   var tambah = { Kontrak: [], BAST: [], OrderInternal: [], Kendala: [], RiwayatTahap: [], Indeks: [] }, bundles = [], nama = {};
@@ -437,10 +447,12 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
     try {
       var r = KD.jalankan('kontrak.buat', null, { f: { NoKontrak: no, JudulKontrak: String(f.JudulKontrak || data.JUDUL || ('Kontrak ' + (data.END_CUSTOMER || data.PELANGGAN || no))).trim(), NamaPelanggan: f.NamaPelanggan !== undefined ? f.NamaPelanggan : (data.PELANGGAN || ''),
         EndCustomer: f.EndCustomer !== undefined ? f.EndCustomer : (data.END_CUSTOMER || ''), NilaiKontrak: KD.bacaRupiah(f.NilaiKontrak !== undefined ? f.NilaiKontrak : (data.NILAI || '')).v || '', TahunProject: /^(19|20)\d\d$/.test(String(f.TahunProject || data.TAHUN || '').trim()) ? String(f.TahunProject || data.TAHUN).trim() : '',
-        PIC: f.PIC || '', UIC: f.UIC !== undefined ? f.UIC : (Repo.semua('Ref_UIC').some(function (u) { return u.Kode === 'SO-FF'; }) ? 'SO-FF' : '') },
-        buatBast: false, verifikasi: true, sumber: 'SHEET', infoSumber: info, catatan: 'dari Antrian ' + a.AntrianID + ' · ' + info }, c);
+        PIC: f.PIC || '', UIC: f.UIC !== undefined ? f.UIC : (Repo.semua('Ref_UIC').some(function (u) { return u.Kode === 'SO-FF'; }) ? 'SO-FF' : ''),
+        UpdateDetil: f.UpdateDetil !== undefined ? f.UpdateDetil : String(data.KET_UPDATE || '').slice(0, 500) },
+        buatBast: true, tahapAwal: f.KodeTahap || '', sumber: 'SHEET', infoSumber: info, catatan: 'dari Antrian ' + a.AntrianID + ' · ' + info }, c);   // F4a.2: langsung 1 BAST di tahap pertama, tanpa verifikasi
       var b = r.bundle;
       tambah.Kontrak.push(b.k); tambah.Indeks.push(barisIndeks_(b.k));
+      b.bast.forEach(function (x) { tambah.BAST.push(x); }); r.riwayat.forEach(function (x) { tambah.RiwayatTahap.push(x); }); b.kend.forEach(function (x) { tambah.Kendala.push(x); });
       peta[nk] = { KontrakID: b.k.KontrakID, NoKontrak: b.k.NoKontrak, lokasi: 'AKTIF' };
       r.log.forEach(function (l) { Repo.tulisLog({ user: ctx.user.Username, aksi: l.aksi, entitas: l.entitas, id: l.id, field: l.field, lama: l.lama, baru: l.baru, catatan: l.catatan }); });
       Repo.ubah('Antrian', a.AntrianID, { Status: 'DIDAFTARKAN', KontrakID: b.k.KontrakID, DiprosesOleh: ctx.user.Username, DiprosesPada: now });
@@ -448,7 +460,7 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
     } catch (e) { out.gagal.push({ id: a.AntrianID, pesan: e.message }); }
   });
   Object.keys(tambah).forEach(function (tab) { if (tambah[tab].length) Repo.besarTambah(tab, tambah[tab]); });
-  if (out.dibuat.length) catat_(ctx, 'DAFTAR_ANTRIAN', 'Antrian', '—', out.dibuat.length + ' kontrak didaftarkan dari Antrian (perlu verifikasi)');
+  if (out.dibuat.length) catat_(ctx, 'DAFTAR_ANTRIAN', 'Antrian', '—', out.dibuat.length + ' kontrak didaftarkan dari Antrian');
   out.seq = bundles.length ? Repo.feedTambah({ bundles: bundles }) : Repo.seq();
   out.bundles = bundles; out.antrian = daftarAntrian_();
   return out;
@@ -474,3 +486,50 @@ AKSI['antrian.abaikan'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ct
 } };
 
 function jumlahAntrian_() { return Repo.semua('Antrian').filter(function (a) { return a.Status === 'BARU'; }).length; }
+
+// ---------------- migrasi data F4a.2 (sekali, dipanggil dari Repo.migrasi)
+/**
+ * - Semua kontrak yang masih "perlu verifikasi" ditandai terverifikasi (verifikasi dihapus).
+ * - Kontrak CLOSE → UIC AR.
+ * - Pemetaan target: Kendala Umum (atau Kendala Detil) → UPDATE SI; field lama lain dibuang. Terjemahan field lama dibuang.
+ * - Config FIELD_WAJIB bawaan lama → bawaan baru (tanpa Populasi, dengan Tahun).
+ * - Kolom turunan dihitung ulang (Kendala Umum/Detil kini = label kendala/tahap dan Update detil).
+ */
+function migrasiF4a2_(catatan, oleh) {
+  var rows = Repo.semua('Kontrak'), maks = 1, peta = {}, nVerif = 0, nAR = 0;
+  rows.forEach(function (r) { maks = Math.max(maks, r._row); peta[r._row] = r; });
+  if (rows.length) {
+    var blokV = [], blokU = [];
+    for (var i = 2; i <= maks; i++) {
+      var r = peta[i];
+      if (!r) { blokV.push(['']); blokU.push(['']); continue; }
+      var v = String(r.PerluVerifikasi).toUpperCase() === 'TRUE'; if (v) nVerif++;
+      var ar = r.StatusKontrak === 'CLOSE' && String(r.UIC || '').trim() !== 'AR'; if (ar) nAR++;
+      blokV.push([v ? 'FALSE' : r.PerluVerifikasi]); blokU.push([ar ? 'AR' : r.UIC]);
+    }
+    if (nVerif) Repo.besarTulisKolom('Kontrak', 'PerluVerifikasi', blokV);
+    if (nAR) Repo.besarTulisKolom('Kontrak', 'UIC', blokU);
+    if (nVerif || nAR) Repo.lupakan('Kontrak');
+  }
+  if (nVerif) catatan.push(nVerif + ' kontrak "perlu verifikasi" ditandai terverifikasi');
+  if (nAR) catatan.push(nAR + ' kontrak CLOSE: UIC diganti AR');
+  // pemetaan target
+  var kol = Repo.semua('TargetKolom').map(bersih_), baru = [], ubahT = [];
+  var perT = {}; kol.forEach(function (k) { (perT[k.TargetID] = perT[k.TargetID] || []).push(k); });
+  Object.keys(perT).forEach(function (id) {
+    var xs = perT[id], adaSI = xs.some(function (k) { return k.Field === 'UPDATE_SI'; });
+    var sumber = adaSI ? null : (xs.filter(function (k) { return k.Field === 'KENDALA_UMUM'; })[0] || xs.filter(function (k) { return k.Field === 'KENDALA_DETIL'; })[0]);
+    xs.forEach(function (k) {
+      if (k === sumber) { baru.push(Object.assign({}, k, { Field: 'UPDATE_SI', Arah: 'TULIS', Terjemah: '' })); ubahT.push(id + ': ' + SKD.infoField(k.Field)[1] + ' → UPDATE SI (' + k.JudulHeader + ')'); return; }
+      if (SKD.fieldLama(k.Field)) { ubahT.push(id + ': ' + SKD.infoField(k.Field)[1] + ' dibuang'); return; }
+      baru.push(k);
+    });
+  });
+  if (ubahT.length) { Repo.gantiSemua('TargetKolom', baru); catatan.push('Pemetaan target: ' + ubahT.join('; ')); }
+  var nl = Repo.semua('TargetNilai').map(bersih_), nl2 = nl.filter(function (x) { return !SKD.fieldLama(x.Field); });
+  if (nl2.length !== nl.length) Repo.gantiSemua('TargetNilai', nl2);
+  var fw = Repo.cari('Config', 'FIELD_WAJIB');
+  if (fw && String(fw.Nilai).replace(/\s/g, '') === 'Customer,EndCustomer,NilaiKontrak,Segment,Populasi,OrderInternal') { Repo.ubah('Config', 'FIELD_WAJIB', { Nilai: KD.FIELD_WAJIB_AWAL }, oleh); catatan.push('FIELD_WAJIB → ' + KD.FIELD_WAJIB_AWAL); }
+  var n = rows.length ? hitungUlang_() : 0;
+  if (n) catatan.push(n + ' kontrak: Kendala Umum/Detil dihitung ulang (UPDATE SI = kendala atau tahap; update detil)');
+}

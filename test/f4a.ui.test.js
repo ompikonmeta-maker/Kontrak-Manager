@@ -51,7 +51,7 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     await page.fill('#wUrl', URL);
     assert.equal(await page.$eval('#wNext', b => b.disabled), true, 'lanjut dikunci sebelum tes koneksi');
     await page.click('#wTes'); await page.waitForSelector('.note.ok');
-    assert.match(await page.textContent('#content'), /Terhubung ke Billcom Telkomsat 2026 · 3 tab · script v3/);
+    assert.match(await page.textContent('#content'), /Terhubung ke Billcom Telkomsat 2026 · 3 tab · script v4/);
     await page.click('#wNext');
     // --- wizard 2: tab terbaru
     await page.check('input[name=wm][value=TERBARU]'); await page.waitForSelector('#wPola');
@@ -62,13 +62,14 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     await page.waitForSelector('[data-wmap="KUNCI"]');
     assert.equal(await page.$eval('#wHdr', s => s.value), '3');
     assert.equal(await page.$eval('[data-wmap="KUNCI"]', s => s.value), 'NO KONTRAK');
-    assert.equal(await page.$eval('[data-wmap="KENDALA_UMUM"]', s => s.value), 'STATUS BAST FF');
-    assert.equal(await page.$eval('[data-wmap="TGL_UPDATE"]', s => s.value), 'TGL UPDATE FF');
+    assert.equal(await page.$eval('[data-wmap="UPDATE_SI"]', s => s.value), 'STATUS BAST FF');
+    assert.equal(await page.$('[data-wmap="TGL_UPDATE"]'), null, 'F4a.2: field lama tidak ditawarkan');
+    assert.equal(await page.$('[data-wmap="TAHAP"]'), null);
     assert.equal(await page.$eval('[data-wmap="PELANGGAN"]', s => s.value), 'NAMA CUSTOMER');
-    await page.selectOption('[data-wmap="TAHAP"]', 'STATUS BAST FF');
+    await page.selectOption('[data-wmap="UIC"]', 'STATUS BAST FF');
     await tunggu(page, () => /lebih dari satu field/.test(document.querySelector('#content').textContent));
     assert.equal(await page.$eval('#wNext', b => b.disabled), true);
-    await page.selectOption('[data-wmap="TAHAP"]', '');
+    await page.selectOption('[data-wmap="UIC"]', '');
     await page.click('#wNext');
     // --- wizard 4: Cek saja (belum disimpan, tidak menulis)
     await page.waitForSelector('.utbl, .utiles', { timeout: 15000 });
@@ -81,9 +82,9 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     await page.click('#wNext');
     await page.waitForSelector('[data-gcek]');
     await tunggu(page, () => /Hasil Update/.test(document.querySelector('#content').textContent), null, 20000);
-    assert.equal(unit.tab('NOV 2026').sel(4, 4), 'DRAFT REVIEW CUSTOMER');
-    assert.equal(unit.tab('NOV 2026').sel(6, 4), 'DRAFT REVIEW CUSTOMER');
-    assert.equal(unit.tab('NOV 2026').sel(5, 4), 'KOMPULIR EVIDEN');
+    assert.equal(unit.tab('NOV 2026').sel(4, 4), 'Draft Review Customer');
+    assert.equal(unit.tab('NOV 2026').sel(6, 4), 'Draft Review Customer');
+    assert.equal(unit.tab('NOV 2026').sel(5, 4), 'Kompulir Eviden');
     assert.equal(g.tab('Target').length, 1);
     assert.match(await page.textContent('#content'), /Riwayat sinkron[\s\S]*UPDATE/);
     // --- diubah di luar SKM → Cek saja menandai, tidak ditimpa

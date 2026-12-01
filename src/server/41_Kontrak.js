@@ -460,7 +460,7 @@ AKSI['import.simpan'] = { izin: 'kontrak.import', ubah: true, fn: function (ctx)
     } catch (e) { out.gagal.push({ baris: x.baris, no: x.no, err: [e.message] }); }
   });
   Object.keys(tambah).forEach(function (tab) { if (tambah[tab].length) Repo.besarTambah(tab, tambah[tab]); });
-  catat_(ctx, 'IMPORT_DATA_LAMA', 'Kontrak', file, out.dibuat.length + ' diimport (perlu verifikasi), ' + out.dilewati + ' dilewati, ' + out.gagal.length + ' error' + (p.bagian ? ' (bagian ' + p.bagian + ')' : ''));
+  catat_(ctx, 'IMPORT_DATA_LAMA', 'Kontrak', file, out.dibuat.length + ' diimport, ' + out.dilewati + ' dilewati, ' + out.gagal.length + ' error' + (p.bagian ? ' (bagian ' + p.bagian + ')' : ''));
   if (ditambah.length) Repo.feedTambah({ muatRef: true });
   out.seq = bundles.length ? Repo.feedTambah({ bundles: bundles }) : Repo.seq();
   out.bundles = bundles;

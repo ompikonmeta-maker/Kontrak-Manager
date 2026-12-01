@@ -88,7 +88,7 @@ test('migrasi v2 → v3: kolom IzinTambahan ditambah, kontrak.import diberikan k
   g.ctx.Repo.ubah('_Meta', 'IZIN_IMPORT_F3', { Nilai: '' });
   g.props.SKEMA_TERPASANG = '2';
   g.baru(); g.ctx.doGet();
-  assert.equal(g.props.SKEMA_TERPASANG, '5');
+  assert.equal(g.props.SKEMA_TERPASANG, '6');
   assert.ok(g.db().getSheetByName('Users').data[0].includes('IzinTambahan'));
   const izin = r => g.tab('Ref_Role').find(x => x.Role === r).Izin.split(',');
   assert.ok(izin('ADMIN').includes('kontrak.import'));
@@ -134,7 +134,7 @@ test('KD import: pemetaan kolom & nilai Lampiran A sesuai §11.1', () => {
   assert.equal(H2[0].tahap, 'SIRKULIR'); assert.equal(H2[0].kend.length, 0);
 });
 
-test('import.simpan: Lampiran A → kontrak perlu verifikasi, tahap/kendala/parsial, CLOSE langsung, aging dari tanggal import, ref baru, nomor ada dilewati', () => {
+test('import.simpan: Lampiran A → kontrak langsung dipakai (tanpa verifikasi), tahap/kendala/parsial, CLOSE langsung, aging dari tanggal import, ref baru, nomor ada dilewati', () => {
   const { g, t } = siapkan();
   ['Edo', 'Unggul', 'Baim', 'Alif'].forEach((a, i) => userBaru(g, t, 'staf' + i, 'STAFF', a));
   // nomor Danamon sudah ada (beda penulisan)
@@ -150,30 +150,27 @@ test('import.simpan: Lampiran A → kontrak perlu verifikasi, tahap/kendala/pars
   const K = no => g.tab('Kontrak').find(k => k.NoKontrak === no);
   const B = kid => g.tab('BAST').filter(b => b.KontrakID === kid);
   const permata = K('TEL.0317-0016/P8/LG.270/DES-A2027000/2017');
-  assert.equal(permata.PerluVerifikasi, 'TRUE'); assert.equal(permata.SumberAwal, 'IMPORT'); assert.equal(permata.PIC, 'Edo');
+  assert.equal(permata.PerluVerifikasi, 'FALSE'); assert.equal(permata.SumberAwal, 'IMPORT'); assert.equal(permata.PIC, 'Edo');
   assert.equal(permata.EndCustomer, 'BANK PERMATA'); assert.equal(permata.JenisCustomer, 'BELUM'); assert.equal(permata.JenisDok, 'KL');
-  assert.equal(permata.TahapKontrak, 'KOMPULIR'); assert.equal(permata.KendalaUmum, 'REVISI DOKUMEN');
+  assert.equal(permata.TahapKontrak, 'KOMPULIR'); assert.equal(permata.KendalaUmum, 'Revisi Dokumen');
   assert.match(B(permata.KontrakID)[0].Keterangan, /^BAST parsial \(dari data lama\)/);
   assert.equal(g.tab('Kendala').find(x => x.KontrakID === permata.KontrakID).Jenis, 'REV_DOKUMEN');
   // aging mulai tanggal import
   const hariIni = g.ctx.Repo.sekarang().slice(0, 10);
   assert.equal(B(permata.KontrakID)[0].TglTahapMulai.slice(0, 10), hariIni);
   const tsel = K('WO/0188/TSAT/IX/2025');
-  assert.equal(tsel.StatusKontrak, 'CLOSE'); assert.equal(tsel.TglClose.slice(0, 10), hariIni); assert.equal(tsel.PerluVerifikasi, 'TRUE');
+  assert.equal(tsel.StatusKontrak, 'CLOSE'); assert.equal(tsel.TglClose.slice(0, 10), hariIni); assert.equal(tsel.PerluVerifikasi, 'FALSE'); assert.equal(tsel.UIC, 'AR', 'import CLOSE → UIC AR');
   assert.equal(tsel.Populasi, 'TELKOMSEL'); assert.equal(tsel.PIC, ''); assert.equal(tsel.JenisDok, 'WO');
   assert.equal(K('TEL.0418-0152/P8/LG.270/DES-A2020000/2018').TahapKontrak, 'BAST_DONE');
-  assert.equal(K('TEL.0820-0311/HK.810/DES-A1000000/2023').KendalaUmum, 'KENDALA LAINNYA');
+  assert.equal(K('TEL.0820-0311/HK.810/DES-A1000000/2023').KendalaUmum, g.tab('Ref_Kendala').find(x => x.Kode === 'LAINNYA').Label);
   assert.equal(g.tab('Indeks').length, 6);
   const logImp = g.tab('Log').filter(l => l.Aksi === 'IMPORT_DATA_LAMA');
-  assert.equal(logImp.length, 1); assert.match(logImp[0].Catatan, /5 diimport \(perlu verifikasi\), 1 dilewati, 1 error/);
+  assert.equal(logImp.length, 1); assert.match(logImp[0].Catatan, /5 diimport, 1 dilewati, 1 error/);
   assert.ok(g.tab('Log').some(l => l.Aksi === 'BUAT_KONTRAK' && /import data lama FF_lama.xlsx baris 2/.test(l.Catatan)));
   // impor ulang file yang sama aman: semua terbaca sudah ada
   const r2 = ok(g.api(t, 'import.simpan', payloadImport(g, t, LAMPIRAN_A)));
   assert.equal(r2.dibuat.length, 0); assert.equal(r2.dilewati, 6);
   assert.equal(g.tab('Ref_Populasi').filter(x => x.Kode === 'TELKOMSEL').length, 1);
-  // verifikasi lewat operasi biasa
-  const kv = g.tab('Kontrak').find(k => k.KontrakID === permata.KontrakID);
-  assert.equal(g.api(t, 'kontrak.op', { op: 'kontrak.verif', kid: kv.KontrakID, versi: kv.Version, bundle: { bast: B(kv.KontrakID), order: [], kend: g.tab('Kendala').filter(x => x.KontrakID === kv.KontrakID), alias: [] }, data: {} }).ok, true);
 });
 
 test('import oleh STAFF dengan izin tambahan: PIC = dirinya (tanpa pic.atur)', () => {

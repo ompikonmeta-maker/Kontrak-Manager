@@ -28,7 +28,7 @@ function siapkan(versi) {
 const KOLOM = [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'No SPK' }, { Field: 'UIC', Arah: 'TULIS', JudulHeader: 'UIC TSAT 30/11' },
   { Field: 'KENDALA_UMUM', Arah: 'TULIS', JudulHeader: 'UPDATE SI', Terjemah: 'TRUE' }, { Field: 'PELANGGAN', Arah: 'BACA', JudulHeader: 'Divisi' },
   { Field: 'END_CUSTOMER', Arah: 'BACA', JudulHeader: 'Nama pelanggan' }, { Field: 'TAHUN', Arah: 'BACA', JudulHeader: 'Tahun Project' }, { Field: 'KET_UPDATE', Arah: 'BACA', JudulHeader: 'Update Isu 30/11' }];
-const NILAI = [{ Field: 'KENDALA_UMUM', NilaiSKM: 'DRAFT REVIEW CUSTOMER', NilaiSheet: 'Review customer' }, { Field: 'KENDALA_UMUM', NilaiSKM: 'KOMPULIR EVIDEN', NilaiSheet: 'Proses kompulir eviden' }];
+const NILAI = [{ Field: 'KENDALA_UMUM', NilaiSKM: 'Draft Review Customer', NilaiSheet: 'Review customer' }, { Field: 'KENDALA_UMUM', NilaiSKM: 'Kompulir Eviden', NilaiSheet: 'Proses kompulir eviden' }];
 const TARGET = { Nama: 'Komitmen Payment Plan Mansol', WebAppUrl: URL, ModeTab: 'FIXED', TabNama: 'Data Mansol', FilterJudul: 'UIC TSAT 21/11', FilterTeks: 'FF' };
 const sel = (u, r, c) => u.tab('Data Mansol').sel(r, c);
 
@@ -45,22 +45,22 @@ test('UIC: referensi awal, field kontrak, diubah staff (ATUR_UIC), ikut ke brows
   assert.ok(ok(g.api(t, 'data.ref')).ref.uic.length === 7);
 });
 
-test('penerima v2: Cek saja 1 panggilan, filter FF, terjemahan nilai, PINDAH_UIC, kontrak perlu verifikasi tidak dikirim, nomor baru → Antrian', () => {
+test('penerima v2: Cek saja 1 panggilan, filter FF, terjemahan nilai, PINDAH_UIC, tanpa verifikasi (langsung dikirim), nomor baru → Antrian', () => {
   const { g, t, unit } = siapkan(2);
   const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
   ok(g.api(t, 'target.tes', { id }));                       // simpan versi script (2)
-  // kontrak 3 perlu verifikasi (mis. hasil import) → tidak dikirim
+  // F4a.2: verifikasi dihapus → kontrak 3 (dulu "perlu verifikasi") langsung ikut dikirim
   ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL 0003/TSAT/2026', JudulKontrak: 'K3' }, verifikasi: true } }));
   const p0 = unit.panggilan;
   const c = ok(g.api(t, 'target.cek', { id }));
   assert.equal(unit.panggilan - p0, 1, 'satu panggilan ke sheet');
   assert.equal(c.info.panggilan, 1);
   const st = Object.fromEntries(c.rows.map(r => [r.r, r.st]));
-  assert.deepEqual(st, { 2: 'TULIS', 4: 'BARU', 6: 'VERIF' });
+  assert.deepEqual(st, { 2: 'TULIS', 4: 'BARU', 6: 'TULIS' });
   assert.equal(c.n.diluarFilter, 2, 'BILLCO & COMM-GOS bukan milik FF');
   assert.ok(c.alarm.some(a => a.j === 'PINDAH_UIC' && /KL.0002/.test(a.txt) && /BILLCO/.test(a.txt)));
   const row2 = c.rows.find(r => r.r === 2), ku = row2.sel.find(x => x.field === 'KENDALA_UMUM');
-  assert.equal(ku.next, 'Review customer'); assert.equal(ku.asli, 'DRAFT REVIEW CUSTOMER');
+  assert.equal(ku.next, 'Review customer'); assert.equal(ku.asli, 'Draft Review Customer');
   assert.equal(row2.sel.find(x => x.field === 'UIC').next, 'SO-FF');
   assert.equal(c.baru, 1); assert.equal(c.antrianBaru, 1);
   // Antrian berisi data dari kolom BACA, sekali per nomor
@@ -73,13 +73,13 @@ test('penerima v2: Cek saja 1 panggilan, filter FF, terjemahan nilai, PINDAH_UIC
   ok(g.api(t, 'target.update', { id }));
   assert.equal(sel(unit, 2, 8), 'Review customer'); assert.equal(sel(unit, 2, 7), 'SO-FF');
   assert.equal(sel(unit, 3, 8), 'Selesai'); assert.equal(sel(unit, 3, 7), 'BILLCO');
-  assert.equal(sel(unit, 6, 7), '', 'kontrak perlu verifikasi belum dikirim');
+  assert.equal(sel(unit, 6, 8), 'Proses kompulir eviden', 'tanpa verifikasi: langsung dikirim');
   // nilai tanpa terjemahan → tidak ditulis, alarm
   const b1 = g.tab('BAST').find(b => b.KontrakID === 'K-000001'), k1 = g.tab('Kontrak').find(k => k.KontrakID === 'K-000001');
   ok(g.api(t, 'kontrak.op', { op: 'bast.tahap', kid: 'K-000001', versi: k1.Version, bundle: { bast: [b1], order: [], kend: [], alias: [] }, data: { id: b1.BASTID, ke: 'SIRKULIR' } }));
   const c2 = ok(g.api(t, 'target.cek', { id }));
   assert.equal(c2.rows.find(r => r.r === 2).st, 'TANPA_TERJEMAH');
-  assert.ok(c2.alarm.some(a => a.j === 'TANPA_TERJEMAH' && /SIRKULIR DOKUMEN/.test(a.txt)));
+  assert.ok(c2.alarm.some(a => a.j === 'TANPA_TERJEMAH' && /Sirkulir Dokumen/.test(a.txt)));
 });
 
 test('cadangan: script penerima v1 tetap jalan (3 panggilan, filter dikerjakan SKM)', () => {
@@ -94,7 +94,7 @@ test('cadangan: script penerima v1 tetap jalan (3 panggilan, filter dikerjakan S
   assert.equal(ok(g.api(t, 'target.cek', { id })).info.panggilan, 3);
 });
 
-test('Antrian: daftarkan (tanpa BAST, perlu verifikasi, UIC SO-FF, info sumber), aliaskan, abaikan; izin', () => {
+test('Antrian: daftarkan (1 BAST di tahap pertama, tanpa verifikasi, UIC SO-FF, Update detil & info sumber), aliaskan, abaikan; izin', () => {
   const { g, t } = siapkan(2);
   const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
   ok(g.api(t, 'target.tes', { id })); ok(g.api(t, 'target.cek', { id }));
@@ -106,10 +106,12 @@ test('Antrian: daftarkan (tanpa BAST, perlu verifikasi, UIC SO-FF, info sumber),
   const d = ok(g.api(t, 'antrian.daftar', { items: [{ id: a99.AntrianID }] }));
   assert.equal(d.dibuat.length, 1);
   const k = g.tab('Kontrak').find(x => x.NoKontrak === 'KL.0099/TSAT/2026');
-  assert.equal(k.PerluVerifikasi, 'TRUE'); assert.equal(k.SumberAwal, 'SHEET'); assert.equal(k.UIC, 'SO-FF');
+  assert.equal(k.PerluVerifikasi, 'FALSE'); assert.equal(k.SumberAwal, 'SHEET'); assert.equal(k.UIC, 'SO-FF'); assert.equal(k.UpdateDetil, 'kompulir eviden belum lengkap');
   assert.equal(k.EndCustomer, 'Pemkab Sorong'); assert.equal(k.TahunProject, '2026');
   assert.match(k.InfoSumber, /Komitmen Payment Plan Mansol · tab Data Mansol baris 4 · update terakhir: "kompulir eviden belum lengkap"/);
-  assert.equal(g.tab('BAST').filter(b => b.KontrakID === k.KontrakID).length, 0, 'tanpa BAST: tahap ditentukan PIC');
+  const bk = g.tab('BAST').filter(b => b.KontrakID === k.KontrakID);
+  assert.equal(bk.length, 1); assert.equal(bk[0].KodeTahap, 'KOMPULIR'); assert.equal(k.TahapKontrak, 'KOMPULIR');
+  assert.equal(g.tab('RiwayatTahap').filter(r => r.KontrakID === k.KontrakID).length, 1);
   assert.equal(g.tab('Antrian').find(x => x.AntrianID === a99.AntrianID).Status, 'DIDAFTARKAN');
   // aliaskan "KL 0003/TSAT/2026" ke kontrak baru KL.0003
   const kb = ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.0003-A/TSAT/2026', JudulKontrak: 'K3' } } })).bundle;

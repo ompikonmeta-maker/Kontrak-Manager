@@ -7,9 +7,9 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.1.3',
+  VERSI: '4.2.0',
   FASE: 'F4a',
-  SKEMA: 5,                 // versi skema database yang dibutuhkan kode ini
+  SKEMA: 6,                 // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB'
 };
@@ -50,7 +50,7 @@ var CONFIG_AWAL = [
   ['TAHAP_REOPEN', 'DRAFTING', 'Tahap tujuan bawaan saat BAST di-reopen'],
   ['AGING_BATAS', '7,14,30', 'Batas aging Fresh/Warm/Stale (hari); di atasnya Cold'],
   ['KENDALA_BATAS_HARI', '14', 'Kendala aktif lebih lama dari ini masuk Perlu Perhatian'],
-  ['FIELD_WAJIB', 'Customer,EndCustomer,NilaiKontrak,Segment,Populasi,OrderInternal', 'Field yang harus terisi pada kontrak OPEN'],
+  ['FIELD_WAJIB', 'Customer,EndCustomer,TahunProject,NilaiKontrak,Segment,OrderInternal', 'Field yang harus terisi pada kontrak OPEN'],
   ['DOKTAGIH_DEFAULT_DIRECT', 'BAA', 'Dokumen tagih usulan untuk customer DIRECT'],
   ['DOKTAGIH_DEFAULT_INDIRECT', 'BAST', 'Dokumen tagih usulan untuk customer INDIRECT'],
   ['DOKTAGIH_DEFAULT_BELUM', 'BAST', 'Dokumen tagih usulan bila jenis customer belum terdefinisi'],

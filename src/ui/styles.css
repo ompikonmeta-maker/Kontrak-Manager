@@ -501,3 +501,11 @@ tr.flash td{animation:flashrow 2.6s ease}@keyframes flashrow{0%,40%{background:c
 
 /* F4a · wizard pemetaan kolom: di ponsel baris jadi kartu */
 @media (max-width:700px){.wzmap thead{display:none}.wzmap tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.wzmap td{border:0!important;padding:0!important}.wzmap td:nth-child(3),.wzmap td:nth-child(4){grid-column:1/-1}}
+/* F4a.2 · bar atur PIC/UIC sekaligus di atas tabel; UPDATE SI di daftar */
+.bulk.top{position:static;box-shadow:none;border-radius:var(--r-sm);animation:none;padding:8px 10px 8px 14px}
+.bulk.top.idle{border-style:dashed;border-color:var(--line2);color:var(--muted);font-size:12.5px}
+.bulk.top .inp{width:auto;min-width:150px}
+.ku .kud{font-weight:500;opacity:.75;letter-spacing:0}
+.card.upd textarea{min-height:76px;resize:vertical}
+.card.upd{display:flex;flex-direction:column;gap:14px}
+.card.upd .grid{margin-top:6px}

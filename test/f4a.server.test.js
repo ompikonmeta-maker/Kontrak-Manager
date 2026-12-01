@@ -26,7 +26,7 @@ function siapkan() {
   const t = g.api(null, 'login', { username: 'admin', password: pw }).data.token;
   ok(g.api(t, 'gantiPassword', { baru: 'Rahasia2026' }));
   ok(g.api(t, 'users.simpan', { username: 'admin', nama: 'Admin', alias: 'omPik', role: 'ADMIN' }));
-  for (let i = 1; i <= 3; i++) ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.000' + i + '/TSAT/2026', JudulKontrak: 'Kontrak ' + i, NamaPelanggan: 'PT Telkom', EndCustomer: 'Bank BRI', PIC: 'omPik' }, tahapAwal: i === 1 ? 'REVIEW_CUST' : 'KOMPULIR', ketBast: i === 1 ? 'review admin' : '' } }));
+  for (let i = 1; i <= 3; i++) ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.000' + i + '/TSAT/2026', JudulKontrak: 'Kontrak ' + i, NamaPelanggan: 'PT Telkom', EndCustomer: 'Bank BRI', PIC: 'omPik', UpdateDetil: i === 1 ? 'review admin' : '' }, tahapAwal: i === 1 ? 'REVIEW_CUST' : 'KOMPULIR', ketBast: i === 1 ? 'review admin' : '' } }));
   unit.tab('NOV 2026').f['9,4'] = '=VLOOKUP(B9;REF!A:C;3;0)';   // baris KL.0003: kolom STATUS BAST FF berisi rumus
   return { g, t, unit };
 }
@@ -41,7 +41,7 @@ const op = (g, t, kid, nama, data) => { const b = bundle(g, kid); return ok(g.ap
 test('wizard: script penerima, kode rahasia, tes koneksi, judul kolom; simpan target divalidasi; rahasia tidak di DB', () => {
   const { g, t, unit } = siapkan();
   const s = ok(g.api(t, 'target.script'));
-  assert.match(s.kode, /var SKM_SECRET = 'ISI-KODE-RAHASIA';/); assert.equal(s.versi, 3);
+  assert.match(s.kode, /var SKM_SECRET = 'ISI-KODE-RAHASIA';/); assert.equal(s.versi, 4);
   assert.equal(ok(g.api(t, 'target.rahasiaBaru')).rahasia.length, 24);
   assert.equal(g.api(t, 'target.tes', { url: 'https://contoh.com/exec', rahasia: 'x' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'target.tes', { url: URL, rahasia: 'salah' }).kode, 'KODE_RAHASIA');
@@ -81,19 +81,19 @@ test('Cek saja tidak menulis; Update menulis hanya kolom FF; titik awal; jejak s
   // Update
   const u = ok(g.api(t, 'target.update', { id }));
   const hariIni = g.ctx.Repo.sekarang().slice(0, 10).split('-').reverse().join('/');
-  assert.equal(sel(unit, 4, 4), 'DRAFT REVIEW CUSTOMER'); assert.equal(sel(unit, 6, 4), 'DRAFT REVIEW CUSTOMER', 'baris berulang (periode tagih) dapat nilai sama');
+  assert.equal(sel(unit, 4, 4), 'Draft Review Customer'); assert.equal(sel(unit, 6, 4), 'Draft Review Customer', 'baris berulang (periode tagih) dapat nilai sama');
   assert.equal(sel(unit, 4, 5), 'review admin'); assert.equal(sel(unit, 4, 6), hariIni);
-  assert.equal(sel(unit, 5, 4), 'KOMPULIR EVIDEN');
+  assert.equal(sel(unit, 5, 4), 'Kompulir Eviden');
   assert.equal(sel(unit, 4, 3), 'PT Telkom', 'kolom BACA tidak pernah ditulis');
   assert.equal(unit.tab('NOV 2026').f['9,4'], '=VLOOKUP(B9;REF!A:C;3;0)', 'sel berformula tidak ditimpa');
   assert.equal(sel(unit, 7, 4), '', 'nomor belum terdaftar tidak ditulis');
   assert.equal(u.ditulis, 8);
   assert.equal(g.tab('Target')[0].TabTerakhirDipakai, 'NOV 2026');
   const jj = g.tab('JejakSel');
-  assert.ok(jj.some(j => j.NoKontrakNorm === 'KL.0001/TSAT/2026' && j.Field === 'KENDALA_UMUM' && j.NilaiDitulis === 'DRAFT REVIEW CUSTOMER' && j.Baris));
+  assert.ok(jj.some(j => j.NoKontrakNorm === 'KL.0001/TSAT/2026' && j.Field === 'KENDALA_UMUM' && j.NilaiDitulis === 'Draft Review Customer' && j.Baris));
   assert.ok(!jj.some(j => j.Field === 'TGL_UPDATE'), 'tanggal update tidak dijejak');
   const push = g.logTab('Push');
-  assert.equal(push.length, 8); assert.ok(push.some(p => p.Baris === '4' && p.Field === 'KENDALA_UMUM' && p.NilaiLama === 'BAST ON REVIEW' && p.NilaiBaru === 'DRAFT REVIEW CUSTOMER'));
+  assert.equal(push.length, 8); assert.ok(push.some(p => p.Baris === '4' && p.Field === 'KENDALA_UMUM' && p.NilaiLama === 'BAST ON REVIEW' && p.NilaiBaru === 'Draft Review Customer'));
   assert.equal(g.logTab('Sinkron').slice(-1)[0].SelDitulis, '8');
   assert.ok(g.tab('Log').some(l => l.Aksi === 'SINKRON_UPDATE'));
   // pencatat edit dikirimi daftar kolom FF
@@ -103,7 +103,7 @@ test('Cek saja tidak menulis; Update menulis hanya kolom FF; titik awal; jejak s
   assert.equal(c2.n.tulis, 0); assert.equal(c2.titikAwal, false);
   // posisi kontrak untuk panel detail
   const p = ok(g.api(t, 'target.posisi', { kid: 'K-000001' }));
-  assert.deepEqual(p.posisi[0].Baris, ['4', '6']); assert.equal(p.posisi[0].Nilai.KENDALA_UMUM, 'DRAFT REVIEW CUSTOMER'); assert.ok(p.push.length >= 3);
+  assert.deepEqual(p.posisi[0].Baris, ['4', '6']); assert.equal(p.posisi[0].Nilai.KENDALA_UMUM, 'Draft Review Customer'); assert.ok(p.push.length >= 3);
 });
 
 test('edit manual tidak ditimpa sampai status SKM berubah; kontrak CLOSE tidak ditulis lagi; reopen ditulis lagi', () => {
@@ -112,18 +112,18 @@ test('edit manual tidak ditimpa sampai status SKM berubah; kontrak CLOSE tidak d
   unit.edit('NOV 2026', 5, 4, 'BAST DONE', 'rina@contoh.id');          // KL.0002 diubah orang unit
   const c = ok(g.api(t, 'target.cek', { id }));
   assert.equal(c.rows.find(r => r.r === 5).st, 'LUAR');
-  assert.ok(c.alarm.some(a => a.j === 'DIUBAH_LUAR' && /"KOMPULIR EVIDEN" → "BAST DONE"/.test(a.txt)));
+  assert.ok(c.alarm.some(a => a.j === 'DIUBAH_LUAR' && /"Kompulir Eviden" → "BAST DONE"/.test(a.txt)));
   ok(g.api(t, 'target.update', { id }));
   assert.equal(sel(unit, 5, 4), 'BAST DONE', 'tidak ditimpa');
   // status di SKM berubah → update FF menang
   const b2 = bundle(g, 'K-000002');
   op(g, t, 'K-000002', 'bast.tahap', { id: b2.bast[0].BASTID, ke: 'SIRKULIR' });
   ok(g.api(t, 'target.update', { id }));
-  assert.equal(sel(unit, 5, 4), 'SIRKULIR DOKUMEN');
+  assert.equal(sel(unit, 5, 4), 'Sirkulir Dokumen');
   // CLOSE: ditulis sekali, lalu berhenti
   op(g, t, 'K-000002', 'bast.tahap', { id: b2.bast[0].BASTID, ke: 'TAKEOUT' });
   ok(g.api(t, 'target.update', { id }));
-  assert.equal(sel(unit, 5, 4), 'BAST TAKEOUT/SERTIM AR');
+  assert.equal(sel(unit, 5, 4), 'BAST Takeout / BAST Sertim AR');
   assert.equal(ok(g.api(t, 'target.cek', { id })).rows.find(r => r.r === 5).st, 'SELESAI');
   unit.edit('NOV 2026', 5, 4, 'LUNAS', 'ar@contoh.id');
   ok(g.api(t, 'target.update', { id }));
@@ -132,8 +132,8 @@ test('edit manual tidak ditimpa sampai status SKM berubah; kontrak CLOSE tidak d
   const b3 = bundle(g, 'K-000002');
   op(g, t, 'K-000002', 'kendala.buka', { bastId: b3.bast[0].BASTID, Jenis: 'REV_DOKUMEN', Keterangan: 'Revisi lokasi' });
   ok(g.api(t, 'target.update', { id }));
-  assert.equal(sel(unit, 5, 4), 'REVISI DOKUMEN');
-  assert.equal(sel(unit, 5, 5), 'Revisi lokasi');
+  assert.equal(sel(unit, 5, 4), 'Revisi Dokumen');
+  assert.equal(sel(unit, 5, 5), '', 'F4a.2: kolom detil = Update detil kontrak (kosong), bukan keterangan kendala');
 });
 
 test('pengaman kolom: kolom disisipkan tetap benar; judul diganti → tab dilewati; urutan berubah saat menulis → batal; Web app tanpa akses', () => {
@@ -144,7 +144,7 @@ test('pengaman kolom: kolom disisipkan tetap benar; judul diganti → tab dilewa
   const c = ok(g.api(t, 'target.cek', { id }));
   assert.equal(c.huruf.KENDALA_UMUM, 'E');
   ok(g.api(t, 'target.update', { id }));
-  assert.equal(sh.sel(4, 5), 'DRAFT REVIEW CUSTOMER'); assert.equal(sh.sel(4, 3), '', 'kolom sisipan tidak tersentuh');
+  assert.equal(sh.sel(4, 5), 'Draft Review Customer'); assert.equal(sh.sel(4, 3), '', 'kolom sisipan tidak tersentuh');
   // judul diganti → tab dilewati, Update ditahan
   sh.set(3, 5, 'STATUS BAST');
   const c2 = ok(g.api(t, 'target.cek', { id }));
@@ -161,7 +161,7 @@ test('pengaman kolom: kolom disisipkan tetap benar; judul diganti → tab dilewa
   const u3 = ok(g.api(t, 'target.update', { id }));
   unit.post = asli;
   assert.equal(u3.batalTulis.kode, 'URUTAN_BERUBAH');
-  assert.ok(!sh.data.some(r => r[4] === 'DRAFTING DOKUMEN'), 'tidak ada yang ditulis');
+  assert.ok(!sh.data.some(r => r[4] === 'Drafting Dokumen'), 'tidak ada yang ditulis');
   assert.equal(g.logTab('Sinkron').slice(-1)[0].Jenis, 'BATAL');
   // web app tidak bisa diakses
   unit.mati = 403;
@@ -175,7 +175,7 @@ test('tab bulan baru: Update ditahan sampai "Pakai tab baru", lalu nilai di tab 
   const { g, t, unit } = siapkan(), id = buatTarget(g, t);
   ok(g.api(t, 'target.update', { id }));
   unit.ss.tambahTab('DES 2026', [['LAPORAN DESEMBER'], [], ['NO', 'NO KONTRAK', 'NAMA CUSTOMER', 'STATUS BAST FF', 'KETERANGAN FF', 'TGL UPDATE FF'],
-    [1, 'KL.0001/TSAT/2026', 'PT Telkom', 'DRAFT REVIEW CUSTOMER', 'review admin', ''], [2, 'KL.0002/TSAT/2026', 'Bank BRI', 'BAST DONE', '', '']]);
+    [1, 'KL.0001/TSAT/2026', 'PT Telkom', 'Draft Review Customer', 'review admin', ''], [2, 'KL.0002/TSAT/2026', 'Bank BRI', 'BAST DONE', '', '']]);
   const c = ok(g.api(t, 'target.cek', { id }));
   assert.equal(c.tab, 'NOV 2026'); assert.equal(c.tabBaru, 'DES 2026'); assert.ok(c.alarm.some(a => a.j === 'TAB_BERGANTI'));
   assert.equal(g.tab('Target')[0].TabBaru, 'DES 2026');
@@ -186,7 +186,7 @@ test('tab bulan baru: Update ditahan sampai "Pakai tab baru", lalu nilai di tab 
   assert.equal(c2.rows.find(r => r.r === 5).st, 'TULIS', 'nilai lama di tab baru = titik awal (bukan "diubah luar"), tetap ditimpa nilai SKM');
   assert.ok(!c2.alarm.some(a => a.j === 'DIUBAH_LUAR'));
   ok(g.api(t, 'target.update', { id }));
-  assert.equal(unit.tab('DES 2026').sel(5, 4), 'KOMPULIR EVIDEN');
+  assert.equal(unit.tab('DES 2026').sel(5, 4), 'Kompulir Eviden');
   assert.ok(!g.tab('JejakSel').some(j => j.Tab === 'NOV 2026'), 'jejak tab lama dibuang');
 });
 

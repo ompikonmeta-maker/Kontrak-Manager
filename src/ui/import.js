@@ -56,7 +56,7 @@ function viewImport() {
     <label class="drop" id="impDrop" tabindex="0"><input type="file" id="impFile" accept=".xlsx" hidden><div class="uic big">${ic('dl')}</div><h3>Upload sheet FF lama (.xlsx)</h3>
      <div class="muted">Sheet dengan kolom seperti <span class="mono">NO WO/SPK/KL</span>, <span class="mono">STATUS AWAL</span>, <span class="mono">KENDALA UMUM</span>, <span class="mono">KENDALA DETIL</span>, <span class="mono">PIC</span>. Tarik file ke sini atau <b style="color:var(--accent)">klik untuk memilih</b>.</div>
      <div class="dim" style="font-size:12px">Kolom dikenali dari judulnya lalu bisa dicocokkan manual. Belum ada yang disimpan sampai Anda menekan <b>Import</b>.</div></label>
-    <div class="note info">${ic('shield', 's')}<span class="tx">Beda dengan <b>Upload Excel</b> (template SKM): import membaca format sheet FF lama apa adanya. Semua hasil import ditandai <b>perlu verifikasi</b> dan muncul di Perlu Perhatian sampai diperiksa PIC. Nomor yang sudah ada (termasuk nomor lama dan kontrak di arsip) dilewati. Aging BAST hasil import dihitung mulai tanggal import. Maksimal ${IMP_MAKS.toLocaleString('id-ID')} baris per file.</span></div>
+    <div class="note info">${ic('shield', 's')}<span class="tx">Beda dengan <b>Upload Excel</b> (template SKM): import membaca format sheet FF lama apa adanya. Hasil import langsung dipakai (tanpa verifikasi) dan ikut dikirim ke sheet unit pada Update berikutnya. Nomor yang sudah ada (termasuk nomor lama dan kontrak di arsip) dilewati. Aging BAST hasil import dihitung mulai tanggal import. Maksimal ${IMP_MAKS.toLocaleString('id-ID')} baris per file.</span></div>
     <div class="row"><span class="sp"></span><button class="btn ghost sm" data-go2="upload">Kembali ke Upload Excel</button></div></div>`;
   if (I.step === 2) {
     const R = I.ringkas, opsiNilai = D.ref.tahap.filter(t => t.Aktif).map(t => ['tahap:' + t.Kode, 'Tahap · ' + t.Label]).concat(D.ref.kendala.filter(k => k.Aktif).map(k => ['kendala:' + k.Kode, 'Kendala · ' + k.Label]),
@@ -96,16 +96,16 @@ function viewImport() {
      </tbody></table></div>
      ${flt.length > I.batas ? `<div class="row" style="justify-content:center"><button class="btn" id="impMore">Tampilkan 300 lagi <span class="muted">(${I.batas} dari ${flt.length.toLocaleString('id-ID')})</span></button></div>` : ''}
      ${I.progres ? `<div class="bulk" style="position:sticky;bottom:12px"><span class="bspin"></span><b>Mengimport bagian ${I.progres.ke} dari ${I.progres.dari}…</b><div class="upbar"><i style="width:${Math.round((I.progres.ke - 1) / I.progres.dari * 100)}%"></i></div><span class="muted" style="font-size:12.5px">Jangan tutup halaman ini.</span></div>`
-     : `<div class="bulk" style="position:sticky;bottom:12px"><b>${simpanN.toLocaleString('id-ID')} kontrak akan diimport</b><span class="muted" style="font-size:12.5px">semua ditandai perlu verifikasi · ${c('ada')} dilewati · ${c('error')} error</span><span class="sp"></span><button class="btn sm" id="impKembali">Kembali ke pemetaan</button><button class="btn sm pri" id="impSimpan" ${simpanN ? '' : 'disabled'}>Import ${simpanN.toLocaleString('id-ID')} kontrak</button></div>`}
+     : `<div class="bulk" style="position:sticky;bottom:12px"><b>${simpanN.toLocaleString('id-ID')} kontrak akan diimport</b><span class="muted" style="font-size:12.5px">langsung dipakai · ${c('ada')} dilewati · ${c('error')} error</span><span class="sp"></span><button class="btn sm" id="impKembali">Kembali ke pemetaan</button><button class="btn sm pri" id="impSimpan" ${simpanN ? '' : 'disabled'}>Import ${simpanN.toLocaleString('id-ID')} kontrak</button></div>`}
     </div>`;
   }
   const R = I.hasil, closeN = R.dibuat.filter(x => x.status === 'CLOSE').length;
   return `<div class="card" style="display:flex;flex-direction:column;gap:16px">${stepperImport(4)}
    <div class="udone"><div class="uic big ok">${ic('check')}</div><div><h3>Import selesai</h3><div class="muted">${esc(I.file)} · atas nama ${esc(S.me.nama)} · tercatat di Log</div></div></div>
-   <div class="utiles">${[['ok', R.dibuat.length, 'Kontrak masuk · perlu verifikasi'], ['', closeN, 'Di antaranya langsung CLOSE'], ['dim', R.dilewati, 'Sudah ada, dilewati'], ['crit', R.gagal.length, 'Error, tidak disimpan'], ['', R.refBaru.length, 'Referensi baru ditambahkan']].map(([cl, n, l]) => `<div class="utile ${cl}"><b class="tnum">${n.toLocaleString('id-ID')}</b><span>${l}</span></div>`).join('')}</div>
+   <div class="utiles">${[['ok', R.dibuat.length, 'Kontrak masuk'], ['', closeN, 'Di antaranya langsung CLOSE'], ['dim', R.dilewati, 'Sudah ada, dilewati'], ['crit', R.gagal.length, 'Error, tidak disimpan'], ['', R.refBaru.length, 'Referensi baru ditambahkan']].map(([cl, n, l]) => `<div class="utile ${cl}"><b class="tnum">${n.toLocaleString('id-ID')}</b><span>${l}</span></div>`).join('')}</div>
    ${R.dibuat.length ? `<div class="row">${R.dibuat.slice(0, 60).map(x => `<button class="chipf" data-openk="${esc(x.KontrakID)}"><b class="mono" style="font-size:11.5px">${esc(x.KontrakID)}</b> ${esc(x.no)}</button>`).join('')}${R.dibuat.length > 60 ? `<span class="muted">… dan ${R.dibuat.length - 60} lainnya</span>` : ''}</div>` : ''}
    ${R.gagal.length ? `<div class="note warn">${ic('warn', 's')}<span class="tx">${R.gagal.length} baris tidak disimpan: ${R.gagal.slice(0, 5).map(g => 'baris ' + g.baris + ' (' + esc(g.err[0]) + ')').join('; ')}${R.gagal.length > 5 ? '; …' : ''}</span></div>` : ''}
-   <div class="row"><button class="btn pri" data-go2="perhatian">Buka Perlu Perhatian (verifikasi)</button><button class="btn" id="impLagi">Import file lain</button></div></div>`;
+   <div class="row"><button class="btn pri" data-go2="perhatian">Buka Perlu Perhatian</button><button class="btn" id="impLagi">Import file lain</button></div></div>`;
 }
 function renderImport() { const c = document.getElementById('content'); if (!c || S.page !== 'import') return; const sc = window.scrollY; c.innerHTML = viewImport(); bindImport(); window.scrollTo(0, sc); }
 function bindImport() {
@@ -133,7 +133,7 @@ function bindImport() {
   if ($i('#impSimpan')) $i('#impSimpan').onclick = () => {
     const H = hasilImportKlien(), n = H.filter(o => o.st === 'baru' || o.st === 'peringatan').length, closeN = H.filter(o => (o.st === 'baru' || o.st === 'peringatan') && T(o.tahap) && T(o.tahap).Penutup).length;
     const ref = Object.keys(I.refBaru).filter(k => I.refBaru[k]);
-    modal('Import data lama?', `<div><b>${n}</b> kontrak baru, semua ditandai <b>perlu verifikasi</b>${closeN ? `; ${closeN} langsung CLOSE` : ''}.</div>${ref.length ? `<div class="muted" style="font-size:12.5px">Referensi baru ditambahkan: ${ref.map(esc).join(', ')}.</div>` : ''}<div class="muted" style="font-size:12px">Disimpan bertahap per ${IMP_BAGIAN} baris. Bila koneksi terputus, import file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
+    modal('Import data lama?', `<div><b>${n}</b> kontrak baru, langsung dipakai tanpa verifikasi${closeN ? `; ${closeN} langsung CLOSE` : ''}.</div>${ref.length ? `<div class="muted" style="font-size:12.5px">Referensi baru ditambahkan: ${ref.map(esc).join(', ')}.</div>` : ''}<div class="muted" style="font-size:12px">Disimpan bertahap per ${IMP_BAGIAN} baris. Bila koneksi terputus, import file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
       [{ l: 'Batal' }, { l: `Import ${n} kontrak`, pri: true, fn: () => { simpanImport(); } }]);
   };
 }
@@ -158,5 +158,5 @@ async function simpanImport() {
   }
   R.gagal.sort((a, b) => a.baris - b.baris);
   I.progres = null; I.hasil = R; I.step = 4; renderImport(); perbaruiBadge();
-  toast(`${R.dibuat.length} kontrak diimport dan ditandai perlu verifikasi.`);
+  toast(`${R.dibuat.length} kontrak diimport.`);
 }

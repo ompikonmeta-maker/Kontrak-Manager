@@ -64,11 +64,14 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     await page.click('.ost[data-t="KOMPULIR"]'); await page.waitForSelector('.modal'); await page.click('.modal [data-a="1"]');
     assert.match(await page.textContent('.toast'), /keterangan/);
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
-    // kendala
-    await page.click('#addKend'); await page.waitForSelector('#kJ'); await page.selectOption('#kJ', 'KENDALA_CUST'); await page.fill('#kKet', 'PIC cuti'); await page.click('.modal [data-a="1"]');
+    // F4a.2: Update detil + dropdown Kendala → UPDATE SI "Kendala; Update detil"
+    await page.fill('#dupd', 'PIC cuti'); await page.dispatchEvent('#dupd', 'change');
+    await page.selectOption('#dkend', 'KENDALA_CUST');
     await tunggu(page, () => D.antre.length === 0);
-    assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').KendalaUmum, 'KENDALA CUSTOMER');
-    assert.match(await page.textContent('.drawer .push'), /PIC cuti/);
+    assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').KendalaUmum, 'Kendala Sisi Customer');
+    assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').UpdateDetil, 'PIC cuti');
+    assert.match(await page.textContent('.drawer .push'), /Kendala Sisi Customer; PIC cuti/);
+    assert.match(await page.textContent('.drawer .bast .kend'), /Kendala Sisi Customer/, 'kendala tampil di bawah tahap');
     await page.click('[data-dtab="riwayat"]'); await page.waitForSelector('.drawer .tl .e');
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
 
@@ -116,16 +119,9 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     assert.equal(g.tab('Kontrak').length, 12);
     assert.ok(await page.evaluate(() => semuaKontrak().length === 12), 'kontrak hasil upload langsung ada di browser');
 
-    // pengaturan Nilai Push: draft dihitung di layar, simpan → semua kontrak dihitung ulang
-    await page.click('[data-go="pengaturan"]'); await page.click('[data-stab="push"]'); await page.waitForSelector('[data-tf="Nilai"]');
-    const idx = await page.evaluate(() => S.set.draft.findIndex(x => x.Kondisi === 'TAHAP:KOMPULIR'));
-    await page.fill(`[data-tf="Nilai"][data-i="${idx}"]`, 'KOMPULIR EVIDENCE');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.tf), 'Nilai', 'kursor tetap di kolom saat mengetik (C23)');
-    await page.waitForSelector('#setBar:not([hidden])'); await page.click('#setSimpan');
-    await tunggu(page, () => document.getElementById('setBar') && document.getElementById('setBar').hidden, null, 15000);
-    assert.equal(g.tab('Ref_NilaiPush')[idx].Nilai, 'KOMPULIR EVIDENCE');
-    assert.ok(g.tab('Kontrak').filter(k => k.KendalaUmum === 'KOMPULIR EVIDENCE').length >= 5);
-    assert.ok(await page.evaluate(() => semuaKontrak().some(b => b.k.KendalaUmum === 'KOMPULIR EVIDENCE')));
+    // F4a.2: tab Nilai Push disembunyikan
+    await page.click('[data-go="pengaturan"]'); await page.waitForSelector('[data-stab="tahap"]');
+    assert.equal(await page.$('[data-stab="push"]'), null);
 
     // arsip tahunan: CLOSE > 90 hari dipindah, dicari, dibuka hanya-baca, reopen
     let b1 = await page.evaluate(() => KD.salin(kontrak('K-000001')));

@@ -27,7 +27,7 @@
  */
 var SKM_SECRET = 'ISI-KODE-RAHASIA';
 var SKM_SHEET_ID = '';      // isi bila script dipasang di project terpisah (cara A)
-var SKM_VERSI = 3;
+var SKM_VERSI = 4;
 var SKM_MAKS_CATATAN = 300; // catatan edit manual yang disimpan
 
 function doPost(e) {
@@ -99,10 +99,14 @@ function skmDaftarPilihan_(sh, dari, c, n) {
  * kirim hanya kolom yang diminta untuk baris yang lolos. {tab, hdrRow, kolom: [{f, arah, judul, alias}], filter: {judul, teks: []}}
  */
 function skmAmbil_(req) {
+  var t0 = Date.now(), ms = {};
   var ss = skmSs_(), tabs = ss.getSheets().map(function (x) { return x.getName(); }), sh = req.tab ? ss.getSheetByName(req.tab) : null;
   if (!sh) return { ok: true, tabs: tabs, tabTidakAda: true };
   var last = sh.getLastRow(), lastCol = Math.max(sh.getLastColumn(), 1), out = { ok: true, tabs: tabs, tab: sh.getName(), lastRow: last, err: [], warn: [], pos: {}, rows: [], luar: [] };
+  ms.buka = Date.now() - t0;
   var top = last ? sh.getRange(1, 1, Math.min(15, last), lastCol).getDisplayValues() : [], kol = req.kolom || [];
+  ms.judul = Date.now() - t0 - ms.buka;
+  out.ms = ms;
   var cari = function (k) { return [skmNormHeader_(k.judul)].concat(String(k.alias || '').split(',').map(skmNormHeader_)).filter(function (x) { return x; }); };
   var kunci = kol.filter(function (k) { return k.arah === 'KUNCI'; })[0];
   if (!kunci) return { ok: false, kode: 'FORMAT', pesan: 'Kolom kunci tidak dikirim.' };
@@ -123,7 +127,10 @@ function skmAmbil_(req) {
   if (out.err.length) return out;
   var dari = hdr + 1, n = last - hdr;
   if (n <= 0) return out;
-  var bacaKol = function (c) { return sh.getRange(dari, c, n, 1).getDisplayValues().map(function (x) { return x[0]; }); };
+  // v4 · baca semua kolom yang dipakai dalam SATU blok (lebih cepat dari satu panggilan per kolom); bila terlalu lebar, per kolom
+  var cs = Object.keys(out.pos).map(function (f) { return out.pos[f]; }), c0 = Math.min.apply(null, cs), c1 = Math.max.apply(null, cs), blok = null, t1 = Date.now();
+  if (c1 - c0 + 1 <= 80) blok = sh.getRange(dari, c0, n, c1 - c0 + 1).getDisplayValues();
+  var bacaKol = function (c) { return blok ? blok.map(function (x) { return x[c - c0]; }) : sh.getRange(dari, c, n, 1).getDisplayValues().map(function (x) { return x[0]; }); };
   var kv = bacaKol(out.pos[kunci.f]), fv = out.pos.__FILTER ? bacaKol(out.pos.__FILTER) : null, teks = ((req.filter || {}).teks || []).map(function (x) { return String(x).toUpperCase(); });
   var lolos = [];
   kv.forEach(function (v, i) {
@@ -132,14 +139,23 @@ function skmAmbil_(req) {
     lolos.push(i);
   });
   var nilai = {}, rumus = {};
-  kol.forEach(function (k) { if (k.arah === 'KUNCI' || !out.pos[k.f]) return; nilai[k.f] = bacaKol(out.pos[k.f]);
-    if (k.arah === 'TULIS') { rumus[k.f] = sh.getRange(dari, out.pos[k.f], n, 1).getFormulas().map(function (x) { return !!x[0]; }); } });
+  kol.forEach(function (k) { if (k.arah === 'KUNCI' || !out.pos[k.f]) return; nilai[k.f] = bacaKol(out.pos[k.f]); });
+  ms.data = Date.now() - t1; t1 = Date.now();
+  // rumus hanya untuk kolom TULIS, juga satu blok
+  var ct = kol.filter(function (k) { return k.arah === 'TULIS' && out.pos[k.f]; }).map(function (k) { return out.pos[k.f]; });
+  if (ct.length) {
+    var r0 = Math.min.apply(null, ct), r1 = Math.max.apply(null, ct), fb = r1 - r0 + 1 <= 80 ? sh.getRange(dari, r0, n, r1 - r0 + 1).getFormulas() : null;
+    kol.forEach(function (k) { if (k.arah !== 'TULIS' || !out.pos[k.f]) return; var c = out.pos[k.f];
+      rumus[k.f] = fb ? fb.map(function (x) { return !!x[c - r0]; }) : sh.getRange(dari, c, n, 1).getFormulas().map(function (x) { return !!x[0]; }); });
+  }
+  ms.rumus = Date.now() - t1;
   lolos.forEach(function (i) {
     var row = { r: dari + i, kunci: kv[i], v: {}, fm: [] };
     Object.keys(nilai).forEach(function (f) { row.v[f] = nilai[f][i]; if (rumus[f] && rumus[f][i]) row.fm.push(f); });
     if (fv) row.fv = fv[i];
     out.rows.push(row);
   });
+  ms.total = Date.now() - t0;
   return out;
 }
 

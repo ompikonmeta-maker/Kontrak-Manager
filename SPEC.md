@@ -1,7 +1,19 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.17 · 1 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.18 · 1 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**Perubahan v1.18** (build F4a.2 v4.2.0, `mockup/f4a2.html`)
+- **UPDATE SI** menggantikan Kendala Umum/Kendala Detil dan aturan Nilai Push: ke sheet unit hanya ditulis **UIC** dan **UPDATE SI**. Isi UPDATE SI = `Kendala; Update detil` bila ada kendala aktif, selain itu `Tahap BAST; Update detil` (tanpa `; …` bila Update detil kosong; beberapa BAST → tahap paling belakang; parsial menunggu sisa lokasi → "Menunggu BAST lanjutan"; tanpa BAST → "Belum ada BAST"). Tab Nilai Push disembunyikan, datanya tetap.
+- **Update detil** per kontrak (kolom `Kontrak.UpdateDetil`, maks 500 karakter, tiap perubahan dicatat `UPDATE_DETIL`).
+- **Kendala**: satu kendala aktif per kontrak (kendala prioritas). Dibuka/diganti/ditutup lewat dropdown Kendala di samping UIC (jenis dari Pengaturan › Kendala; keterangan = Update detil). Kendala aktif tampil di bawah tahap sebagai penjelasan kenapa tahap tidak jalan; aging kendala tetap di Perlu Perhatian.
+- **CLOSE → UIC AR**, dibuka lagi (reopen) → **SO-FF** (otomatis, tercatat ATUR_UIC).
+- **Verifikasi dihapus**: import, upload, dan Antrian langsung dipakai dan ikut dikirim ke sheet. Daftarkan dari Antrian langsung membuat 1 BAST di tahap pertama; Update detil = keterangan update terakhir di sheet. Nomor yang pernah diabaikan di Antrian tidak dihitung lagi sebagai nomor baru.
+- **Detail kontrak**: tab Detail (Proses di atas, Data kontrak di bawah) + Riwayat. Disembunyikan: Jenis dok, Populasi, Sumber, Jumlah lokasi (tampil hanya bila parsial), tabel SO/MI. SO/MI diisi sebagai daftar teks pisah koma; boleh ditandai **belum ditemukan** (`Kontrak.SOBelum`), dihitung terisi di Kelengkapan. FIELD_WAJIB bawaan: Customer, End customer, Tahun, Nilai, Segment, SO/MI.
+- **Daftar kontrak**: kolom UPDATE SI & UIC, bar **atur PIC / UIC sekaligus** di atas tabel.
+- **Wizard target**: field yang ditawarkan tinggal kunci, UIC, UPDATE SI, dan field BACA. Saat setup() pemetaan lama Kendala Umum (atau Kendala Detil) diubah menjadi UPDATE SI; field lama lain dibuang.
+- **Script penerima v4**: aksi `ambil` membaca semua kolom dalam satu blok dan mengirim rincian waktu (buka, judul, data, rumus) yang tampil di hasil Cek/Update.
+- Skema 6 (kolom Kontrak.UpdateDetil, Kontrak.SOBelum); migrasi data sekali (`F4A2_DATA`).
 
 **Perubahan v1.17** (build F4a.1 v4.1.0, `mockup/f4a1.html`)
 - **UIC** per kontrak (daftar di `Ref_UIC`: SO-FF, SO-SLAM, BILLCO, COMM-ENS, COMM-LBCS, COMM-GOS, AR, REVAS, …), boleh diubah semua staff, dikirim ke kolom UIC sheet. Kolom PIC sheet bukan PIC SKM.

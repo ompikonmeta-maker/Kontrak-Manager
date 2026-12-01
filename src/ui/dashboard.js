@@ -86,12 +86,12 @@ function viewDash() {
   const closeN = AK.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length;
   const ku = {}; open.forEach(b => { if (b.k.KendalaUmum) ku[b.k.KendalaUmum] = (ku[b.k.KendalaUmum] || 0) + 1; });
   const kuArr = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), maxK = Math.max(1, ...kuArr.map(x => ku[x]));
-  const warnaKu = v => { const r = D.ref.push.find(p => p.Nilai === v); const k = r ? r.Kondisi : ''; return k === 'CLOSE' ? 'var(--ok)' : k.indexOf('KENDALA') === 0 ? 'var(--crit)' : k === 'SISA_LOKASI' ? 'var(--warn)' : k === 'BELUM_ADA_BAST' ? 'var(--dim)' : 'var(--info)'; };
+  const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === 'Belum ada BAST' ? 'var(--dim)' : 'var(--info)';
   const belum = open.filter(b => !KD.hidup(b.bast).length).length, sisa = open.filter(b => KD.statusKontrak(b, D.ref).menunggu).length;
   const kpi = (l, v, s, g, col) => `<div class="kpi"><svg class="glyph" viewBox="0 0 24 24"><path d="${IC[g] || IC.doc}"/></svg><div class="l">${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
   const q = id => QUICK.find(x => x[0] === id)[2];
   const kual = [['nopic', 'Tanpa PIC', open.filter(q('nopic')).length, 'var(--warn)'], ['kurang', 'Data belum lengkap', open.filter(q('kurang')).length, 'var(--warn)'],
-    ['verif', 'Perlu verifikasi (hasil import)', AK.filter(q('verif')).length, 'var(--info)'], ['lewat', 'BAST lewat batas aging', open.filter(b => bastLewat(b).length).length, 'var(--stale)'],
+    ['noupd', 'Belum ada update detil', open.filter(q('noupd')).length, 'var(--info)'], ['lewat', 'BAST lewat batas aging', open.filter(b => bastLewat(b).length).length, 'var(--stale)'],
     ['kend', 'Ada kendala aktif', open.filter(q('kend')).length, 'var(--crit)']];
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
   return `<div class="row"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim FF'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -106,11 +106,11 @@ function viewDash() {
   <div class="card hero"><div class="row" style="position:relative"><div><div class="eyebrow">Alur BAST</div><h2 style="margin:4px 0 0">Kontrak OPEN per tahap</h2></div><span class="sp"></span>
    <span class="legend"><span><i style="background:var(--accent)"></i>klik tahap untuk melihat kontraknya</span><span><i style="background:transparent;border:2px dashed var(--warn);width:12px;height:12px;border-radius:50%"></i>ada BAST lewat batas</span></span></div>
    <div class="pipe-wrap">${pipelineSvg(AK)}</div>
-   <div class="row" style="position:relative"><button class="chipf" data-dku="${esc((D.ref.push.find(p => p.Kondisi === 'BELUM_ADA_BAST') || {}).Nilai || '')}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dku="${esc((D.ref.push.find(p => p.Kondisi === 'SISA_LOKASI') || {}).Nilai || '')}">Menunggu BAST lanjutan <b>${sisa}</b></button><span class="sp"></span><span class="muted" style="font-size:12px">Tahap kontrak = tahap BAST OPEN paling awal</span></div>
+   <div class="row" style="position:relative"><button class="chipf" data-dku="Belum ada BAST">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button><span class="sp"></span><span class="muted" style="font-size:12px">Tahap kontrak = tahap BAST OPEN paling awal</span></div>
   </div>
   <div class="grid g64">
    <div class="card"><h2>Tim <small>kontrak OPEN per PIC</small><span class="sp"></span><span class="legend"><span><i style="background:var(--fresh)"></i>≤${agingBatas()[0]}</span><span><i style="background:var(--warm)"></i>≤${agingBatas()[1]}</span><span><i style="background:var(--stale)"></i>≤${agingBatas()[2]}</span><span><i style="background:var(--cold)"></i>&gt;${agingBatas()[2]} hari</span></span></h2>${timTabel()}</div>
-   <div class="card"><h2>Kendala Umum <small>nilai yang akan tampil di sheet unit · kontrak OPEN</small></h2>
+   <div class="card"><h2>UPDATE SI <small>kendala atau tahap yang tampil di sheet unit · kontrak OPEN</small></h2>
     <div class="hbars">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="Lihat kontrak dengan nilai ini" role="button" tabindex="0"><span class="lbl mono" style="font-size:11px;font-weight:600">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div></div>
   </div>
   <div class="grid g2">
@@ -138,7 +138,6 @@ function perhatianItems(milikSaya) {
     bastLewat(b).forEach(x => it.push({ g: 'aging', b, txt: `${esc(x.BASTID)} di <b>${esc(labelTahap(x.KodeTahap))}</b> sudah <b>${hariTahap(x)} hari</b> (batas ${batasTahap(x.KodeTahap)})` }));
     KD.kendalaAktif(b).forEach(x => { const h = KD.hariSejak(x.Mulai, D.hariIni) || 0; if (h > kendBatas()) it.push({ g: 'kend', b, txt: `${esc(labelKendala(x.Jenis))} aktif <b>${h} hari</b>: ${esc(x.Keterangan)}` }); });
     if (!k.PIC && open) it.push({ g: 'pic', b, txt: 'Kontrak OPEN tanpa PIC', aksi: 'pic' });
-    if (KD.bool(k.PerluVerifikasi)) it.push({ g: 'verif', b, txt: parsialImport(b) ? 'Hasil import · <b>BAST parsial</b>: lengkapi cakupan & BAST berikutnya saat verifikasi' : 'Data hasil import belum diverifikasi' + (k.StatusKontrak === 'CLOSE' ? ' · sudah CLOSE' : ''), aksi: 'verif' });
     const m = KD.fieldKurang(b, D.cfg); if (m.length && open) it.push({ g: 'lengkap', b, txt: 'Belum diisi: ' + m.map(f => ({ Customer: 'Customer', EndCustomer: 'End customer', NilaiKontrak: 'Nilai kontrak', OrderInternal: 'SO/MI' })[f] || f).join(', '), aksi: 'lengkapi' });
   });
   return it;

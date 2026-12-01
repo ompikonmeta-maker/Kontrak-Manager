@@ -46,8 +46,8 @@ function createUnit(opts) {
   const ctx = vm.createContext(g);
   let src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'receiver', 'Penerima.gs'), 'utf8');
   if (opts.secret !== undefined) src = src.replace("var SKM_SECRET = 'ISI-KODE-RAHASIA';", 'var SKM_SECRET = ' + JSON.stringify(opts.secret) + ';');
-  if (opts.versi === 2) src = src.replace('var SKM_VERSI = 3;', 'var SKM_VERSI = 2;').replace('  if (req.validasi) out.validasi = {};\n', '').replace('  (req.validasi || []).forEach', '  [].forEach');   // tiru v2 (belum baca dropdown)
-  if (opts.versi === 1) src = src.replace('var SKM_VERSI = 3;', 'var SKM_VERSI = 1;').replace("    if (req.aksi === 'ambil') return skmKeluar_(skmAmbil_(req));\n", '');   // tiru script penerima v1 (belum punya "ambil")
+  if (opts.versi === 2) src = src.replace('var SKM_VERSI = 4;', 'var SKM_VERSI = 2;').replace('  if (req.validasi) out.validasi = {};\n', '').replace('  (req.validasi || []).forEach', '  [].forEach');   // tiru v2 (belum baca dropdown)
+  if (opts.versi === 1) src = src.replace('var SKM_VERSI = 4;', 'var SKM_VERSI = 1;').replace("    if (req.aksi === 'ambil') return skmKeluar_(skmAmbil_(req));\n", '');   // tiru script penerima v1 (belum punya "ambil")
   if (opts.terpisah) src = src.replace("var SKM_SHEET_ID = '';", 'var SKM_SHEET_ID = ' + JSON.stringify(opts.id || 'ID-UNIT') + ';');
   if (opts.kodeLain) src = opts.kodeLain + '\n' + src;   // script lain yang sudah ada di project yang sama
   vm.runInContext(src, ctx, { filename: 'Penerima.gs' });
