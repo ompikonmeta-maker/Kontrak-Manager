@@ -136,23 +136,23 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
             </div>
             <div class="muted" style="font-size:12.5px"><span class="tag t-del">HAPUS</span> Cakupan order, cakupan lokasi, no. dokumen, keterangan per BAST (tampil lagi hanya bila BAST <b>parsial</b>: jumlah lokasi parsial).</div>
             <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px">
-              <div class="row"><span class="eyebrow">Kendala tahap ini</span><span class="tag t-ubah">PINDAH ke bawah tahap</span><span class="sp"></span><button class="btn ton" type="button">Buka kendala</button></div>
-              <div class="row" style="background:var(--warn-bg);border-radius:var(--r-sm);padding:8px 12px;font-size:13px"><span class="pill p-warn">5 hr</span><b>Menunggu eviden Witel</b><span class="muted">· dibuka omPik 26/11</span><span class="sp"></span><button class="btn" type="button">Selesai</button></div>
-              <small class="dim">Penjelasan kenapa tahap tidak jalan. Hanya tampil bila ada; bila tidak ada, cukup tombol Buka kendala. Aging kendala tetap dihitung di Perlu Perhatian.</small>
+              <div class="row"><span class="eyebrow">Kendala tahap ini</span><span class="tag t-ubah">PINDAH ke bawah tahap</span></div>
+              <div class="row" style="background:var(--warn-bg);border-radius:var(--r-sm);padding:8px 12px;font-size:13px"><span class="pill p-warn">5 hr</span><b>Kendala Sisi Customer</b><span class="muted">· dibuka omPik 26/11</span><span class="sp"></span><button class="btn" type="button">Selesai</button></div>
+              <small class="dim">Penjelasan kenapa tahap tidak jalan. Hanya tampil bila ada. Kendala dibuka/diganti lewat dropdown <b>Kendala</b> di samping UIC (jenis dari Pengaturan › Kendala). Aging kendala tetap dihitung di Perlu Perhatian.</small>
             </div>
           </div>
 
           <!-- UPDATE DETIL -->
           <div class="sub" style="border-color:var(--accent)">
-            <div class="row"><h3>Update detil</h3><span class="tag t-new">BARU</span><span class="sp"></span><span class="dim" style="font-size:12px">ganti <span class="strike">Kendala Detil</span> (kolom sheet) & isian per BAST</span></div>
-            <label class="of"><span class="dim" style="font-weight:500">Update terkini kontrak ini (dikirim ke kolom Update Detil di sheet)</span>
+            <div class="row"><h3>Update detil</h3><span class="tag t-new">BARU</span><span class="sp"></span><span class="dim" style="font-size:12px">ganti <span class="strike">Kendala Detil</span> & isian per BAST</span></div>
+            <label class="of"><span class="dim" style="font-weight:500">Update terkini kontrak ini (ikut ditulis di kolom UPDATE SI, di belakang tanda ;)</span>
               <textarea id="m-upd">Eviden dari Witel sudah 18/24 lokasi, sisa 6 lokasi menunggu foto instalasi. Target lengkap 05/12.</textarea>
               <small>Simpan saat kotak ditinggalkan. Tiap perubahan masuk Riwayat (siapa, kapan, isi lama → baru).</small></label>
             <div class="g2" style="gap:12px">
               <label class="of"><span>UIC</span><select id="m-uic"><option selected>SO-FF</option><option>SO-SLAM</option><option>COMM-ENS</option><option>COMM-LBCS</option><option>COMM-GOS</option><option>COMM-OLOS</option><option>AR</option></select>
                 <small>Otomatis jadi <b>AR</b> saat kontrak CLOSE.</small></label>
-              <label class="of"><span>Kendala umum (UPDATE SI di sheet)</span><select id="m-ku"><option selected>KOMPULIR EVIDEN · otomatis dari tahap</option><option>DRAFT REVIEW CUSTOMER</option><option>MENUNGGU TTD CUSTOMER</option><option>MENUNGGU PO</option><option>SIRKULIR DOKUMEN</option></select>
-                <small>Bisa diganti manual. Pilihan manual berlaku sampai tahap berubah, lalu kembali otomatis.</small></label>
+              <label class="of"><span>Kendala</span><select id="m-ku"><option>— Tidak ada kendala —</option><option>Revisi Kontrak</option><option>Revisi Dokumen</option><option>Return Customer</option><option selected>Kendala Sisi Customer</option><option>Kontrak Perpanjangan</option></select>
+                <small>Daftar dari Pengaturan › Kendala. Pilih jenis = buka kendala (keterangan diambil dari Update detil). Pilih <b>Tidak ada kendala</b> = kendala aktif ditutup.</small></label>
             </div>
           </div>
         </div>
@@ -162,10 +162,13 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
             <div class="row"><h3>Tampil di sheet unit</h3><span class="muted" style="font-size:12px">pratinjau</span></div>
             <dl class="kv mono">
               <dt>UIC</dt><dd style="color:var(--accent);font-weight:600">SO-FF</dd>
-              <dt>UPDATE SI</dt><dd style="color:var(--accent);font-weight:600">KOMPULIR EVIDEN</dd>
-              <dt>UPDATE DETIL</dt><dd>Eviden dari Witel sudah 18/24 lokasi, sisa 6…</dd>
+              <dt>UPDATE SI</dt><dd style="color:var(--accent);font-weight:600">Kendala Sisi Customer; Eviden dari Witel sudah 18/24 lokasi, sisa 6 lokasi menunggu foto instalasi. Target lengkap 05/12.</dd>
             </dl>
-            <div class="muted" style="font-size:12px"><span class="tag t-del">HAPUS</span> <span class="strike">TAHAP, PARSIAL, PIC, KENDALA_DETIL</span> (tidak dikirim lagi, lihat ④).</div>
+            <div class="sub" style="font-size:12.5px;gap:6px"><b>Rumus UPDATE SI</b>
+              <span>Ada kendala → <span class="mono">Kendala; Update detil</span></span>
+              <span>Tidak ada kendala → <span class="mono">Tahap BAST; Update detil</span><br><span class="dim mono">contoh: Kompulir Eviden; Eviden dari Witel sudah 18/24…</span></span>
+              <span class="dim">Update detil kosong → tanpa "; …". Beberapa BAST → tahap BAST yang paling belakang. Beberapa kendala → dipisah koma.</span></div>
+            <div class="muted" style="font-size:12px">Yang ditulis ke sheet hanya <b>UIC</b> dan <b>UPDATE SI</b>. <span class="tag t-del">HAPUS</span> <span class="strike">TAHAP, PARSIAL, PIC, KENDALA_DETIL, Nilai Push</span>.</div>
           </div>
           <div class="note info" style="font-size:12.5px">Komitmen Payment Plan Mansol Telkomsat · tab Data Mansol baris 9 · terakhir ditulis 01/12 15:07</div>
         </div>
@@ -239,15 +242,14 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
         <div class="tbl-wrap"><table class="t"><thead><tr><th>Field SKM</th><th>Arah</th></tr></thead><tbody>
           <tr><td>No. kontrak (kunci)</td><td><span class="pill p-warn">KUNCI</span></td></tr>
           <tr><td>UIC</td><td><span class="pill p-acc">TULIS</span></td></tr>
-          <tr><td>Kendala umum (UPDATE SI)</td><td><span class="pill p-acc">TULIS</span></td></tr>
-          <tr><td>Update detil <span class="tag t-ubah">ganti nama Kendala Detil</span></td><td><span class="pill p-acc">TULIS</span></td></tr>
+          <tr><td>UPDATE SI <span class="tag t-ubah">Kendala/Tahap; Update detil</span></td><td><span class="pill p-acc">TULIS</span></td></tr>
           <tr><td>Customer, End customer, Judul, Nilai, Tahun, Keterangan update terakhir</td><td><span class="pill p-dim">BACA</span></td></tr>
-          <tr><td>Filter baris FF, Terjemahan nilai</td><td class="muted">tetap</td></tr>
+          <tr><td>Filter baris FF; Terjemahan nilai (UIC saja)</td><td class="muted">tetap</td></tr>
         </tbody></table></div></div>
       <div class="card"><h3>Dihapus dari pemetaan</h3>
         <ul class="chg strike">
           <li>Tahap</li><li>Tanggal update</li><li>Tanggal masuk Kompulir Eviden, Drafting Dokumen, Draft Review Customer, Sirkulir Dokumen, BAST Done</li>
-          <li>PIC</li><li>No. dokumen BAST/BAA</li><li>Dokumen tagih (BAST/BAA)</li><li>Info parsial</li><li>Populasi, Segment, Jumlah lokasi</li>
+          <li>Kendala umum &amp; Kendala detil (diganti UPDATE SI gabungan)</li><li>PIC</li><li>No. dokumen BAST/BAA</li><li>Dokumen tagih (BAST/BAA)</li><li>Info parsial</li><li>Populasi, Segment, Jumlah lokasi</li>
         </ul>
         <div class="note warn">Pemetaan lama ke field ini dibuang otomatis saat setup(). Sel di sheet yang dulu ditulis SKM dibiarkan apa adanya.</div></div>
     </div>
@@ -277,6 +279,7 @@ ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
       <li><b>Reopen:</b> UIC kembali ke SO-FF.</li>
       <li><b>Kelengkapan wajib:</b> Customer, End customer, Tahun, Nilai, Segment, SO/MI. SO/MI boleh dicentang <b>Belum ditemukan</b>.</li>
       <li><b>Kendala tetap ada</b>, dipindah ke bawah tahap di kotak Proses sebagai penjelasan kenapa tahap tidak jalan. Aging kendala tetap di Perlu Perhatian. Yang diganti hanya kolom sheet Kendala Detil → Update detil.</li>
+      <li><b>UPDATE SI</b> = <span class="mono">Kendala; Update detil</span> bila ada kendala, <span class="mono">Tahap BAST; Update detil</span> bila tidak. Ke sheet hanya UIC + UPDATE SI. Aturan Nilai Push tidak dipakai lagi (tab disembunyikan, data tetap).</li>
       <li><b>Masih terbuka:</b> script penerima v4 untuk mempercepat "ambil" (catat waktu per langkah + baca satu blok). Butuh pasang ulang script penerima.</li>
     </ul>
     <p class="muted">Kalau setuju, tulis <b>build</b>. Kalau ada yang mau diubah, sebutkan nomor layarnya (①–⑤).</p>
