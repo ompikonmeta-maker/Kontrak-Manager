@@ -5,7 +5,7 @@
  */
 
 // ---------------------------------------------------------------- helper
-var TAB_REF_ = { tahap: 'Ref_Tahap', kendala: 'Ref_Kendala', push: 'Ref_NilaiPush', jenisDok: 'Ref_JenisDok', populasi: 'Ref_Populasi', segment: 'Ref_Segment', dokTagih: 'Ref_DokTagih' };
+var TAB_REF_ = { tahap: 'Ref_Tahap', kendala: 'Ref_Kendala', push: 'Ref_NilaiPush', jenisDok: 'Ref_JenisDok', populasi: 'Ref_Populasi', segment: 'Ref_Segment', dokTagih: 'Ref_DokTagih', uic: 'Ref_UIC' };
 function refRaw_() {
   var o = {};
   Object.keys(TAB_REF_).forEach(function (k) { o[k] = Repo.semua(TAB_REF_[k]).map(function (r) { var x = {}; for (var c in r) if (c !== '_row') x[c] = r[c]; return x; }); });
@@ -247,10 +247,10 @@ function isiTemplate_(f) {
 /** Data aktif untuk browser + perubahan sejak snapshot (supaya browser tidak perlu panggilan kedua). */
 function muatDataKlien_() {
   var snap = Repo.snapshot();
-  return { snap: snap, feed: Repo.feedAmbil(snap.seq), ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), hariIni: hariIni_(), sekarang: Repo.sekarang() };
+  return { snap: snap, feed: Repo.feedAmbil(snap.seq), ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), antrianBaru: jumlahAntrian_(), hariIni: hariIni_(), sekarang: Repo.sekarang() };
 }
 AKSI['data.muat'] = { izin: 'kontrak.lihat', fn: function () { return muatDataKlien_(); } };
-AKSI['data.ref'] = { izin: 'kontrak.lihat', fn: function () { return { ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false) }; } };
+AKSI['data.ref'] = { izin: 'kontrak.lihat', fn: function () { return { ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), antrianBaru: jumlahAntrian_() }; } };
 AKSI['data.perubahan'] = { izin: 'kontrak.lihat', fn: function (ctx) { var r = Repo.feedAmbil(ctx.payload.sejak); r.hariIni = hariIni_(); return r; } };
 
 AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
@@ -600,7 +600,7 @@ AKSI['pengaturan.push'] = { izin: 'pengaturan.kelola', ubah: true, fn: function 
 } };
 
 AKSI['pengaturan.ref'] = { izin: 'pengaturan.kelola', ubah: true, fn: function (ctx) {
-  var tab = { jenisDok: 'Ref_JenisDok', populasi: 'Ref_Populasi', segment: 'Ref_Segment', dokTagih: 'Ref_DokTagih' }[ctx.payload.jenis];
+  var tab = { jenisDok: 'Ref_JenisDok', populasi: 'Ref_Populasi', segment: 'Ref_Segment', dokTagih: 'Ref_DokTagih', uic: 'Ref_UIC' }[ctx.payload.jenis];
   wajib_(tab, 'Jenis referensi tidak dikenal.');
   var list = (ctx.payload.list || []).map(function (r, i) {
     var o = { Kode: KD.t(r.Kode), Label: KD.t(r.Label) || KD.t(r.Kode), Aktif: KD.bool(r.Aktif) ? 'TRUE' : 'FALSE', Urutan: String(i + 1) };

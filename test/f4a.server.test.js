@@ -41,7 +41,7 @@ const op = (g, t, kid, nama, data) => { const b = bundle(g, kid); return ok(g.ap
 test('wizard: script penerima, kode rahasia, tes koneksi, judul kolom; simpan target divalidasi; rahasia tidak di DB', () => {
   const { g, t, unit } = siapkan();
   const s = ok(g.api(t, 'target.script'));
-  assert.match(s.kode, /var SKM_SECRET = 'ISI-KODE-RAHASIA';/); assert.equal(s.versi, 1);
+  assert.match(s.kode, /var SKM_SECRET = 'ISI-KODE-RAHASIA';/); assert.equal(s.versi, 2);
   assert.equal(ok(g.api(t, 'target.rahasiaBaru')).rahasia.length, 24);
   assert.equal(g.api(t, 'target.tes', { url: 'https://contoh.com/exec', rahasia: 'x' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'target.tes', { url: URL, rahasia: 'salah' }).kode, 'KODE_RAHASIA');

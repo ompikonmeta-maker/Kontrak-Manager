@@ -19,7 +19,7 @@ test('penerima: kode rahasia wajib & harus cocok; info berisi versi, tab, status
   assert.equal(minta(u, { secret: 'salah', aksi: 'info' }).kode, 'KODE_SALAH');
   assert.equal(u.post('bukan json').kode, 'FORMAT');
   let i = minta(u, { aksi: 'info' });
-  assert.equal(i.ok, true); assert.equal(i.versi, 1); assert.equal(i.nama, 'Billcom Telkomsat 2026');
+  assert.equal(i.ok, true); assert.equal(i.versi, 2); assert.equal(i.nama, 'Billcom Telkomsat 2026');
   assert.deepEqual(i.tabs.map(x => x.nama), ['OKT 2026', 'NOV 2026', 'REKAP']);
   assert.equal(i.pencatat, false);
   u.ctx.skmPasang(); u.ctx.skmPasang();

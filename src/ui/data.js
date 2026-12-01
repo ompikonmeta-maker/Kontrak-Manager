@@ -12,6 +12,7 @@ function terimaRef(refRaw, cfg, users, targets) {
   if (cfg) D.cfg = cfg;
   if (users) D.users = users;
   if (targets) D.targets = targets;
+  if (arguments[4] !== undefined) D.antrianBaru = arguments[4];
 }
 function dariKompak(t) { return (t.r || []).map(r => { const o = {}; t.c.forEach((c, i) => { o[c] = r[i]; }); return o; }); }
 function bundleDariSnapshot(tabs) {
@@ -56,7 +57,7 @@ function terapkanFeed(entri) {
 }
 /** Pasang hasil data.muat (atau data yang ikut di boot). */
 function pasangData(r) {
-  terimaRef(r.ref, r.cfg, r.users, r.targets);
+  terimaRef(r.ref, r.cfg, r.users, r.targets, r.antrianBaru);
   D.base = bundleDariSnapshot(r.snap.tabs); D.seq = r.snap.seq; D.hariIni = r.hariIni || hariIniStr();
   if (r.feed && !r.feed.muatUlang) { terapkanFeed(r.feed.entri); D.seq = r.feed.seq; }
   hitungSemuaView(); D.siap = true; D.terakhirTarik = Date.now();
@@ -96,7 +97,7 @@ async function tarik(diam) {
   const hasil = terapkanFeed(r.entri), diubahOrangLain = hasil.orangLain, perluRef = hasil.muatRef, perluMuat = hasil.muatUlang;
   D.seq = r.seq;
   if (perluMuat) { await muatUlangDiam(); return; }
-  if (perluRef) { try { const x = await call('data.ref'); terimaRef(x.ref, x.cfg, x.users, x.targets); if (S.page === 'beranda' || S.page === 'perhatian') segarkanTampilan(); } catch (e) { /* coba lagi nanti */ } }
+  if (perluRef) { try { const x = await call('data.ref'); terimaRef(x.ref, x.cfg, x.users, x.targets, x.antrianBaru); if (S.page === 'beranda' || S.page === 'perhatian') segarkanTampilan(); } catch (e) { /* coba lagi nanti */ } }
   if ((r.entri || []).length) {
     hitungSemuaView();
     segarkanTampilan();

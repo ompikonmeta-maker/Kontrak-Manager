@@ -130,3 +130,12 @@ bagian simpan yang dikunci dipersingkat.
 - Sheet salinan Mansol ternyata sudah punya script lain (dashboard dengan `doGet` dan `const SHEET_ID`). Script penerima diubah supaya aman
   berdampingan: tidak punya `doGet`, semua nama berawalan `skm`/`SKM_` (`SKM_SECRET`, `skmPasang`, `skmCatatEdit`), dan bisa dipasang di
   **project terpisah** dengan mengisi `SKM_SHEET_ID`. Tes baru: berdampingan dengan script dashboard, dan mode project terpisah.
+
+### F4a v4.0.2 (30 Nov 2026)
+- E5 gagal 401 karena akses web app penerima "Siapa saja yang memiliki Akun Google". Solusi: akses **Siapa saja**. v4.0.2 menambah token
+  Bearer; pengguna memilih tetap di v4.0.1.
+
+## F4a.1 v4.1.0 — dibangun 1 Des 2026 (menunggu uji)
+- UIC per kontrak, filter baris FF, terjemahan nilai per sheet, Cek saja 1 panggilan (penerima v2, fallback v1), Antrian kontrak baru.
+- Tes baru `f4a1.server` (filter FF + pindah UIC, terjemahan, v2 satu panggilan & fallback v1, antrian daftar/alias/abaikan, verifikasi tidak dikirim).
+  Semua 112 tes lulus. Panduan uji: install/uji-f4a.html langkah E22–E27.

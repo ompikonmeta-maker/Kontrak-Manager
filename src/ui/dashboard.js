@@ -172,7 +172,10 @@ function bindPerhatian() {
   $$c('[data-gs]').forEach(el => el.onclick = () => go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'));
   $$c('[data-pall]').forEach(b => b.onclick = () => goKontrak({ quick: { aging: 'lewat', kend: 'kend', pic: 'nopic', verif: 'verif', lengkap: 'kurang' }[b.dataset.pall], st: b.dataset.pall === 'verif' ? '' : 'OPEN', pic: S.pMine ? S.me.alias || '' : '' }));
 }
-function perbaruiBadge() { const c = document.querySelector('[data-cnt="perhatian"]'); if (!c) return; const n = jumlahPerhatian(); c.hidden = !n; c.textContent = n > 999 ? '999+' : n; }
+function perbaruiBadge() {
+  const c = document.querySelector('[data-cnt="perhatian"]'); if (c) { const n = jumlahPerhatian(); c.hidden = !n; c.textContent = n > 999 ? '999+' : n; }
+  const a = document.querySelector('[data-cnt="antrian"]'); if (a) { const n = D.antrianBaru || 0; a.hidden = !n; a.textContent = n > 999 ? '999+' : n; }
+}
 
 /* ---------------- Ctrl+K: kontrak aktif, kontrak lama (arsip), perintah ---------------- */
 let palT = null;

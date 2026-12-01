@@ -1,5 +1,5 @@
 /* ================= F2 · Kontrak: daftar, kontrak lama (arsip), panel detail, form ================= */
-Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '' }, batas: 200, drawer: null, dtab: 'proses', dlist: [],
+Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '' }, batas: 200, drawer: null, dtab: 'proses', dlist: [],
                    lama: null, arsQ: '', arsHasil: null, arsMemuat: false, riw: {}, prog: {} });
 
 /* ---------- penyaji kecil ---------- */
@@ -86,6 +86,8 @@ function terfilter() {
     if (f.ku && k.KendalaUmum !== f.ku) return false;
     if (f.pic === '__none' && k.PIC) return false;
     if (f.pic && f.pic !== '__none' && k.PIC !== f.pic) return false;
+    if (f.uic === '__none' && k.UIC) return false;
+    if (f.uic && f.uic !== '__none' && k.UIC !== f.uic) return false;
     if (f.pop && k.Populasi !== f.pop) return false;
     if (f.seg && k.Segment !== f.seg) return false;
     if (f.cust && jc(k) !== f.cust) return false;
@@ -118,6 +120,7 @@ function viewKontrak() {
     ${sel('kft', 'Tahap', D.ref.tahap.map(t => [t.Kode, t.Label]), f.tahap)}
     ${sel('kfku', 'Kendala Umum', [...new Set(D.ref.push.filter(p => p.Aktif).map(p => p.Nilai))], f.ku)}
     <select class="inp" id="kfp" aria-label="PIC">${opsi(picList().concat([['__none', '(Tanpa PIC)']]), f.pic, 'PIC: semua')}</select>
+    <select class="inp" id="kfuic" aria-label="UIC">${opsi(aktifRef(D.ref.uic).map(x => [x.Kode, x.Label]).concat([['__none', '(UIC kosong)']]), f.uic, 'UIC: semua')}</select>
     ${sel('kfc', 'Jenis customer', [['DIRECT', 'DIRECT'], ['INDIRECT', 'INDIRECT'], ['BELUM', 'BELUM TERDEFINISI']], f.cust)}
     ${sel('kfpop', 'Populasi', uniq('Populasi'), f.pop)}${sel('kfseg', 'Segment', uniq('Segment'), f.seg)}
    </div>
@@ -165,9 +168,9 @@ function bindKontrak() {
   q.oninput = () => { S.kf.q = q.value; S.batas = 200; clearTimeout(cariT); cariT = setTimeout(() => { rerenderKontrak(); cariArsip(); }, 160); };
   $$c('[data-kst]').forEach(b => b.onclick = () => { S.kf.st = b.dataset.kst; S.batas = 200; rerenderKontrak(); });
   $$c('[data-kq]').forEach(b => b.onclick = () => { S.kf.quick = S.kf.quick === b.dataset.kq ? '' : b.dataset.kq; rerenderKontrak(); });
-  [['kft', 'tahap'], ['kfku', 'ku'], ['kfp', 'pic'], ['kfc', 'cust'], ['kfpop', 'pop'], ['kfseg', 'seg']].forEach(([id, key]) => { const el = $c('#' + id); if (el) el.onchange = () => { S.kf[key] = el.value; rerenderKontrak(); }; });
+  [['kft', 'tahap'], ['kfku', 'ku'], ['kfp', 'pic'], ['kfuic', 'uic'], ['kfc', 'cust'], ['kfpop', 'pop'], ['kfseg', 'seg']].forEach(([id, key]) => { const el = $c('#' + id); if (el) el.onchange = () => { S.kf[key] = el.value; rerenderKontrak(); }; });
   if ($c('#addK')) $c('#addK').onclick = () => openKontrakForm(null);
-  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '' }); S.arsQ = ''; rerenderKontrak(); };
+  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '' }); S.arsQ = ''; rerenderKontrak(); };
   if ($c('#kmore')) $c('#kmore').onclick = () => { S.batas += 200; rerenderKontrak(); };
   $$c('tr[data-k]').forEach(tr => tr.onclick = e => { if (e.target.closest('input')) return; openDrawer(tr.dataset.k, terfilter().map(b => b.k.KontrakID)); });
   $$c('.rowchk').forEach(c => c.onchange = () => { c.checked ? S.sel.add(c.dataset.id) : S.sel.delete(c.dataset.id); rerenderKontrak(); });
@@ -266,8 +269,10 @@ function renderDrawer(opening, swap) {
      <div class="dtitle"><div style="flex:1 1 360px;min-width:0">
        <div class="no">${esc(k.NoKontrak)} <button class="iconbtn" style="width:28px;height:28px" id="dcopy" aria-label="Salin nomor">${ic('copy', 's')}</button> <span class="mono dim" style="font-size:11.5px">${esc(k.KontrakID)}</span></div>
        <h2>${esc(custName(k))}</h2><div class="muted">${esc(k.JudulKontrak)}${jc(k) === 'INDIRECT' ? ` · customer: ${esc(k.NamaPelanggan)}` : ''}</div>
-       <div class="row" style="margin-top:10px">${statusPill(b)} ${tahapPill(k.TahapKontrak)} ${kuChip(b)} ${custPill(k)} ${KD.bool(k.PerluVerifikasi) ? '<span class="pill p-info">Hasil import · perlu verifikasi</span>' : ''}</div></div>
-      <label class="of" style="min-width:210px;margin-top:8px"><span>PIC</span><select class="inp" id="dpic" ${!lama && can('pic.atur') && !KD.bool(k.Arsip) ? '' : 'disabled'}>${opsi(picList().concat(k.PIC && picList().indexOf(k.PIC) < 0 ? [k.PIC] : []), k.PIC, '— Tanpa PIC —')}</select><small>${can('pic.atur') ? 'Siapa pun boleh update; non-PIC dicatat "bantu".' : 'PIC diatur admin.'}</small></label></div>
+       <div class="row" style="margin-top:10px">${statusPill(b)} ${tahapPill(k.TahapKontrak)} ${kuChip(b)} ${custPill(k)} ${KD.bool(k.PerluVerifikasi) ? `<span class="pill p-info">${k.SumberAwal === 'SHEET' ? 'Dari sheet unit' : 'Hasil import'} · perlu verifikasi · belum dikirim ke sheet</span>` : ''}${k.UIC ? `<span class="pill p-dim">UIC ${esc(k.UIC)}</span>` : ''}</div></div>
+      <label class="of" style="min-width:210px;margin-top:8px"><span>PIC</span><select class="inp" id="dpic" ${!lama && can('pic.atur') && !KD.bool(k.Arsip) ? '' : 'disabled'}>${opsi(picList().concat(k.PIC && picList().indexOf(k.PIC) < 0 ? [k.PIC] : []), k.PIC, '— Tanpa PIC —')}</select><small>${can('pic.atur') ? 'Siapa pun boleh update; non-PIC dicatat "bantu".' : 'PIC diatur admin.'}</small></label>
+      <label class="of" style="min-width:160px;margin-top:8px"><span>UIC</span><select class="inp" id="duic" ${!lama && can('kontrak.update') && !KD.bool(k.Arsip) ? '' : 'disabled'}>${opsi(aktifRef(D.ref.uic).map(x => x.Kode).concat(k.UIC && !aktifRef(D.ref.uic).some(x => x.Kode === k.UIC) ? [k.UIC] : []), k.UIC, '— belum diisi —')}</select><small>Unit penanggung jawab sekarang.</small></label></div>
+      ${k.InfoSumber ? `<div class="note info" style="margin-top:10px;font-size:12.5px">${ic('sync', 's')}<span class="tx"><b>Dari sheet unit:</b> ${esc(k.InfoSumber)}. Tentukan BAST &amp; tahapnya saat verifikasi.</span></div>` : ''}
      ${aliasBanner(b)}${lamaBanner(b)}${KD.bool(k.Arsip) ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx"><b>Diarsipkan</b>: ${esc(k.AlasanArsip)}. Kontrak ini tidak tampil di daftar dan tidak bisa diubah sampai dikembalikan.</span></div>` : ''}
      <div class="dtabs" role="tablist">${[['proses', 'Proses'], ['data', 'Data kontrak'], ['riwayat', 'Riwayat']].map(([v, l]) => `<button role="tab" data-dtab="${v}" class="${S.dtab === v ? 'on' : ''}">${l}</button>`).join('')}<button disabled style="opacity:.4;cursor:not-allowed" title="Dibangun di F4b">Sheet unit · F4b</button></div>
     </div>
@@ -319,6 +324,7 @@ function dProses(b, ro) {
       <div class="pushrow"><span class="k">TAHAP</span><span class="v">${k.TahapKontrak ? esc(labelTahap(k.TahapKontrak)) : '—'}</span></div>
       <div class="pushrow"><span class="k">PARSIAL</span><span class="v">${basts.length > 1 || lok !== '' ? esc(basts.filter(x => KD.bastClose(x, D.ref)).length + '/' + basts.length + ' BAST' + (lok !== '' ? ' · ' + cak + '/' + lok + ' lokasi' : '')) : '—'}</span></div>
       <div class="pushrow"><span class="k">PIC</span><span class="v">${esc(k.PIC) || '—'}</span></div>
+      <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(k.UIC) || '—'}</span></div>
      </div>
      ${posisiSheetHtml(k.KontrakID)}
      <div class="muted" style="font-size:12px;margin-top:10px">${p.cocok ? `Cocok dengan aturan Nilai Push <b>#${p.urutan}</b> <span class="mono">${esc(p.kondisi)}</span>.` : 'Tidak ada aturan Nilai Push yang cocok. Periksa Pengaturan › Nilai Push.'}</div></div>
@@ -364,6 +370,7 @@ function bindDrawer(b, ro, lama) {
   if ($d('#dnext')) { $d('#dnext').onclick = () => stepDrawer(1); $d('#dnext').style.transform = 'scaleX(-1)'; }
   $d('#dcopy').onclick = () => copyText(k.NoKontrak, 'Nomor kontrak disalin.');
   $$d('[data-dtab]').forEach(t => t.onclick = () => { S.dtab = t.dataset.dtab; renderDrawer(false, true); });
+  const us = $d('#duic'); if (us && !us.disabled) us.onchange = () => { if (jalankanOp('kontrak.ubah', kid, { f: { UIC: us.value } })) toast(`UIC ${kid}: ${us.value || '(kosong)'}. Terkirim ke sheet unit saat Update.`); };
   const ps = $d('#dpic'); if (ps && !ps.disabled) ps.onchange = () => { if (jalankanOp('kontrak.pic', kid, { PIC: ps.value })) toast(ps.value ? `PIC diatur ke ${ps.value}.` : 'PIC dikosongkan.'); };
   if ($d('#dverif')) $d('#dverif').onclick = () => { if (jalankanOp('kontrak.verif', kid, {})) toast('Ditandai terverifikasi.'); };
   if ($d('#darsip')) $d('#darsip').onclick = () => modal('Arsipkan kontrak?', `<div class="muted">Kontrak yang diarsipkan tidak tampil di daftar dan tidak bisa diubah. Data tetap tersimpan dan bisa dikembalikan dari filter <b>Diarsipkan</b>. Pakai untuk kontrak dobel atau batal; kontrak yang sudah selesai cukup CLOSE.</div><label class="of"><span>Alasan (wajib)</span><input class="inp" id="mAr" placeholder="mis. kontrak dobel / dibatalkan customer" maxlength="200"></label>`,
@@ -480,9 +487,9 @@ function orderModal(b, id) {
 function openKontrakForm(b) {
   const k = b ? b.k : null;
   S.kfm = k ? { NoKontrak: k.NoKontrak, JenisDok: k.JenisDok, NamaPelanggan: k.NamaPelanggan, EndCustomer: k.EndCustomer, JudulKontrak: k.JudulKontrak, TahunProject: k.TahunProject,
-               Populasi: k.Populasi, Segment: k.Segment, NilaiKontrak: k.NilaiKontrak, JumlahLokasi: k.JumlahLokasi, PIC: k.PIC, alasan: '' }
+               Populasi: k.Populasi, Segment: k.Segment, NilaiKontrak: k.NilaiKontrak, JumlahLokasi: k.JumlahLokasi, PIC: k.PIC, UIC: k.UIC || '', alasan: '' }
             : { NoKontrak: '', JenisDok: '', NamaPelanggan: '', EndCustomer: '', JudulKontrak: '', TahunProject: String(new Date().getFullYear()), Populasi: '', Segment: '', NilaiKontrak: '', JumlahLokasi: '',
-                PIC: can('pic.atur') ? '' : (S.me.alias || ''), orders: [{ JenisOrder: 'SO', NoOrder: '', JenisLayanan: '', JenisPekerjaan: '', JumlahLokasi: '' }], buatBast: true, dokTagih: '' };
+                PIC: can('pic.atur') ? '' : (S.me.alias || ''), UIC: aktifRef(D.ref.uic).some(x => x.Kode === 'SO-FF') ? 'SO-FF' : '', orders: [{ JenisOrder: 'SO', NoOrder: '', JenisLayanan: '', JenisPekerjaan: '', JumlahLokasi: '' }], buatBast: true, dokTagih: '' };
   S.kfmAwal = isiKForm(S.kfm);
   if (!b && S.kfmDraft) { S.kfm = S.kfmDraft; S.kfmDraft = null; setTimeout(() => toast('Melanjutkan isian kontrak baru yang belum disimpan.'), 200); }
   S.kfmOrig = b || null; S.kfmErr = '';
@@ -532,7 +539,8 @@ function renderKForm(opening) {
       <label class="of"><span>Jumlah lokasi</span><input class="inp tnum" id="fLok" type="number" min="1" value="${esc(F.JumlahLokasi)}" placeholder="opsional"></label>
       <label class="of"><span>Populasi</span><select class="inp" id="fPop">${opsi(aktifRef(D.ref.populasi).map(x => [x.Kode, x.Label]), F.Populasi, '—')}</select></label>
       <label class="of"><span>Segment</span><select class="inp" id="fSeg">${opsi(aktifRef(D.ref.segment).map(x => [x.Kode, x.Label]), F.Segment, '—')}</select></label>
-      <label class="of"><span>PIC</span><select class="inp" id="fPic" ${can('pic.atur') ? '' : 'disabled'}>${opsi(picList().concat(F.PIC && picList().indexOf(F.PIC) < 0 ? [F.PIC] : []), F.PIC, '— Tanpa PIC —')}</select><small>${can('pic.atur') ? '' : 'PIC sementara = Anda; admin bisa menggantinya.'}</small></label></div></div>
+      <label class="of"><span>PIC</span><select class="inp" id="fPic" ${can('pic.atur') ? '' : 'disabled'}>${opsi(picList().concat(F.PIC && picList().indexOf(F.PIC) < 0 ? [F.PIC] : []), F.PIC, '— Tanpa PIC —')}</select><small>${can('pic.atur') ? '' : 'PIC sementara = Anda; admin bisa menggantinya.'}</small></label>
+      <label class="of"><span>UIC</span><select class="inp" id="fUic">${opsi(aktifRef(D.ref.uic).map(x => x.Kode).concat(F.UIC && !aktifRef(D.ref.uic).some(x => x.Kode === F.UIC) ? [F.UIC] : []), F.UIC, '—')}</select><small>Unit penanggung jawab.</small></label></div></div>
     ${baru ? `<div class="sect"><div class="eyebrow">SO / MI</div>
      ${F.orders.map((o, i) => `<div class="orow"><select class="inp" data-o="${i}" data-f="JenisOrder" aria-label="Jenis order">${opsi(['SO', 'MI'], o.JenisOrder)}</select><input class="inp mono" data-o="${i}" data-f="NoOrder" value="${esc(o.NoOrder)}" placeholder="No. SO/MI" aria-label="No. order"><input class="inp" data-o="${i}" data-f="JenisLayanan" value="${esc(o.JenisLayanan)}" placeholder="Layanan" aria-label="Layanan"><input class="inp" data-o="${i}" data-f="JenisPekerjaan" value="${esc(o.JenisPekerjaan)}" placeholder="Pekerjaan" aria-label="Pekerjaan"><input class="inp tnum" data-o="${i}" data-f="JumlahLokasi" value="${esc(o.JumlahLokasi)}" placeholder="Lok." aria-label="Lokasi"><button type="button" class="iconbtn" data-odel="${i}" aria-label="Hapus baris">${ic('x', 's')}</button></div>`).join('')}
      <button type="button" class="btn sm ghost" id="fAddO" style="align-self:flex-start">${ic('add', 's')}Tambah SO/MI</button></div>
@@ -556,7 +564,7 @@ function bindKForm() {
   const bindBuka = () => root.querySelectorAll('[data-buka]').forEach(b => b.onclick = () => { closeKForm(); openDrawer(b.dataset.buka); });
   upd('#fNo', 'NoKontrak', segarNo); upd('#fJudul', 'JudulKontrak'); upd('#fJenis', 'JenisDok'); upd('#fTahun', 'TahunProject'); upd('#fPel', 'NamaPelanggan', segarJc); upd('#fEnd', 'EndCustomer', segarJc);
   upd('#fNilai', 'NilaiKontrak', () => { const n = KD.bacaRupiah(F.NilaiKontrak); q('#fRp').innerHTML = F.NilaiKontrak !== '' ? (n.e ? '<span style="color:var(--crit)">bukan angka</span>' : rp(n.v)) : ''; });
-  upd('#fLok', 'JumlahLokasi'); upd('#fPop', 'Populasi'); upd('#fSeg', 'Segment'); upd('#fPic', 'PIC'); upd('#fAlasan', 'alasan'); upd('#fDok', 'dokTagih');
+  upd('#fLok', 'JumlahLokasi'); upd('#fPop', 'Populasi'); upd('#fSeg', 'Segment'); upd('#fPic', 'PIC'); upd('#fUic', 'UIC'); upd('#fAlasan', 'alasan'); upd('#fDok', 'dokTagih');
   bindBuka();
   root.querySelectorAll('[data-o]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { F.orders[+el.dataset.o][el.dataset.f] = el.value; }));
   root.querySelectorAll('[data-odel]').forEach(b => b.onclick = () => { F.orders.splice(+b.dataset.odel, 1); renderKForm(false); });

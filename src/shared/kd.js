@@ -47,7 +47,7 @@ var KD = (function () {
     var peta = function (l) { var m = {}; l.forEach(function (x) { m[x.Kode] = x; }); return m; };
     var daftar = function (l) { return (l || []).map(function (r) { return { Kode: s(r.Kode), Label: s(r.Label) || s(r.Kode), Aktif: bool(r.Aktif), Urutan: num(r.Urutan) }; }).sort(function (a, b) { return a.Urutan - b.Urutan; }); };
     return { tahap: tahap, kendala: kendala, push: push, T: peta(tahap), KD: peta(kendala),
-             jenisDok: daftar(raw.jenisDok), populasi: daftar(raw.populasi), segment: daftar(raw.segment), dokTagih: daftar(raw.dokTagih) };
+             jenisDok: daftar(raw.jenisDok), populasi: daftar(raw.populasi), segment: daftar(raw.segment), dokTagih: daftar(raw.dokTagih), uic: daftar(raw.uic) };
   }
   function tahapPertama(ref) { var a = ref.tahap.filter(function (x) { return x.Aktif && !x.Penutup; }); return a.length ? a[0].Kode : (ref.tahap[0] || {}).Kode; }
   function penutup(ref) { return ref.tahap.filter(function (x) { return x.Aktif && x.Penutup; })[0] || ref.tahap.filter(function (x) { return x.Penutup; })[0] || null; }
@@ -181,9 +181,9 @@ var KD = (function () {
   }
 
   // ------------------------------------------------------------------ operasi kontrak
-  var FIELD_KONTRAK = ['NoKontrak', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment', 'NilaiKontrak', 'JumlahLokasi', 'PIC'];
+  var FIELD_KONTRAK = ['NoKontrak', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment', 'NilaiKontrak', 'JumlahLokasi', 'PIC', 'UIC'];
   var LABEL = { NoKontrak: 'No. kontrak', JenisDok: 'Jenis dok', TahunProject: 'Tahun', Populasi: 'Populasi', NamaPelanggan: 'Customer', EndCustomer: 'End customer',
-                JudulKontrak: 'Judul', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC',
+                JudulKontrak: 'Judul', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', UIC: 'UIC',
                 DokTagih: 'Dok tagih', CakupanOrder: 'Cakupan order', CakupanLokasi: 'Cakupan lokasi', NoDokBAST: 'No. dokumen', Keterangan: 'Keterangan' };
   function punya(ctx, izin) { return (ctx.izin || []).indexOf(izin) >= 0; }
   function cekIzin(ctx, izin) { if (!punya(ctx, izin)) throw galat('IZIN_DITOLAK', 'Anda tidak punya izin untuk aksi ini (' + izin + ').'); }
@@ -249,7 +249,7 @@ var KD = (function () {
       var kid = data.KontrakID || ctx.idKontrak();
       k = b.k = { KontrakID: kid, NoKontrak: f.NoKontrak, NoKontrakNorm: normKey(f.NoKontrak), JenisDok: s(f.JenisDok), TahunProject: s(f.TahunProject), Populasi: s(f.Populasi),
         NamaPelanggan: s(f.NamaPelanggan), EndCustomer: s(f.EndCustomer), JudulKontrak: f.JudulKontrak, Segment: s(f.Segment), NilaiKontrak: s(f.NilaiKontrak), JumlahLokasi: s(f.JumlahLokasi),
-        PIC: s(f.PIC), JenisCustomer: '', TahapKontrak: '', StatusKontrak: '', SisaLokasi: '', KendalaUmum: '', KendalaDetil: '', TglStatusBerubah: ctx.now,
+        PIC: s(f.PIC), UIC: s(f.UIC), InfoSumber: t(data.infoSumber), JenisCustomer: '', TahapKontrak: '', StatusKontrak: '', SisaLokasi: '', KendalaUmum: '', KendalaDetil: '', TglStatusBerubah: ctx.now,
         PerluVerifikasi: data.verifikasi ? 'TRUE' : 'FALSE', Arsip: 'FALSE', AlasanArsip: '', SumberAwal: t(data.sumber) || 'MANUAL', TglClose: '',
         CreatedAt: ctx.now, CreatedBy: ctx.user, UpdatedAt: ctx.now, UpdatedBy: ctx.user, Version: '0' };
       var seen = {};
@@ -284,7 +284,7 @@ var KD = (function () {
         }
         k.NoKontrakNorm = normKey(p.NoKontrak);
       }
-      ubah.forEach(function (c) { lg(c === 'PIC' ? 'ATUR_PIC' : 'UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL[c] || c, k[c], p[c], c === 'NoKontrak' ? 'nomor lama disimpan sebagai alias' : ''); k[c] = p[c]; });
+      ubah.forEach(function (c) { lg(c === 'PIC' ? 'ATUR_PIC' : c === 'UIC' ? 'ATUR_UIC' : 'UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL[c] || c, k[c], p[c], c === 'NoKontrak' ? 'nomor lama disimpan sebagai alias' : ''); k[c] = p[c]; });
       if (!ubah.length) out.kosong = true;
     } else if (op === 'kontrak.pic') {
       cekIzin(ctx, 'pic.atur');
@@ -297,6 +297,15 @@ var KD = (function () {
     } else if (op === 'kontrak.unarsip') {
       cekIzin(ctx, 'kontrak.arsip');
       k.Arsip = 'FALSE'; k.AlasanArsip = ''; lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'ya', 'tidak', 'dikembalikan dari arsip');
+    } else if (op === 'alias.tambah') {
+      // nomor dari sheet unit yang beda penulisan → dikenali sebagai kontrak ini (Antrian, §9)
+      cekIzin(ctx, 'kontrak.update');
+      var na = t(data.NoAsli), an = normKey(na);
+      wajib(na, 'Nomor lama wajib diisi.');
+      wajib(an !== s(k.NoKontrakNorm) && !(b.alias || []).some(function (a) { return a.AliasNorm === an; }), 'Nomor itu sudah dikenal sebagai kontrak ini.');
+      var al2 = { AliasNorm: an, NoAsli: na, KontrakID: k.KontrakID, Sumber: t(data.sumber) || 'ANTRIAN', Catatan: t(data.catatan), CreatedAt: ctx.now, CreatedBy: ctx.user };
+      b.alias.push(al2); out.alias.push(al2);
+      lg('TAMBAH_ALIAS', 'Kontrak', k.KontrakID, 'NoKontrak', '', na, t(data.catatan));
     } else if (op === 'kontrak.verif') {
       cekIzin(ctx, 'kontrak.update');
       k.PerluVerifikasi = 'FALSE'; lg('VERIFIKASI', 'Kontrak', k.KontrakID, 'PerluVerifikasi', 'ya', 'tidak', '');

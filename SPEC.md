@@ -1,7 +1,15 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.16 · 27 Nov 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.17 · 1 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**Perubahan v1.17** (build F4a.1 v4.1.0, `mockup/f4a1.html`)
+- **UIC** per kontrak (daftar di `Ref_UIC`: SO-FF, SO-SLAM, BILLCO, COMM-ENS, COMM-LBCS, COMM-GOS, AR, REVAS, …), boleh diubah semua staff, dikirim ke kolom UIC sheet. Kolom PIC sheet bukan PIC SKM.
+- **Filter baris** per target (`FilterJudul` + `FilterTeks`, mis. UIC mengandung "FF"): hanya baris milik FF yang diproses. Kontrak SKM di baris non-FF tidak ditulis dan ditandai **pindah UIC**.
+- **Terjemahan nilai** per kolom per sheet (`TargetNilai`), mis. kolom UPDATE SI Mansol punya daftar nilai sendiri.
+- **Cek saja 1 panggilan** dengan script penerima v2 (aksi `ambil`, filter di sheet). Script v1 tetap jalan (3 panggilan).
+- **Antrian**: nomor kontrak baru dari baris FF masuk antrian; didaftarkan (tanpa tahap awal, wajib verifikasi, keterangan update terakhir sheet ikut disimpan), dialiaskan, atau diabaikan dengan alasan.
+- Kontrak yang masih perlu verifikasi tidak dikirim ke sheet. Kolom UIC berjudul tanggal (mingguan) dipetakan ulang manual.
 
 **Perubahan v1.16** (build F4a, `mockup/f4a.html`)
 - Script penerima v1 langsung lengkap, termasuk pencatat edit manual (`pasang()`), supaya pemilik sheet cukup memasang sekali; catatan editnya dipakai SKM mulai F4b (§8.0).

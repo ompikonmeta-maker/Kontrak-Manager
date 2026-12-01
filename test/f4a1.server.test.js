@@ -1,0 +1,135 @@
+// F4a.1: UIC, filter baris milik FF, terjemahan nilai, 1 panggilan (penerima v2) + cadangan v1, Antrian kontrak baru dari sheet.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createGas } = require('./helpers/fakegas');
+const { createUnit } = require('./helpers/fakeunit');
+
+const URL = 'https://script.google.com/macros/s/AKfycbMANSOL/exec';
+const ok = r => { assert.equal(r.ok, true, JSON.stringify(r)); return r.data; };
+function mansol(versi) {
+  return createUnit({ url: URL, secret: 'r-mansol', nama: 'Komitmen Payment Plan Mansol', versi, tabs: {
+    'Data Mansol': [['Tahun Project', 'Divisi', 'Nama pelanggan', 'No SPK', 'UIC TSAT 21/11', 'Update Isu 30/11', 'UIC TSAT 30/11', 'UPDATE SI'],
+      ['2024', 'DGS', 'BANK DANAMON', 'KL.0001/TSAT/2026', 'SO-FF', 'menunggu review', '', 'Proses kompulir eviden'],
+      ['2025', 'DES', 'PT Mitra', 'KL.0002/TSAT/2026', 'BILLCO', 'diserahkan AR', 'BILLCO', 'Selesai'],
+      ['2026', 'DBS', 'Pemkab Sorong', 'KL.0099/TSAT/2026', 'SO-FF', 'kompulir eviden belum lengkap', '', ''],
+      ['2026', 'DBS', 'PT Lain', 'KL.0777/TSAT/2026', 'COMM-GOS', 'x', '', ''],
+      ['2026', 'DGS', 'Bank Kalsel', 'KL 0003/TSAT/2026', 'FF', 'proses TTD', '', '']],
+    Rekap: [['x']] } });
+}
+function siapkan(versi) {
+  const unit = mansol(versi), g = createGas({ units: [unit] }); g.ctx.setup();
+  const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1];
+  const t = g.api(null, 'login', { username: 'admin', password: pw }).data.token;
+  ok(g.api(t, 'gantiPassword', { baru: 'Rahasia2026' }));
+  ok(g.api(t, 'users.simpan', { username: 'admin', nama: 'Admin', alias: 'omPik', role: 'ADMIN' }));
+  for (let i = 1; i <= 2; i++) ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.000' + i + '/TSAT/2026', JudulKontrak: 'Kontrak ' + i, NamaPelanggan: 'PT Telkom', EndCustomer: 'Bank BRI', UIC: 'SO-FF' }, tahapAwal: 'REVIEW_CUST' } }));
+  return { g, t, unit };
+}
+const KOLOM = [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'No SPK' }, { Field: 'UIC', Arah: 'TULIS', JudulHeader: 'UIC TSAT 30/11' },
+  { Field: 'KENDALA_UMUM', Arah: 'TULIS', JudulHeader: 'UPDATE SI', Terjemah: 'TRUE' }, { Field: 'PELANGGAN', Arah: 'BACA', JudulHeader: 'Divisi' },
+  { Field: 'END_CUSTOMER', Arah: 'BACA', JudulHeader: 'Nama pelanggan' }, { Field: 'TAHUN', Arah: 'BACA', JudulHeader: 'Tahun Project' }, { Field: 'KET_UPDATE', Arah: 'BACA', JudulHeader: 'Update Isu 30/11' }];
+const NILAI = [{ Field: 'KENDALA_UMUM', NilaiSKM: 'DRAFT REVIEW CUSTOMER', NilaiSheet: 'Review customer' }, { Field: 'KENDALA_UMUM', NilaiSKM: 'KOMPULIR EVIDEN', NilaiSheet: 'Proses kompulir eviden' }];
+const TARGET = { Nama: 'Komitmen Payment Plan Mansol', WebAppUrl: URL, ModeTab: 'FIXED', TabNama: 'Data Mansol', FilterJudul: 'UIC TSAT 21/11', FilterTeks: 'FF' };
+const sel = (u, r, c) => u.tab('Data Mansol').sel(r, c);
+
+test('UIC: referensi awal, field kontrak, diubah staff (ATUR_UIC), ikut ke browser', () => {
+  const { g, t } = siapkan(2);
+  assert.deepEqual(g.tab('Ref_UIC').map(x => x.Kode), ['SO-FF', 'SO-SLAM', 'BILLCO', 'COMM-ENS', 'COMM-LBCS', 'COMM-GOS', 'AR', 'REVAS']);
+  assert.equal(g.tab('Kontrak')[0].UIC, 'SO-FF');
+  const r = ok(g.api(t, 'users.simpan', { baru: true, username: 'edo', nama: 'Edo', alias: 'Edo', role: 'STAFF' }));
+  const ts = g.api(null, 'login', { username: 'edo', password: r.passwordAcak }).data.token; ok(g.api(ts, 'gantiPassword', { baru: 'Staf2026x' }));
+  const k = g.tab('Kontrak')[0];
+  ok(g.api(ts, 'kontrak.op', { op: 'kontrak.ubah', kid: k.KontrakID, versi: k.Version, bundle: { bast: g.tab('BAST').filter(b => b.KontrakID === k.KontrakID), order: [], kend: [], alias: [] }, data: { f: { UIC: 'BILLCO' } } }));
+  assert.equal(g.tab('Kontrak')[0].UIC, 'BILLCO');
+  assert.ok(g.tab('Log').some(l => l.Aksi === 'ATUR_UIC' && l.NilaiBaru === 'BILLCO'));
+  assert.ok(ok(g.api(t, 'data.ref')).ref.uic.length === 8);
+});
+
+test('penerima v2: Cek saja 1 panggilan, filter FF, terjemahan nilai, PINDAH_UIC, kontrak perlu verifikasi tidak dikirim, nomor baru → Antrian', () => {
+  const { g, t, unit } = siapkan(2);
+  const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
+  ok(g.api(t, 'target.tes', { id }));                       // simpan versi script (2)
+  // kontrak 3 perlu verifikasi (mis. hasil import) → tidak dikirim
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL 0003/TSAT/2026', JudulKontrak: 'K3' }, verifikasi: true } }));
+  const p0 = unit.panggilan;
+  const c = ok(g.api(t, 'target.cek', { id }));
+  assert.equal(unit.panggilan - p0, 1, 'satu panggilan ke sheet');
+  assert.equal(c.info.panggilan, 1);
+  const st = Object.fromEntries(c.rows.map(r => [r.r, r.st]));
+  assert.deepEqual(st, { 2: 'TULIS', 4: 'BARU', 6: 'VERIF' });
+  assert.equal(c.n.diluarFilter, 2, 'BILLCO & COMM-GOS bukan milik FF');
+  assert.ok(c.alarm.some(a => a.j === 'PINDAH_UIC' && /KL.0002/.test(a.txt) && /BILLCO/.test(a.txt)));
+  const row2 = c.rows.find(r => r.r === 2), ku = row2.sel.find(x => x.field === 'KENDALA_UMUM');
+  assert.equal(ku.next, 'Review customer'); assert.equal(ku.asli, 'DRAFT REVIEW CUSTOMER');
+  assert.equal(row2.sel.find(x => x.field === 'UIC').next, 'SO-FF');
+  assert.equal(c.baru, 1); assert.equal(c.antrianBaru, 1);
+  // Antrian berisi data dari kolom BACA, sekali per nomor
+  const an = g.tab('Antrian');
+  assert.equal(an.length, 1); assert.equal(an[0].NoKontrak, 'KL.0099/TSAT/2026');
+  assert.deepEqual(JSON.parse(an[0].Data), { PELANGGAN: 'DBS', END_CUSTOMER: 'Pemkab Sorong', TAHUN: '2026', KET_UPDATE: 'kompulir eviden belum lengkap' });
+  ok(g.api(t, 'target.cek', { id }));
+  assert.equal(g.tab('Antrian').length, 1);
+  // Update: hanya baris FF; nilai diterjemahkan; baris BILLCO tidak disentuh
+  ok(g.api(t, 'target.update', { id }));
+  assert.equal(sel(unit, 2, 8), 'Review customer'); assert.equal(sel(unit, 2, 7), 'SO-FF');
+  assert.equal(sel(unit, 3, 8), 'Selesai'); assert.equal(sel(unit, 3, 7), 'BILLCO');
+  assert.equal(sel(unit, 6, 7), '', 'kontrak perlu verifikasi belum dikirim');
+  // nilai tanpa terjemahan → tidak ditulis, alarm
+  const b1 = g.tab('BAST').find(b => b.KontrakID === 'K-000001'), k1 = g.tab('Kontrak').find(k => k.KontrakID === 'K-000001');
+  ok(g.api(t, 'kontrak.op', { op: 'bast.tahap', kid: 'K-000001', versi: k1.Version, bundle: { bast: [b1], order: [], kend: [], alias: [] }, data: { id: b1.BASTID, ke: 'SIRKULIR' } }));
+  const c2 = ok(g.api(t, 'target.cek', { id }));
+  assert.equal(c2.rows.find(r => r.r === 2).st, 'TANPA_TERJEMAH');
+  assert.ok(c2.alarm.some(a => a.j === 'TANPA_TERJEMAH' && /SIRKULIR DOKUMEN/.test(a.txt)));
+});
+
+test('cadangan: script penerima v1 tetap jalan (3 panggilan, filter dikerjakan SKM)', () => {
+  const { g, t, unit } = siapkan(1);
+  const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
+  const p0 = unit.panggilan, c = ok(g.api(t, 'target.cek', { id }));
+  assert.equal(unit.panggilan - p0, 3); assert.equal(c.info.panggilan, 3);
+  assert.deepEqual(Object.fromEntries(c.rows.map(r => [r.r, r.st])), { 2: 'TULIS', 4: 'BARU', 6: 'BARU' });
+  assert.equal(c.n.diluarFilter, 2);
+  // VersiScript tercatat 2 di DB tapi sheet masih v1 → otomatis kembali ke cara v1
+  g.ctx.Repo.ubah('Target', id, { VersiScript: '2' });
+  assert.equal(ok(g.api(t, 'target.cek', { id })).info.panggilan, 3);
+});
+
+test('Antrian: daftarkan (tanpa BAST, perlu verifikasi, UIC SO-FF, info sumber), aliaskan, abaikan; izin', () => {
+  const { g, t } = siapkan(2);
+  const id = ok(g.api(t, 'target.simpan', { target: TARGET, kolom: KOLOM, nilai: NILAI, rahasia: 'r-mansol' })).id;
+  ok(g.api(t, 'target.tes', { id })); ok(g.api(t, 'target.cek', { id }));
+  const an = ok(g.api(t, 'antrian.list'));
+  assert.equal(an.baru.length, 2);
+  const a99 = an.baru.find(a => a.NoKontrak === 'KL.0099/TSAT/2026'), a3 = an.baru.find(a => a.NoKontrak === 'KL 0003/TSAT/2026');
+  assert.equal(a99.data.KET_UPDATE, 'kompulir eviden belum lengkap'); assert.equal(a99.NamaTarget, 'Komitmen Payment Plan Mansol');
+  // daftarkan
+  const d = ok(g.api(t, 'antrian.daftar', { items: [{ id: a99.AntrianID }] }));
+  assert.equal(d.dibuat.length, 1);
+  const k = g.tab('Kontrak').find(x => x.NoKontrak === 'KL.0099/TSAT/2026');
+  assert.equal(k.PerluVerifikasi, 'TRUE'); assert.equal(k.SumberAwal, 'SHEET'); assert.equal(k.UIC, 'SO-FF');
+  assert.equal(k.EndCustomer, 'Pemkab Sorong'); assert.equal(k.TahunProject, '2026');
+  assert.match(k.InfoSumber, /Komitmen Payment Plan Mansol · tab Data Mansol baris 4 · update terakhir: "kompulir eviden belum lengkap"/);
+  assert.equal(g.tab('BAST').filter(b => b.KontrakID === k.KontrakID).length, 0, 'tanpa BAST: tahap ditentukan PIC');
+  assert.equal(g.tab('Antrian').find(x => x.AntrianID === a99.AntrianID).Status, 'DIDAFTARKAN');
+  // aliaskan "KL 0003/TSAT/2026" ke kontrak baru KL.0003
+  const kb = ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.0003-A/TSAT/2026', JudulKontrak: 'K3' } } })).bundle;
+  ok(g.api(t, 'antrian.alias', { id: a3.AntrianID, kid: kb.k.KontrakID }));
+  assert.ok(g.tab('KontrakAlias').some(x => x.NoAsli === 'KL 0003/TSAT/2026' && x.KontrakID === kb.k.KontrakID && x.Sumber === 'ANTRIAN'));
+  // nomor yang dialiaskan sekarang dikenali saat cek
+  const c = ok(g.api(t, 'target.cek', { id }));
+  assert.equal(c.rows.find(r => r.r === 6).kid, kb.k.KontrakID);
+  // abaikan perlu alasan
+  g.unit = null;
+  assert.equal(g.api(t, 'antrian.abaikan', { ids: ['A-9999'] }).kode, 'VALIDASI');
+  // STAFF tanpa kontrak.daftar? (STAFF punya) — VIEWER ditolak
+  const r = ok(g.api(t, 'users.simpan', { baru: true, username: 'mgr', nama: 'Mgr', role: 'VIEWER' }));
+  const tv = g.api(null, 'login', { username: 'mgr', password: r.passwordAcak }).data.token; ok(g.api(tv, 'gantiPassword', { baru: 'Viewer2026x' }));
+  assert.equal(g.api(tv, 'antrian.list').ok, true);
+  assert.equal(g.api(tv, 'antrian.daftar', { items: [] }).kode, 'IZIN_DITOLAK');
+});
+
+test('wizard: isi berbeda di satu kolom untuk saran terjemahan', () => {
+  const { g, t } = siapkan(2);
+  const v = ok(g.api(t, 'target.nilaiKolom', { url: URL, rahasia: 'r-mansol', tab: 'Data Mansol', hdrRow: 1, c: 8 })).nilai;
+  assert.deepEqual(v.map(x => x.v), ['Proses kompulir eviden', 'Selesai']);
+});

@@ -1,7 +1,7 @@
 /* ================= F2 · Pengaturan: tahap, kendala, Nilai Push, referensi, config (§5.1, §5.2, §5.5) ================= */
 S.set = { tab: 'tahap', draft: null, refJenis: 'populasi', cfg: null };
 const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['push', 'Nilai Push'], ['ref', 'Referensi'], ['config', 'Config']];
-const NAMA_REF = { jenisDok: 'Jenis dok', populasi: 'Populasi', segment: 'Segment', dokTagih: 'Dokumen tagih' };
+const NAMA_REF = { uic: 'UIC', jenisDok: 'Jenis dok', populasi: 'Populasi', segment: 'Segment', dokTagih: 'Dokumen tagih' };
 const salinList = l => (l || []).map(x => Object.assign({}, x));
 function draftAwal() {
   const r = D.refRaw, t = S.set.tab;

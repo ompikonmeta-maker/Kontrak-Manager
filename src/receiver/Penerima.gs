@@ -27,7 +27,7 @@
  */
 var SKM_SECRET = 'ISI-KODE-RAHASIA';
 var SKM_SHEET_ID = '';      // isi bila script dipasang di project terpisah (cara A)
-var SKM_VERSI = 1;
+var SKM_VERSI = 2;
 var SKM_MAKS_CATATAN = 300; // catatan edit manual yang disimpan
 
 function doPost(e) {
@@ -38,6 +38,7 @@ function doPost(e) {
   try {
     if (req.aksi === 'info') return skmKeluar_(skmInfo_());
     if (req.aksi === 'baca') return skmKeluar_(skmBaca_(req));
+    if (req.aksi === 'ambil') return skmKeluar_(skmAmbil_(req));
     if (req.aksi === 'tulis') return skmKeluar_(skmTulis_(req));
     if (req.aksi === 'edit') return skmKeluar_(skmAmbilEdit_(req));
     return skmKeluar_({ ok: false, kode: 'AKSI', pesan: 'Aksi tidak dikenal: ' + req.aksi });
@@ -75,6 +76,55 @@ function skmBaca_(req) {
   });
   return out;
 }
+/**
+ * v2 · satu panggilan untuk Cek saja: cari baris judul & kolom lewat JUDUL, saring baris (mis. UIC berisi "FF"),
+ * kirim hanya kolom yang diminta untuk baris yang lolos. {tab, hdrRow, kolom: [{f, arah, judul, alias}], filter: {judul, teks: []}}
+ */
+function skmAmbil_(req) {
+  var ss = skmSs_(), tabs = ss.getSheets().map(function (x) { return x.getName(); }), sh = req.tab ? ss.getSheetByName(req.tab) : null;
+  if (!sh) return { ok: true, tabs: tabs, tabTidakAda: true };
+  var last = sh.getLastRow(), lastCol = Math.max(sh.getLastColumn(), 1), out = { ok: true, tabs: tabs, tab: sh.getName(), lastRow: last, err: [], warn: [], pos: {}, rows: [], luar: [] };
+  var top = last ? sh.getRange(1, 1, Math.min(15, last), lastCol).getDisplayValues() : [], kol = req.kolom || [];
+  var cari = function (k) { return [skmNormHeader_(k.judul)].concat(String(k.alias || '').split(',').map(skmNormHeader_)).filter(function (x) { return x; }); };
+  var kunci = kol.filter(function (k) { return k.arah === 'KUNCI'; })[0];
+  if (!kunci) return { ok: false, kode: 'FORMAT', pesan: 'Kolom kunci tidak dikirim.' };
+  var ck = cari(kunci), hdr = Number(req.hdrRow) || 0;
+  var adaKunci = function (row) { return (row || []).filter(function (v) { return ck.indexOf(skmNormHeader_(v)) >= 0; }).length === 1; };
+  if (!hdr || !adaKunci(top[hdr - 1])) { hdr = 0; for (var i = 0; i < top.length; i++) if (adaKunci(top[i])) { hdr = i + 1; break; } }
+  out.hdrRow = hdr;
+  if (!hdr) { out.err.push('Header "' + kunci.judul + '" tidak ditemukan (atau lebih dari sekali) di 15 baris teratas'); return out; }
+  var hs = top[hdr - 1].map(skmNormHeader_), semua = kol.slice();
+  if (req.filter && req.filter.judul) semua.push({ f: '__FILTER', arah: 'KUNCI', judul: req.filter.judul });
+  semua.forEach(function (k) {
+    var c = cari(k), cs = []; hs.forEach(function (h, j) { if (h && c.indexOf(h) >= 0) cs.push(j + 1); });
+    if (cs.length === 1) { out.pos[k.f] = cs[0]; return; }
+    var pesan = cs.length ? 'Header "' + k.judul + '" ditemukan lebih dari sekali (kolom ' + cs.map(skmHuruf_).join(', ') + ')' : 'Header "' + k.judul + '" tidak ditemukan';
+    (k.arah === 'BACA' ? out.warn : out.err).push(pesan);
+  });
+  out.header = top[hdr - 1];
+  if (out.err.length) return out;
+  var dari = hdr + 1, n = last - hdr;
+  if (n <= 0) return out;
+  var bacaKol = function (c) { return sh.getRange(dari, c, n, 1).getDisplayValues().map(function (x) { return x[0]; }); };
+  var kv = bacaKol(out.pos[kunci.f]), fv = out.pos.__FILTER ? bacaKol(out.pos.__FILTER) : null, teks = ((req.filter || {}).teks || []).map(function (x) { return String(x).toUpperCase(); });
+  var lolos = [];
+  kv.forEach(function (v, i) {
+    if (!String(v).trim()) return;
+    if (fv && !teks.some(function (x) { return String(fv[i]).toUpperCase().indexOf(x) >= 0; })) { out.luar.push({ r: dari + i, kunci: v, fv: fv[i] }); return; }
+    lolos.push(i);
+  });
+  var nilai = {}, rumus = {};
+  kol.forEach(function (k) { if (k.arah === 'KUNCI' || !out.pos[k.f]) return; nilai[k.f] = bacaKol(out.pos[k.f]);
+    if (k.arah === 'TULIS') { rumus[k.f] = sh.getRange(dari, out.pos[k.f], n, 1).getFormulas().map(function (x) { return !!x[0]; }); } });
+  lolos.forEach(function (i) {
+    var row = { r: dari + i, kunci: kv[i], v: {}, fm: [] };
+    Object.keys(nilai).forEach(function (f) { row.v[f] = nilai[f][i]; if (rumus[f] && rumus[f][i]) row.fm.push(f); });
+    if (fv) row.fv = fv[i];
+    out.rows.push(row);
+  });
+  return out;
+}
+
 /**
  * {tab, hdrRow, harap: [{c, judul}], kunci: {c, baris: {r: normKey}}, sel: [{r, c, v}]}
  * Dikunci; judul & kunci dibaca ulang; bila berubah → seluruh tab dibatalkan. Sel berformula dilewati.

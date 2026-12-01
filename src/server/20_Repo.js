@@ -15,7 +15,7 @@ var Repo = (function () {
   var KOL_DATA = {
     Kontrak: ['KontrakID', 'NoKontrak', 'NoKontrakNorm', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment',
       'NilaiKontrak', 'JumlahLokasi', 'PIC', 'JenisCustomer', 'TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah',
-      'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
+      'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'UIC', 'InfoSumber'],
     OrderInternal: ['OrderID', 'KontrakID', 'JenisOrder', 'NoOrder', 'NoOrderNorm', 'JenisLayanan', 'JenisPekerjaan', 'JumlahLokasi', 'Keterangan', 'Dihapus',
       'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
     BAST: ['BASTID', 'KontrakID', 'Urutan', 'DokTagih', 'KodeTahap', 'Siklus', 'CakupanOrder', 'CakupanLokasi', 'DaftarLokasi', 'NoDokBAST', 'TglTahapMulai',
@@ -37,17 +37,20 @@ var Repo = (function () {
     Ref_Tahap: ['Kode', 'Urutan', 'Label', 'Penutup', 'BatasAgingHari', 'Aktif', 'UpdatedAt', 'UpdatedBy'],
     Ref_Kendala: ['Kode', 'Label', 'WajibKeterangan', 'MemicuReopen', 'Aktif', 'Urutan', 'UpdatedAt', 'UpdatedBy'],
     Ref_NilaiPush: ['Urutan', 'Kondisi', 'Nilai', 'Aktif', 'UpdatedAt', 'UpdatedBy'],
-    Ref_JenisDok: REF, Ref_Populasi: REF, Ref_Segment: REF, Ref_DokTagih: REF,
+    Ref_JenisDok: REF, Ref_Populasi: REF, Ref_Segment: REF, Ref_DokTagih: REF, Ref_UIC: REF,
     // F4a · sinkron ke sheet unit (§7, §8). Kode rahasia per target di Script Properties, bukan di sini.
     Target: ['TargetID', 'Nama', 'ModeKoneksi', 'WebAppUrl', 'VersiScript', 'SpreadsheetID', 'NamaFile', 'ModeTab', 'TabNama', 'CaraTerbaru', 'TabTerakhirDipakai', 'TabBaru',
              'BarisHeader', 'AliasHeaderKunci', 'FormatTanggal', 'Aktif', 'TerakhirCek', 'TerakhirUpdate', 'StatusTerakhir', 'PesanTerakhir', 'AlarmTerakhir',
-             'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
-    TargetKolom: ['TargetID', 'Field', 'Arah', 'JudulHeader', 'AliasHeader', 'KolomTerakhir'],
+             'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'FilterJudul', 'FilterTeks'],
+    TargetKolom: ['TargetID', 'Field', 'Arah', 'JudulHeader', 'AliasHeader', 'KolomTerakhir', 'Terjemah'],
+    // F4a.1 · terjemahan nilai SKM → nilai versi sheet (per target & field), dan Antrian kontrak baru dari sheet unit (§9)
+    TargetNilai: ['TargetID', 'Field', 'NilaiSKM', 'NilaiSheet'],
+    Antrian: ['AntrianID', 'TargetID', 'Tab', 'Baris', 'NoKontrak', 'NoKontrakNorm', 'Data', 'Status', 'KontrakID', 'Catatan', 'PertamaDilihat', 'TerakhirDilihat', 'DiprosesOleh', 'DiprosesPada'],
     JejakSel: ['TargetID', 'Tab', 'NoKontrakNorm', 'Field', 'NilaiDitulis', 'WaktuTulis', 'Baris', 'KontrakID']
   };
   var LANGSUNG = { JejakSel: 1 };   // tab kecil yang bisa besar: dibaca langsung, tidak di-cache
   var KUNCI = { _Meta: 'Key', Users: 'Username', Ref_Role: 'Role', Config: 'Key', Ref_Tahap: 'Kode', Ref_Kendala: 'Kode', Ref_NilaiPush: 'Kondisi',
-                Ref_JenisDok: 'Kode', Ref_Populasi: 'Kode', Ref_Segment: 'Kode', Ref_DokTagih: 'Kode', Target: 'TargetID' };
+                Ref_JenisDok: 'Kode', Ref_Populasi: 'Kode', Ref_Segment: 'Kode', Ref_DokTagih: 'Kode', Ref_UIC: 'Kode', Target: 'TargetID', Antrian: 'AntrianID' };
   // tab besar: kunci (null = hanya ditambah) dan kolom KontrakID (untuk arsip)
   var BESAR = { Kontrak: { key: 'KontrakID', kid: 'KontrakID' }, BAST: { key: 'BASTID', kid: 'KontrakID' }, OrderInternal: { key: 'OrderID', kid: 'KontrakID' },
                 Kendala: { key: 'KendalaID', kid: 'KontrakID' }, Indeks: { key: 'KontrakID', kid: 'KontrakID' }, RiwayatTahap: { key: null, kid: 'KontrakID' },
