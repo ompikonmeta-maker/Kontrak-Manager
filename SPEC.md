@@ -1,7 +1,15 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.20 · 2 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.21 · 2 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**Perubahan v1.21** (build F4b.1 v4.5.0, `mockup/f4b1.html` rev 1)
+- **Tanggal BAST Done** (`BAST.TglBastDone`) diisi saat BAST pindah ke tahap `BAST_DONE`; **serah terima AR** (`BAST.TglSertimAR`, `BAST.PenerimaAR`) saat pindah ke tahap penutup. Browser mewajibkan isian; bila operasi datang tanpa tanggal (impor/API) dipakai hari ini. Bisa diubah lewat Ubah BAST (tercatat di Riwayat).
+- **UPDATE SI**: tahap BAST Done → `BAST DONE tanggal dd/mm/yyyy` (ada kendala: `Kendala; BAST DONE tanggal dd/mm/yyyy`); kontrak CLOSE → `BAST serah terima AR tanggal dd/mm/yyyy oleh Nama` (tanpa nama: tanpa "oleh …"). Update detil (bila diisi) tetap di belakang `; …`. Tahap lain tetap `Tahap; Update detil` / `Kendala; Update detil`. Beberapa BAST: tanggal dari BAST terbaru di tahap itu.
+- **Update detil dikosongkan setiap pindah tahap** (bast.tahap dan reopen), isi lama dicatat `UPDATE_DETIL` "dikosongkan: pindah tahap". Tidak dikosongkan saat kendala dipilih/ditutup.
+- **SO/MI disimpan persis seperti diketik** (`NoOrder` = teks asli, mis. `123456`, `MI.9800`); jenis dari awalan (tanpa awalan = SO); pencocokan daftar teks memakai jenis + nomor tanpa awalan, jadi data lama ("MI" + "9800") ditulis ulang, tidak dobel. Tampilan memakai `KD.teksOrder`.
+- Tabel Kontrak: kolom UPDATE SI dihapus (kendala aktif tampil sebagai label di bawah tahap). Perlu Perhatian: **Nama penerima AR belum diisi** (kontrak CLOSE di data aktif).
+- Skema 8 (hanya menambah): kolom BAST `TglBastDone, TglSertimAR, PenerimaAR` (juga judul kolom tab arsip ditambah saat pertama ditulis). Migrasi data sekali `F4B1_DATA`: tanggal kosong diisi dari tanggal masuk tahap (RiwayatTahap / TglTahapMulai), lalu UPDATE SI dihitung ulang; kontrak CLOSE yang sudah tertulis di sheet ditulis ulang sekali dengan rumus baru. Script penerima tidak berubah (v4).
 
 **Perubahan v1.20** (build F4b v4.4.0, `mockup/f4b.html` rev 4)
 - **Sinkron otomatis** (§8.1): pemicu waktu `sinkronOtomatis` tiap 15 menit (dipasang `setup()`), jam aktif `SINKRON_JAM` (bawaan 07:00–20:00) dan `SINKRON_HARI` (SETIAP/KERJA). Per target `Target.Otomatis`: **UPDATE** (menulis seperti tombol Update), **CEK** (hanya membaca), **MATI**. Sheet diproses hanya bila data kontrak di SKM berubah (`DATA_SEQ` vs `Target.SeqCek`), pencatat edit di sheet punya catatan baru (aksi penerima `edit`, sejak `Target.EditSejak`), status error/ditahan/tab baru, atau ≥ 6 jam sejak Cek terakhir. Satu putaran berhenti ±4,5 menit; sisanya di putaran berikutnya. Update manual/otomatis pada sheet yang sama tidak berjalan bersamaan (`SIBUK_<id>`). Riwayat mencatat Oleh `otomatis`.

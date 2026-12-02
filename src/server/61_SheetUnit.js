@@ -220,3 +220,25 @@ function migrasiF4b_(catatan) {
   if (n) catatan.push(n + ' target: sinkron otomatis mulai "Cek saja" sampai ' + sampai + ' (ganti ke Update di halaman Google Sheet)');
 }
 function tanggalPlusHari_(h) { return Utilities.formatDate(new Date(Date.now() + h * 864e5), APP.TZ, 'yyyy-MM-dd HH:mm:ss'); }
+
+/**
+ * Migrasi data F4b.1 (sekali): BAST yang sudah BAST Done / serah terima AR sebelum F4b.1 diberi tanggal dari tanggal masuk tahap yang tercatat
+ * (RiwayatTahap, cadangan TglTahapMulai). Nama penerima AR dibiarkan kosong (masuk Perlu Perhatian). Lalu UPDATE SI dihitung ulang.
+ */
+function migrasiF4b1_(catatan) {
+  var rows = Repo.semua('BAST'); if (!rows.length) return;
+  var ref = KD.siapkanRef(refRaw_()), masuk = {}, maks = 1, peta = {}, nD = 0, nS = 0;
+  Repo.semua('RiwayatTahap').forEach(function (r) { var k = r.BASTID + '|' + r.KodeTahap; if (!masuk[k] || r.Masuk > masuk[k]) masuk[k] = r.Masuk; });
+  rows.forEach(function (r) { maks = Math.max(maks, r._row); peta[r._row] = r; });
+  var blok = [];
+  for (var i = 2; i <= maks; i++) {
+    var r = peta[i]; if (!r) { blok.push(['', '', '']); continue; }
+    var t = ref.T[r.KodeTahap] || {}, tutup = !!t.Penutup, done = String(r.TglBastDone || ''), sertim = String(r.TglSertimAR || '');
+    if (!done && (r.KodeTahap === KD.KODE_BAST_DONE || tutup)) { done = String(masuk[r.BASTID + '|' + KD.KODE_BAST_DONE] || (r.KodeTahap === KD.KODE_BAST_DONE ? r.TglTahapMulai : '')).slice(0, 10); if (done) nD++; }
+    if (!sertim && tutup) { sertim = String(masuk[r.BASTID + '|' + r.KodeTahap] || r.TglTahapMulai || '').slice(0, 10); if (sertim) nS++; }
+    blok.push([done, sertim, r.PenerimaAR || '']);
+  }
+  if (nD || nS) { Repo.besarTulisKolom('BAST', 'TglBastDone', blok); Repo.lupakan('BAST'); catatan.push(nD + ' BAST: tanggal BAST Done diisi dari tanggal masuk tahap; ' + nS + ' BAST: tanggal serah terima AR diisi (nama penerima AR masih kosong)'); }
+  var n = typeof hitungUlang_ === 'function' ? hitungUlang_() : 0;
+  if (n) catatan.push(n + ' kontrak: UPDATE SI dihitung ulang (BAST DONE tanggal …, BAST serah terima AR tanggal … oleh …)');
+}

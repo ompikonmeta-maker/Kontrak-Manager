@@ -19,7 +19,7 @@ var Repo = (function () {
     OrderInternal: ['OrderID', 'KontrakID', 'JenisOrder', 'NoOrder', 'NoOrderNorm', 'JenisLayanan', 'JenisPekerjaan', 'JumlahLokasi', 'Keterangan', 'Dihapus',
       'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
     BAST: ['BASTID', 'KontrakID', 'Urutan', 'DokTagih', 'KodeTahap', 'Siklus', 'CakupanOrder', 'CakupanLokasi', 'DaftarLokasi', 'NoDokBAST', 'TglTahapMulai',
-      'Keterangan', 'Status', 'Dihapus', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
+      'Keterangan', 'Status', 'Dihapus', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'TglBastDone', 'TglSertimAR', 'PenerimaAR'],   // F4b.1
     RiwayatTahap: ['BASTID', 'KontrakID', 'Siklus', 'KodeTahap', 'Masuk', 'Oleh', 'Keterangan'],
     Kendala: ['KendalaID', 'BASTID', 'KontrakID', 'Jenis', 'Keterangan', 'Status', 'Mulai', 'DibuatOleh', 'Selesai', 'DiselesaikanOleh', 'CatatanSelesai', 'Version']
   };
@@ -320,6 +320,10 @@ var Repo = (function () {
   }
   function tabFile(f, tab, kolom, buat) {
     var sh = f.getSheetByName(tab);
+    if (sh && buat && sh.getLastColumn() < kolom.length) {   // kolom baru (mis. BAST F4b.1) di tab arsip lama: judul ditambah di kanan
+      if (sh.getMaxColumns() < kolom.length) sh.insertColumnsAfter(sh.getMaxColumns(), kolom.length - sh.getMaxColumns());
+      sh.getRange(1, 1, 1, kolom.length).setValues([kolom]);
+    }
     if (sh || !buat) return sh;
     var kosong = f.getSheets().filter(function (x) { return x.getLastRow() === 0 && /^(Sheet|Lembar)\d*$/.test(x.getName()); })[0];
     sh = kosong || f.insertSheet(tab);
@@ -586,6 +590,7 @@ var Repo = (function () {
     // v4.2.1 · label UPDATE SI kontrak tanpa BAST diganti → hitung ulang sekali
     // F4b · target lama mulai dengan sinkron otomatis "Cek saja" (fungsi di 61_SheetUnit.js)
     if (!meta('F4B_DATA')) { if (typeof migrasiF4b_ === 'function') migrasiF4b_(catatan); setMeta('F4B_DATA', sekarang()); }
+    if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);
     if (dari < APP.SKEMA || langkah.length) {

@@ -34,7 +34,7 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
   const { browser, page, errors } = await buka(g);
   try {
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('tr[data-k]');
-    assert.match(await page.textContent('thead'), /UPDATE SI \(di sheet\)/);
+    assert.doesNotMatch(await page.textContent('thead'), /UPDATE SI/, 'F4b.1: kolom UPDATE SI tidak tampil di tabel Kontrak');
     // PIC & UIC sekaligus
     assert.match(await page.textContent('.bulk.top'), /Centang kontrak/);
     await page.click('.rowchk[data-id="K-000001"]'); await page.click('.rowchk[data-id="K-000002"]');
@@ -75,9 +75,11 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
     await page.fill('#fSoTeks', 'SO 4100012345, MI 22-0451'); await page.click('#kfSave');
     await tunggu(page, () => D.antre.length === 0 && KD.hidup(kontrak('K-000004').order).length === 2);
     assert.match(await page.textContent('.drawer'), /SO 4100012345, MI 22-0451/);
-    assert.deepEqual(g.tab('OrderInternal').map(o => o.NoOrder), ['4100012345', '22-0451']);
+    assert.deepEqual(g.tab('OrderInternal').map(o => o.NoOrder), ['SO 4100012345', 'MI 22-0451'], 'F4b.1: disimpan persis seperti diketik');
     // CLOSE → UIC AR
-    await page.click('.ost[data-t="TAKEOUT"]'); await page.waitForSelector('.modal'); await page.click('.modal [data-a="1"]');
+    await page.click('.ost[data-t="TAKEOUT"]'); await page.waitForSelector('.modal #mPen');
+    await page.click('.modal [data-a="1"]'); await page.waitForSelector('.toast:has-text("Nama penerima di AR wajib")');
+    await page.fill('.modal #mPen', 'Facrul'); await page.click('.modal [data-a="1"]');
     await tunggu(page, () => D.antre.length === 0 && kontrak('K-000004').k.UIC === 'AR');
     assert.equal(await page.$eval('#dkend', s => s.disabled), true);
     // ponsel

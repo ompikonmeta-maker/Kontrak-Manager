@@ -217,3 +217,10 @@ bagian simpan yang dikunci dipersingkat.
   "simpan" di SKM naik — sejak F4b ikut menulis potret DataUnit + notifikasi. Kandidat optimasi berikutnya (belum dikerjakan).
 - Keputusan F4b.1: Update detil tetap ikut ditulis di BAST Done (bila diisi) — karena dikosongkan saat pindah tahap, biasanya kosong; kontrak lama tanpa
   tanggal pakai tanggal masuk tahap; nama penerima AR ketik bebas; tahap lain tetap "Tahap; Update detil".
+
+## F4b.1 v4.5.0 — dibangun 2 Des 2026 (menunggu uji)
+- Mockup F4b.1 rev 1 disetujui ("build"). Tanggal BAST Done; serah terima AR + nama penerima; UPDATE SI baru; Update detil dikosongkan saat pindah tahap;
+  SO/MI apa adanya; kolom UPDATE SI di tabel Kontrak dihapus; Perlu Perhatian nama penerima AR.
+- Tes baru: `f4b1` (4: rumus UPDATE SI, reopen mengosongkan, SO/MI apa adanya + data lama + SO-A≠MI-A, migrasi + tulis ulang sekali) dan `f4b1.ui` (1). Tes lama
+  disesuaikan (rumus CLOSE, SO/MI teks asli, kolom tabel). Total 141 tes; semua lulus per file (suite penuh: 1 tes UI lama F4a.3 sesekali gagal timing, diulang lulus).
+- Panduan uji: install/uji-f4b.html langkah F30–F38. Script penerima tidak berubah.

@@ -1,11 +1,11 @@
 # Serah terima SKM — status per 2 Des 2026
 
 ## 1. Posisi sekarang
-- **Versi aplikasi 4.4.0 · fase F4b · skema database 7 · script penerima v4 (tidak berubah).**
+- **Versi aplikasi 4.5.0 (F4b.1) · fase F4b · skema database 8 · script penerima v4 (tidak berubah).**
 - F0–F4a (+F4a.1–F4a.3) LULUS uji pengguna. **F4b dibangun 2 Des 2026, menunggu uji pengguna** (panduan uji F1–F29, link §2).
 - Tes: 136 (F4b menambah `f4b.server` 10 + `f4b.ui` 2). Semua lulus per file; saat suite penuh, 1–2 tes UI lama (F1/F2/F4a.3, berganti-ganti) kadang gagal karena timing → ulangi file itu sendiri.
 - F4b berisi: sinkron otomatis 15 menit (07:00–20:00; per sheet Update/Cek saja/Mati; sheet baru Cek saja 2 hari lalu admin diingatkan), lonceng notifikasi (edit di luar + pelaku, pindah unit Ikuti/Tetap FF, CLOSE/arsip jadi FF lagi → Buka kembali/Tetap CLOSE, data kontrak berubah → Salin/Tidak perlu, Perlu Perhatian & perlu dilengkapi ke PIC tiap pagi, PIC ditugaskan, Antrian, galat, tab baru, pengingat Cek saja), tab Sheet unit, Perlu Perhatian dari sheet, dropdown kolom filter FF & mode Otomatis di tabel sheet, "Kirim ke sheet sekarang" per kontrak, STAFF tampil MASTER (label "ROLE · Nama").
-- **Mockup F4b.1 (v4.5.0, skema 8) menunggu "build"** — lihat §2 dan `docs/HASIL-UJI.md` (keputusan 2 Des). Uji F4b (F1–F29) tetap berjalan.
+- **F4b.1 v4.5.0 dibangun 2 Des** (tanggal BAST Done, serah terima AR + penerima, UPDATE SI baru, Update detil dikosongkan saat pindah tahap, SO/MI apa adanya, kolom UPDATE SI di tabel dihapus). Menunggu uji: panduan F1–F38 (F30–F38 = v4.5.0). Pengguna sudah memasang v4.4.0 (sinkron otomatis Cek saja berjalan).
 - **Langkah berikutnya:** tunggu laporan uji "F1 … OK/GAGAL" → catat di `docs/HASIL-UJI.md`, perbaiki. Setelah F4b lulus: F5 (export xlsx, backup) + **laporan pengurusan kontrak** tahunan / bulanan / triwulan / pilih bulan (permintaan 2 Des; semua kontrak tetap disimpan di SKM, tidak pernah dihapus) — mockup dulu (pengguna menulis "gas").
 - **Belum diukur:** lama satu putaran otomatis di akun FF (langkah uji F28). Permintaan kecepatan E38 masih terbuka (angka rincian "di SKM" belum dikirim).
 - Perintah pengguna: **"gas"** = buat mockup, **"build"** = mulai build. Mockup: setiap layar/bagian diberi label nomor terlihat (1, 2, 6A…).
@@ -17,7 +17,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| Mockup F4b.1 rev 1 (tanggal BAST Done, serah terima AR, UPDATE SI baru, Update detil dikosongkan, SO/MI apa adanya) — menunggu "build" | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |
+| Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |
 | **Halaman pasang F4b** (dipakai untuk semua update F4b.x) | `install/install-f4b.html` (dari `npm run build`) | https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM |
 | **Panduan uji F4b (F1–F29)** | `install/uji-f4b.html` (dari `python3 tools/make-uji-f4b.py`, dibuat dari uji-f4a.html) | https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj |
 | Mockup F4b rev 4 (disetujui) | `mockup/f4b.html` (dari `python3 tools/mockup/make_f4b.py` + `tools/mockup/f4b_body.html`) | https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy |

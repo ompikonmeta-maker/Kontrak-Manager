@@ -94,11 +94,35 @@ var KD = (function () {
   function evalPush(bundle, ref, st, tahap) {
     st = st || statusKontrak(bundle, ref); tahap = tahap === undefined ? tahapKontrak(bundle, ref) : tahap;
     var detil = t(bundle.k && bundle.k.UpdateDetil), ku = kendalaUtama(bundle), b = hidup(bundle.bast);
-    if (ku && st.status !== 'CLOSE') { var kj = ref.KD[ku.Jenis]; return { nilai: kj ? kj.Label : s(ku.Jenis), detil: detil, kondisi: 'KENDALA:' + s(ku.Jenis), cocok: true }; }
+    // F4b.1: BAST Done → "BAST DONE tanggal dd/mm/yyyy" (didahului kendala bila ada); CLOSE → "BAST serah terima AR tanggal … oleh …"
+    var done = st.status !== 'CLOSE' && !st.menunggu && tahap === KODE_BAST_DONE ? teksBastDone(b, ref) : '';
+    if (ku && st.status !== 'CLOSE') { var kj = ref.KD[ku.Jenis], lk = kj ? kj.Label : s(ku.Jenis); return { nilai: done ? lk + '; ' + done : lk, detil: detil, kondisi: 'KENDALA:' + s(ku.Jenis), cocok: true }; }
     if (!b.length) return { nilai: LABEL_TANPA_BAST, detil: detil, kondisi: 'BELUM_ADA_BAST', cocok: true };
     if (st.menunggu) return { nilai: 'Menunggu BAST lanjutan', detil: detil, kondisi: 'SISA_LOKASI', cocok: true };
+    if (done) return { nilai: done, detil: detil, kondisi: 'TAHAP:' + s(tahap), cocok: true };
     var tt = ref.T[tahap];
-    return { nilai: tt ? tt.Label : s(tahap), detil: detil, kondisi: st.status === 'CLOSE' ? 'CLOSE' : 'TAHAP:' + s(tahap), cocok: true };
+    if (st.status === 'CLOSE') { var ar = teksSertimAR(b); return { nilai: ar || (tt ? tt.Label : s(tahap)), detil: detil, kondisi: 'CLOSE', cocok: true }; }
+    return { nilai: tt ? tt.Label : s(tahap), detil: detil, kondisi: 'TAHAP:' + s(tahap), cocok: true };
+  }
+  var KODE_BAST_DONE = 'BAST_DONE';
+  /** yyyy-mm-dd → dd/mm/yyyy (teks lain dibiarkan). */
+  function tglTampil(x) { var m = s(x).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : s(x); }
+  /** Tanggal isian (dd/mm/yyyy, yyyy-mm-dd) → yyyy-mm-dd; '' bila kosong; galat bila tidak bisa dibaca. */
+  function tglIsi(x, label) {
+    var v = t(x); if (!v) return '';
+    var m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/) || null, d, mo, y;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; } else { m = v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/); wajib(m, label + ' harus berbentuk dd/mm/yyyy.'); d = +m[1]; mo = +m[2]; y = +m[3]; }
+    wajib(mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 2000 && y <= 2100, label + ' tidak valid.');
+    return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+  }
+  function terbaru(list, kol) { return list.slice().sort(function (a, c) { return s(a[kol]) < s(c[kol]) ? 1 : s(a[kol]) > s(c[kol]) ? -1 : 0; })[0] || null; }
+  function teksBastDone(b, ref) {
+    var x = terbaru(b.filter(function (z) { return z.KodeTahap === KODE_BAST_DONE && !bastClose(z, ref); }), 'TglBastDone');
+    return 'BAST DONE' + (x && s(x.TglBastDone) ? ' tanggal ' + tglTampil(x.TglBastDone) : '');
+  }
+  function teksSertimAR(b) {
+    var x = terbaru(b.filter(function (z) { return s(z.TglSertimAR); }), 'TglSertimAR');
+    return x ? 'BAST serah terima AR tanggal ' + tglTampil(x.TglSertimAR) + (t(x.PenerimaAR) ? ' oleh ' + t(x.PenerimaAR) : '') : '';
   }
   var LABEL_TANPA_BAST = 'Sedang dikonfirmasi ke stakeholder terkait';   // kontrak yang tahapnya belum ditentukan (belum ada BAST)
   function updateSI(bundle, ref) { var p = evalPush(bundle, ref); return p.nilai + (p.detil ? '; ' + p.detil : ''); }
@@ -165,7 +189,7 @@ var KD = (function () {
   var FIELD_KONTRAK = ['NoKontrak', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment', 'NilaiKontrak', 'JumlahLokasi', 'PIC', 'UIC', 'UpdateDetil', 'SOBelum'];
   var LABEL = { NoKontrak: 'No. kontrak', JenisDok: 'Jenis dok', TahunProject: 'Tahun', Populasi: 'Populasi', NamaPelanggan: 'Customer', EndCustomer: 'End customer',
                 JudulKontrak: 'Judul', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', UIC: 'UIC', UpdateDetil: 'Update detil', SOBelum: 'SO/MI belum ditemukan',
-                DokTagih: 'Dok tagih', CakupanOrder: 'Cakupan order', CakupanLokasi: 'Cakupan lokasi', NoDokBAST: 'No. dokumen', Keterangan: 'Keterangan' };
+                DokTagih: 'Dok tagih', CakupanOrder: 'Cakupan order', CakupanLokasi: 'Cakupan lokasi', NoDokBAST: 'No. dokumen', Keterangan: 'Keterangan', TglBastDone: 'Tanggal BAST Done', TglSertimAR: 'Tanggal serah terima AR', PenerimaAR: 'Penerima di AR' };
   function punya(ctx, izin) { return (ctx.izin || []).indexOf(izin) >= 0; }
   function cekIzin(ctx, izin) { if (!punya(ctx, izin)) throw galat('IZIN_DITOLAK', 'Anda tidak punya izin untuk aksi ini (' + izin + ').'); }
 
@@ -181,6 +205,12 @@ var KD = (function () {
     if ('SOBelum' in o) o.SOBelum = bool(f.SOBelum) ? 'TRUE' : '';
     return o;
   }
+  /** F4b.1: pindah tahap → Update detil dikosongkan (isi lama tercatat di Riwayat), supaya sheet unit tidak menerima update lama. */
+  function kosongkanDetil(k, ctx, lg) { if (t(k.UpdateDetil)) { lg('UPDATE_DETIL', 'Kontrak', k.KontrakID, LABEL.UpdateDetil, k.UpdateDetil, '', 'dikosongkan: pindah tahap'); k.UpdateDetil = ''; } }
+  /** Teks SO/MI untuk tampilan: apa adanya; data lama (MI tanpa awalan) diberi "MI ". */
+  function teksOrder(o) { var no = s(o.NoOrder); return /^(SO|MI)\b/i.test(no) || s(o.JenisOrder).toUpperCase() !== 'MI' ? no : 'MI ' + no; }
+  /** Kunci pencocokan SO/MI di daftar teks: jenis + nomor tanpa awalan ("MI.9800" = "MI 9800" = MI "9800"). */
+  function kunciOrder(j, no) { var m = s(no).match(/^(SO|MI)\b[\s:.\-]*(.+)$/i); return s(j).toUpperCase() + '|' + normKey(m ? m[2] : no); }
   function barisOrder(kid, n, o, ctx) {
     var j = t(o.JenisOrder).toUpperCase(), no = t(o.NoOrder);
     wajib(j === 'SO' || j === 'MI', 'Jenis order harus SO atau MI.');
@@ -309,14 +339,21 @@ var KD = (function () {
       cekIzin(ctx, 'kontrak.update');
       var mau = [], lihat = {};
       pecahNomor(data.teks).forEach(function (x) {
-        var m = x.match(/^(SO|MI)\b[\s:.\-]*(.+)$/i), j = m ? m[1].toUpperCase() : 'SO', no = t(m ? m[2] : x), nn = normKey(no);
-        wajib(no, 'Nomor SO/MI kosong.'); if (lihat[nn]) return; lihat[nn] = 1; mau.push({ JenisOrder: j, NoOrder: no, nn: nn });
+        // F4b.1: disimpan persis seperti diketik ("123456", "MI.9800"); pencocokan memakai nomornya saja
+        var m = x.match(/^(SO|MI)\b[\s:.\-]*(.+)$/i), j = m ? m[1].toUpperCase() : 'SO', no = t(x), nn = kunciOrder(j, no);
+        wajib(t(m ? m[2] : x), 'Nomor SO/MI kosong.'); if (lihat[nn]) return; lihat[nn] = 1; mau.push({ JenisOrder: j, NoOrder: no, nn: nn });
       });
       var hid = hidup(b.order), adaUbahO = false;
-      hid.forEach(function (x) { if (!lihat[x.NoOrderNorm]) { x.Dihapus = 'TRUE'; x.UpdatedAt = ctx.now; x.UpdatedBy = ctx.user; x.Version = s(num(x.Version) + 1); lg('HAPUS_ORDER', 'OrderInternal', x.OrderID, 'NoOrder', x.NoOrder, '', ''); adaUbahO = true; } });
+      hid.forEach(function (x) { if (!lihat[kunciOrder(x.JenisOrder, x.NoOrder)]) { x.Dihapus = 'TRUE'; x.UpdatedAt = ctx.now; x.UpdatedBy = ctx.user; x.Version = s(num(x.Version) + 1); lg('HAPUS_ORDER', 'OrderInternal', x.OrderID, 'NoOrder', x.NoOrder, '', ''); adaUbahO = true; } });
       mau.forEach(function (o2) {
-        var lama2 = hid.filter(function (x) { return x.NoOrderNorm === o2.nn; })[0];
-        if (lama2) { if (lama2.JenisOrder !== o2.JenisOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'JenisOrder', lama2.JenisOrder, o2.JenisOrder); lama2.JenisOrder = o2.JenisOrder; lama2.UpdatedAt = ctx.now; lama2.Version = s(num(lama2.Version) + 1); adaUbahO = true; } return; }
+        var lama2 = hid.filter(function (x) { return kunciOrder(x.JenisOrder, x.NoOrder) === o2.nn; })[0];
+        if (lama2) {
+          var ub = false;
+          if (lama2.JenisOrder !== o2.JenisOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'JenisOrder', lama2.JenisOrder, o2.JenisOrder); lama2.JenisOrder = o2.JenisOrder; ub = true; }
+          if (s(lama2.NoOrder) !== o2.NoOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'NoOrder', lama2.NoOrder, o2.NoOrder, 'ditulis seperti diketik'); lama2.NoOrder = o2.NoOrder; lama2.NoOrderNorm = normKey(o2.NoOrder); ub = true; }
+          if (ub) { lama2.UpdatedAt = ctx.now; lama2.Version = s(num(lama2.Version) + 1); adaUbahO = true; }
+          return;
+        }
         var r2 = barisOrder(k.KontrakID, b.order.length + 1, o2, ctx); b.order.push(r2); lg('TAMBAH_ORDER', 'OrderInternal', r2.OrderID, 'NoOrder', '', r2.NoOrder, r2.JenisOrder); adaUbahO = true;
       });
       if (mau.length && bool(k.SOBelum)) { k.SOBelum = ''; lg('UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL.SOBelum, 'ya', 'tidak', 'SO/MI sudah diisi'); adaUbahO = true; }
@@ -357,7 +394,10 @@ var KD = (function () {
     } else if (op === 'bast.ubah') {
       cekIzin(ctx, 'kontrak.update');
       var bu = cariBaris(b.bast, 'BASTID', data.id, 'BAST'), baru = {};
-      ['DokTagih', 'CakupanOrder', 'CakupanLokasi', 'NoDokBAST', 'Keterangan'].forEach(function (c) { if (c in data) baru[c] = t(data[c]); });
+      ['DokTagih', 'CakupanOrder', 'CakupanLokasi', 'NoDokBAST', 'Keterangan', 'PenerimaAR'].forEach(function (c) { if (c in data) baru[c] = t(data[c]); });
+      if ('TglBastDone' in data) baru.TglBastDone = tglIsi(data.TglBastDone, 'Tanggal BAST Done');
+      if ('TglSertimAR' in data) baru.TglSertimAR = tglIsi(data.TglSertimAR, 'Tanggal serah terima AR');
+      if ('PenerimaAR' in baru) wajib(baru.PenerimaAR.length <= 80, 'Nama penerima AR maksimal 80 karakter.');
       if ('DokTagih' in baru) wajib(baru.DokTagih === 'BAST' || baru.DokTagih === 'BAA' || (ctx.ref.dokTagih || []).some(function (d) { return d.Kode === baru.DokTagih; }), 'Dokumen tagih tidak dikenal.');
       if ('CakupanLokasi' in baru && baru.CakupanLokasi !== '') wajib(/^\d+$/.test(baru.CakupanLokasi), 'Cakupan lokasi harus angka.');
       var uji = salin(bu); for (var c2 in baru) uji[c2] = baru[c2];
@@ -375,9 +415,18 @@ var KD = (function () {
         var mundur = dari && ke.Urutan < dari.Urutan;
         if (mundur) wajib(t(data.ket), 'Mundur tahap wajib disertai keterangan.');
         lg('UBAH_TAHAP', 'BAST', bt.BASTID, 'KodeTahap', bt.KodeTahap, ke.Kode, t(data.ket) + (mundur ? (t(data.ket) ? ' ' : '') + '(mundur)' : ''));
+        // F4b.1: tanggal BAST Done; serah terima AR (tanggal + nama penerima). Browser mewajibkan isian; bila kosong (impor/API) = hari ini.
+        if (ke.Kode === KODE_BAST_DONE) { var tgd = tglIsi(data.TglBastDone, 'Tanggal BAST Done') || s(ctx.now).slice(0, 10); if (tgd !== s(bt.TglBastDone)) lg('UBAH_BAST', 'BAST', bt.BASTID, LABEL.TglBastDone, bt.TglBastDone, tgd); bt.TglBastDone = tgd; }
+        if (ke.Penutup) {
+          var tgs = tglIsi(data.TglSertimAR, 'Tanggal serah terima AR') || s(ctx.now).slice(0, 10), pen = t(data.PenerimaAR);
+          wajib(pen.length <= 80, 'Nama penerima AR maksimal 80 karakter.');
+          lg('UBAH_BAST', 'BAST', bt.BASTID, LABEL.TglSertimAR, bt.TglSertimAR, tgs); bt.TglSertimAR = tgs;
+          if (pen !== s(bt.PenerimaAR)) lg('UBAH_BAST', 'BAST', bt.BASTID, LABEL.PenerimaAR, bt.PenerimaAR, pen); bt.PenerimaAR = pen;
+        }
         bt.KodeTahap = ke.Kode; bt.TglTahapMulai = ctx.now; bt.Status = ke.Penutup ? 'CLOSE' : 'OPEN';
         bt.UpdatedAt = ctx.now; bt.UpdatedBy = ctx.user; bt.Version = s(num(bt.Version) + 1);
         out.riwayat.push(riwayat(bt, ke.Kode, ctx, data.ket));
+        kosongkanDetil(k, ctx, lg);
       }
     } else if (op === 'kendala.buka') {
       cekIzin(ctx, 'kontrak.update');
@@ -393,6 +442,7 @@ var KD = (function () {
         bk.Siklus = s(num(bk.Siklus, 1) + 1); bk.KodeTahap = tr.Kode; bk.TglTahapMulai = ctx.now; bk.Status = 'OPEN';
         bk.UpdatedAt = ctx.now; bk.UpdatedBy = ctx.user; bk.Version = s(num(bk.Version) + 1);
         out.riwayat.push(riwayat(bk, tr.Kode, ctx, 'Reopen: ' + jk.Label + (ket ? ' — ' + ket : '')));
+        kosongkanDetil(k, ctx, lg);
         lg('REOPEN', 'BAST', bk.BASTID, 'Siklus', num(bk.Siklus) - 1, bk.Siklus, jk.Label + ' → ' + tr.Label + (data.dariArsip ? '; dari arsip ' + data.dariArsip : ''));
       }
       var nk = b.kend.filter(function (x) { return x.BASTID === bk.BASTID; }).length + 1;
@@ -679,7 +729,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, beda: beda, KUNCI_TAB: KUNCI_TAB, TAB_BUNDLE: TAB_BUNDLE,
     KOL_UPLOAD: KOL_UPLOAD, KOL_SO: KOL_SO, pecahNomor: pecahNomor, petaKolom: petaKolom, barisDariAoa: barisDariAoa, periksaUpload: periksaUpload, perubahanUpload: perubahanUpload, periksaSO: periksaSO

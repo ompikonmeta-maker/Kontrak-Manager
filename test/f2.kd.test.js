@@ -87,7 +87,7 @@ test('pindah tahap: riwayat, mundur wajib keterangan, penutup → CLOSE, close t
   assert.ok(rc.log.some(l => l.aksi === 'ATUR_UIC' && l.baru === 'AR' && /otomatis/.test(l.catatan)));
   assert.equal(b.k.StatusKontrak, 'CLOSE');
   assert.equal(b.k.TglClose, '2026-11-25 09:00:00');
-  assert.equal(b.k.KendalaUmum, KD.penutup(ref).Label);
+  assert.equal(b.k.KendalaUmum, 'BAST serah terima AR tanggal 25/11/2026', 'F4b.1: tanpa nama penerima → tanpa "oleh"');
   assert.throws(() => KD.jalankan('bast.tahap', b, { id, ke: 'DRAFTING', ket: 'x' }, ctx()), e => e.kode === 'SUDAH_CLOSE');
 });
 
@@ -188,10 +188,10 @@ test('celah aturan & field kurang', () => {
   let x = KD.jalankan('kontrak.ubah', b, { f: { SOBelum: true } }, ctx()).bundle;
   assert.ok(!KD.fieldKurang(x, {}).includes('OrderInternal'));
   x = KD.jalankan('order.daftar', x, { teks: 'SO 4100012345, MI 22-0451, 4100099999' }, ctx()).bundle;
-  assert.deepEqual(KD.hidup(x.order).map(o => o.JenisOrder + ' ' + o.NoOrder), ['SO 4100012345', 'MI 22-0451', 'SO 4100099999']);
+  assert.deepEqual(KD.hidup(x.order).map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:SO 4100012345', 'MI:MI 22-0451', 'SO:4100099999'], 'F4b.1: disimpan persis seperti diketik');
   assert.equal(x.k.SOBelum, '', 'tanda belum ditemukan hilang setelah SO/MI diisi');
   x = KD.jalankan('order.daftar', x, { teks: 'MI 22-0451' }, ctx()).bundle;
-  assert.deepEqual(KD.hidup(x.order).map(o => o.NoOrder), ['22-0451']);
+  assert.deepEqual(KD.hidup(x.order).map(o => o.NoOrder), ['MI 22-0451']);
 });
 
 test('baca rupiah & tanggal Excel', () => {

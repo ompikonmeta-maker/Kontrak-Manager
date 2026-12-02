@@ -2,7 +2,7 @@
 import os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f4a.html', encoding='utf-8').read()
-VERSI = '4.4.0'
+VERSI = '4.5.0'
 INSTALL = 'https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM'
 MOCK = 'https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy'
 UJI_F4A = 'https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ'
@@ -21,7 +21,7 @@ i = s.index(' <div class="card"><h2>Persiapan</h2>')
 j = s.index(' <section class="sec" id="secF4a"></section>')
 s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
   <div class="prep">
-   <div><b>Akun Gmail khusus FF</b>Project Status Kontrak Manager v4.3.0 yang sudah lulus F4a, dengan salinan sheet unit (mis. salinan Mansol) yang sudah terhubung.</div>
+   <div><b>Akun Gmail khusus FF</b>Project Status Kontrak Manager (v4.3.0 lulus F4a, atau v4.4.0 yang sudah terpasang), dengan salinan sheet unit (mis. salinan Mansol) yang sudah terhubung.</div>
    <div><b>Akun kedua (MASTER)</b>Satu user role STAFF/MASTER yang punya Alias PIC, dan beberapa kontrak di salinan dengan PIC = alias itu. Buka di jendela Incognito untuk melihat lonceng PIC.</div>
    <div><b>±60 menit</b>Pasang ±10 menit, uji ±50 menit. Langkah pagi (F23) dicek besok pagi setelah 07:00. Centang tersimpan di browser ini.</div>
   </div>
@@ -66,13 +66,22 @@ langkah = r"""var F4=[
  ['Pengingat Cek saja','(Bisa dicek nanti.) Ganti mode salinan ke Cek saja, tunggu sampai lewat tanggal "s.d." (2 hari).','Admin dapat notif <b>ganti sinkron otomatis ke Update?</b> sekali, dengan tombol <b>Ganti ke Update</b>. Mode tidak berubah sendiri.'],
  ['Jam aktif','Ganti jam aktif ke 06:00–21:00, lalu kembalikan ke 07:00–20:00. Matikan saklar, nyalakan lagi.','Tersimpan (Log <span class="mono">ATUR_OTOMATIS</span>). Saat mati: "berikutnya —" dan putaran pemicu tidak memproses apa pun. Cek/Update manual tetap bisa.'],
  ['Kecepatan putaran','Setelah beberapa putaran otomatis, lihat baris "terakhir" di kartu Sinkron otomatis.','Catat durasi putaran (detik) dan jumlah sheet dicek/di-update. Kirim angkanya ke Claude (belum pernah diukur di akun FF).'],
- ['Log','Sistem › Buka log audit bulan ini.','Ada <span class="mono">PUTUS_NOTIF</span>, <span class="mono">UBAH_TARGET</span> (otomatis / kolom filter), <span class="mono">ATUR_OTOMATIS</span>, <span class="mono">JALANKAN_OTOMATIS</span>. Kode rahasia tidak muncul di mana pun.']
+ ['Log','Sistem › Buka log audit bulan ini.','Ada <span class="mono">PUTUS_NOTIF</span>, <span class="mono">UBAH_TARGET</span> (otomatis / kolom filter), <span class="mono">ATUR_OTOMATIS</span>, <span class="mono">JALANKAN_OTOMATIS</span>. Kode rahasia tidak muncul di mana pun.'],
+ ['v4.5.0: pasang','Halaman pasang ①: tempel 2 file, <span class="mono">setup()</span>, New version. Script penerima <b>tidak</b> diganti.','Log setup menulis migrasi ke <span class="mono">v8</span>, "N BAST: tanggal BAST Done diisi dari tanggal masuk tahap", dan "N kontrak: UPDATE SI dihitung ulang". Kiri bawah <b>Versi 4.5.0</b>.'],
+ ['v4.5.0: BAST Done','Buka kontrak di tahap Sirkulir. Klik tahap <b>BAST Done</b>.','Jendela minta <b>Tanggal BAST Done</b> (bawaan hari ini, wajib) dan memberi tahu Update detil akan dikosongkan. Setelah Pindah: kartu BAST menulis "BAST Done tanggal …", kotak Update detil kosong, pratinjau UPDATE SI <span class="mono">BAST DONE tanggal dd/mm/yyyy</span>. Riwayat mencatat Update detil lama.'],
+ ['v4.5.0: BAST Done + kendala','Pilih Kendala (mis. Kendala Sisi Customer), isi Update detil singkat. Lalu pilih Tidak ada kendala.','UPDATE SI: <span class="mono">Kendala Sisi Customer; BAST DONE tanggal dd/mm/yyyy; isi update</span>. Setelah kendala ditutup: <span class="mono">BAST DONE tanggal dd/mm/yyyy; isi update</span>. Update detil tidak dikosongkan saat memilih kendala.'],
+ ['v4.5.0: serah terima AR','Klik tahap <b>BAST Takeout</b>. Coba Pindah tanpa nama, lalu isi tanggal & nama penerima di AR.','Tanpa nama ditolak ("Nama penerima di AR wajib"). Setelah diisi: kontrak CLOSE, UIC AR, kartu BAST "Serah terima AR tanggal … · penerima Nama", UPDATE SI <span class="mono">BAST serah terima AR tanggal dd/mm/yyyy oleh Nama</span>. Nama yang pernah dipakai muncul sebagai saran.'],
+ ['v4.5.0: ke sheet unit','Jalankan Update (atau tunggu putaran otomatis bila mode Update).','Kolom UPDATE SI di salinan berisi teks baru dari F31–F33. Kontrak CLOSE lama yang sudah tertulis ditulis ulang <b>sekali</b> dengan rumus baru, lalu "CLOSE · tidak ditulis lagi".'],
+ ['v4.5.0: ubah tanggal & nama','Di kartu BAST klik <b>Ubah</b>: ganti tanggal serah terima atau nama penerima. Lalu kosongkan nama penerima.','Tersimpan dan UPDATE SI ikut berubah. Saat nama dikosongkan: kontrak muncul di Perlu Perhatian kelompok <b>Nama penerima AR belum diisi</b> dengan tombol <b>Isi nama</b>.'],
+ ['v4.5.0: pindah tahap mengosongkan Update detil','Isi Update detil, lalu pindah tahap (maju atau mundur dengan keterangan).','Kotak Update detil kosong setelah pindah; UPDATE SI hanya "Tahap" sampai diisi update baru. Riwayat: UPDATE_DETIL "→ (kosong) · dikosongkan: pindah tahap".'],
+ ['v4.5.0: SO/MI apa adanya','Detail → Data kontrak → Ubah: isi SO/MI <span class="mono">123456, MI.9800</span> → Simpan. Buka Ubah lagi.','Tampil persis <span class="mono">123456, MI.9800</span> (tidak jadi "SO 123456" / "MI 9800"). Kontrak lama yang terlanjur "MI 9800": ketik ulang sesuai keinginan, tersimpan tanpa membuat nomor dobel.'],
+ ['v4.5.0: tabel Kontrak','Buka menu Kontrak.','Kolom <b>UPDATE SI (di sheet)</b> tidak ada. Kontrak dengan kendala aktif menampilkan label kendala kecil di bawah tahap. UPDATE SI tetap terlihat di detail kontrak, tab Sheet unit, dan hasil Cek/Update.']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4a';", "var KEY='skm-uji-f4b';")
 i = s.index("sec('secF4a'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
+s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1)','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
 rep("[['E',F4]].forEach(", "[['F',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F4a"); j = s.index("];", i) + 2
 s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]
