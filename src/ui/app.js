@@ -598,8 +598,8 @@ function modal(title, body, acts) {
   document.getElementById('overlay-root').appendChild(d);
   const close = () => { d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
   // jendela berisi isian: klik di luar tidak menutup; Esc/Batal minta konfirmasi bila isian sudah diubah (C12)
-  const isian = () => [...d.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select,textarea')].map(x => x.value).join('\u0001');
-  const awal = isian(), adaIsian = !!d.querySelector('input,select,textarea'), berubah = () => adaIsian && isian() !== awal;
+  const isian = () => [...d.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([data-bebas]),select:not([data-bebas]),textarea')].map(x => x.value).join('\u0001');
+  const awal = isian(), adaIsian = !!d.querySelector('input:not([data-bebas]),select:not([data-bebas]),textarea'), berubah = () => adaIsian && isian() !== awal;
   d._close = () => { if (berubah() && !confirm('Isian di jendela ini belum disimpan. Tutup dan buang isian?')) return; close(); };
   d.addEventListener('click', e => {
     if (e.target === d) { if (adaIsian) { const m = d.querySelector('.modal'); m.classList.remove('goyang'); void m.offsetWidth; m.classList.add('goyang'); } else close(); return; }

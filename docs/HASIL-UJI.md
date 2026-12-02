@@ -181,3 +181,8 @@ bagian simpan yang dikunci dipersingkat.
 - Panel digambar ulang (data tersegarkan) membuat kotak Update detil kehilangan kursor. Sekarang kursor & posisi ketik dikembalikan, isian
   disimpan sebagai draf; simpan otomatis 3 detik setelah berhenti, tombol Simpan, Ctrl+Enter, atau keluar kotak.
 - Label "Sedang dikonfirmasi ke stakeholder terkait" (hitung ulang sekali saat setup). Rincian waktu di SKM. Semua 122 tes lulus.
+
+## F4a.3 v4.3.0 — dibangun 2 Des 2026 (menunggu uji)
+- Daftar ringkas sheet unit, Cek/Update semua (progres & durasi), daftar sel yang ditulis, riwayat tulis per sheet.
+- Tes baru `f4a3.ui` (server: daftar sel & riwayat tulis; UI: buka/tutup baris, Update semua 2 sheet, detail sel, riwayat + saringan, ponsel).
+  Semua 124 tes lulus. Panduan uji: install/uji-f4a.html langkah E42–E45.

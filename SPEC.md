@@ -1,7 +1,14 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.18 · 1 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.19 · 2 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**Perubahan v1.19** (build F4a.3 v4.3.0, `mockup/f4a3.html`)
+- Halaman Google Sheet = **daftar ringkas**: satu baris per sheet unit (nama, tab, update terakhir, hasil terakhir, status, Cek/Update/⋮); klik baris → detail & hasil terbuka di bawahnya, satu per satu (diingat per browser).
+- **Cek semua / Update semua**: sheet aktif dikerjakan satu per satu dengan progres, status & durasi per sheet dan total; tab baru yang belum dikonfirmasi dilewati; yang gagal/ditahan tidak menghentikan yang lain; bisa dihentikan setelah sheet yang sedang berjalan.
+- **Detail sel yang ditulis**: hasil Update membawa daftar sel (baris, kontrak, kolom, sebelum → ditulis) dengan tombol Salin.
+- **Riwayat tulis per sheet** (log Push bulan ini & bulan lalu, terbaru dulu, maks 1000): ringkasan "hari ini N kali · M sel", saringan kontrak & tanggal, Salin.
+- Tanpa perubahan skema dan tanpa perubahan script penerima.
 
 **Perubahan v1.18** (build F4a.2 v4.2.0, `mockup/f4a2.html`)
 - **UPDATE SI** menggantikan Kendala Umum/Kendala Detil dan aturan Nilai Push: ke sheet unit hanya ditulis **UIC** dan **UPDATE SI**. Isi UPDATE SI = `Kendala; Update detil` bila ada kendala aktif, selain itu `Tahap BAST; Update detil` (tanpa `; …` bila Update detil kosong; beberapa BAST → tahap paling belakang; parsial menunggu sisa lokasi → "Menunggu BAST lanjutan"; tanpa BAST → "Belum ada BAST"). Tab Nilai Push disembunyikan, datanya tetap.

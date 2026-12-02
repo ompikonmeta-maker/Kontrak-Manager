@@ -509,3 +509,10 @@ tr.flash td{animation:flashrow 2.6s ease}@keyframes flashrow{0%,40%{background:c
 .card.upd textarea{min-height:76px;resize:vertical}
 .card.upd{display:flex;flex-direction:column;gap:14px}
 .card.upd .grid{margin-top:6px}
+/* F4a.3 · daftar ringkas sheet unit */
+.tg tr.grow{cursor:pointer}
+.tg tr.grow:hover td{background:var(--surface2)}
+.tg tr.grow.open td{background:var(--accent-bg)}
+.tg tr.gdet > td{background:var(--surface);border-bottom:2px solid var(--accent-bg)}
+.tg td{vertical-align:middle}
+@media (max-width:720px){.tg .hp-x{display:none}}
