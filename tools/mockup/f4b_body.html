@@ -31,20 +31,21 @@ tr.saran td{background:var(--info-bg)}
 </style>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:8px">
-    <span class="eyebrow">Status Kontrak Manager · Mockup F4b · v4.4.0 (rencana)</span>
+    <span class="eyebrow">Status Kontrak Manager · Mockup F4b rev 2 · v4.4.0 (rencana)</span>
     <h1>F4b: sinkron jalan sendiri, notifikasi, dan tab Sheet unit</h1>
-    <p class="lead">Empat hal baru: <b>sinkron otomatis tiap 15 menit</b>, <b>lonceng notifikasi</b> (termasuk siapa yang mengedit sheet), <b>tab Sheet unit</b> di detail kontrak (posisi di semua sheet, beda data, saran melengkapi), dan kelompok baru di <b>Perlu Perhatian</b>. Yang sudah ada di F4a tetap: pencatat edit, jejak sel, Antrian, Cek/Update manual.</p>
+    <p class="lead">Empat hal baru: <b>sinkron otomatis tiap 15 menit</b>, <b>lonceng notifikasi</b> (termasuk siapa yang mengedit sheet), <b>tab Sheet unit</b> di detail kontrak (posisi di semua sheet, data sheet yang berubah, saran melengkapi), dan kelompok baru di <b>Perlu Perhatian</b>. Yang sudah ada di F4a tetap: pencatat edit, jejak sel, Antrian, Cek/Update manual.</p>
     <div class="row"><span class="tag t-new">BARU</span><span class="muted sm">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted sm">tampilan lama yang berubah</span><span class="pt">①</span><span class="muted sm">nomor layar, sebut nomornya bila ada koreksi</span></div>
   </header>
 
   <!-- ① LONCENG -->
   <section class="scr" aria-labelledby="s1">
     <div class="scrhead"><h2 id="s1"><span class="pt">①</span> Lonceng notifikasi</h2><span class="tag t-new">BARU</span><span class="muted sm">Ikon lonceng di kanan atas, semua halaman. Angka merah = belum dibaca.</span></div>
-    <div class="topbar"><b>Kontrak</b><span class="sp"></span><span class="muted sm hide-sm">Ctrl+K cari</span><span class="bell" aria-label="Notifikasi, 4 belum dibaca">🔔<b>4</b></span><span class="pill p-dim">Edo · STAFF</span></div>
+    <div class="topbar"><b>Kontrak</b><span class="sp"></span><span class="muted sm hide-sm">Ctrl+K cari</span><span class="bell" aria-label="Notifikasi, 4 belum dibaca">🔔<b>5</b></span><span class="pill p-dim">Edo · STAFF</span></div>
     <div class="npanel">
-      <div class="h"><b>Notifikasi</b><span class="pill p-crit">4 baru</span><span class="sp"></span><span class="seg"><span class="on">Semua</span><span>Belum dibaca</span></span></div>
+      <div class="h"><b>Notifikasi</b><span class="pill p-crit">5 baru</span><span class="sp"></span><span class="seg"><span class="on">Semua</span><span>Belum dibaca</span></span></div>
       <div class="ni new"><span class="ic warn">✎</span><div><b>UPDATE SI diubah di luar SKM</b><div>TEL.1276/LG.270/DR3-114000000/2019 · Mansol · Data Mansol baris 9<br><span class="mono sm">"Kendala Sisi Customer; eviden 18/24" → "BAST DONE"</span></div><div class="w">oleh <b>staf.mansol@contoh.co.id</b> · 02/12 09:14 · sel tidak ditimpa sampai status di SKM berubah</div></div></div>
       <div class="ni new"><span class="ic warn">✎</span><div><b>UIC diubah di luar SKM</b><div>TEL.2141/LG.270/DR3-11100000/2016 · Mansol baris 212<br><span class="mono sm">"SO-FF" → "COMM-ENS"</span></div><div class="w">pelaku tidak tercatat (akun Gmail biasa) · antara 08:45–09:00 · sel tidak ditimpa</div></div></div>
+      <div class="ni new"><span class="ic info">⇄</span><div><b>Data kontrak di sheet berubah</b> <span class="tag t-new">rev 2</span><div>TEL.1276/LG.270/DR3-114000000/2019 · Mansol baris 9<br>Nilai kontrak: <span class="mono sm">412.500.000 → 415.000.000</span></div><div class="w">terlihat saat sinkron 09:15 · <b>Salin ke SKM</b> atau <b>Tidak perlu</b> di tab Sheet unit</div></div></div>
       <div class="ni new"><span class="ic acc">👤</span><div><b>Anda jadi PIC 3 kontrak</b><div>diatur oleh omPik lewat "atur PIC sekaligus"</div><div class="w">02/12 08:30</div></div></div>
       <div class="ni new"><span class="ic info">＋</span><div><b>2 nomor baru masuk Antrian</b><div>dari Mansol (sinkron otomatis)</div><div class="w">02/12 08:15 · hanya untuk yang boleh mengurus Antrian</div></div></div>
       <div class="ni read"><span class="ic crit">!</span><div><b>Update ditahan: judul kolom berubah</b><div>Witel Jabar · tab NOV 2026 · "UPDATE SI" tidak ditemukan</div><div class="w">01/12 16:00 · dibaca</div></div></div>
@@ -64,6 +65,7 @@ tr.saran td{background:var(--info-bg)}
       <div class="tbl-wrap"><table class="t"><thead><tr><th>Kejadian</th><th>Dikirim ke</th><th>Kapan hilang sendiri</th></tr></thead><tbody>
         <tr><td><b>Sel UIC / UPDATE SI diubah di luar SKM</b><div class="muted sm">dengan pelaku & waktu dari pencatat edit; bila kosong: rentang waktu</div></td><td>PIC kontrak + admin</td><td>Kontrak CLOSE · atau SKM sudah menulis nilai baru di sel itu</td></tr>
         <tr><td><b>Kontrak pindah ke baris unit lain</b> (PINDAH_UIC)</td><td>PIC kontrak + admin</td><td>Kontrak CLOSE · atau kembali ke baris FF</td></tr>
+        <tr><td><b>Data kontrak di sheet berubah</b> <span class="tag t-new">rev 2</span><div class="muted sm">Customer, End customer, Judul, Nilai, Tahun, SO/MI, Segment berubah sejak cek sebelumnya</div></td><td>PIC kontrak</td><td>Sudah dipilih "Salin ke SKM" / "Tidak perlu" · atau kontrak CLOSE</td></tr>
         <tr><td><b>Jadi PIC kontrak</b></td><td>PIC baru</td><td>Kontrak CLOSE</td></tr>
         <tr><td><b>Nomor baru di Antrian</b> (satu notifikasi per sinkron, bukan per nomor)</td><td>yang punya izin mengurus Antrian</td><td>Semua nomornya sudah diproses</td></tr>
         <tr><td><b>Sinkron gagal / ditahan</b> (judul kolom berubah, koneksi, kode rahasia)</td><td>admin</td><td>Sinkron berikutnya berhasil</td></tr>
@@ -81,9 +83,9 @@ tr.saran td{background:var(--info-bg)}
   <section class="scr" aria-labelledby="s3">
     <div class="scrhead"><h2 id="s3"><span class="pt">③</span> Halaman Google Sheet: sinkron otomatis</h2><span class="tag t-new">BARU</span><span class="tag t-ubah">UBAH</span></div>
     <div class="card">
-      <div class="row"><h3>Sinkron otomatis</h3><span class="sw"><i></i>Aktif</span><span class="sp"></span><span class="muted sm">berikutnya <b>09:30</b> · terakhir 09:15 (3 sheet dicek, 1 di-update, 4 sel, 21 dtk)</span></div>
+      <div class="row"><h3>Sinkron otomatis</h3><span class="sw"><i></i>Aktif</span><span class="sp"></span><span class="muted sm">berikutnya <b>09:30</b> · jam aktif 07:00–20:00 · terakhir 09:15 (3 sheet dicek, 1 di-update, 4 sel, 21 dtk)</span></div>
       <div class="g3">
-        <label class="of"><span>Jam aktif</span><select><option>06:00–21:00 setiap hari</option><option>24 jam</option><option>06:00–21:00 Senin–Jumat</option></select><small>Di luar jam ini tidak ada yang dijalankan.</small></label>
+        <label class="of"><span>Jam aktif</span><select><option>07:00–20:00 setiap hari</option><option>07:00–20:00 Senin–Jumat</option><option>24 jam</option></select><small>Di luar jam ini tidak ada yang dijalankan.</small></label>
         <div class="of"><span>Kapan sheet diproses</span><small style="font-size:12.5px;color:var(--fg)">Tiap 15 menit, <b>hanya bila ada yang berubah</b>: data kontrak di SKM berubah, atau pencatat edit di sheet mencatat edit baru. Tetap dicek minimal <b>tiap 6 jam</b> untuk menemukan nomor baru.</small></div>
         <div class="of"><span>Yang menjalankan</span><small style="font-size:12.5px;color:var(--fg)">Pemicu waktu di akun FF. Di riwayat tercatat <span class="pill p-dim">otomatis</span>. Cek/Update manual tetap bisa kapan saja.</small></div>
       </div>
@@ -93,7 +95,7 @@ tr.saran td{background:var(--info-bg)}
       <div class="tbl-wrap"><table class="t"><thead><tr><th>Sheet</th><th class="hide-sm">Tab</th><th>Otomatis <span class="tag t-new">BARU</span></th><th class="hide-sm">Terakhir</th><th>Status</th></tr></thead><tbody>
         <tr><td><b>Mansol</b></td><td class="mono hide-sm">Data Mansol</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">09:15 <span class="pill p-dim">otomatis</span><div class="muted sm">2 sel ditulis · 1 diubah di luar</div></td><td><span class="pill p-warn">1 alarm</span></td></tr>
         <tr><td><b>Billcom</b></td><td class="mono hide-sm">DES 2026 <span class="pill p-warn">tab baru</span></td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option>Update</option><option selected>Cek saja</option><option>Mati</option></select><div class="muted sm">sementara Cek saja sampai "Pakai tab baru"</div></td><td class="hide-sm num">09:15 <span class="pill p-dim">otomatis</span><div class="muted sm">tidak menulis</div></td><td><span class="pill p-warn">tab baru</span></td></tr>
-        <tr><td><b>Witel Jabar</b></td><td class="mono hide-sm">NOV 2026</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">06:00 <span class="pill p-dim">otomatis</span><div class="muted sm">dilewati sejak 06:00: tidak ada perubahan</div></td><td><span class="pill p-crit">error</span></td></tr>
+        <tr><td><b>Witel Jabar</b></td><td class="mono hide-sm">NOV 2026</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">07:00 <span class="pill p-dim">otomatis</span><div class="muted sm">dilewati sejak 07:00: tidak ada perubahan</div></td><td><span class="pill p-crit">error</span></td></tr>
       </tbody></table></div>
       <ul class="chg sm">
         <li><b>Update</b> = otomatis menulis UIC & UPDATE SI seperti tombol Update. <b>Cek saja</b> = hanya membaca (Antrian, alarm, notifikasi, data sheet). <b>Mati</b> = hanya manual.</li>
@@ -124,20 +126,22 @@ tr.saran td{background:var(--info-bg)}
       </div>
 
       <div class="sub" style="background:var(--surface)">
-        <div class="row"><h3>Data dari sheet vs SKM</h3><span class="pill p-warn">1 beda</span><span class="pill p-info">1 bisa dilengkapi</span></div>
-        <div class="tbl-wrap"><table class="t"><thead><tr><th>Field</th><th>SKM</th><th>Mansol</th><th>Billcom</th><th></th></tr></thead><tbody>
-          <tr class="beda"><td><b>Nilai kontrak</b></td><td class="num">Rp 412.500.000</td><td class="num">Rp 415.000.000</td><td class="num">Rp 415.000.000</td><td style="white-space:nowrap"><button class="btn" type="button">Pakai nilai sheet</button> <button class="btn" type="button">Tetap SKM</button></td></tr>
-          <tr class="saran"><td><b>SO/MI</b></td><td class="muted">belum ditemukan</td><td class="mono">4100012345</td><td class="muted">–</td><td><button class="btn ton" type="button">Pakai nilai sheet</button></td></tr>
-          <tr><td>Customer</td><td>TREG</td><td>TREG</td><td>TREG</td><td><span class="pill p-ok">sama</span></td></tr>
-          <tr><td>End customer</td><td>DES(PT DAYAH ANUGR</td><td>DES(PT DAYAH ANUGR</td><td class="muted">–</td><td><span class="pill p-ok">sama</span></td></tr>
-          <tr><td>Tahun</td><td>2019</td><td>2019</td><td>2019</td><td><span class="pill p-ok">sama</span></td></tr>
-          <tr><td>Judul</td><td>VSAT MANGOESKY</td><td>VSAT MANGOESKY</td><td class="muted">–</td><td><span class="pill p-ok">sama</span></td></tr>
+        <div class="row"><h3>Data kontrak dari sheet</h3><span class="tag t-new">rev 2</span><span class="pill p-info">1 berubah di sheet</span><span class="pill p-dim">1 bisa dilengkapi</span></div>
+        <div class="note info sm"><span>Data kontrak di SKM dianggap <b>tetap</b>. Setiap sinkron (otomatis atau Cek manual) SKM menyimpan isi kolom sheet. Bila isinya <b>berubah dibanding sinkron sebelumnya</b>, PIC dapat notifikasi dan memilih: salin ke SKM atau tidak perlu. Tidak ada yang ditimpa otomatis.</span></div>
+        <div class="tbl-wrap"><table class="t"><thead><tr><th>Field</th><th>SKM</th><th>Di sheet</th><th>Perubahan di sheet</th><th></th></tr></thead><tbody>
+          <tr class="beda"><td><b>Nilai kontrak</b></td><td class="num">Rp 412.500.000</td><td class="num">Rp 415.000.000<div class="muted sm">Mansol baris 9</div></td><td class="sm">sebelumnya Rp 412.500.000<br><span class="muted">berubah antara 09:00–09:15</span></td><td style="white-space:nowrap"><button class="btn pri" type="button">Salin ke SKM</button> <button class="btn" type="button">Tidak perlu</button></td></tr>
+          <tr class="saran"><td><b>SO/MI</b></td><td class="muted">belum ditemukan</td><td class="mono">4100012345<div class="muted sm" style="font-family:var(--font)">Mansol baris 9</div></td><td class="muted sm">SKM kosong, sheet terisi</td><td><button class="btn ton" type="button">Salin ke SKM</button></td></tr>
+          <tr><td>Customer</td><td>TREG</td><td>TREG</td><td class="muted sm">–</td><td><span class="pill p-ok">sama</span></td></tr>
+          <tr><td>End customer</td><td>DES(PT DAYAH ANUGR</td><td>DES(PT DAYAH ANUGR</td><td class="muted sm">–</td><td><span class="pill p-ok">sama</span></td></tr>
+          <tr><td>Tahun</td><td>2019</td><td>2019</td><td class="muted sm">–</td><td><span class="pill p-ok">sama</span></td></tr>
+          <tr><td>Judul</td><td>VSAT MANGOESKY</td><td>VSAT MANGOESKAI</td><td class="muted sm">beda sejak awal (tidak diberi notif)</td><td><button class="btn" type="button">Salin ke SKM</button></td></tr>
         </tbody></table></div>
         <ul class="chg sm">
-          <li><b>Beda data</b> (kuning): tidak ada yang ditimpa otomatis. Pilih nilai mana yang dipakai; pilihan dicatat di Riwayat & Log. "Tetap SKM" = beda ini tidak ditandai lagi selama nilai sheet tidak berubah.</li>
-          <li><b>Bisa dilengkapi</b> (biru): SKM kosong / belum ditemukan, sheet terisi.</li>
-          <li>Mengganti Customer / End customer dari sini ikut menghitung ulang jenis customer.</li>
-          <li>Hanya field yang dipetakan sebagai BACA di wizard. Kolom sheet yang tidak dipetakan = "–".</li>
+          <li><b>Berubah di sheet</b> (kuning): ada notifikasi ke PIC. "Salin ke SKM" = nilai SKM diganti, dicatat di Riwayat & Log. "Tidak perlu" = notif ditutup, nilai SKM tetap; muncul lagi hanya bila sheet berubah lagi.</li>
+          <li><b>Bisa dilengkapi</b> (biru): SKM kosong / belum ditemukan, sheet terisi. Tanpa notif; tampil di sini dan di Perlu Perhatian.</li>
+          <li><b>Beda sejak awal</b>: saat sheet pertama kali dibaca, isinya sudah beda dengan SKM. Hanya ditampilkan di tab ini, tanpa notif (supaya tidak banjir notif saat pertama dipasang).</li>
+          <li>Bila dua sheet memberi nilai berbeda, keduanya ditampilkan; pilih salah satu.</li>
+          <li>Mengganti Customer / End customer ikut menghitung ulang jenis customer.</li>
         </ul>
       </div>
 
@@ -160,11 +164,11 @@ tr.saran td{background:var(--info-bg)}
     <div class="scrhead"><h2 id="s5"><span class="pt">⑤</span> Perlu Perhatian & Dashboard</h2><span class="tag t-new">BARU</span></div>
     <div class="g3">
       <div class="card"><div class="kpi"><span class="muted sm">Diubah di luar SKM</span><b>3</b></div><span class="muted sm">kontrak OPEN · sel tidak ditimpa · ada pelaku bila tercatat</span><button class="btn" type="button">Buka daftar</button></div>
-      <div class="card"><div class="kpi"><span class="muted sm">Beda data dengan sheet</span><b>7</b></div><span class="muted sm">Nilai 4 · SO/MI 2 · Tahun 1</span><button class="btn" type="button">Buka daftar</button></div>
+      <div class="card"><div class="kpi"><span class="muted sm">Data kontrak berubah di sheet</span><b>2</b></div><span class="muted sm">Nilai 1 · SO/MI 1 · menunggu "Salin ke SKM" / "Tidak perlu"</span><button class="btn" type="button">Buka daftar</button></div>
       <div class="card"><div class="kpi"><span class="muted sm">Bisa dilengkapi dari sheet</span><b>12</b></div><span class="muted sm">SO/MI 9 · Segment 3</span><button class="btn ton" type="button">Lihat & pakai</button></div>
     </div>
     <div class="card">
-      <div class="row"><h3>Bisa dilengkapi dari sheet · 12</h3><span class="sp"></span><button class="btn pri" type="button">Pakai nilai sheet untuk yang dicentang</button></div>
+      <div class="row"><h3>Bisa dilengkapi dari sheet · 12</h3><span class="sp"></span><button class="btn pri" type="button">Salin ke SKM untuk yang dicentang</button></div>
       <div class="tbl-wrap"><table class="t"><thead><tr><th><input type="checkbox" class="chk" checked aria-label="Pilih semua"></th><th>Kontrak</th><th>Field</th><th>Nilai sheet</th><th class="hide-sm">Dari</th></tr></thead><tbody>
         <tr><td><input type="checkbox" class="chk" checked aria-label="Pilih"></td><td class="mono">TEL.1276/LG.270/DR3-114000000/2019</td><td>SO/MI</td><td class="mono">4100012345</td><td class="hide-sm">Mansol baris 9</td></tr>
         <tr><td><input type="checkbox" class="chk" checked aria-label="Pilih"></td><td class="mono">TEL.2142/LG.270/DR3-11100000/2016</td><td>Segment</td><td>DGS</td><td class="hide-sm">Billcom baris 77</td></tr>
@@ -188,13 +192,13 @@ tr.saran td{background:var(--info-bg)}
   </section>
 
   <section class="card" aria-labelledby="s7">
-    <h2 id="s7">Perlu keputusan</h2>
+    <h2 id="s7">Jawaban & keputusan (rev 2)</h2>
     <ul class="chg">
-      <li><b>Jam aktif</b> sinkron otomatis: usul <b>06:00–21:00 setiap hari</b>. Atau 24 jam / hari kerja saja?</li>
-      <li><b>Mode awal sheet asli</b>: usul <b>Cek saja</b> dulu selama 1–2 hari (hanya baca, notifikasi jalan), lalu diganti Update. Sheet salinan uji langsung Update.</li>
-      <li><b>Notifikasi edit di luar ke admin</b>: usul ikut dikirim (sesuai SPEC). Kalau terlalu ramai, admin cukup lihat Perlu Perhatian.</li>
-      <li><b>Field yang dibandingkan</b>: Customer, End customer, Judul, Nilai, Tahun, SO/MI, Segment (yang dipetakan BACA). Nilai dianggap sama bila selisih &lt; Rp 1.</li>
+      <li><b>1. Jam aktif:</b> <b>07:00–20:00</b> setiap hari ✔. Di luar jam itu sinkron otomatis tidak jalan; Cek/Update manual tetap bisa.</li>
+      <li><b>2. "Sheet asli"</b> = sheet unit yang sebenarnya dipakai unit lain (mis. <i>Komitmen Payment Plan Mansol Telkomsat</i> yang asli, Billcom asli), bukan <b>salinan</b> yang dipakai untuk uji. Usul: saat sheet asli pertama kali dihubungkan, mode otomatisnya <b>Cek saja</b> 1–2 hari (SKM hanya membaca, notif & Antrian jalan, tidak menulis), lalu Anda ganti ke <b>Update</b>. Salinan uji langsung Update. <span class="muted">Setuju?</span></li>
+      <li><b>3. Ya</b>, maksudnya edit manual di sheet unit: orang mengetik langsung di kolom <b>UIC</b> atau <b>UPDATE SI</b> (kolom yang diisi SKM). Notif pasti ke PIC kontrak. Pertanyaannya: <b>admin juga dikirimi?</b> Usul: ya. Bila terlalu ramai, admin cukup lihat Perlu Perhatian. <span class="muted">Pilih ya / tidak.</span></li>
+      <li><b>4. Dibandingkan setiap sinkron</b> (otomatis tiap 15 menit atau Cek manual), terhadap isi sheet di sinkron <b>sebelumnya</b>. Data SKM dianggap tetap; hanya bila sheet <b>berubah</b> → notif ke PIC + pilihan <b>Salin ke SKM</b> / <b>Tidak perlu</b> (layar ④). Field: Customer, End customer, Judul, Nilai, Tahun, SO/MI, Segment, sejauh dipetakan di wizard. Nilai dianggap sama bila selisih &lt; Rp 1.</li>
     </ul>
-    <p class="muted">Kalau setuju, tulis <b>build</b>. Kalau ada yang mau diubah, sebutkan nomor layarnya (①–⑤).</p>
+    <p class="muted">Silakan beri masukan per nomor layar (①–⑤). Kalau sudah setuju, tulis <b>build</b>.</p>
   </section>
 </div>
