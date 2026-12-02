@@ -31,7 +31,7 @@ tr.saran td{background:var(--info-bg)}
 </style>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:8px">
-    <span class="eyebrow">Status Kontrak Manager · Mockup F4b rev 2 · v4.4.0 (rencana)</span>
+    <span class="eyebrow">Status Kontrak Manager · Mockup F4b rev 3 · v4.4.0 (rencana)</span>
     <h1>F4b: sinkron jalan sendiri, notifikasi, dan tab Sheet unit</h1>
     <p class="lead">Empat hal baru: <b>sinkron otomatis tiap 15 menit</b>, <b>lonceng notifikasi</b> (termasuk siapa yang mengedit sheet), <b>tab Sheet unit</b> di detail kontrak (posisi di semua sheet, data sheet yang berubah, saran melengkapi), dan kelompok baru di <b>Perlu Perhatian</b>. Yang sudah ada di F4a tetap: pencatat edit, jejak sel, Antrian, Cek/Update manual.</p>
     <div class="row"><span class="tag t-new">BARU</span><span class="muted sm">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted sm">tampilan lama yang berubah</span><span class="pt">①</span><span class="muted sm">nomor layar, sebut nomornya bila ada koreksi</span></div>
@@ -40,12 +40,14 @@ tr.saran td{background:var(--info-bg)}
   <!-- ① LONCENG -->
   <section class="scr" aria-labelledby="s1">
     <div class="scrhead"><h2 id="s1"><span class="pt">①</span> Lonceng notifikasi</h2><span class="tag t-new">BARU</span><span class="muted sm">Ikon lonceng di kanan atas, semua halaman. Angka merah = belum dibaca.</span></div>
-    <div class="topbar"><b>Kontrak</b><span class="sp"></span><span class="muted sm hide-sm">Ctrl+K cari</span><span class="bell" aria-label="Notifikasi, 4 belum dibaca">🔔<b>5</b></span><span class="pill p-dim">Edo · STAFF</span></div>
+    <div class="topbar"><b>Kontrak</b><span class="sp"></span><span class="muted sm hide-sm">Ctrl+K cari</span><span class="bell" aria-label="Notifikasi, 4 belum dibaca">🔔<b>7</b></span><span class="pill p-dim">MASTER · Edo</span> <span class="tag t-ubah">rev 3</span></div>
     <div class="npanel">
-      <div class="h"><b>Notifikasi</b><span class="pill p-crit">5 baru</span><span class="sp"></span><span class="seg"><span class="on">Semua</span><span>Belum dibaca</span></span></div>
+      <div class="h"><b>Notifikasi</b><span class="pill p-crit">7 baru</span><span class="sp"></span><span class="seg"><span class="on">Semua</span><span>Belum dibaca</span></span></div>
       <div class="ni new"><span class="ic warn">✎</span><div><b>UPDATE SI diubah di luar SKM</b><div>TEL.1276/LG.270/DR3-114000000/2019 · Mansol · Data Mansol baris 9<br><span class="mono sm">"Kendala Sisi Customer; eviden 18/24" → "BAST DONE"</span></div><div class="w">oleh <b>staf.mansol@contoh.co.id</b> · 02/12 09:14 · sel tidak ditimpa sampai status di SKM berubah</div></div></div>
       <div class="ni new"><span class="ic warn">✎</span><div><b>UIC diubah di luar SKM</b><div>TEL.2141/LG.270/DR3-11100000/2016 · Mansol baris 212<br><span class="mono sm">"SO-FF" → "COMM-ENS"</span></div><div class="w">pelaku tidak tercatat (akun Gmail biasa) · antara 08:45–09:00 · sel tidak ditimpa</div></div></div>
       <div class="ni new"><span class="ic info">⇄</span><div><b>Data kontrak di sheet berubah</b> <span class="tag t-new">rev 2</span><div>TEL.1276/LG.270/DR3-114000000/2019 · Mansol baris 9<br>Nilai kontrak: <span class="mono sm">412.500.000 → 415.000.000</span></div><div class="w">terlihat saat sinkron 09:15 · <b>Salin ke SKM</b> atau <b>Tidak perlu</b> di tab Sheet unit</div></div></div>
+      <div class="ni new"><span class="ic warn">⏱</span><div><b>Kontrak Anda masuk Perlu Perhatian</b> <span class="tag t-new">rev 3</span><div>TEL.2142/LG.270/DR3-11100000/2016 · BAST-1 di <b>Draft Review Customer</b> 16 hari (batas 14)</div><div class="w">02/12 07:00 · hilang sendiri bila tahap pindah</div></div></div>
+      <div class="ni new"><span class="ic info">✚</span><div><b>Data kontrak perlu dilengkapi</b> <span class="tag t-new">rev 3</span><div>TEL.1276/LG.270/DR3-114000000/2019 · kosong: <b>SO/MI</b> · sheet Mansol punya isinya (4100012345)</div><div class="w">02/12 09:15 · <b>Salin ke SKM</b> langsung dari tab Sheet unit · hilang sendiri bila sudah lengkap</div></div></div>
       <div class="ni new"><span class="ic acc">👤</span><div><b>Anda jadi PIC 3 kontrak</b><div>diatur oleh omPik lewat "atur PIC sekaligus"</div><div class="w">02/12 08:30</div></div></div>
       <div class="ni new"><span class="ic info">＋</span><div><b>2 nomor baru masuk Antrian</b><div>dari Mansol (sinkron otomatis)</div><div class="w">02/12 08:15 · hanya untuk yang boleh mengurus Antrian</div></div></div>
       <div class="ni read"><span class="ic crit">!</span><div><b>Update ditahan: judul kolom berubah</b><div>Witel Jabar · tab NOV 2026 · "UPDATE SI" tidak ditemukan</div><div class="w">01/12 16:00 · dibaca</div></div></div>
@@ -66,6 +68,8 @@ tr.saran td{background:var(--info-bg)}
         <tr><td><b>Sel UIC / UPDATE SI diubah di luar SKM</b><div class="muted sm">dengan pelaku & waktu dari pencatat edit; bila kosong: rentang waktu</div></td><td>PIC kontrak + admin</td><td>Kontrak CLOSE · atau SKM sudah menulis nilai baru di sel itu</td></tr>
         <tr><td><b>Kontrak pindah ke baris unit lain</b> (PINDAH_UIC)</td><td>PIC kontrak + admin</td><td>Kontrak CLOSE · atau kembali ke baris FF</td></tr>
         <tr><td><b>Data kontrak di sheet berubah</b> <span class="tag t-new">rev 2</span><div class="muted sm">Customer, End customer, Judul, Nilai, Tahun, SO/MI, Segment berubah sejak cek sebelumnya</div></td><td>PIC kontrak</td><td>Sudah dipilih "Salin ke SKM" / "Tidak perlu" · atau kontrak CLOSE</td></tr>
+        <tr><td><b>Kontrak masuk Perlu Perhatian</b> <span class="tag t-new">rev 3</span><div class="muted sm">BAST lewat batas aging tahap · kendala aktif lewat batas (14 hari) · kontrak tanpa PIC (ke admin)</div></td><td>PIC kontrak</td><td>Sudah keluar dari Perlu Perhatian (tahap pindah, kendala selesai) · atau kontrak CLOSE</td></tr>
+        <tr><td><b>Data kontrak perlu dilengkapi</b> <span class="tag t-new">rev 3</span><div class="muted sm">field wajib kosong (Customer, End customer, Tahun, Nilai, Segment, SO/MI); disebut juga bila sheet unit punya isinya</div></td><td>PIC kontrak</td><td>Semua field wajib sudah terisi · atau kontrak CLOSE</td></tr>
         <tr><td><b>Jadi PIC kontrak</b></td><td>PIC baru</td><td>Kontrak CLOSE</td></tr>
         <tr><td><b>Nomor baru di Antrian</b> (satu notifikasi per sinkron, bukan per nomor)</td><td>yang punya izin mengurus Antrian</td><td>Semua nomornya sudah diproses</td></tr>
         <tr><td><b>Sinkron gagal / ditahan</b> (judul kolom berubah, koneksi, kode rahasia)</td><td>admin</td><td>Sinkron berikutnya berhasil</td></tr>
@@ -75,7 +79,8 @@ tr.saran td{background:var(--info-bg)}
         <div class="sub"><b>Kontrak CLOSE</b><span class="sm">Semua notifikasi kontrak itu yang belum dibaca <b>hilang dari lonceng</b> (tercatat <span class="mono">AUTO_CLOSE</span>). Selama CLOSE tidak ada notifikasi baru; edit di sheet hanya dicatat di riwayat.</span></div>
         <div class="sub"><b>Reopen</b><span class="sm">Notifikasi jalan lagi, tetapi hanya untuk kejadian <b>baru</b>. Yang lama tidak muncul lagi. SKM langsung menulis nilai terbaru di sinkron berikutnya.</span></div>
       </div>
-      <div class="note info sm">Notifikasi hanya memberi tahu. Edit manual tetap <b>tidak ditimpa</b> (aturan F4a), sampai status kontrak di SKM berubah.</div>
+      <div class="sub sm"><b>Supaya tidak banjir notif <span class="tag t-new">rev 3</span></b><span>Perlu Perhatian & data belum lengkap dicek <b>sekali tiap pagi 07:00</b> (plus saat sinkron menemukan isi sheet baru). Satu notif per kontrak per alasan, hanya saat <b>pertama kali</b> masuk; tidak diulang tiap hari. Saat F4b pertama dipasang, tiap PIC dapat <b>satu ringkasan</b>: "12 kontrak Anda perlu perhatian · 5 perlu dilengkapi" → klik membuka Perlu Perhatian (Milik saya).</span></div>
+      <div class="note info sm"><span>Notifikasi hanya memberi tahu. Edit manual tetap <b>tidak ditimpa</b> (aturan F4a), sampai status kontrak di SKM berubah.</span></div>
     </div>
   </section>
 
@@ -138,7 +143,7 @@ tr.saran td{background:var(--info-bg)}
         </tbody></table></div>
         <ul class="chg sm">
           <li><b>Berubah di sheet</b> (kuning): ada notifikasi ke PIC. "Salin ke SKM" = nilai SKM diganti, dicatat di Riwayat & Log. "Tidak perlu" = notif ditutup, nilai SKM tetap; muncul lagi hanya bila sheet berubah lagi.</li>
-          <li><b>Bisa dilengkapi</b> (biru): SKM kosong / belum ditemukan, sheet terisi. Tanpa notif; tampil di sini dan di Perlu Perhatian.</li>
+          <li><b>Bisa dilengkapi</b> (biru): SKM kosong / belum ditemukan, sheet terisi. Ikut notif <b>Data kontrak perlu dilengkapi</b> ke PIC (rev 3); tampil di sini dan di Perlu Perhatian.</li>
           <li><b>Beda sejak awal</b>: saat sheet pertama kali dibaca, isinya sudah beda dengan SKM. Hanya ditampilkan di tab ini, tanpa notif (supaya tidak banjir notif saat pertama dipasang).</li>
           <li>Bila dua sheet memberi nilai berbeda, keduanya ditampilkan; pilih salah satu.</li>
           <li>Mengganti Customer / End customer ikut menghitung ulang jenis customer.</li>
@@ -192,13 +197,18 @@ tr.saran td{background:var(--info-bg)}
   </section>
 
   <section class="card" aria-labelledby="s7">
-    <h2 id="s7">Jawaban & keputusan (rev 2)</h2>
+    <h2 id="s7">Keputusan</h2>
     <ul class="chg">
       <li><b>1. Jam aktif:</b> <b>07:00–20:00</b> setiap hari ✔. Di luar jam itu sinkron otomatis tidak jalan; Cek/Update manual tetap bisa.</li>
       <li><b>2. "Sheet asli"</b> = sheet unit yang sebenarnya dipakai unit lain (mis. <i>Komitmen Payment Plan Mansol Telkomsat</i> yang asli, Billcom asli), bukan <b>salinan</b> yang dipakai untuk uji. Usul: saat sheet asli pertama kali dihubungkan, mode otomatisnya <b>Cek saja</b> 1–2 hari (SKM hanya membaca, notif & Antrian jalan, tidak menulis), lalu Anda ganti ke <b>Update</b>. Salinan uji langsung Update. <span class="muted">Setuju?</span></li>
       <li><b>3. Ya</b>, maksudnya edit manual di sheet unit: orang mengetik langsung di kolom <b>UIC</b> atau <b>UPDATE SI</b> (kolom yang diisi SKM). Notif pasti ke PIC kontrak. Pertanyaannya: <b>admin juga dikirimi?</b> Usul: ya. Bila terlalu ramai, admin cukup lihat Perlu Perhatian. <span class="muted">Pilih ya / tidak.</span></li>
       <li><b>4. Dibandingkan setiap sinkron</b> (otomatis tiap 15 menit atau Cek manual), terhadap isi sheet di sinkron <b>sebelumnya</b>. Data SKM dianggap tetap; hanya bila sheet <b>berubah</b> → notif ke PIC + pilihan <b>Salin ke SKM</b> / <b>Tidak perlu</b> (layar ④). Field: Customer, End customer, Judul, Nilai, Tahun, SO/MI, Segment, sejauh dipetakan di wizard. Nilai dianggap sama bila selisih &lt; Rp 1.</li>
     </ul>
+    <div class="sub"><b>Masukan rev 3 (2 Des)</b><ul class="chg sm">
+      <li>Label user di kanan atas: <b>ROLE · Nama</b> (mis. <b>MASTER · Edo</b>).</li>
+      <li>Role <b>STAFF</b> tampil dengan nama <b>MASTER</b> di semua tempat (kanan atas, Users, Role & izin, Log). Kode di database tetap <span class="mono">STAFF</span>, jadi data dan izin tidak berubah.</li>
+      <li>Kontrak yang masuk <b>Perlu Perhatian</b> dan kontrak yang <b>perlu dilengkapi</b> ikut dikirim notif ke PIC kontrak (layar ① dan ②).</li>
+      <li>Layar ①–⑤ selain itu: disetujui.</li></ul></div>
     <p class="muted">Silakan beri masukan per nomor layar (①–⑤). Kalau sudah setuju, tulis <b>build</b>.</p>
   </section>
 </div>
