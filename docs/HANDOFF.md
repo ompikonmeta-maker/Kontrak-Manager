@@ -4,7 +4,7 @@
 - **Versi aplikasi 4.3.0 · fase F4a · skema database 6 · script penerima v4.**
 - Fase **F0, F1, F2, F3, F4a (+F4a.1, F4a.2, v4.2.1, F4a.3) selesai dan LULUS uji pengguna** (laporan terakhir E1–E46 semua OK, lihat `docs/HASIL-UJI.md`).
 - Semua tes lulus (124). Branch `claude/peaceful-keller-42cnp7`, sudah di-push.
-- **Langkah berikutnya: F4b** — buat **mockup F4b** dulu (tunggu pengguna menulis "mockup F4b"). Isi F4b menurut SPEC §14: sinkron terjadwal tiap 15 menit, notifikasi lengkap ke PIC (+pelaku edit manual, tutup otomatis), tab "Sheet unit" di detail kontrak (posisi di semua sheet, beda data & kelengkapan). Pencatat edit manual, jejak sel, dan Antrian sudah ada di F4a. Setelah F4b: F5 (export xlsx, backup).
+- **Langkah berikutnya: F4b** — mockup F4b sudah dibuat (2 Des, `mockup/f4b.html`, v4.4.0 rencana); tunggu koreksi atau "build". Keputusan terbuka di mockup: jam aktif (usul 06–21), mode awal sheet asli (usul Cek saja), notif edit luar ke admin, field yang dibandingkan. Isi F4b menurut SPEC §14: sinkron terjadwal tiap 15 menit, notifikasi lengkap ke PIC (+pelaku edit manual, tutup otomatis), tab "Sheet unit" di detail kontrak (posisi di semua sheet, beda data & kelengkapan). Pencatat edit manual, jejak sel, dan Antrian sudah ada di F4a. Setelah F4b: F5 (export xlsx, backup).
 - **Permintaan terbuka (E38 kecepatan):** pengguna ingin lebih cepat bila tidak mengganggu operasional. Update terakhir ±15 dtk (ambil ±5,9 · tulis 3 · di SKM ±6; di dalam penerima: buka 1,1 · judul 0,3 · data 2,3 · rumus 0,8). Sudah diminta baris "Waktu …" v4.3.0 yang memuat rincian "di SKM" (baca database, rencana, simpan) — **belum dikirim**. Jangan optimasi sebelum ada angka.
 - Bug kosmetik diketahui: di `install/uji-f4a.html` judul langkah E28 dan E39–E41 tertulis "v4.3.0" (seharusnya v4.2.0/v4.2.1) karena `tools/make-uji-f4a.py` mengganti teks versi secara global. Betulkan saat membuat halaman uji berikutnya.
 
@@ -15,6 +15,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
+| Mockup F4b (sinkron otomatis, lonceng, tab Sheet unit) — menunggu persetujuan | `mockup/f4b.html` (dari `python3 tools/mockup/make_f4b.py`) | https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy |
 | Mockup F4a.3 (daftar ringkas sheet) | `mockup/f4a3.html` | https://claude.ai/artifact/2TcjUu1wBmJndpMqPobVdW |
 | Mockup F4a.2 (detail kontrak, UPDATE SI) | `mockup/f4a2.html` | https://claude.ai/artifact/3Atr4C81xci3XRr6y3Dmfe |
 | Mockup F4a.1 | `mockup/f4a1.html` | https://claude.ai/artifact/662LFpNuJnKLXgA51JmoTs |
