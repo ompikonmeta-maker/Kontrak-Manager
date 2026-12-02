@@ -212,3 +212,8 @@ bagian simpan yang dikunci dipersingkat.
 - Riwayat sinkron di akun FF sudah memuat CEK Oleh "otomatis" (13:21, 16:21) → F4b v4.4.0 sudah terpasang dan sinkron otomatis berjalan (mode Cek saja).
 - Masukan baru (→ mockup F4b.1): tanggal BAST Done; tanggal serah terima AR + nama penerima AR; UPDATE SI tahap BAST Done/Takeout memakai tanggal &
   nama itu; kolom UPDATE SI di tabel Kontrak disembunyikan; Update detil dikosongkan saat pindah tahap.
+- E41 (dikirim 2 Des): Waktu 29,5 dtk · ke sheet unit: ambil 12,9, tulis 3,8 (di penerima: buka 6,1, judul 0,5, data 3,3, rumus 1,3) · di SKM 12,8
+  (baca database 4,2, rencana 0,1, simpan jejak, log & hasil 7,6). Dibanding 14,9 dtk (v4.2.0): "buka" di penerima 1,1 → 6,1 (sisi Google, berubah-ubah);
+  "simpan" di SKM naik — sejak F4b ikut menulis potret DataUnit + notifikasi. Kandidat optimasi berikutnya (belum dikerjakan).
+- Keputusan F4b.1: Update detil tetap ikut ditulis di BAST Done (bila diisi) — karena dikosongkan saat pindah tahap, biasanya kosong; kontrak lama tanpa
+  tanggal pakai tanggal masuk tahap; nama penerima AR ketik bebas; tahap lain tetap "Tahap; Update detil".

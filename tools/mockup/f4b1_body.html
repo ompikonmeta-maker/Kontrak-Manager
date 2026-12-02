@@ -1,0 +1,162 @@
+<style>
+/* Tambahan F4b.1: jendela (modal) tiruan, label nomor bagian, tahapan BAST. */
+.lbl{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 8px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:12.5px;font-family:var(--mono)}
+.lbl.sm{align-self:flex-start;min-width:26px;height:20px;font-size:11px;border-radius:6px;background:var(--accent-bg);color:var(--accent)}
+.modalx{background:var(--surface);border:1px solid var(--line2);border-radius:20px;box-shadow:0 18px 50px rgba(12,26,36,.18);padding:20px;display:flex;flex-direction:column;gap:14px;max-width:460px;width:100%}
+.modalx h3{font-size:16px}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.steps6{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:11.5px}
+.steps6 .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;margin:0 auto 4px;font-weight:700;font-size:12px}
+.steps6 .now .n{box-shadow:0 0 0 4px var(--accent-bg)}
+.steps6 .todo .n{background:var(--surface3);color:var(--muted)}
+.si{font-family:var(--mono);font-size:12.5px;background:var(--accent-bg);color:var(--accent);border-radius:8px;padding:3px 8px;display:inline-block}
+.si.old{background:var(--crit-bg);color:var(--crit);text-decoration:line-through}
+@media (max-width:720px){.steps6{grid-template-columns:repeat(4,minmax(0,1fr))}.hide-sm{display:none}}
+</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="eyebrow">Status Kontrak Manager · Mockup F4b.1 rev 1 · v4.5.0 (rencana)</span>
+    <h1>Tanggal BAST Done, serah terima AR, dan UPDATE SI baru</h1>
+    <p class="lead">Masukan uji 2 Des. Tujuh layar, tiap bagian punya label (mis. <span class="lbl sm">1A</span>). Sebut labelnya bila ada koreksi.</p>
+    <div class="row"><span class="tag t-new">BARU</span><span class="muted" style="font-size:12.5px">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted" style="font-size:12.5px">berubah</span><span class="tag t-del">HAPUS</span><span class="muted" style="font-size:12.5px">dihilangkan</span></div>
+  </header>
+
+  <!-- 1 -->
+  <section class="scr" aria-labelledby="s1">
+    <div class="scrhead"><span class="lbl">1</span><h2 id="s1">Pindah ke tahap BAST Done</h2><span class="tag t-new">BARU</span></div>
+    <div class="g2">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">1A</span>
+        <div class="modalx" role="dialog" aria-label="Contoh jendela BAST Done">
+          <h3>K-000026-B1 → BAST Done</h3>
+          <label class="of"><span>Tanggal BAST Done (wajib)</span><input class="inp" type="text" value="02/12/2026"><small>Bawaan hari ini. Tanggal yang tertulis di dokumen BAST.</small></label>
+          <div class="note info" style="font-size:12.5px"><span>Kotak Update detil dikosongkan (lihat <span class="lbl sm">3</span>). Isi lama tetap ada di Riwayat.</span></div>
+          <div class="acts"><button class="btn" type="button">Batal</button><button class="btn pri" type="button">Pindah ke BAST Done</button></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">1B</span>
+        <div class="card">
+          <div class="row"><b class="mono">K-000026-B1</b><span class="pill p-dim">BAST</span><span class="pill p-acc">● BAST Done</span></div>
+          <div class="steps6"><div><div class="n">✓</div>Menunggu Kontrak</div><div><div class="n">✓</div>Kompulir</div><div><div class="n">✓</div>Drafting</div><div><div class="n">✓</div>Review</div><div><div class="n">✓</div>Sirkulir</div><div class="now"><div class="n">6</div><b>BAST Done</b></div><div class="todo"><div class="n">7</div>Takeout</div></div>
+          <div class="sub" style="font-size:13px"><div class="row"><b>BAST Done</b><span>tanggal <b>02/12/2026</b></span><span class="sp"></span><button class="btn" type="button" style="padding:4px 10px;font-size:12px">Ubah</button></div></div>
+          <div class="muted" style="font-size:12px">Tanggal bisa diubah dari tombol Ubah di kartu BAST. Setiap perubahan masuk Riwayat.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scr" aria-labelledby="s2">
+    <div class="scrhead"><span class="lbl">2</span><h2 id="s2">Pindah ke tahap BAST Takeout / serah terima AR</h2><span class="tag t-new">BARU</span></div>
+    <div class="g2">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">2A</span>
+        <div class="modalx" role="dialog" aria-label="Contoh jendela serah terima AR">
+          <h3>K-000026-B1 → BAST Takeout / Sertim AR</h3>
+          <label class="of"><span>Tanggal serah terima ke AR (wajib)</span><input class="inp" type="text" value="16/12/2026"><small>Bawaan hari ini.</small></label>
+          <label class="of"><span>Nama penerima di AR (wajib)</span><input class="inp" type="text" value="Facrul" list="arList"><small>Ketik bebas. Nama yang pernah dipakai muncul sebagai saran.</small></label>
+          <datalist id="arList"><option value="Facrul"><option value="Rina AR"></datalist>
+          <div class="note warn" style="font-size:12.5px"><span>Kontrak jadi <b>CLOSE</b>, UIC otomatis <b>AR</b> (aturan lama, tetap).</span></div>
+          <div class="acts"><button class="btn" type="button">Batal</button><button class="btn pri" type="button">Serah terima ke AR</button></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">2B</span>
+        <div class="card">
+          <div class="row"><b class="mono">K-000026-B1</b><span class="pill p-dim">BAST</span><span class="pill p-ok">● CLOSE</span></div>
+          <div class="sub" style="font-size:13px;gap:6px">
+            <div class="row"><b>BAST Done</b><span>tanggal <b>02/12/2026</b></span></div>
+            <div class="row"><b>Serah terima AR</b><span>tanggal <b>16/12/2026</b> · penerima <b>Facrul</b></span><span class="sp"></span><button class="btn" type="button" style="padding:4px 10px;font-size:12px">Ubah</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scr" aria-labelledby="s3">
+    <div class="scrhead"><span class="lbl">3</span><h2 id="s3">Update detil dikosongkan saat pindah tahap</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="g2">
+      <div class="card"><div class="row"><span class="lbl sm">3A</span><b>Sebelum pindah tahap</b></div>
+        <div class="sub"><b style="font-size:12.5px">Update detil</b><div style="font-size:13px">eviden 18/24 lokasi, sisa menunggu foto</div></div>
+        <div class="muted" style="font-size:12.5px">UPDATE SI: <span class="si">Kompulir Eviden; eviden 18/24 lokasi, sisa menunggu foto</span></div></div>
+      <div class="card"><div class="row"><span class="lbl sm">3B</span><b>Sesudah pindah ke Drafting Dokumen</b></div>
+        <div class="sub"><b style="font-size:12.5px">Update detil</b><div class="muted" style="font-size:13px">(kosong — isi update terbaru di sini)</div></div>
+        <div class="muted" style="font-size:12.5px">UPDATE SI: <span class="si">Drafting Dokumen</span></div>
+        <div class="note info" style="font-size:12.5px"><span>Toast: "Pindah ke Drafting Dokumen. Update detil dikosongkan; isi lama ada di Riwayat."</span></div></div>
+    </div>
+    <ul class="chg" style="font-size:13px">
+      <li>Berlaku untuk setiap pindah tahap (maju, mundur, reopen). Isi lama tercatat di Riwayat sebagai <span class="mono">UPDATE_DETIL</span> "→ (kosong) · pindah tahap".</li>
+      <li>Tidak berlaku saat kendala dipilih/ditutup (tahap tidak berubah).</li>
+      <li>Contoh masalah lama yang hilang: <span class="si old">BAST Takeout / BAST Sertim AR ; BAST Done</span></li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="scr" aria-labelledby="s4">
+    <div class="scrhead"><span class="lbl">4</span><h2 id="s4">Rumus UPDATE SI baru</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="card">
+      <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Kondisi</th><th>UPDATE SI di sheet unit</th></tr></thead><tbody>
+        <tr><td><span class="lbl sm">4A</span></td><td>Tahap lain (Menunggu Kontrak … Sirkulir), tanpa kendala</td><td><span class="si">Tahap; Update detil</span><div class="muted" style="font-size:12px">tetap seperti sekarang</div></td></tr>
+        <tr><td><span class="lbl sm">4B</span></td><td>Ada kendala (tahap selain BAST Done)</td><td><span class="si">Kendala; Update detil</span><div class="muted" style="font-size:12px">tetap seperti sekarang</div></td></tr>
+        <tr><td><span class="lbl sm">4C</span></td><td><b>BAST Done</b>, tanpa kendala</td><td><span class="si">BAST DONE tanggal 02/12/2026</span><div class="muted" style="font-size:12px">bila Update detil diisi: <span class="mono">BAST DONE tanggal 02/12/2026; isi update</span></div></td></tr>
+        <tr><td><span class="lbl sm">4D</span></td><td><b>BAST Done</b>, ada kendala</td><td><span class="si">Kendala Sisi Customer; BAST DONE tanggal 02/12/2026</span><div class="muted" style="font-size:12px">bila Update detil diisi: <span class="mono">…; BAST DONE tanggal 02/12/2026; isi update</span></div></td></tr>
+        <tr><td><span class="lbl sm">4E</span></td><td><b>BAST Takeout / serah terima AR</b> (CLOSE, pasti tanpa kendala)</td><td><span class="si">BAST serah terima AR tanggal 16/12/2026 oleh Facrul</span><div class="muted" style="font-size:12px">bila Update detil diisi setelahnya: <span class="mono">…oleh Facrul; isi update</span></div></td></tr>
+        <tr><td><span class="lbl sm">4F</span></td><td>Tanpa BAST</td><td><span class="si">Sedang dikonfirmasi ke stakeholder terkait</span><div class="muted" style="font-size:12px">tetap</div></td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li>Beberapa BAST: dipakai BAST di tahap paling belakang (aturan lama). Tanggal & nama penerima diambil dari BAST itu.</li>
+        <li>Format tanggal <span class="mono">dd/mm/yyyy</span>. Teks "BAST DONE" dan "BAST serah terima AR" ditulis persis seperti di atas.</li>
+        <li>Kontrak CLOSE yang sudah tertulis di sheet: setelah F4b.1 dipasang, UPDATE SI-nya ditulis ulang sekali dengan rumus baru (Update berikutnya). Sesudah itu kembali "CLOSE · tidak ditulis lagi".</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scr" aria-labelledby="s5">
+    <div class="scrhead"><span class="lbl">5</span><h2 id="s5">Tabel Kontrak tanpa kolom UPDATE SI</h2><span class="tag t-del">HAPUS</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl sm">5A</span><b>Daftar kontrak</b></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>No. kontrak</th><th>Customer</th><th>Tahap</th><th>UIC</th><th>PIC</th><th class="hide-sm"><span class="strike">UPDATE SI (di sheet)</span> <span class="tag t-del">HAPUS</span></th></tr></thead><tbody>
+        <tr><td class="mono">TEL.1276/LG.270/DR3-114000000/2019</td><td>DES(PT DAYAH ANUGR</td><td><span class="pill p-acc">BAST Done</span></td><td>SO-FF</td><td>Anjar</td><td class="hide-sm"><span class="si old">BAST DONE tanggal …</span></td></tr>
+      </tbody></table></div>
+      <div class="row"><span class="lbl sm">5B</span><span style="font-size:13px">UPDATE SI tetap terlihat di: detail kontrak (kartu "Tampil di sheet unit", pratinjau), tab <b>Sheet unit</b>, dan hasil <b>Cek saja / Update</b> di halaman Google Sheet.</span></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="scr" aria-labelledby="s6">
+    <div class="scrhead"><span class="lbl">6</span><h2 id="s6">SO/MI disimpan persis seperti diketik</h2><span class="tag t-ubah">UBAH</span><span class="muted" style="font-size:12.5px">perbaikan dari uji E34</span></div>
+    <div class="g2">
+      <div class="card"><div class="row"><span class="lbl sm">6A</span><b>Diketik</b></div>
+        <label class="of"><span>Nomor SO/MI, pisah koma</span><input class="inp" type="text" value="123456, MI.9800"></label></div>
+      <div class="card"><div class="row"><span class="lbl sm">6B</span><b>Tersimpan & tampil</b></div>
+        <div style="font-size:13px">Sekarang: <span class="si old">SO 123456, MI 9800</span></div>
+        <div style="font-size:13px">F4b.1: <span class="si">123456, MI.9800</span></div>
+        <div class="muted" style="font-size:12px">Pencocokan tetap tanpa peduli titik/spasi (MI.9800 = MI 9800), jadi tidak ada nomor dobel. Data yang sudah terlanjur diubah tidak dikembalikan otomatis; ketik ulang bila perlu.</div></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="scr" aria-labelledby="s7">
+    <div class="scrhead"><span class="lbl">7</span><h2 id="s7">Kontrak lama (sudah BAST Done / Takeout sebelum F4b.1)</h2><span class="tag t-new">BARU</span></div>
+    <div class="card">
+      <ul class="chg" style="font-size:13px">
+        <li><span class="lbl sm">7A</span> Tanggal BAST Done / serah terima AR yang kosong diisi otomatis sekali saat <span class="mono">setup()</span> dengan <b>tanggal masuk tahap</b> yang tercatat di SKM. Bisa diubah dari tombol Ubah.</li>
+        <li><span class="lbl sm">7B</span> Nama penerima AR yang kosong: UPDATE SI ditulis tanpa "oleh …" (<span class="si">BAST serah terima AR tanggal 16/12/2025</span>), dan kontrak masuk Perlu Perhatian kelompok <b>Nama penerima AR belum diisi</b> (hanya kontrak CLOSE 90 hari terakhir; kontrak di arsip tidak).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s8">
+    <h2 id="s8">Yang perlu diganti saat build (rencana)</h2>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Bagian</th><th>Ganti?</th><th>Isi</th></tr></thead><tbody>
+      <tr><td><b>Code.gs + appsscript.json</b></td><td><span class="pill p-warn">ya</span></td><td>v4.5.0 → tempel 2 file, <span class="mono">setup()</span>, New version.</td></tr>
+      <tr><td><b>Script penerima</b></td><td><span class="pill p-ok">tidak</span></td><td>Tetap v4.</td></tr>
+      <tr><td><b>Database</b></td><td><span class="pill p-warn">migrasi otomatis</span></td><td>Skema 8, hanya menambah: kolom BAST <span class="mono">TglBastDone, TglSertimAR, PenerimaAR</span>; isi awal tanggal dari riwayat tahap (<span class="lbl sm">7A</span>).</td></tr>
+    </tbody></table></div>
+    <div class="sub" style="font-size:13px"><b>Keputusan (2 Des)</b>
+      <ul class="chg">
+        <li>Update detil tetap ikut ditulis di BAST Done & Takeout bila diisi; karena dikosongkan saat pindah tahap, biasanya kosong.</li>
+        <li>Kontrak lama: tanggal dari tanggal masuk tahap ✔. Nama penerima AR: ketik bebas ✔. Tahap lain tetap "Tahap; Update detil" ✔.</li>
+      </ul></div>
+    <p class="muted">Koreksi: sebut label (mis. 4D, 7B). Kalau setuju, tulis <b>build</b>.</p>
+  </section>
+</div>
