@@ -186,3 +186,10 @@ bagian simpan yang dikunci dipersingkat.
 - Daftar ringkas sheet unit, Cek/Update semua (progres & durasi), daftar sel yang ditulis, riwayat tulis per sheet.
 - Tes baru `f4a3.ui` (server: daftar sel & riwayat tulis; UI: buka/tutup baris, Update semua 2 sheet, detail sel, riwayat + saringan, ponsel).
   Semua 124 tes lulus. Panduan uji: install/uji-f4a.html langkah E42–E45.
+
+### Laporan uji pengguna F4a v4.3.0 (2 Des 2026) — LULUS
+- E1–E46 semua OK (F4a, F4a.1, F4a.2, v4.2.1, F4a.3). Catatan E38: kecepatan sudah diterima; perbaikan lanjutan boleh selama tidak
+  mengganggu operasional. Angka rincian "di SKM" belum dikirim.
+- Catatan halaman uji: label langkah E28 dan E39–E41 ikut tertulis "v4.3.0" (seharusnya v4.2.0 / v4.2.1) karena penggantian teks versi
+  di generator; isi langkahnya benar.
+- Fase F4a (termasuk F4a.1–F4a.3) selesai. Berikutnya F4b.
