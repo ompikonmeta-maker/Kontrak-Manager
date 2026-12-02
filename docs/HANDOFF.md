@@ -55,3 +55,9 @@ Untuk F4b: buat halaman pasang & uji baru (`tools/build-install.js` tambah fase 
 - `src/ui/kontrak.js` (daftar, detail, form), `src/ui/sync.js` (Google Sheet, wizard, Antrian), `src/ui/dashboard.js`, `src/ui/pengaturan.js`, `src/ui/import.js`.
 - Tes per fase: `test/f*.test.js`; contoh sheet unit tiruan di `test/f4a*.test.js`.
 - Generator: `tools/build-install.js` (halaman pasang per fase), `tools/make-uji-f4a.py` (panduan uji), `tools/mockup/*` (mockup lama).
+
+## 7. Bila pindah ke akun Claude lain
+- Kode, dokumen, mockup, halaman pasang & uji semuanya ada di repo GitHub `ompikonmeta-maker/Kontrak-Manager` branch `claude/peaceful-keller-42cnp7` — itu satu-satunya sumber yang perlu dibawa.
+- Akun Claude baru: hubungkan akun GitHub yang punya akses ke repo (https://claude.ai/connect-github) dan pastikan Claude GitHub App terpasang di repo itu. Bila akun GitHub-nya berbeda, pemilik repo menambahkannya sebagai collaborator (Write).
+- Artifact (link halaman di §2) milik akun Claude lama. Akun baru tidak bisa memperbaruinya, kecuali pemiliknya memberi akses edit lewat menu Share di halaman itu. Cara paling aman: akun baru mem-publish ulang dari file di repo (`install/install-f4a.html`, `install/uji-f4a.html`, `mockup/*.html`) sebagai artifact baru, lalu ganti link di §2.
+- Aplikasi SKM (Apps Script, SKM_DB, script penerima di sheet unit) ada di akun Google FF, tidak terpengaruh pergantian akun Claude.
