@@ -1,5 +1,6 @@
 import base64
-R = '/home/user/Kontrak-Manager/'
+import os
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f2.html', encoding='utf-8').read()
 INSTALL_F3 = 'https://claude.ai/artifact/KV4Jym4MJjuFpKSCb5ZszB'
 MOCK_F3 = 'https://claude.ai/artifact/FEw7zDeptPgLgBLUcLskeT'

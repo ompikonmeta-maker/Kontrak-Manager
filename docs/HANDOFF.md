@@ -10,10 +10,11 @@
 
 ## 2. Link halaman (artifact claude.ai, perbarui ke URL yang SAMA)
 Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "read" dengan `url`), lalu publish dengan `url` + `file_path`.
+**2 Des 2026: pindah ke akun Claude baru.** Halaman pasang & panduan uji F4a di-publish ulang (link baru di bawah). Link lain di tabel masih milik akun Claude lama (hanya bisa dibuka akun itu / bila di-share).
 | Halaman | File sumber | URL |
 |---|---|---|
-| Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/3YSq8XodkSaXEY5g86M1Dr |
-| Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/SLhQSCXyKbYA5osK38V1Mp |
+| Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
+| Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
 | Mockup F4a.3 (daftar ringkas sheet) | `mockup/f4a3.html` | https://claude.ai/artifact/2TcjUu1wBmJndpMqPobVdW |
 | Mockup F4a.2 (detail kontrak, UPDATE SI) | `mockup/f4a2.html` | https://claude.ai/artifact/3Atr4C81xci3XRr6y3Dmfe |
 | Mockup F4a.1 | `mockup/f4a1.html` | https://claude.ai/artifact/662LFpNuJnKLXgA51JmoTs |
@@ -60,4 +61,5 @@ Untuk F4b: buat halaman pasang & uji baru (`tools/build-install.js` tambah fase 
 - Kode, dokumen, mockup, halaman pasang & uji semuanya ada di repo GitHub `ompikonmeta-maker/Kontrak-Manager` branch `claude/peaceful-keller-42cnp7` — itu satu-satunya sumber yang perlu dibawa.
 - Akun Claude baru: hubungkan akun GitHub yang punya akses ke repo (https://claude.ai/connect-github) dan pastikan Claude GitHub App terpasang di repo itu. Bila akun GitHub-nya berbeda, pemilik repo menambahkannya sebagai collaborator (Write).
 - Artifact (link halaman di §2) milik akun Claude lama. Akun baru tidak bisa memperbaruinya, kecuali pemiliknya memberi akses edit lewat menu Share di halaman itu. Cara paling aman: akun baru mem-publish ulang dari file di repo (`install/install-f4a.html`, `install/uji-f4a.html`, `mockup/*.html`) sebagai artifact baru, lalu ganti link di §2.
+- Repo baru akun GitHub lain: `eruude/Status-Kontrak-Manager` (kosong per 2 Des 2026; isi disalin dari repo lama bila akses sudah beres). Generator `tools/make-uji-f*.py` & `tools/mockup/make_f4a*.py` kini memakai path relatif (tidak lagi `/home/user/Kontrak-Manager/`).
 - Aplikasi SKM (Apps Script, SKM_DB, script penerima di sheet unit) ada di akun Google FF, tidak terpengaruh pergantian akun Claude.

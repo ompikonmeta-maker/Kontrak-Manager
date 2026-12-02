@@ -1,6 +1,7 @@
-R = '/home/user/Kontrak-Manager/'
+import os
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f3.html', encoding='utf-8').read()
-INSTALL = 'https://claude.ai/artifact/3YSq8XodkSaXEY5g86M1Dr'
+INSTALL = 'https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv'
 MOCK = 'https://claude.ai/artifact/S78caHr3CxHrdGYtdsFCWq'
 
 
