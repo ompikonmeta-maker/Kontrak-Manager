@@ -49,7 +49,14 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
     const teks = await page.textContent('.drawer');
     for (const x of ['Jenis dok', 'Populasi', 'Sumber', 'Tandai terverifikasi', 'Cakupan order']) assert.ok(!teks.includes(x), 'tidak tampil: ' + x);
     assert.match((await page.textContent('.drawer .push')).replace(/\s+/g, ' ').trim(), /^UIC ?SO-FF ?UPDATE SI ?Kompulir Eviden$/);
-    await page.fill('#dupd', 'Eviden 18/24 lokasi'); await page.dispatchEvent('#dupd', 'change');
+    // mengetik: gambar ulang dari latar tidak mencuri kursor; simpan lewat tombol / 3 detik / keluar kotak
+    await page.click('#dupd'); await page.keyboard.type('Eviden 18/24');
+    await page.evaluate(() => segarkanTampilan());
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'dupd', 'kursor tetap di kotak saat panel disegarkan');
+    await page.keyboard.type(' lokasi');
+    assert.match(await page.textContent('#dupdSt'), /Belum disimpan/);
+    await page.click('#dupdSave');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'dupd', 'tombol Simpan tidak memindah kursor');
     await tunggu(page, () => /Kompulir Eviden; Eviden 18\/24 lokasi/.test(document.querySelector('.drawer .push').textContent));
     await page.selectOption('#dkend', 'KENDALA_CUST');
     await tunggu(page, () => D.antre.length === 0 && /Kendala Sisi Customer; Eviden/.test(document.querySelector('.drawer .push').textContent));

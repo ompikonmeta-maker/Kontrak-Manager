@@ -65,7 +65,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     assert.match(await page.textContent('.toast'), /keterangan/);
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     // F4a.2: Update detil + dropdown Kendala → UPDATE SI "Kendala; Update detil"
-    await page.fill('#dupd', 'PIC cuti'); await page.dispatchEvent('#dupd', 'change');
+    await page.fill('#dupd', 'PIC cuti'); await page.click('#dupdSave');
     await page.selectOption('#dkend', 'KENDALA_CUST');
     await tunggu(page, () => D.antre.length === 0);
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').KendalaUmum, 'Kendala Sisi Customer');

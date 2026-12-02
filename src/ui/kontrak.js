@@ -1,6 +1,6 @@
 /* ================= F2 · Kontrak: daftar, kontrak lama (arsip), panel detail, form ================= */
 Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '' }, batas: 200, drawer: null, dtab: 'detail', dlist: [],
-                   lama: null, arsQ: '', arsHasil: null, arsMemuat: false, riw: {}, prog: {} });
+                   lama: null, arsQ: '', arsHasil: null, arsMemuat: false, riw: {}, prog: {}, updDraft: {}, updT: null, abaikanBlur: false });
 
 /* ---------- penyaji kecil ---------- */
 // rp() dari icons.js
@@ -118,7 +118,7 @@ function viewKontrak() {
    <div class="row">${QUICK.map(([k, l, fn]) => `<button class="chipf ${f.quick === k ? 'on' : ''}" data-kq="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('')}</div>
    <div class="filters">
     ${sel('kft', 'Tahap', D.ref.tahap.map(t => [t.Kode, t.Label]), f.tahap)}
-    ${sel('kfku', 'UPDATE SI', [...new Set(D.ref.tahap.filter(t => t.Aktif).map(t => t.Label).concat(aktifRef(D.ref.kendala).map(x => x.Label), ['Belum ada BAST']))], f.ku)}
+    ${sel('kfku', 'UPDATE SI', [...new Set(D.ref.tahap.filter(t => t.Aktif).map(t => t.Label).concat(aktifRef(D.ref.kendala).map(x => x.Label), [KD.LABEL_TANPA_BAST]))], f.ku)}
     <select class="inp" id="kfp" aria-label="PIC">${opsi(picList().concat([['__none', '(Tanpa PIC)']]), f.pic, 'PIC: semua')}</select>
     <select class="inp" id="kfuic" aria-label="UIC">${opsi(aktifRef(D.ref.uic).map(x => [x.Kode, x.Label]).concat([['__none', '(UIC kosong)']]), f.uic, 'UIC: semua')}</select>
     ${sel('kfc', 'Jenis customer', [['DIRECT', 'DIRECT'], ['INDIRECT', 'INDIRECT'], ['BELUM', 'BELUM TERDEFINISI']], f.cust)}
@@ -255,6 +255,9 @@ function stepDrawer(d) { const i = S.dlist.indexOf(S.drawer), j = i + d; if (i <
 function renderDrawer(opening, swap) {
   const root = document.getElementById('sheet-root');
   if (!S.drawer) return;
+  // sedang mengetik Update detil: setelah digambar ulang, kursor & posisi ketik dikembalikan (isian disimpan di S.updDraft)
+  const ae = document.activeElement, ketik = !opening && !swap && ae && ae.id === 'dupd' && root.contains(ae) ? { a: ae.selectionStart, z: ae.selectionEnd, top: ae.scrollTop } : null;
+  if (ketik) S.abaikanBlur = true;
   const lamaMemuat = S.lama && S.lama.memuat, b = bundleDrawer();
   if (!b && !lamaMemuat) { closeDrawer(true); return; }
   const prevScroll = root.querySelector('.dbody') ? root.querySelector('.dbody').scrollTop : 0, idx = S.dlist.indexOf(S.drawer);
@@ -288,6 +291,7 @@ function renderDrawer(opening, swap) {
   root.querySelector('.dbody').scrollTop = swap ? 0 : prevScroll;
   requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.prog').forEach(el => { el.style.width = el.dataset.w; S.prog[el.dataset.key] = el.dataset.w; })));
   bindDrawer(b, ro, lama);
+  if (ketik) { const n = root.querySelector('#dupd'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(ketik.a, ketik.z); } catch (e) { /* abaikan */ } n.scrollTop = ketik.top; } setTimeout(() => { S.abaikanBlur = false; }, 0); }
   if (S.dtab === 'riwayat') muatRiwayat(k.KontrakID, lama ? S.lama.lokasi : 'AKTIF');
 }
 function aliasBanner(b) {
@@ -330,7 +334,8 @@ function dProses(b, ro) {
     ${s.menunggu ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Semua dokumen sudah close, tapi masih ada <b>${esc(s.sisa)} lokasi</b> tersisa. Kontrak tetap OPEN sampai BAST lanjutan dibuat.</span></div>` : ''}
     ${bastHtml}
     <div class="card upd" style="border-color:var(--accent)"><h2>Update detil <small>ikut ditulis di kolom UPDATE SI sheet unit</small></h2>
-     <label class="of"><textarea class="inp" id="dupd" aria-label="Update detil" rows="3" maxlength="500" placeholder="Update terkini kontrak ini, mis. eviden 18/24 lokasi, sisa menunggu foto instalasi" ${ro ? 'disabled' : ''}>${esc(k.UpdateDetil || '')}</textarea><small>Tersimpan saat kotak ditinggalkan. Setiap perubahan masuk Riwayat.</small></label>
+     <label class="of"><textarea class="inp" id="dupd" aria-label="Update detil" rows="3" maxlength="500" placeholder="Update terkini kontrak ini, mis. eviden 18/24 lokasi, sisa menunggu foto instalasi" ${ro ? 'disabled' : ''}>${esc(S.updDraft[k.KontrakID] !== undefined ? S.updDraft[k.KontrakID] : k.UpdateDetil || '')}</textarea></label>
+     ${ro ? '' : `<div class="row" style="gap:8px;margin-top:-6px"><button type="button" class="btn sm pri" id="dupdSave">${ic('check', 's')}Simpan</button><span class="muted" id="dupdSt" style="font-size:12px">${S.updDraft[k.KontrakID] !== undefined && S.updDraft[k.KontrakID] !== KD.t(k.UpdateDetil) ? 'Belum disimpan' : 'Tersimpan otomatis 3 detik setelah berhenti mengetik, saat kotak ditinggalkan, atau Ctrl+Enter. Setiap perubahan masuk Riwayat.'}</span></div>`}
      <div class="grid g2" style="gap:12px">
       <label class="of"><span>UIC</span><select class="inp" id="duic" ${ro ? 'disabled' : ''}>${opsi(uicList, k.UIC, '— belum diisi —')}</select><small>Otomatis AR saat CLOSE, kembali SO-FF saat dibuka lagi.</small></label>
       <label class="of"><span>Kendala</span><select class="inp" id="dkend" ${ro || semuaClose || !basts.length ? 'disabled' : ''}>${opsi(jenisK.map(j => [j.Kode, j.Label]), ku ? ku.Jenis : '', '— Tidak ada kendala —')}</select><small>${semuaClose ? 'Kontrak CLOSE. Untuk membuka lagi pakai tombol Buka kembali.' : !basts.length ? 'Tambahkan BAST dulu.' : 'Satu kendala prioritas. Selesai → pilih kendala berikutnya bila masih ada.'}</small></label>
@@ -342,7 +347,7 @@ function dProses(b, ro) {
     <div class="card"><h2>Tampil di sheet unit <small>pratinjau</small></h2>
      <div class="push">
       <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(k.UIC) || '—'}</span></div>
-      <div class="pushrow main"><span class="k">UPDATE SI</span><span class="v">${esc(KD.updateSI(b, D.ref))}</span></div>
+      <div class="pushrow main"><span class="k">UPDATE SI</span><span class="v" id="dpushSI">${esc(KD.updateSI(b, D.ref))}</span></div>
      </div>
      ${posisiSheetHtml(k.KontrakID)}
      <div class="muted" style="font-size:12px;margin-top:10px">UPDATE SI = <span class="mono">Kendala; Update detil</span> bila ada kendala, selain itu <span class="mono">Tahap BAST; Update detil</span>.</div></div>
@@ -389,8 +394,23 @@ function bindDrawer(b, ro, lama) {
   $$d('[data-dtab]').forEach(t => t.onclick = () => { S.dtab = t.dataset.dtab; renderDrawer(false, true); });
   const us = $d('#duic'); if (us && !us.disabled) us.onchange = () => { if (jalankanOp('kontrak.ubah', kid, { f: { UIC: us.value } })) toast(`UIC ${kid}: ${us.value || '(kosong)'}. Terkirim ke sheet unit saat Update.`); };
   // simpan setelah event selesai: menggambar ulang panel di tengah blur/change memicu galat DOM
-  const simpanUpd = () => { const v = up.value.trim().replace(/\s*\n\s*/g, ' '), cur = kontrak(kid); if (!cur || v === KD.t(cur.k.UpdateDetil)) return false; return jalankanOp('kontrak.ubah', kid, { f: { UpdateDetil: v } }); };
-  const up = $d('#dupd'); if (up && !up.disabled) up.onchange = () => setTimeout(() => { if (simpanUpd()) toast('Update detil disimpan.'); }, 0);
+  const up = $d('#dupd');
+  const simpanUpd = () => {
+    clearTimeout(S.updT); const el = document.querySelector('#sheet-root #dupd'), raw = el ? el.value : S.updDraft[kid];
+    if (raw === undefined) return false;
+    const v = String(raw).trim().replace(/\s*\n\s*/g, ' '), cur = kontrak(kid);
+    if (!cur || v === KD.t(cur.k.UpdateDetil)) { delete S.updDraft[kid]; return false; }
+    const ok = jalankanOp('kontrak.ubah', kid, { f: { UpdateDetil: v } });
+    if (ok) { delete S.updDraft[kid]; const ps = document.getElementById('dpushSI'), nb = kontrak(kid), st = document.getElementById('dupdSt'); if (ps && nb) ps.textContent = KD.updateSI(nb, D.ref); if (st) st.textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '.'; }
+    return ok;
+  };
+  if (up && !up.disabled) {
+    up.oninput = () => { S.updDraft[kid] = up.value; const s2 = document.getElementById('dupdSt'); if (s2) s2.textContent = 'Belum disimpan…'; clearTimeout(S.updT); S.updT = setTimeout(() => { if (S.drawer === kid) simpanUpd(); }, 3000); };
+    up.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); simpanUpd(); } };
+    up.onblur = () => { if (S.abaikanBlur) return; setTimeout(simpanUpd, 0); };
+  }
+  if ($d('#dupdSave')) $d('#dupdSave').onmousedown = e => e.preventDefault();   // tetap fokus di kotak; simpan tanpa menggambar ulang
+  if ($d('#dupdSave')) $d('#dupdSave').onclick = () => { if (simpanUpd()) toast('Update detil disimpan.'); else toast('Tidak ada perubahan.'); };
   const kn = $d('#dkend'); if (kn && !kn.disabled) kn.onchange = () => { const v = kn.value; setTimeout(() => {
     if (up && !up.disabled) simpanUpd();   // keterangan kendala diambil dari Update detil
     if (jalankanOp('kendala.pilih', kid, { Jenis: v })) toast(v ? 'Kendala: ' + labelKendala(v) + '.' : 'Kendala ditutup.');

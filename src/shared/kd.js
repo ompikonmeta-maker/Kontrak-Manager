@@ -95,11 +95,12 @@ var KD = (function () {
     st = st || statusKontrak(bundle, ref); tahap = tahap === undefined ? tahapKontrak(bundle, ref) : tahap;
     var detil = t(bundle.k && bundle.k.UpdateDetil), ku = kendalaUtama(bundle), b = hidup(bundle.bast);
     if (ku && st.status !== 'CLOSE') { var kj = ref.KD[ku.Jenis]; return { nilai: kj ? kj.Label : s(ku.Jenis), detil: detil, kondisi: 'KENDALA:' + s(ku.Jenis), cocok: true }; }
-    if (!b.length) return { nilai: 'Belum ada BAST', detil: detil, kondisi: 'BELUM_ADA_BAST', cocok: true };
+    if (!b.length) return { nilai: LABEL_TANPA_BAST, detil: detil, kondisi: 'BELUM_ADA_BAST', cocok: true };
     if (st.menunggu) return { nilai: 'Menunggu BAST lanjutan', detil: detil, kondisi: 'SISA_LOKASI', cocok: true };
     var tt = ref.T[tahap];
     return { nilai: tt ? tt.Label : s(tahap), detil: detil, kondisi: st.status === 'CLOSE' ? 'CLOSE' : 'TAHAP:' + s(tahap), cocok: true };
   }
+  var LABEL_TANPA_BAST = 'Sedang dikonfirmasi ke stakeholder terkait';   // kontrak yang tahapnya belum ditentukan (belum ada BAST)
   function updateSI(bundle, ref) { var p = evalPush(bundle, ref); return p.nilai + (p.detil ? '; ' + p.detil : ''); }
   /** Aturan Nilai Push tidak dipakai lagi sejak F4a.2: tidak ada celah. */
   function celahAturan() { return []; }
@@ -678,7 +679,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, beda: beda, KUNCI_TAB: KUNCI_TAB, TAB_BUNDLE: TAB_BUNDLE,
     KOL_UPLOAD: KOL_UPLOAD, KOL_SO: KOL_SO, pecahNomor: pecahNomor, petaKolom: petaKolom, barisDariAoa: barisDariAoa, periksaUpload: periksaUpload, perubahanUpload: perubahanUpload, periksaSO: periksaSO

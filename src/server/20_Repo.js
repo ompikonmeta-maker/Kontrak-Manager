@@ -565,6 +565,8 @@ var Repo = (function () {
 
     // F4a.2 · data: tanpa verifikasi, CLOSE → AR, pemetaan UPDATE SI, turunan dihitung ulang (fungsi di 60_Sync.js)
     if (!meta('F4A2_DATA')) { if (typeof migrasiF4a2_ === 'function') migrasiF4a2_(catatan, oleh); setMeta('F4A2_DATA', sekarang()); }
+    // v4.2.1 · label UPDATE SI kontrak tanpa BAST diganti → hitung ulang sekali
+    if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);
     if (dari < APP.SKEMA || langkah.length) {
       if (!meta('DB_DIBUAT')) setMeta('DB_DIBUAT', sekarang());

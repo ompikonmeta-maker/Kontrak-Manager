@@ -171,3 +171,13 @@ bagian simpan yang dikunci dipersingkat.
   Tes lama disesuaikan dengan aturan baru (nilai sheet kini label tahap/kendala). Semua 122 tes lulus.
 - Ditemukan & diperbaiki saat tes: menyimpan Update detil di tengah event blur membuat panel digambar ulang → galat DOM; simpan ditunda.
 - Panduan uji: install/uji-f4a.html langkah E28–E38.
+
+### Laporan uji pengguna F4a v4.2.0 (2 Des 2026)
+- E1–E39 OK. Waktu Update: total 14,9 dtk (ambil 5,9 · tulis 3 · SKM 6; di dalam penerima: buka 1,1 · judul 0,3 · data 2,3 · rumus 0,8),
+  sebelumnya 33 dtk.
+- Masukan: Update detil tersimpan terlalu cepat dan kursor lepas saat mengetik; label kontrak tanpa BAST; tampilan banyak sheet unit.
+
+### F4a.2 v4.2.1 (2 Des 2026)
+- Panel digambar ulang (data tersegarkan) membuat kotak Update detil kehilangan kursor. Sekarang kursor & posisi ketik dikembalikan, isian
+  disimpan sebagai draf; simpan otomatis 3 detik setelah berhenti, tombol Simpan, Ctrl+Enter, atau keluar kotak.
+- Label "Sedang dikonfirmasi ke stakeholder terkait" (hitung ulang sekali saat setup). Rincian waktu di SKM. Semua 122 tes lulus.

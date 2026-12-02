@@ -111,7 +111,7 @@ test('parsial: CLOSE hanya bila cakupan ≥ jumlah lokasi; satu BAST tanpa cakup
   // tanpa BAST selalu OPEN
   const nb = buat({}, { buatBast: false }).bundle;
   assert.equal(nb.k.StatusKontrak, 'OPEN');
-  assert.equal(nb.k.KendalaUmum, 'Belum ada BAST');
+  assert.equal(nb.k.KendalaUmum, 'Sedang dikonfirmasi ke stakeholder terkait');
 });
 
 test('kendala (F4a.2): satu kendala aktif; UPDATE SI = Kendala; Update detil / Tahap; Update detil; kendala.pilih; CLOSE → AR, reopen → SO-FF', () => {

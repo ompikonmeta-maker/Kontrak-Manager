@@ -14,6 +14,7 @@ Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mo
 - **Wizard target**: field yang ditawarkan tinggal kunci, UIC, UPDATE SI, dan field BACA. Saat setup() pemetaan lama Kendala Umum (atau Kendala Detil) diubah menjadi UPDATE SI; field lama lain dibuang.
 - **Script penerima v4**: aksi `ambil` membaca semua kolom dalam satu blok dan mengirim rincian waktu (buka, judul, data, rumus) yang tampil di hasil Cek/Update.
 - Skema 6 (kolom Kontrak.UpdateDetil, Kontrak.SOBelum); migrasi data sekali (`F4A2_DATA`).
+- v4.2.1: UPDATE SI kontrak tanpa BAST = "Sedang dikonfirmasi ke stakeholder terkait". Update detil disimpan 3 detik setelah berhenti mengetik, tombol Simpan, Ctrl+Enter, atau saat kotak ditinggalkan; panel yang digambar ulang mengembalikan kursor. Rincian waktu "di SKM" (baca database, rencana, simpan).
 
 **Perubahan v1.17** (build F4a.1 v4.1.0, `mockup/f4a1.html`)
 - **UIC** per kontrak (daftar di `Ref_UIC`: SO-FF, SO-SLAM, BILLCO, COMM-ENS, COMM-LBCS, COMM-GOS, AR, REVAS, …), boleh diubah semua staff, dikirim ke kolom UIC sheet. Kolom PIC sheet bukan PIC SKM.

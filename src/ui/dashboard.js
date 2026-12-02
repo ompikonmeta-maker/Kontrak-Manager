@@ -86,7 +86,7 @@ function viewDash() {
   const closeN = AK.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length;
   const ku = {}; open.forEach(b => { if (b.k.KendalaUmum) ku[b.k.KendalaUmum] = (ku[b.k.KendalaUmum] || 0) + 1; });
   const kuArr = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), maxK = Math.max(1, ...kuArr.map(x => ku[x]));
-  const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === 'Belum ada BAST' ? 'var(--dim)' : 'var(--info)';
+  const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === KD.LABEL_TANPA_BAST ? 'var(--dim)' : 'var(--info)';
   const belum = open.filter(b => !KD.hidup(b.bast).length).length, sisa = open.filter(b => KD.statusKontrak(b, D.ref).menunggu).length;
   const kpi = (l, v, s, g, col) => `<div class="kpi"><svg class="glyph" viewBox="0 0 24 24"><path d="${IC[g] || IC.doc}"/></svg><div class="l">${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
   const q = id => QUICK.find(x => x[0] === id)[2];
@@ -106,7 +106,7 @@ function viewDash() {
   <div class="card hero"><div class="row" style="position:relative"><div><div class="eyebrow">Alur BAST</div><h2 style="margin:4px 0 0">Kontrak OPEN per tahap</h2></div><span class="sp"></span>
    <span class="legend"><span><i style="background:var(--accent)"></i>klik tahap untuk melihat kontraknya</span><span><i style="background:transparent;border:2px dashed var(--warn);width:12px;height:12px;border-radius:50%"></i>ada BAST lewat batas</span></span></div>
    <div class="pipe-wrap">${pipelineSvg(AK)}</div>
-   <div class="row" style="position:relative"><button class="chipf" data-dku="Belum ada BAST">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button><span class="sp"></span><span class="muted" style="font-size:12px">Tahap kontrak = tahap BAST OPEN paling awal</span></div>
+   <div class="row" style="position:relative"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button><span class="sp"></span><span class="muted" style="font-size:12px">Tahap kontrak = tahap BAST OPEN paling awal</span></div>
   </div>
   <div class="grid g64">
    <div class="card"><h2>Tim <small>kontrak OPEN per PIC</small><span class="sp"></span><span class="legend"><span><i style="background:var(--fresh)"></i>≤${agingBatas()[0]}</span><span><i style="background:var(--warm)"></i>≤${agingBatas()[1]}</span><span><i style="background:var(--stale)"></i>≤${agingBatas()[2]}</span><span><i style="background:var(--cold)"></i>&gt;${agingBatas()[2]} hari</span></span></h2>${timTabel()}</div>

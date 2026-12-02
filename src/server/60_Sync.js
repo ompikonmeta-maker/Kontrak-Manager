@@ -13,8 +13,10 @@ function cekUrl_(url) {
 }
 /** Panggil script penerima. Galat yang dimengerti pengguna bila URL/akses/kode salah. */
 var WAKTU_ = { t0: 0, sheet: [] };   // catatan waktu satu aksi (Cek/Update/Tes): total & tiap panggilan ke sheet unit
-function mulaiWaktu_() { WAKTU_ = { t0: Date.now(), sheet: [] }; }
-function ringkasWaktu_() { var tot = WAKTU_.t0 ? Date.now() - WAKTU_.t0 : 0, sh = WAKTU_.sheet.reduce(function (a, x) { return a + x.ms; }, 0); return { total: tot, sheet: WAKTU_.sheet.slice(), skm: Math.max(0, tot - sh), penerima: WAKTU_.penerima || null }; }
+function mulaiWaktu_() { WAKTU_ = { t0: Date.now(), sheet: [], skm: [] }; }
+/** Catat lama satu langkah di SKM sejak t0 (rincian "di SKM" pada hasil Cek/Update). */
+function tandaWaktu_(nama, t0) { if (WAKTU_.skm) WAKTU_.skm.push({ nama: nama, ms: Date.now() - t0 }); return Date.now(); }
+function ringkasWaktu_() { var tot = WAKTU_.t0 ? Date.now() - WAKTU_.t0 : 0, sh = WAKTU_.sheet.reduce(function (a, x) { return a + x.ms; }, 0); return { total: tot, sheet: WAKTU_.sheet.slice(), skm: Math.max(0, tot - sh), skmLangkah: (WAKTU_.skm || []).slice(), penerima: WAKTU_.penerima || null }; }
 /** Isi jawaban yang bukan JSON (halaman galat Google), dipendekkan untuk pesan. */
 function cuplik_(teks) {
   var t = String(teks || ''), m = t.match(/<title>([^<]*)<\/title>/i), isi = t.replace(/<head[\s\S]*?<\/head>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -183,14 +185,17 @@ function jalankanCek_(c) {
     bacaF.forEach(function (f) { if (row.v && row.v[f] !== undefined) baca[f] = String(row.v[f]); });
     return { r: row.r, kunci: row.kunci, sel: sel, baca: baca };
   });
+  var tW = Date.now();
   var idx = indeksSync_(), jejak = out.titikAwal ? {} : jejakTarget_(t.TargetID, tab);
   if (out.titikAwal) baris.forEach(function (b) { var hit = idx[SKD.normKey(b.kunci)]; if (hit && hit.status === 'AKTIF') tulis.forEach(function (f) { if (f !== 'TGL_UPDATE' && !b.sel[f].formula) jejak[hit.bundle.k.NoKontrakNorm + '|' + f] = String(b.sel[f].v || '').trim(); }); });
   out.jejakAwal = out.titikAwal ? jejak : null;
   var riwayat = tulis.some(function (f) { return f.indexOf('TGL_TAHAP:') === 0; }) ? Repo.semua('RiwayatTahap') : [];
   var ref = KD.siapkanRef(refRaw_());
+  tW = tandaWaktu_('baca database', tW);
   out.rencana = SKD.rencana({ baris: baris, tulis: tulis, cari: function (nk) { return idx[nk] || null; }, jejak: jejak, ref: ref, riwayat: riwayat,
     fmtTgl: t.FormatTanggal || 'dd/MM/yyyy', hariIni: Repo.sekarang().slice(0, 10), terjemah: terjemahTarget_(c), luar: a.luar || [] });
   out.alarm = out.alarm.concat(out.rencana.alarm);
+  tandaWaktu_('rencana', tW);
   out.tulis = tulis;
   // kontrak baru dari sheet (baris milik FF yang nomornya belum ada di SKM) → Antrian
   var perBaris = {}; baris.forEach(function (b) { perBaris[b.r] = b; });
@@ -338,10 +343,11 @@ AKSI['target.cek'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
     throw e;
   }
   if (!c.baru) {
-    var n = r.rencana ? r.rencana.n : { cocok: 0, tulis: 0 };
+    var tC = Date.now(), n = r.rencana ? r.rencana.n : { cocok: 0, tulis: 0 };
     catatHasil_(c.t.TargetID, { TerakhirCek: Repo.sekarang(), StatusTerakhir: r.batal || r.tabBaru ? 'ALARM' : r.alarm.length ? 'PERINGATAN' : 'OK', TabBaru: r.tabBaru && r.tab !== r.tabBaru ? r.tabBaru : '',
       PesanTerakhir: r.batal ? r.alarm[0].j + ': tab dilewati' : (n.cocok + ' baris cocok · ' + n.tulis + ' sel akan ditulis' + (r.alarm.length ? ' · ' + r.alarm.length + ' alarm' : '') + ((r.baru || []).length ? ' · ' + r.baru.length + ' nomor baru' : '')), AlarmTerakhir: alarmSingkat_(r.alarm) },
       { Waktu: Repo.sekarang(), Oleh: oleh, Jenis: 'CEK', TargetID: c.t.TargetID, Tab: r.tab, BarisCocok: n.cocok || 0, SelDitulis: 0, Gagal: 0, Alarm: r.alarm.length, Detail: r.batal ? r.alarm[0].txt : (r.filter ? (n.diluarFilter || 0) + ' baris bukan milik FF dilewati' : '') }, r);
+    tandaWaktu_('simpan hasil & Antrian', tC);
   }
   return ringkasCek_(r);
 } };
@@ -371,6 +377,7 @@ AKSI['target.update'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
   }
   var lewat = {}; (hasil.dilewati || []).forEach(function (x) { lewat[x.r + ',' + x.c] = 1; });
   var ditulis = plan.tulis.filter(function (x) { return !lewat[x.r + ',' + r.pos[x.field]]; });
+  var tS = Date.now();
   Repo.kunci(function () {
     // jejak sel: titik awal tab baru + nilai yang baru ditulis (TGL_UPDATE tidak dijejak)
     var jejakAda = Repo.semua('JejakSel').map(bersih_), keep = jejakAda.filter(function (j) { return j.TargetID !== id; }), mine = {};
@@ -389,6 +396,7 @@ AKSI['target.update'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
   catatHasil_(id, { TerakhirCek: now, TerakhirUpdate: now, TabTerakhirDipakai: r.tab, TabBaru: '', StatusTerakhir: r.alarm.length ? 'PERINGATAN' : 'OK',
     PesanTerakhir: plan.n.cocok + ' baris cocok · ' + ditulis.length + ' sel ditulis' + (r.alarm.length ? ' · ' + r.alarm.length + ' alarm' : ''), AlarmTerakhir: alarmSingkat_(r.alarm), VersiScript: String(r.info.versi) }, log, r);
   catat_(ctx, 'SINKRON_UPDATE', 'Target', id, c.t.Nama + ' · tab ' + r.tab + ' · ' + ditulis.length + ' sel ditulis');
+  tandaWaktu_('simpan jejak, log & hasil', tS);
   var out = ringkasCek_(r); out.ditulis = ditulis.length; out.dilewatiTulis = (hasil.dilewati || []).length; return out;
 } };
 /** Konfirmasi tab bulan baru (§8.3): tab baru dipakai; nilai yang ada menjadi titik awal pada Update berikutnya. */
