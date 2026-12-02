@@ -204,3 +204,11 @@ bagian simpan yang dikunci dipersingkat.
   timing; diulang sendiri lulus. Ras di "Update semua" (tampilan akhir digambar setelah memuat ulang daftar) dibetulkan.
 - Belum diukur di akun FF: lama satu putaran otomatis dengan sheet asli. Script penerima tidak berubah (v4).
 - Panduan uji: install/uji-f4b.html langkah F1–F29.
+
+### Laporan uji pengguna F4a v4.3.0 — ulang lengkap (2 Des 2026, setelah pindah akun Claude)
+- E1–E40, E42–E46 OK. E34 OK dengan catatan: isi Nomor SO/MI diubah SKM saat disimpan ("123456" → "SO 123456", "MI.9800" → "MI 9800");
+  pengguna ingin teks disimpan persis seperti diketik → F4b.1.
+- E41 (rincian waktu "di SKM") belum: pengguna tidak tahu angka mana yang dikirim → dijelaskan di chat (salin baris "Waktu …" hasil Update).
+- Riwayat sinkron di akun FF sudah memuat CEK Oleh "otomatis" (13:21, 16:21) → F4b v4.4.0 sudah terpasang dan sinkron otomatis berjalan (mode Cek saja).
+- Masukan baru (→ mockup F4b.1): tanggal BAST Done; tanggal serah terima AR + nama penerima AR; UPDATE SI tahap BAST Done/Takeout memakai tanggal &
+  nama itu; kolom UPDATE SI di tabel Kontrak disembunyikan; Update detil dikosongkan saat pindah tahap.
