@@ -284,15 +284,17 @@ function renderDrawer(opening, swap) {
       </div>
       ${k.InfoSumber ? `<div class="note info" style="margin-top:10px;font-size:12.5px">${ic('sync', 's')}<span class="tx"><b>Dari sheet unit:</b> ${esc(k.InfoSumber)}.</span></div>` : ''}
      ${aliasBanner(b)}${lamaBanner(b)}${KD.bool(k.Arsip) ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx"><b>Diarsipkan</b>: ${esc(k.AlasanArsip)}. Kontrak ini tidak tampil di daftar dan tidak bisa diubah sampai dikembalikan.</span></div>` : ''}
-     <div class="dtabs" role="tablist">${[['detail', 'Detail'], ['riwayat', 'Riwayat']].map(([v, l]) => `<button role="tab" data-dtab="${v}" class="${S.dtab === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+     <div class="dtabs" role="tablist">${[['detail', 'Detail'], ['sheet', 'Sheet unit'], ['riwayat', 'Riwayat']].map(([v, l]) => { const nn = v === 'sheet' && S.notif ? S.notif.list.filter(n => n.KontrakID === k.KontrakID && ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH'].indexOf(n.Jenis) >= 0).length : 0;
+       return `<button role="tab" data-dtab="${v}" class="${S.dtab === v ? 'on' : ''}">${l}${nn ? ` <span class="pill p-warn" style="font-size:10.5px;padding:0 7px">${nn}</span>` : ''}</button>`; }).join('')}</div>
     </div>
-    <div class="dbody ${swap ? 'swap' : ''}" id="dbody">${S.dtab === 'riwayat' ? dRiwayat(b) : dDetail(b, ro)}</div>
+    <div class="dbody ${swap ? 'swap' : ''}" id="dbody">${S.dtab === 'riwayat' ? dRiwayat(b) : S.dtab === 'sheet' ? dSheet(b) : dDetail(b, ro)}</div>
    </aside></div>`;
   root.querySelector('.dbody').scrollTop = swap ? 0 : prevScroll;
   requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.prog').forEach(el => { el.style.width = el.dataset.w; S.prog[el.dataset.key] = el.dataset.w; })));
   bindDrawer(b, ro, lama);
   if (ketik) { const n = root.querySelector('#dupd'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(ketik.a, ketik.z); } catch (e) { /* abaikan */ } n.scrollTop = ketik.top; } setTimeout(() => { S.abaikanBlur = false; }, 0); }
   if (S.dtab === 'riwayat') muatRiwayat(k.KontrakID, lama ? S.lama.lokasi : 'AKTIF');
+  if (S.dtab === 'sheet') { bindSheetTab(b); muatSheetKontrak(k.KontrakID); }
 }
 function aliasBanner(b) {
   const a = aliasCocok(b, S.kf.q.trim()); if (!a) return '';

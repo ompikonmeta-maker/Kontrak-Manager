@@ -56,7 +56,7 @@ function sesiHabis(pesan) {
 
 function keluar() {
   if (D.antre.length && !confirm(D.antre.length + ' perubahan belum tersimpan akan hilang. Tetap keluar?')) return;
-  call('logout').catch(() => {}); resetData(); S.me = null; S.token = null; store.set('skm-token', null); S.loginErr = null; go('login');
+  call('logout').catch(() => {}); resetData(); S.notif = null; S.notifSeq = -1; S.notifBuka = false; renderNotif(); S.su = {}; S.sr = null; S.me = null; S.token = null; store.set('skm-token', null); S.loginErr = null; go('login');
 }
 function resetData() {
   clearTimeout(tarikT); closeDrawer(true); closeKForm();
@@ -75,6 +75,7 @@ async function boot() {
     S.me = b.user || null;
     if (!S.me && S.token) { S.token = null; store.set('skm-token', null); }
     if (b.data) muatData(false, b.data);
+    if (b.notif) { S.notif = b.notif; S.notifSeq = b.notif.seq; }
     if (b.dash7) S.dash7 = b.dash7;
     go(S.me ? (S.me.wajibGanti ? 'ganti' : 'beranda') : 'login');
     mulaiData();
@@ -196,8 +197,9 @@ function shell(title, crumb) {
      <div class="sp"></div>
      ${can('kontrak.lihat') ? `<button class="cmdk" id="palBtn" aria-label="Cari (Ctrl+K)">${ic('search', 's')}<span>Cari kontrak, perintah…</span><kbd>Ctrl K</kbd></button>` : ''}
      <button class="syncchip" id="syncChip" hidden aria-live="polite" title="Cara data tersimpan"></button>
+     <button class="iconbtn bellbtn" id="bellBtn" aria-label="Notifikasi" title="Notifikasi">${ic('bell')}<span class="bcnt" hidden></span></button>
      <button class="iconbtn" id="themeBtn" aria-label="Ganti tema" title="Ganti tema">${ic({ system: 'auto', light: 'sun', dark: 'moon' }[S.theme])}</button>
-     <button class="me" id="meBtn">${avatarOf(S.me)}<span class="nm">${esc(S.me.nama)} · ${esc(S.me.role)}</span></button>
+     <button class="me" id="meBtn">${avatarOf(S.me)}<span class="nm">${esc(roleLabel(S.me.role))} · ${esc(S.me.nama)}</span></button>
     </header>
     <main class="content" id="content"></main>
    </div></div>`;
@@ -210,11 +212,12 @@ function bindShell() {
     const app = document.querySelector('.app'); if (app) app.classList.toggle('mini', S.mini);
   };
   $('#themeBtn').onclick = e => cycleTheme(e);
+  $('#bellBtn').onclick = bukaTutupNotif; if (!S.notif) muatNotif(); else perbaruiBell();
   $('#syncChip').onclick = infoSync; syncChip();
   if ($('#palBtn')) $('#palBtn').onclick = e => { e.stopPropagation(); openPalette(); };
   perbaruiBadge();
   $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
-  $('#meBtn').onclick = () => modal(esc(S.me.nama) + ' · ' + esc(S.me.role),
+  $('#meBtn').onclick = () => modal(esc(roleLabel(S.me.role)) + ' · ' + esc(S.me.nama),
     `<dl class="kv"><dt>Username</dt><dd class="mono">${esc(S.me.username)}</dd><dt>Alias PIC</dt><dd>${esc(S.me.alias) || '—'}</dd><dt>Sesi</dt><dd>berakhir setelah ${S.app.sesiJam} jam tanpa aktivitas</dd></dl>`,
     [{ l: 'Ganti password', fn: () => { S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = ''; go('ganti'); } },
      { l: 'Keluar', pri: true, fn: () => keluar() }]);
@@ -314,15 +317,15 @@ function bindGanti() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-go2]'); if (b) go(b.dataset.go2); });
 
 /* ---------------- users ---------------- */
-const ROLE_META = { ADMIN: ['shield', 'Akses penuh'], STAFF: ['person', 'Isi & kelola'], VIEWER: ['eye', 'Hanya melihat'] };
+const ROLE_META = { ADMIN: ['shield', 'Akses penuh'], STAFF: ['person', 'Isi & kelola (tampil: MASTER)'], VIEWER: ['eye', 'Hanya melihat'] };
 const roleMeta = r => ROLE_META[r] || ['users', 'Role khusus'];
 const initials = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 const RING = { AKTIF: 'on', WAJIB_GANTI: 'pw', TERKUNCI: 'lock', NONAKTIF: 'off' };
 const stLabel = u => ({ AKTIF: 'Aktif', WAJIB_GANTI: 'Wajib ganti password', TERKUNCI: 'Terkunci s/d ' + u.terkunciSampai, NONAKTIF: 'Nonaktif' })[u.status];
 const ava = (u, size) => `<span class="ava ${RING[u.status] || 'on'}" ${size ? `style="--s:${size}px"` : ''} title="${esc(stLabel(u))}">${esc(initials(u.nama || u.username))}</span>`;
-const rbadge = r => `<span class="rbadge ${esc(r)}">${ic(roleMeta(r)[0])}${esc(r)}</span>`;
+const rbadge = r => `<span class="rbadge ${esc(r)}">${ic(roleMeta(r)[0])}${esc(roleLabel(r))}</span>`;
 function stPill(u) { const k = RING[u.status]; return `<span class="pill ${{ on: 'p-ok', pw: 'p-warn', lock: 'p-crit', off: 'p-dim' }[k]}">${k === 'lock' ? ic('lock', 's') : '<span class="dot"></span>'}${esc(stLabel(u))}</span>`; }
-const UF = [['', 'Semua', u => true], ['ADMIN', 'Admin', u => u.role === 'ADMIN' && u.aktif], ['STAFF', 'Staff', u => u.role === 'STAFF' && u.aktif], ['VIEWER', 'Viewer', u => u.role === 'VIEWER' && u.aktif],
+const UF = [['', 'Semua', u => true], ['ADMIN', 'Admin', u => u.role === 'ADMIN' && u.aktif], ['STAFF', 'Master', u => u.role === 'STAFF' && u.aktif], ['VIEWER', 'Viewer', u => u.role === 'VIEWER' && u.aktif],
   ['pw', 'Wajib ganti password', u => u.status === 'WAJIB_GANTI'], ['lock', 'Terkunci', u => u.status === 'TERKUNCI'], ['off', 'Nonaktif', u => !u.aktif]];
 function viewUsers() {
   const list = S.users.users, f = UF.find(x => x[0] === S.uf) || UF[0], q = S.uq.toLowerCase();
@@ -432,7 +435,7 @@ function renderSheet(opening) {
      <div class="grid g2" style="gap:14px"><label class="of"><span>Nama lengkap</span><input class="inp" id="fn" value="${esc(F.nama)}" autocomplete="off" maxlength="80"></label>
       <label class="of"><span>Alias PIC</span><input class="inp" id="fa" value="${esc(F.alias)}" autocomplete="off" maxlength="40" placeholder="mis. Dina"><small>Nama di kolom PIC sheet lama. Kosongkan bila bukan PIC.</small></label></div></div>
     <div class="sect"><div class="eyebrow">Role & akses</div>
-     <div class="rcards" role="radiogroup" aria-label="Role">${Object.keys(peta).map(r => { const m = roleMeta(r); return `<button type="button" class="rcard ${F.role === r ? 'on' : ''}" data-role="${esc(r)}" role="radio" aria-checked="${F.role === r}">${ic(m[0])}<b>${esc(r)}</b><small>${m[1]} · ${peta[r].length} izin</small></button>`; }).join('')}</div>
+     <div class="rcards" role="radiogroup" aria-label="Role">${Object.keys(peta).map(r => { const m = roleMeta(r); return `<button type="button" class="rcard ${F.role === r ? 'on' : ''}" data-role="${esc(r)}" role="radio" aria-checked="${F.role === r}">${ic(m[0])}<b>${esc(roleLabel(r))}</b><small>${m[1]} · ${peta[r].length} izin</small></button>`; }).join('')}</div>
      <div><div class="muted" style="font-size:12px;margin-bottom:8px">User ini bisa:</div><div class="perms ${S.permAnim ? 'anim' : ''}" id="perms">${permsHtml()}</div></div>${ekstraHtml()}</div>
     <div class="sect"><div class="eyebrow">Password</div>
      ${isNew ? '' : `<div class="swrow"><div style="flex:1"><b>Reset password</b><small>Biarkan mati bila password tidak diganti</small></div><button type="button" class="toggle ${F.pwOn ? 'on' : ''}" id="pwOn" aria-label="Reset password" aria-pressed="${F.pwOn}"></button></div>`}
@@ -499,7 +502,7 @@ function viewRole() {
   const base = {}; S.roles.roles.forEach(r => { base[r.role] = r.izin; });
   const R = S.roleDraft || base, roles = Object.keys(base), dirty = !!S.roleDraft;
   return `<div class="card"><h2>Matriks izin<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
-   <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(r.role)}<div class="dim" style="font-size:10.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
+   <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(roleLabel(r.role))}<div class="dim" style="font-size:10.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
    ${S.roles.katalog.map(([p, d]) => `<tr><td><span class="mono" style="font-size:12px">${p}</span><div class="muted" style="font-size:12px">${esc(d)}</div></td>${roles.map(r => { const on = R[r].indexOf(p) >= 0, orig = base[r].indexOf(p) >= 0; return `<td style="${dirty && on !== orig ? 'background:var(--accent-bg)' : ''}"><input type="checkbox" class="chk" data-perm="${esc(r)}|${p}" aria-label="${esc(r)} ${p}" ${on ? 'checked' : ''}></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
    ${dirty ? `<div class="bulk" style="margin-top:14px"><b>Ada perubahan belum disimpan</b><span class="sp"></span><button class="btn sm" id="roleCancel">Batal</button><button class="btn sm pri" id="roleSave">Simpan izin</button></div>` : ''}

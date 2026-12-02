@@ -1,0 +1,81 @@
+"""Panduan uji F4b (install/uji-f4b.html), dibuat dari panduan uji F4a. Jalankan: python3 tools/make-uji-f4b.py"""
+import os
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
+s = open(R + 'install/uji-f4a.html', encoding='utf-8').read()
+VERSI = '4.4.0'
+INSTALL = 'https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM'
+MOCK = 'https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy'
+UJI_F4A = 'https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ'
+
+
+def rep(a, b):
+    global s
+    assert s.count(a) == 1, a[:70]
+    s = s.replace(a, b)
+
+
+rep('<title>Panduan Uji F4a</title>', '<title>Panduan Uji F4b</title>')
+i = s.index('<div class="eyebrow">Status Kontrak Manager'); j = s.index('</h1>', i) + 5
+s = s[:i] + f'<div class="eyebrow">Status Kontrak Manager · F4b v{VERSI}</div><h1>Panduan uji F4b</h1>' + s[j:]
+i = s.index(' <div class="card"><h2>Persiapan</h2>')
+j = s.index(' <section class="sec" id="secF4a"></section>')
+s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
+  <div class="prep">
+   <div><b>Akun Gmail khusus FF</b>Project Status Kontrak Manager v4.3.0 yang sudah lulus F4a, dengan salinan sheet unit (mis. salinan Mansol) yang sudah terhubung.</div>
+   <div><b>Akun kedua (MASTER)</b>Satu user role STAFF/MASTER yang punya Alias PIC, dan beberapa kontrak di salinan dengan PIC = alias itu. Buka di jendela Incognito untuk melihat lonceng PIC.</div>
+   <div><b>±60 menit</b>Pasang ±10 menit, uji ±50 menit. Langkah pagi (F23) dicek besok pagi setelah 07:00. Centang tersimpan di browser ini.</div>
+  </div>
+  <div class="links">
+   <a class="lk main" href="{INSTALL}" target="_blank" rel="noopener"><b>① Halaman pasang F4b →</b><span>Update project + tombol Salin untuk 2 file F4b</span></a>
+   <a class="lk" href="{MOCK}" target="_blank" rel="noopener"><b>Mockup F4b →</b><span>Pembanding tampilan (layar 1–6)</span></a>
+   <a class="lk" href="{UJI_F4A}" target="_blank" rel="noopener"><b>Panduan uji F4a →</b><span>Langkah lama, bila perlu mengulang</span></a>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px">Tetap pakai <b>salinan</b> sheet unit. <b>Script penerima tidak perlu diganti</b> (tetap v4), tetapi fungsi <span class="mono">skmPasang</span> harus pernah dijalankan di project script penerima supaya edit manual tercatat. Untuk langkah data kontrak (F17), petakan satu kolom BACA (mis. <i>Nilai kontrak</i> atau <i>SO</i>) di wizard bila belum.</p>
+ </div>
+
+''' + s[j:]
+rep(' <section class="sec" id="secF4a"></section>', ' <section class="sec" id="secF4b"></section>')
+i = s.index('var F4=[')
+j = s.index("var KEY='skm-uji-f4a';")
+langkah = r"""var F4=[
+ ['Pasang F4b','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 6 langkahnya (termasuk cek Triggers).','Log setup menulis migrasi ke <span class="mono">v7</span> (tab Notifikasi, DataUnit; "N target: sinkron otomatis mulai Cek saja") dan <b>Pemicu sinkron otomatis dipasang</b>. Triggers: <span class="mono">sinkronOtomatis</span> tiap 15 menit. Kiri bawah <b>Versi 4.4.0 · F4b</b>. Kanan atas ada lonceng dan label <b>ADMIN · nama</b>.'],
+ ['MASTER','Buka Users dan Role &amp; izin. Login user kedua (role STAFF) di Incognito.','Role STAFF tampil sebagai <b>MASTER</b> (Users, filter, Role &amp; izin). Kanan atas user kedua: <b>MASTER · Nama</b>. Izinnya tidak berubah.'],
+ ['Kartu Sinkron otomatis','Buka <b>Google Sheet</b>.','Ada kartu <b>Sinkron otomatis</b>: saklar Aktif, jam aktif 07:00–20:00 setiap hari, "berikutnya ±jam:menit", dan putaran terakhir. Tabel sheet punya kolom <b>Kolom filter FF</b> dan <b>Otomatis</b>; salinan Mansol berstatus <b>Cek saja</b> "s.d. tanggal…, lalu diingatkan".'],
+ ['Putaran Cek saja','Klik <b>Jalankan putaran sekarang</b>.','Toast "Putaran selesai: Mansol cek". Di salinan tidak ada sel yang berubah. Riwayat sinkron: baris CEK dengan Oleh <b>otomatis</b>.'],
+ ['Ganti ke Update','Kolom Otomatis salinan Mansol → <b>Update</b>. Ubah Update detil satu kontrak di SKM. Klik <b>Jalankan putaran sekarang</b> (atau tunggu ≤15 menit di jam aktif).','Nilai baru tertulis di salinan tanpa menekan Update. Riwayat sinkron: UPDATE Oleh <b>otomatis</b>; kolom Update terakhir diberi tanda <span class="mono">otomatis</span>.'],
+ ['Tanpa perubahan = dilewati','Tanpa mengubah apa pun, klik <b>Jalankan putaran sekarang</b> lagi.','Toast / baris Putaran terakhir menulis Mansol <b>tidak ada perubahan</b> (lewat). Tidak ada baris baru di riwayat sinkron.'],
+ ['Edit manual → lonceng','Di salinan, ketik nilai lain di kolom UPDATE SI satu kontrak milik user kedua (mis. BAST DONE). Jalankan putaran (atau Cek saja).','Lonceng admin dan user kedua (PIC) menampilkan angka merah. Isi: <b>UPDATE SI diubah di luar SKM</b>, nomor kontrak, sheet · tab · baris, "lama" → "baru", <b>oleh email</b> (atau "pelaku tidak tercatat · antara jam–jam" untuk akun yang tidak memberi email). Sel di salinan tidak ditimpa.'],
+ ['Buka dari lonceng','Klik notif tadi. Lalu klik lonceng → <b>Tandai semua sudah dibaca</b>.','Detail kontrak terbuka di tab <b>Sheet unit</b>: baris UPDATE SI berstatus <b>diubah di luar</b> dengan pelaku. Angka merah lonceng hilang; notif tetap terlihat redup sampai beres.'],
+ ['Update FF menang','Ubah tahap/Update detil kontrak itu di SKM → jalankan putaran.','Nilai baru SKM tertulis di salinan; notif "diubah di luar" hilang dari lonceng sendiri.'],
+ ['Pindah unit → Tetap FF','Di salinan ganti kolom UIC (yang diisi SKM) satu kontrak OPEN ke unit lain (mis. COMM-ENS). Jalankan putaran. Di notif klik <b>Tetap FF</b>, lalu jalankan putaran lagi.','Notif <b>Kontrak dipindah ke unit lain di sheet</b> ke PIC + admin dengan tombol <b>Ikuti sheet (UIC COMM-ENS)…</b> dan <b>Tetap FF</b>. Setelah Tetap FF: notif hilang dan SO-FF ditulis lagi ke sel itu.'],
+ ['Pindah unit → Ikuti sheet','Ulangi di kontrak lain, klik <b>Ikuti sheet…</b>. Coba simpan tanpa keterangan, lalu isi keterangan.','Tanpa keterangan ditolak. Setelah diisi: UIC kontrak di SKM jadi unit itu (tercatat di Riwayat), kontrak tetap OPEN, notif hilang. Log: <span class="mono">PUTUS_NOTIF</span> … IKUTI · keterangan.'],
+ ['Kolom penanda FF berganti','Di salinan, ganti isi kolom filter (mis. UIC TSAT 21/11) satu kontrak OPEN dari FF ke unit lain. Jalankan putaran.','Notif pindah unit menyebut kolom filter ("bukan FF"). <b>Tetap FF</b> → toast mengingatkan bahwa kolom penanda tidak diisi SKM: hubungi pemilik sheet.'],
+ ['Kontrak CLOSE: notif hilang','Buat lagi satu notif edit manual untuk kontrak A (seperti F7), lalu pindahkan kontrak A ke BAST Takeout (CLOSE).','Notif kontrak A hilang dari lonceng (belum dibaca pun). Putaran berikutnya menulis AR. Edit manual lain di baris kontrak CLOSE tidak memunculkan notif.'],
+ ['Kontrak CLOSE jadi FF lagi','Di salinan, ganti UIC kontrak A (sekarang AR) menjadi SO-FF. Jalankan putaran. Klik <b>Tetap CLOSE…</b> (keterangan boleh kosong) lalu jalankan putaran lagi.','Notif <b>Kontrak CLOSE ditandai FF lagi di sheet</b> ke PIC + admin, berisi "Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi". Setelah Tetap CLOSE: notif hilang dan tidak muncul lagi untuk nilai yang sama.'],
+ ['Buka kembali dari notif','Ulangi F14 pada kontrak B (CLOSE), lalu di notif klik <b>Buka kembali…</b>, pilih kendala pemicu reopen, isi keterangan hasil konfirmasi.','Detail kontrak terbuka dengan jendela Buka kendala. Setelah disimpan: kontrak OPEN, UIC kembali SO-FF, notif hilang. Putaran berikutnya menulis status baru ke salinan.'],
+ ['Kontrak di arsip (bila ada)','Bila ada kontrak CLOSE di arsip yang barisnya ada di salinan: ganti UIC-nya ke SO-FF, jalankan putaran, klik <b>Buka kembali…</b>.','Notif "(arsip) ditandai FF lagi". Kontrak lama terbuka; tombol <b>Buka kembali (reopen)</b> dengan keterangan wajib. (Lewati bila belum ada kontrak di arsip.)'],
+ ['Data kontrak berubah di sheet','Pastikan satu kolom BACA dipetakan (mis. Nilai kontrak). Jalankan putaran sekali (titik awal). Lalu ubah nilai itu di salinan untuk kontrak milik user kedua, jalankan putaran.','Cek pertama tanpa notif. Setelah diubah: notif <b>Data kontrak di sheet berubah</b> hanya ke PIC (admin tidak), "lama" → "baru" dan nilai di SKM, tombol <b>Salin ke SKM</b> / <b>Tidak perlu</b>. Salin → nilai SKM berubah (Riwayat). Tidak perlu → notif hilang dan tidak muncul lagi untuk nilai itu.'],
+ ['Tab Sheet unit','Buka detail satu kontrak yang ada di salinan → tab <b>Sheet unit</b>.','Tampil: posisi (sheet · tab · baris, cek terakhir), tiap kolom yang diisi SKM: di sheet sekarang vs dari SKM + status; sheet lain "belum ditemukan"; Data kontrak dari sheet (sama / berubah / bisa dilengkapi / beda sejak awal); Info tambahan; Riwayat tulis SKM (Oleh otomatis atau nama).'],
+ ['Kirim ke sheet sekarang','Ubah Update detil kontrak itu, lalu di tab Sheet unit klik <b>Kirim ke sheet sekarang</b>.','Toast "Kirim ke sheet: Mansol: N sel". Di salinan hanya baris kontrak itu yang berubah.'],
+ ['Perlu Perhatian dari sheet','Kosongkan SO/MI satu kontrak di SKM yang di salinan punya isi SO (kolom BACA SO dipetakan). Jalankan putaran. Buka <b>Perlu Perhatian</b>.','Kartu <b>Data kontrak berubah di sheet</b> (dengan tombol Salin/Tidak perlu) dan <b>Bisa dilengkapi dari sheet</b> (centang). <b>Salin ke SKM untuk yang dicentang</b> mengisi SO/MI. Nilai yang beda antar-sheet tidak dicentang otomatis.'],
+ ['Kolom filter FF dari tabel','Google Sheet → kolom <b>Kolom filter FF</b> → pilih judul lain (mis. UIC TSAT 30/11).','Pratinjau (Cek saja, tidak menulis): "N baris milik FF, M baris unit lain dilewati". <b>Simpan filter</b> → kolom tersimpan; Log <span class="mono">UBAH_TARGET</span> "kolom filter FF". Judul yang mirip (UIC TSAT …) di atas, tanggal terbaru dulu.'],
+ ['Nomor baru → notif Antrian','Di salinan tambahkan satu baris FF dengan nomor kontrak baru. Jalankan putaran. Daftarkan/abaikan nomor itu di Antrian.','Notif <b>1 nomor baru masuk Antrian</b> ke user yang boleh mengurus Antrian. Klik → halaman Antrian. Setelah diproses, notif hilang sendiri.'],
+ ['Pemeriksaan pagi (besok)','Besok setelah 07:00 buka SKM (akun admin dan user kedua). Hari berikutnya buat kontrak baru tanpa SO/MI dengan PIC user kedua.','Hari pertama: tiap PIC dapat <b>satu ringkasan</b> "N hal perlu perhatian · M kontrak perlu dilengkapi" (admin juga untuk kontrak tanpa PIC). Pagi berikutnya: notif <b>Data kontrak perlu dilengkapi</b> hanya untuk kontrak baru itu (tidak diulang untuk yang lama). Hilang sendiri setelah dilengkapi.'],
+ ['PIC ditugaskan','Admin: Kontrak → centang 3 kontrak → Terapkan PIC ke user kedua.','User kedua dapat satu notif <b>Anda jadi PIC 3 kontrak</b> (bukan 3 notif).'],
+ ['Galat sinkron','Di salinan ganti judul kolom UPDATE SI (tambah "X"). Jalankan putaran. Kembalikan judulnya, jalankan putaran lagi.','Admin dapat notif <b>Update ditahan: Mansol</b> (KOLOM_BERUBAH) sekali saja walau putaran berulang. Setelah judul benar dan putaran berhasil, notif hilang sendiri.'],
+ ['Pengingat Cek saja','(Bisa dicek nanti.) Ganti mode salinan ke Cek saja, tunggu sampai lewat tanggal "s.d." (2 hari).','Admin dapat notif <b>ganti sinkron otomatis ke Update?</b> sekali, dengan tombol <b>Ganti ke Update</b>. Mode tidak berubah sendiri.'],
+ ['Jam aktif','Ganti jam aktif ke 06:00–21:00, lalu kembalikan ke 07:00–20:00. Matikan saklar, nyalakan lagi.','Tersimpan (Log <span class="mono">ATUR_OTOMATIS</span>). Saat mati: "berikutnya —" dan putaran pemicu tidak memproses apa pun. Cek/Update manual tetap bisa.'],
+ ['Kecepatan putaran','Setelah beberapa putaran otomatis, lihat baris "terakhir" di kartu Sinkron otomatis.','Catat durasi putaran (detik) dan jumlah sheet dicek/di-update. Kirim angkanya ke Claude (belum pernah diukur di akun FF).'],
+ ['Log','Sistem › Buka log audit bulan ini.','Ada <span class="mono">PUTUS_NOTIF</span>, <span class="mono">UBAH_TARGET</span> (otomatis / kolom filter), <span class="mono">ATUR_OTOMATIS</span>, <span class="mono">JALANKAN_OTOMATIS</span>. Kode rahasia tidak muncul di mana pun.']
+];
+"""
+s = s[:i] + langkah + s[j:]
+rep("var KEY='skm-uji-f4a';", "var KEY='skm-uji-f4b';")
+i = s.index("sec('secF4a'"); j = s.index('\n', i)
+s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
+rep("[['E',F4]].forEach(", "[['F',F4]].forEach(")
+i = s.index("var lines=['Laporan uji SKM F4a"); j = s.index("];", i) + 2
+s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]
+rep("[['E','F4a',F4]].forEach(", "[['F','F4b',F4]].forEach(")
+open(R + 'install/uji-f4b.html', 'w', encoding='utf-8').write(s)
+print('ok')

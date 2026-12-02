@@ -195,6 +195,44 @@ PHASES.f4a = {
       <div><i></i><span>Halaman menulis <b>"Izin Google untuk aplikasi belum lengkap"</b> → jalankan <span class="mono">mintaIzin</span> → <b>Select all</b> → <b>Allow</b>, lalu muat ulang.</span></div>
       <div><i></i><span>Ada error merah saat <b>Run</b> atau halaman tidak tampil → kirim screenshot-nya di chat.</span></div></div></div>`
 };
+PHASES.f4b = {
+  dir: 'dist', judul: 'Instalasi SKM F4b', h1: 'Pasang F4b: sinkron otomatis & notifikasi',
+  versi: code => (code.match(/VERSI: '([^']+)'/) || [])[1],
+  intro: 'F4b membuat sinkron ke sheet unit berjalan sendiri tiap 15 menit, menambah lonceng notifikasi, tab Sheet unit di detail kontrak, dan kelompok baru di Perlu Perhatian. Data F4a tetap dipakai. Butuh sekitar 10 menit. <b>Script penerima di sheet unit tidak perlu diganti.</b>',
+  pre: `<div class="card warn"><h2>Sebelum mulai</h2><p class="muted" style="margin-top:8px">Pakai <b>akun Gmail khusus FF</b> dan project <b>Status Kontrak Manager</b> yang sudah berjalan (F4a v4.3.0). Pilih <b>Update project yang sudah ada</b>. Migrasi skema ke <b>v7</b> berjalan otomatis dan <b>hanya menambah</b> (tab Notifikasi &amp; DataUnit, kolom baru di Target, Config jam sinkron). Tidak perlu izin Google baru (pemicu waktu sudah diizinkan sejak F2).</p></div>
+    <div class="card"><h2>Yang harus diganti</h2><div class="checks one">
+      <div><i></i><span><b>Code.gs + appsscript.json</b>: <b>ya</b> → tempel 2 file, jalankan <span class="mono">setup()</span> (memasang pemicu sinkron 15 menit), New version.</span></div>
+      <div><i></i><span><b>Script penerima di sheet unit</b>: <b>tidak</b> (tetap v4). Pastikan fungsi <span class="mono">skmPasang</span> pernah dijalankan di tiap sheet; tanpa itu pelaku edit manual tidak tercatat.</span></div>
+      <div><i></i><span><b>Database</b>: migrasi otomatis ke skema 7 (hanya menambah). Target yang sudah ada mulai dengan sinkron otomatis <b>Cek saja</b> selama 2 hari.</span></div></div></div>
+    <div class="card"><h2>Yang baru di F4b</h2><div class="checks">
+      <div><i></i><span>Sinkron otomatis tiap 15 menit, jam aktif 07:00–20:00; per sheet: Update / Cek saja / Mati; hanya bila ada yang berubah (minimal tiap 6 jam)</span></div>
+      <div><i></i><span>Lonceng notifikasi: edit di luar SKM (dengan pelaku), pindah unit, kontrak CLOSE/arsip jadi FF lagi, data kontrak berubah di sheet, Antrian, galat, tab baru</span></div>
+      <div><i></i><span>Notif ke PIC saat kontrak masuk Perlu Perhatian / perlu dilengkapi (dicek tiap pagi 07:00; pemasangan pertama = satu ringkasan)</span></div>
+      <div><i></i><span>Tab <b>Sheet unit</b> di detail kontrak: posisi di semua sheet, isi kolom sekarang vs SKM, data dari sheet, Salin ke SKM, Kirim ke sheet sekarang</span></div>
+      <div><i></i><span>Perlu Perhatian: data kontrak berubah di sheet, bisa dilengkapi dari sheet (salin sekaligus)</span></div>
+      <div><i></i><span>Halaman Google Sheet: kartu Sinkron otomatis, dropdown <b>kolom filter FF</b> dan mode <b>Otomatis</b> per sheet</span></div>
+      <div><i></i><span>Kontrak CLOSE: notif belum dibaca hilang dari lonceng; reopen dari notif "Kembali ke FF" dengan keterangan wajib</span></div>
+      <div><i></i><span>Role STAFF tampil sebagai <b>MASTER</b>; label kanan atas "ROLE · Nama"</span></div></div></div>`,
+  steps: {
+    'Update project yang sudah ada': [
+      ['Buka project yang sama', 'Login dengan <b>akun Gmail khusus FF</b>, buka <b>script.google.com</b> → project <b>Status Kontrak Manager</b>.'],
+      ['Ganti isi 2 file terpisah', 'Klik <span class="mono">appsscript.json</span> → <kbd>Ctrl</kbd>+<kbd>A</kbd> → hapus → tempel hasil <b>Salin appsscript.json</b>. Lalu klik <span class="mono">Code.gs</span> → <kbd>Ctrl</kbd>+<kbd>A</kbd> → hapus → tempel hasil <b>Salin Code.gs</b>. Simpan dengan <kbd>Ctrl</kbd>+<kbd>S</kbd>. <b>Jangan digabung dalam satu file.</b>'],
+      ['Jalankan setup()', 'Pilih fungsi <span class="mono">setup</span> → <b>Run</b>. Log menulis migrasi skema ke <span class="mono">v7</span> (tab <span class="mono">Notifikasi</span>, <span class="mono">DataUnit</span>; kolom Otomatis, CekSampai, DaftarJudul, EditSejak, SeqCek, TerakhirOtomatis di Target; Config SINKRON_OTOMATIS, SINKRON_JAM, SINKRON_HARI, CEK_SAJA_HARI), "N target: sinkron otomatis mulai Cek saja", dan <b>Pemicu sinkron otomatis dipasang (tiap 15 menit; jam aktif 07:00–20:00)</b>. Tidak ada error merah.'],
+      ['Perbarui deployment', '<b>Deploy › Manage deployments</b> → deployment yang ada → ikon pensil (<b>Edit</b>) → Version: <b>New version</b> → Description <span class="mono">F4b</span> → <b>Deploy</b>. URL web app tetap sama.'],
+      ['Buka aplikasi', 'Buka Web app URL dan login sebagai admin. Kanan atas ada <b>lonceng</b> dan label <b>ADMIN · nama</b>. Kiri bawah tertulis <b>Versi {{VERSI}} · F4b</b>. Bila masih versi lama: deployment belum diperbarui, lalu muat ulang dengan <kbd>Ctrl</kbd>+<kbd>F5</kbd>.'],
+      ['Cek pemicu', 'Di editor Apps Script buka ikon jam (<b>Triggers</b>): ada <span class="mono">sinkronOtomatis</span> · Time-based · Every 15 minutes, dan <span class="mono">pindahArsipTerjadwal</span> (bulanan). Jangan dobel; bila ada dua <span class="mono">sinkronOtomatis</span>, hapus satu.']],
+    'Akun ini belum punya project SKM': [S_BARU, S_MANIFEST, S_TEMPEL, S_IZIN_F2, S_SETUP, S_CATAT,
+      ['Deploy sebagai Web app', '<b>Deploy › New deployment</b> → ikon roda gigi → <b>Web app</b>. Execute as: <b>Me</b> · Who has access: <b>Anyone with Google account</b> → <b>Deploy</b> → salin <b>Web app URL</b>.'],
+      ['Login pertama', 'Buka Web app URL → masuk dengan <span class="mono">admin</span> + password sementara → buat password baru.']]
+  },
+  fileDesc: ['Pengaturan project: zona Asia/Jakarta dan mode Web app. Izin dideteksi otomatis oleh Google.', 'Seluruh aplikasi (server + tampilan + teks script penerima) dalam satu file.'],
+  post: `<div class="card"><h2>Kalau ada masalah</h2><div class="checks one">
+      <div><i></i><span>Halaman Google Sheet menulis <b>"Pemicu 15 menit belum terpasang"</b> → jalankan <span class="mono">setup()</span> sekali lagi, atau klik <b>Pasang pemicu</b> di kartu Sinkron otomatis.</span></div>
+      <div><i></i><span>Notif "diubah di luar SKM" menulis <b>pelaku tidak tercatat</b> → di project script penerima sheet itu jalankan <span class="mono">skmPasang</span> sekali (pencatat edit). Untuk sebagian akun Gmail biasa, Google memang tidak memberi email pelaku; yang tampil hanya waktunya.</span></div>
+      <div><i></i><span>Sinkron otomatis tidak jalan → cek jam aktif (bawaan 07:00–20:00), saklar <b>Aktif</b>, dan mode per sheet (Mati = hanya manual). Riwayat sinkron mencatat Oleh <b>otomatis</b>.</span></div>
+      <div><i></i><span>Halaman menulis <b>"Izin Google untuk aplikasi belum lengkap"</b> → jalankan <span class="mono">mintaIzin</span> → <b>Select all</b> → <b>Allow</b>, lalu muat ulang.</span></div>
+      <div><i></i><span>Ada error merah saat <b>Run</b> atau halaman tidak tampil → kirim screenshot-nya di chat.</span></div></div></div>`
+};
 const P = PHASES[phase];
 if (!P) { console.error('Fase tidak dikenal: ' + phase); process.exit(1); }
 const src = path.join(root, P.dir);

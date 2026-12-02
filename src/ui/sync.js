@@ -15,7 +15,7 @@ function syncKartu() {
   const ts = (D.targets || []).filter(t => t.Aktif);
   return `<div class="card"><h2>Status sinkron ke sheet unit<span class="sp"></span>${can('sinkron.jalankan') ? `<button class="btn sm" data-go2="gsheet">Google Sheet ${ic('chevR', 's')}</button>` : ''}</h2>
    ${ts.length ? `<div class="syncs">${ts.map(t => `<div class="sync"><span class="pulse ${t.StatusTerakhir === 'OK' ? '' : 'warn'}"></span><div style="min-width:0;flex:1"><b>${esc(t.Nama)}</b> <span class="pill p-dim" style="margin-left:4px">${t.ModeTab === 'TERBARU' ? 'tab terbaru' : 'tab'} · ${esc(t.Tab || t.TabNama)}</span><div class="muted" style="font-size:12.5px;margin-top:2px">${esc(t.PesanTerakhir || '')}</div></div><div class="muted tnum" style="font-size:12px;text-align:right;white-space:nowrap">Cek ${waktuPendek(t.TerakhirCek)}<br>Update ${waktuPendek(t.TerakhirUpdate)}</div></div>`).join('')}</div>
-   <div class="muted" style="font-size:12px;margin-top:8px">Sinkron dijalankan manual dari menu Google Sheet; otomatis tiap 15 menit mulai F4b.</div>`
+   <div class="muted" style="font-size:12px;margin-top:8px">Sinkron otomatis tiap 15 menit (07:00–20:00, bawaan); Cek/Update manual tetap bisa dari menu Google Sheet.</div>`
    : `<div class="muted" style="font-size:13px">Belum ada sheet unit yang terhubung.${can('target.kelola') ? ' Tambahkan dari menu <b>Google Sheet</b>.' : ''}</div>`}</div>`;
 }
 function syncPerhatianItems() {
@@ -51,7 +51,7 @@ function viewGsheet() {
   if (!S.gs) return '<div class="loading"><div class="spinner"></div>Memuat target…</div>';
   const G = S.gs, bolehUbah = can('target.kelola');
   return `<div class="row"><span class="muted" style="max-width:72ch">Setiap sheet unit memasang <b>script penerima SKM</b> sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti <b>judul kolom</b> (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.</span><span class="sp"></span>${bolehUbah ? `<button class="btn pri" id="gsAdd">${ic('add', 's')}Tambah target</button>` : ''}</div>
-  <div class="note info">${ic('sync', 's')}<span class="tx">Di F4a sinkron dijalankan <b>manual</b>: <b>Cek saja</b> (pratinjau, tidak menulis) lalu <b>Update ke GSheet</b>. Nomor kontrak baru (baris milik FF) masuk <b>Antrian</b>. Sinkron otomatis tiap 15 menit dan notifikasi menyusul di F4b.</span></div>
+  ${otomatisKartu(G)}
   ${G.targets.length ? daftarTarget(G) : `<div class="card" style="text-align:center;padding:36px"><div class="uic big" style="margin:0 auto 12px">${ic('sync')}</div><h3 style="margin:0 0 6px">Belum ada sheet unit</h3><div class="muted">Mulai dengan <b>Tambah target</b>: kirim script penerima ke pemilik sheet, lalu petakan kolomnya.</div></div>`}
   <div class="card"><h2>Riwayat sinkron <small>Cek saja &amp; Update · disimpan per bulan di file Log</small></h2>${G.log.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Oleh</th><th>Jenis</th><th>Target · tab</th><th class="num">Cocok</th><th class="num">Ditulis</th><th class="num">Alarm</th><th>Catatan</th></tr></thead><tbody>
    ${G.log.map(x => { const t = G.targets.find(y => y.TargetID === x.TargetID); return `<tr><td class="tnum">${esc(waktuPendek(x.Waktu))}</td><td>${esc(namaUser(x.Oleh))}</td><td><span class="pill ${x.Jenis === 'UPDATE' ? 'p-acc' : x.Jenis === 'BATAL' ? 'p-crit' : 'p-dim'}">${esc(x.Jenis)}</span></td><td>${esc(t ? t.Nama : x.TargetID)} · ${esc(x.Tab)}</td><td class="num">${esc(x.BarisCocok)}</td><td class="num">${esc(x.SelDitulis)}</td><td class="num">${esc(x.Alarm)}</td><td class="muted" style="font-size:12px;max-width:340px">${esc(x.Detail)}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="muted">Belum ada.</div>'}</div>`;
@@ -65,16 +65,19 @@ function daftarTarget(G) {
    <div class="row"><b>${ts.length} sheet unit</b><span class="muted" style="font-size:12.5px">${alarmN ? `· ${alarmN} ada alarm ` : ''}· update terakhir ${esc(waktuPendek(upd))}</span><span class="sp"></span>
     ${bolehJalan && ts.length > 1 ? `<button class="btn sm" id="gsCekSemua" ${sib ? 'disabled' : ''}>${ic('eye', 's')}Cek semua</button><button class="btn sm pri" id="gsUpdSemua" ${sib ? 'disabled' : ''}>${ic('up2', 's')}Update semua</button>` : ''}</div>
    ${M ? massalHtml(G, M) : ''}
-   <div class="tbl-wrap"><table class="t tg"><thead><tr><th style="width:22px"></th><th>Sheet unit</th><th class="hp-x">Tab</th><th>Update terakhir</th><th class="hp-x">Hasil terakhir</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
+   <div class="tbl-wrap"><table class="t tg"><thead><tr><th style="width:22px"></th><th>Sheet unit</th><th class="hp-x">Tab</th><th>Kolom filter FF</th><th>Otomatis</th><th class="hp-x">Update terakhir</th><th class="hp-x">Hasil terakhir</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
    ${ts.map(t => { const o = t.TargetID === buka, sb = S.gsSibuk[t.TargetID], lama = t.VersiScript && Number(t.VersiScript) < S.gs.versiScript;
      return `<tr class="grow ${o ? 'open' : ''}" data-grow="${t.TargetID}" style="${t.Aktif ? '' : 'opacity:.6'}" aria-expanded="${o}"><td>${o ? '▾' : '▸'}</td>
       <td><b>${esc(t.Nama)}</b><div class="muted" style="font-size:12px">script penerima v${esc(t.VersiScript || '?')}${lama ? ' · <span style="color:var(--warn)">perlu diperbarui</span>' : ''}${t.FilterJudul ? ' · filter ' + esc(t.FilterTeks) : ''}${t.Aktif ? '' : ' · nonaktif'}</div></td>
-      <td class="mono hp-x" style="font-size:12px">${esc(t.Tab || (t.ModeTab === 'FIXED' ? t.TabNama : '—'))}</td><td class="tnum">${esc(waktuPendek(t.TerakhirUpdate))}</td>
+      <td class="mono hp-x" style="font-size:12px">${esc(t.Tab || (t.ModeTab === 'FIXED' ? t.TabNama : '—'))}</td>
+      <td>${can('target.kelola') && t.DaftarJudul ? `<select class="inp" data-gfilter="${t.TargetID}" aria-label="Kolom filter FF ${esc(t.Nama)}" style="padding:4px 8px;font-size:12.5px;width:auto;max-width:200px">${opsiFilter(t)}</select>` : `<span style="font-size:12.5px">${esc(t.FilterJudul || '— tanpa filter —')}</span>${can('target.kelola') && !t.DaftarJudul ? '<div class="muted" style="font-size:11.5px">Cek dulu untuk memilih</div>' : ''}`}${t.FilterJudul ? `<div class="muted" style="font-size:11.5px">isi "${esc(t.FilterTeks || 'FF')}"</div>` : ''}</td>
+      <td>${can('target.kelola') ? `<select class="inp" data-gmode="${t.TargetID}" aria-label="Sinkron otomatis ${esc(t.Nama)}" style="padding:4px 8px;font-size:12.5px;width:auto">${opsi(MODE_OTO, t.Otomatis || 'CEK')}</select>` : `<span class="pill p-dim">${esc((MODE_OTO.find(m => m[0] === (t.Otomatis || 'CEK')) || [])[1])}</span>`}${(t.Otomatis || 'CEK') === 'CEK' && t.CekSampai ? `<div class="muted" style="font-size:11.5px">s.d. ${esc(waktuPendek(t.CekSampai))}, lalu diingatkan</div>` : ''}</td>
+      <td class="tnum hp-x">${esc(waktuPendek(t.TerakhirUpdate))}${t.TerakhirOtomatis && t.TerakhirOtomatis >= (t.TerakhirCek || '') ? ' <span class="pill p-dim">otomatis</span>' : ''}</td>
       <td class="hp-x" style="font-size:12.5px;max-width:280px">${esc(t.PesanTerakhir || '—')}</td><td>${statusPillGs(t)}</td>
       <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-gcek="${t.TargetID}" ${sb || sib ? 'disabled' : ''}>${sb === 'cek' ? '<span class="bspin"></span>' : ic('eye', 's')}<span class="hp-x">Cek</span></button>
        <button class="btn sm pri" data-gupd="${t.TargetID}" ${sb || sib || !t.Aktif || t.TabBaru ? 'disabled' : ''} ${t.TabBaru ? 'title="Konfirmasi tab baru dulu"' : ''}>${sb === 'update' ? '<span class="bspin"></span>' : ic('up2', 's')}<span class="hp-x">Update</span></button>
        ${can('target.kelola') ? `<button class="iconbtn" data-gmenu="${t.TargetID}" aria-label="Aksi lain untuk ${esc(t.Nama)}">${ic('more')}</button>` : ''}</td></tr>
-      ${o ? `<tr class="gdet"><td></td><td colspan="6">${kartuTarget(t)}</td></tr>` : ''}`; }).join('')}
+      ${o ? `<tr class="gdet"><td></td><td colspan="8">${kartuTarget(t)}</td></tr>` : ''}`; }).join('')}
    </tbody></table></div></div>`;
 }
 function massalHtml(G, M) {
@@ -143,6 +146,7 @@ function bindGsheet() {
   const $$g = s => document.querySelectorAll('#content ' + s), cariT = id => S.gs.targets.find(t => t.TargetID === id);
   const jalan = async (id, jenis, fn) => { S.gsSibuk[id] = jenis; renderGs(); try { await fn(); } catch (e) { modalGagal(e); } finally { delete S.gsSibuk[id]; try { await muatGs(); } catch (e) { /* biarkan */ } renderGs(); muatUlangRefDiam(); } };
   if (document.getElementById('gsAdd')) document.getElementById('gsAdd').onclick = () => bukaWizard(null);
+  bindOtomatis();
   $$g('[data-gtes]').forEach(b => b.onclick = () => jalan(b.dataset.gtes, 'tes', async () => { const i = await call('target.tes', { id: b.dataset.gtes });
     modal('Tes koneksi berhasil', `<dl class="kv"><dt>File</dt><dd>${esc(i.nama)}</dd><dt>Script penerima</dt><dd>v${i.versi}${i.versi < i.versiTerbaru ? ` <span class="pill p-warn">versi terbaru v${i.versiTerbaru}</span>` : ' · terbaru'}</dd><dt>Pencatat edit</dt><dd>${i.pencatat ? 'terpasang' : '<span style="color:var(--warn)">belum dipasang (minta pemilik menjalankan fungsi skmPasang)</span>'}</dd><dt>Tab</dt><dd>${i.tabs.map(x => esc(x.nama)).join(', ')}</dd></dl>`, [{ l: 'Tutup', pri: true }]); }));
   const bukaBaris = id => { S.gsBuka = id; store.set('skm-gs-buka', id); };
@@ -155,7 +159,7 @@ function bindGsheet() {
     [{ l: 'Batal' }, { l: 'Pakai tab baru', pri: true, fn: () => { jalan(t.TargetID, 'tab', async () => { await call('target.tabBaru', { id: t.TargetID }); delete S.gsCek[t.TargetID]; toast('Tab ' + t.TabBaru + ' dipakai. Jalankan Cek saja lalu Update.'); }); } }]); });
   $$g('[data-gf]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.gf.split('|'); S.gsF[id] = k; renderGs(); });
   // F4a.3 · buka/tutup baris (satu per satu), Cek/Update semua, detail sel, riwayat tulis
-  $$g('tr[data-grow]').forEach(tr => tr.onclick = e => { if (e.target.closest('button,a,input,select')) return; const id = tr.dataset.grow; S.gsBuka = document.querySelector('#content tr.grow.open[data-grow="' + id + '"]') ? '__tutup' : id; store.set('skm-gs-buka', S.gsBuka); renderGs(); });
+  $$g('tr[data-grow]').forEach(tr => tr.onclick = e => { if (e.target.closest('button,a,input,select,label')) return; const id = tr.dataset.grow; S.gsBuka = document.querySelector('#content tr.grow.open[data-grow="' + id + '"]') ? '__tutup' : id; store.set('skm-gs-buka', S.gsBuka); renderGs(); });
   if (document.getElementById('gsCekSemua')) document.getElementById('gsCekSemua').onclick = () => jalankanSemua('cek');
   if (document.getElementById('gsUpdSemua')) document.getElementById('gsUpdSemua').onclick = () => modal('Update semua sheet unit?', `<div>SKM menjalankan <b>Update ke GSheet</b> untuk ${S.gs.targets.filter(t => t.Aktif).length} sheet aktif, satu per satu. Sheet dengan tab baru yang belum dikonfirmasi dilewati; sheet yang judul kolomnya berubah ditahan tanpa menulis.</div>`,
     [{ l: 'Batal' }, { l: 'Update semua', pri: true, fn: () => { jalankanSemua('update'); } }]);
@@ -197,7 +201,7 @@ async function jalankanSemua(jenis) {
     } catch (e) { x.st = 'gagal'; x.ket = e.pesan || e.message || String(e); }
     x.ms = Date.now() - t0; delete S.gsSibuk[t.TargetID]; renderGs();
   }
-  M.jalan = false; M.selesai = Date.now();
+  M.jalan = false; M.selesai = Date.now(); renderGs();
   try { await muatGs(); } catch (e) { /* biarkan */ }
   renderGs(); muatUlangRefDiam();
   const ok = M.ids.filter(id => M.st[id].st === 'ok').length;

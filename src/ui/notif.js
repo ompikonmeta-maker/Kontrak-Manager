@@ -1,0 +1,275 @@
+/* ================= F4b · lonceng notifikasi, tab Sheet unit, Perlu Perhatian dari sheet, sinkron otomatis ================= */
+Object.assign(S, { notif: null, notifSeq: -1, notifBuka: false, notifF: 'semua', su: {}, sr: null, srT: 0 });
+const roleLabel = r => r === 'STAFF' ? 'MASTER' : r;
+const NOTIF_IC = { DIUBAH_LUAR: ['warn', '✎'], PINDAH_UIC: ['warn', '⇢'], KEMBALI_FF: ['warn', '↺'], DATA_BERUBAH: ['info', '⇄'], PERLU_PERHATIAN: ['warn', '⏱'], PERLU_LENGKAP: ['info', '✚'],
+  PIC_DITUGASKAN: ['acc', '👤'], ANTRIAN_BARU: ['info', '＋'], SINKRON_ERROR: ['crit', '!'], TAB_BERGANTI: ['warn', '▦'], MODE_CEK: ['info', '◐'], RINGKASAN: ['acc', '☰'] };
+const FIELD_SKM = { PELANGGAN: 'NamaPelanggan', END_CUSTOMER: 'EndCustomer', JUDUL: 'JudulKontrak', NILAI: 'NilaiKontrak', TAHUN: 'TahunProject', SEGMENT: 'Segment', NO_ORDER: 'OrderInternal' };
+const LABEL_SHEET = { PELANGGAN: 'Customer', END_CUSTOMER: 'End customer', JUDUL: 'Judul', NILAI: 'Nilai kontrak', TAHUN: 'Tahun', SEGMENT: 'Segment', NO_ORDER: 'SO/MI', KET_UPDATE: 'Keterangan update terakhir', UIC: 'UIC', UPDATE_SI: 'UPDATE SI' };
+const WAJIB_KE_SHEET = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', TahunProject: 'TAHUN', NilaiKontrak: 'NILAI', Segment: 'SEGMENT', OrderInternal: 'NO_ORDER', JudulKontrak: 'JUDUL' };
+const labelSheet = f => LABEL_SHEET[f] || (String(f).indexOf('INFO:') === 0 ? 'Info · ' + f.slice(5) : labelField(f));
+
+/* ---------------- lonceng ---------------- */
+async function muatNotif() {
+  if (!S.me || S.me.wajibGanti) return;
+  try { const r = await call('notif.list'); pakaiNotif(r); } catch (e) { /* coba lagi pada tarikan berikutnya */ }
+}
+function pakaiNotif(r) { S.notif = r; S.notifSeq = r.seq; perbaruiBell(); if (S.notifBuka) renderNotif(); }
+function perbaruiBell() {
+  const b = document.getElementById('bellBtn'); if (!b) return;
+  const n = S.notif ? S.notif.baru : 0, c = b.querySelector('.bcnt');
+  c.hidden = !n; c.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', 'Notifikasi' + (n ? ', ' + n + ' belum dibaca' : ''));
+}
+function bukaTutupNotif(e) { if (e) e.stopPropagation(); S.notifBuka = !S.notifBuka; renderNotif(); if (S.notifBuka) muatNotif(); }
+function renderNotif() {
+  let p = document.getElementById('notifPanel');
+  if (!S.notifBuka) { if (p) { p.classList.remove('open'); setTimeout(() => { if (!S.notifBuka && p.isConnected) p.remove(); }, 300); } return; }
+  if (!p) { p = document.createElement('div'); p.id = 'notifPanel'; p.className = 'notif'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Notifikasi'); p.style.position = 'fixed'; p.style.zIndex = 55; document.body.appendChild(p); p.onclick = e => e.stopPropagation(); requestAnimationFrame(() => p.classList.add('open')); }
+  const L = S.notif ? S.notif.list : null, list = (L || []).filter(n => S.notifF === 'semua' || !n.Dibaca);
+  p.innerHTML = `<div class="notif-h"><b>Notifikasi</b>${S.notif && S.notif.baru ? `<span class="pill p-crit" style="margin-left:8px">${S.notif.baru} baru</span>` : ''}<span class="sp"></span>
+    <div class="seg" role="group" aria-label="Saring">${[['semua', 'Semua'], ['baru', 'Belum dibaca']].map(([v, l]) => `<button data-nf="${v}" class="${S.notifF === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+   <div style="max-height:min(560px,calc(100vh - 160px));overflow:auto">${L === null ? '<div class="loading" style="padding:24px"><div class="spinner"></div>Memuat…</div>'
+     : list.length ? list.map(notifItem).join('') : `<div class="muted" style="padding:24px;text-align:center;font-size:13px">${S.notifF === 'baru' ? 'Semua sudah dibaca.' : 'Belum ada notifikasi.'}</div>`}</div>
+   <div class="notif-h" style="border-top:1px solid var(--line);border-bottom:0;gap:8px"><button class="btn sm" id="nBacaSemua" ${S.notif && S.notif.baru ? '' : 'disabled'}>Tandai semua sudah dibaca</button><span class="sp"></span><span class="muted" style="font-size:12px">30 hari terakhir</span></div>`;
+  p.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => { S.notifF = b.dataset.nf; renderNotif(); });
+  p.querySelector('#nBacaSemua').onclick = async () => { try { pakaiNotif(await call('notif.baca', { semua: true })); } catch (e) { gagal(e); } };
+  p.querySelectorAll('[data-nid]').forEach(el => el.onclick = e => { if (e.target.closest('button')) return; bukaNotif(cariNotif(el.dataset.nid)); });
+  p.querySelectorAll('[data-nact]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, a] = b.dataset.nact.split('|'); aksiNotif(cariNotif(id), a); });
+}
+const cariNotif = id => (S.notif && S.notif.list || []).find(n => n.NotifID === id);
+function notifItem(n) {
+  const m = NOTIF_IC[n.Jenis] || ['dim', '•'], d = n.Data || {};
+  const tombol = aksiNotifHtml(n);
+  return `<div class="notif-i ${n.Dibaca ? 'read' : 'new'}" data-nid="${esc(n.NotifID)}" tabindex="0" role="button" style="${n.Dibaca ? '' : 'background:var(--accent-bg)'}">
+    <span class="nic ${m[0]}">${m[1]}</span><div style="min-width:0;flex:1"><b>${esc(n.Judul)}</b><div style="overflow-wrap:anywhere">${esc(n.Pesan)}</div>
+    <div class="w">${esc(waktuPendek(n.Waktu))}${d.kids && d.kids.length > 1 ? ' · ' + d.kids.length + ' kontrak' : ''}</div>${tombol ? `<div class="row" style="margin-top:8px;gap:6px">${tombol}</div>` : ''}</div></div>`;
+}
+function aksiNotifHtml(n) {
+  const d = n.Data || {}, id = n.NotifID, boleh = can('kontrak.update'), b = (a, l, pri) => `<button class="btn sm ${pri ? 'pri' : ''}" data-nact="${id}|${a}">${l}</button>`;
+  if (n.Jenis === 'DATA_BERUBAH' && boleh) return b('SALIN', 'Salin ke SKM', 1) + b('TIDAK', 'Tidak perlu');
+  if (n.Jenis === 'KEMBALI_FF' && boleh) return b('BUKA', 'Buka kembali…', 1) + b('TETAP_CLOSE', 'Tetap CLOSE…');
+  if (n.Jenis === 'PINDAH_UIC' && boleh) return b('IKUTI', 'Ikuti sheet' + (d.saran ? ' (UIC ' + esc(d.saran) + ')' : '') + '…', 1) + b('TETAP_FF', 'Tetap FF');
+  if (n.Jenis === 'MODE_CEK' && can('target.kelola')) return b('MODE_UPDATE', 'Ganti ke Update', 1);
+  return '';
+}
+async function tandaiBaca(n) { if (!n || n.Dibaca) return; n.Dibaca = 'x'; if (S.notif) S.notif.baru = Math.max(0, S.notif.baru - 1); perbaruiBell(); try { pakaiNotif(await call('notif.baca', { ids: [n.NotifID] })); } catch (e) { /* abaikan */ } }
+/** Klik notif: buka kontrak (tab Sheet unit untuk notif dari sheet), halaman Google Sheet, Perlu Perhatian, atau Antrian. */
+function bukaNotif(n) {
+  if (!n) return;
+  tandaiBaca(n); S.notifBuka = false; renderNotif();
+  const d = n.Data || {}, sheet = ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH'].indexOf(n.Jenis) >= 0;
+  if (n.Jenis === 'ANTRIAN_BARU') { go('antrian'); return; }
+  if (n.Jenis === 'RINGKASAN') { S.pMine = true; go('perhatian'); return; }
+  if (['SINKRON_ERROR', 'TAB_BERGANTI', 'MODE_CEK'].indexOf(n.Jenis) >= 0) { if (n.TargetID) { S.gsBuka = n.TargetID; store.set('skm-gs-buka', n.TargetID); } go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'); return; }
+  const kid = n.KontrakID || (d.kids || [])[0];
+  if (!kid) return;
+  if (kontrak(kid)) { openDrawer(kid, d.kids && d.kids.length > 1 ? d.kids : null); if (sheet) { S.dtab = 'sheet'; renderDrawer(false, true); } }
+  else bukaLama(kid);
+}
+async function putusNotif(n, pilih, catatan) {
+  try { pakaiNotif(await call('notif.putus', { id: n.NotifID, pilih, catatan: catatan || '' })); delete S.su[n.KontrakID]; S.sr = null; segarkanSheet(n.KontrakID); return true; }
+  catch (e) { modalGagal(e); return false; }
+}
+/** Nilai dari sheet → kontrak di SKM (lewat operasi biasa: tampil langsung, tersimpan di latar, tercatat di Riwayat). */
+function salinKeSkm(kid, f, v) {
+  if (!kontrak(kid)) { toast('Kontrak tidak ada di data aktif.', true); return false; }
+  if (f === 'NO_ORDER') return !!jalankanOp('order.daftar', kid, { teks: v });
+  let x = String(v).trim();
+  if (f === 'NILAI') { const r = KD.bacaRupiah(x); if (r.v === null || r.v === undefined || r.v === '') { toast('Nilai "' + v + '" tidak bisa dibaca sebagai rupiah.', true); return false; } x = String(r.v); }
+  if (f === 'TAHUN') { const m = x.match(/(19|20)\d\d/); if (!m) { toast('Tahun "' + v + '" tidak dikenali.', true); return false; } x = m[0]; }
+  return !!jalankanOp('kontrak.ubah', kid, { f: { [FIELD_SKM[f]]: x } });
+}
+function aksiNotif(n, a) {
+  if (!n) return;
+  const d = n.Data || {}, kid = n.KontrakID;
+  if (a === 'SALIN') { if (salinKeSkm(kid, d.field, d.v)) { putusNotif(n, 'SALIN'); toast(labelSheet(d.field) + ' ' + kid + ' disalin dari sheet.'); } return; }
+  if (a === 'TIDAK') { putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap. Muncul lagi hanya bila sheet berubah lagi.')); return; }
+  if (a === 'TETAP_FF') { putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada Update berikutnya.')); return; }
+  if (a === 'MODE_UPDATE') { call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini Update (menulis).'); muatNotif(); }).catch(modalGagal); return; }
+  if (a === 'TETAP_CLOSE') {
+    modal('Kontrak tetap CLOSE?', `<div class="muted">${esc(n.Pesan)}</div><label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="ntKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol: salah ketik di sheet"></label>
+      <div class="muted" style="font-size:12.5px">Notif ditutup. Muncul lagi hanya bila sel itu berubah lagi.</div>`,
+      [{ l: 'Batal' }, { l: 'Tetap CLOSE', pri: true, fn: dd => { putusNotif(n, 'TETAP_CLOSE', dd.querySelector('#ntKet').value.trim()); } }]);
+    return;
+  }
+  if (a === 'IKUTI') {
+    const uic = aktifRef(D.ref.uic || []);
+    modal('Ikuti sheet: kontrak pindah unit?', `<div class="muted">${esc(n.Pesan)}</div>
+      <label class="of"><span>UIC kontrak di SKM</span><select class="inp" id="niU">${opsi(uic.map(u => [u.Kode, u.Label || u.Kode]), d.saran || '', '— pilih UIC —')}</select><small>Kontrak tetap OPEN dan tetap tersimpan di SKM, tapi keluar dari Perlu Perhatian FF.</small></label>
+      <label class="of"><span>Keterangan (wajib)</span><input class="inp" id="niKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol 02/12: pindah ke COMM-ENS"></label>`,
+      [{ l: 'Batal' }, { l: 'Ikuti sheet', pri: true, fn: dd => {
+        const u = dd.querySelector('#niU').value, ket = dd.querySelector('#niKet').value.trim();
+        if (!u) { toast('Pilih UIC.'); return false; } if (!ket) { toast('Keterangan wajib diisi.'); return false; }
+        if (kontrak(kid) && !jalankanOp('kontrak.ubah', kid, { f: { UIC: u } })) return false;
+        putusNotif(n, 'IKUTI', ket + ' · UIC → ' + u); toast(`UIC ${kid} → ${u}.`);
+      } }]);
+    return;
+  }
+  if (a === 'BUKA') {
+    S.notifBuka = false; renderNotif(); tandaiBaca(n);
+    const b = kontrak(kid);
+    if (b) { openDrawer(kid); kendalaModal(b); toast('Pilih kendala pemicu reopen dan isi keterangan hasil konfirmasi.'); }
+    else { bukaLama(kid); toast('Kontrak dari arsip: klik "Buka kembali (reopen)" lalu isi keterangan hasil konfirmasi.'); }
+  }
+}
+document.addEventListener('click', () => { if (S.notifBuka) { S.notifBuka = false; renderNotif(); } });
+
+/* ---------------- tab Sheet unit (detail kontrak) ---------------- */
+async function muatSheetKontrak(kid, paksa) {
+  if (!paksa && S.su[kid] && Date.now() - S.su[kid].t < 60000) return;
+  try { const r = await call('sheet.kontrak', { kid }); S.su[kid] = Object.assign(r, { t: Date.now() }); }
+  catch (e) { S.su[kid] = { posisi: [], notif: [], push: [], targets: [], putus: {}, gagal: e.pesan || String(e), t: Date.now() }; }
+  segarkanSheet(kid);
+}
+function segarkanSheet(kid) { if (S.drawer === kid && S.dtab === 'sheet') { const body = document.getElementById('dbody'), b = bundleDrawer(); if (body && b) { body.innerHTML = dSheet(b); bindSheetTab(b); } } }
+const ST_SHEET = { TULIS: ['p-acc', 'akan ditulis'], SAMA: ['p-ok', 'sama'], LUAR: ['p-warn', 'diubah di luar'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], FORMULA: ['p-crit', 'berisi rumus'], TIDAK_ADA: ['p-dim', 'tidak tersedia di sheet'], TANPA_TERJEMAH: ['p-crit', 'belum ada terjemahan'], ARSIP: ['p-dim', 'kontrak lama (arsip)'] };
+function dSheet(b) {
+  const k = b.k, kid = k.KontrakID, x = S.su[kid];
+  if (!x) return '<div class="loading"><div class="spinner"></div>Memuat data sheet unit…</div>';
+  if (x.gagal) return `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(x.gagal)}</span></div>`;
+  const lama = !!(S.lama && S.lama.bundle), boleh = can('kontrak.update') && !lama && !KD.bool(k.Arsip), notifF = f => x.notif.find(n => n.Jenis === 'DATA_BERUBAH' && (n.Data || {}).field === f);
+  const kirim = can('sinkron.jalankan') && !lama && x.posisi.some(p => (S.gs ? S.gs.targets : D.targets || []).some(t => t.TargetID === p.TargetID));
+  const tidakAda = (x.targets || []).filter(t => !x.posisi.some(p => p.TargetID === t.TargetID));
+  const lain = x.notif.filter(n => n.Jenis === 'KEMBALI_FF' || n.Jenis === 'PINDAH_UIC');
+  // posisi & kolom yang diisi SKM
+  const pos = x.posisi.length ? `<div class="tbl-wrap"><table class="t" style="font-size:12.5px"><thead><tr><th>Sheet · tab</th><th>Baris</th><th>Kolom</th><th>Di sheet sekarang</th><th>Dari SKM</th><th>Status</th></tr></thead><tbody>
+    ${x.posisi.map(p => { const fs = Object.keys(p.d.t || {}); if (!fs.length) fs.push('');
+      return fs.map((f, i) => { const v = (p.d.t || {})[f] || ['', '', p.d.s], st = ST_SHEET[v[2]] || ['p-dim', String(v[2] || '—').toLowerCase()], nl = x.notif.find(n => n.TargetID === p.TargetID && (n.Data || {}).field === f && (n.Jenis === 'DIUBAH_LUAR' || n.Jenis === 'PINDAH_UIC'));
+        const pel = nl ? (String(nl.Pesan).match(/(oleh [^·]+· [\d\/ :]+|pelaku tidak tercatat[^.]*)/) || [])[1] : '';
+        return `<tr>${i === 0 ? `<td rowspan="${fs.length}"><b>${esc(p.Nama)}</b><div class="muted" style="font-size:12px">${esc(p.Tab)} · cek ${esc(waktuPendek(p.Waktu))}</div></td><td rowspan="${fs.length}" class="tnum">${p.Baris.map(esc).join(', ')}</td>` : ''}
+          <td>${f ? esc(labelSheet(f)) + (p.d.h && p.d.h[f] ? ` <span class="mono dim">· ${esc(p.d.h[f])}</span>` : '') : '—'}</td><td class="mono" style="font-size:11.5px">${esc(v[0]) || '<span class="dim">(kosong)</span>'}</td><td class="mono" style="font-size:11.5px">${v[2] === 'ARSIP' ? '—' : esc(v[1]) || '<span class="dim">(kosong)</span>'}</td>
+          <td><span class="pill ${st[0]}">${st[1]}</span>${pel ? `<div class="muted" style="font-size:11.5px;margin-top:2px">${esc(pel)}</div>` : ''}</td></tr>`; }).join(''); }).join('')}
+    ${tidakAda.map(t => `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">belum ditemukan di sheet ini${t.TerakhirCek ? '' : ' (belum pernah dicek)'}</td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya penulisan nomor berbeda → aliaskan dari Antrian, atau sheet belum dicek.</span></div>`;
+  const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
+  // data kontrak dari sheet
+  const fields = Object.keys(FIELD_SKM).filter(f => x.posisi.some(p => p.d.b && p.d.b[f] !== undefined));
+  const skmNilai = f => f === 'NO_ORDER' ? KD.hidup(b.order).map(o => o.NoOrder).join(', ') || (KD.bool(k.SOBelum) ? '' : '') : String(k[FIELD_SKM[f]] || '');
+  const sama = (f, a, c) => { if (f === 'NILAI') { const p = KD.bacaRupiah(a).v, q = KD.bacaRupiah(c).v; if (p !== null && p !== '' && q !== null && q !== '' && p !== undefined && q !== undefined) return Math.abs(p - q) < 1; }
+    if (f === 'NO_ORDER') { const st2 = v => KD.pecahNomor(v).map(z => KD.normKey(z.replace(/^(SO|MI)\b[\s:.\-]*/i, ''))).sort().join(','); return st2(a) === st2(c); }
+    return String(a).replace(/\s+/g, ' ').trim().toUpperCase() === String(c).replace(/\s+/g, ' ').trim().toUpperCase(); };
+  const rowsData = fields.map(f => {
+    const skm = skmNilai(f), nil = x.posisi.map(p => (p.d.b || {})[f]), nn = notifF(f), isi = nil.filter(v => v !== undefined && String(v).trim());
+    const v0 = nn ? nn.Data.v : isi[0], semuaSama = isi.every(v => sama(f, v, skm));
+    let cls = '', ket = '', akt = '';
+    if (nn) { cls = 'beda'; ket = `sebelumnya "${esc(nn.Data.dulu)}"`; akt = boleh ? `<button class="btn sm pri" data-ssalin="${f}|${nn.NotifID}">Salin ke SKM</button> <button class="btn sm" data-stidak="${nn.NotifID}">Tidak perlu</button>` : ''; }
+    else if (!String(skm).trim() && isi.length) { cls = 'saran'; ket = 'SKM kosong, sheet terisi'; akt = boleh ? `<button class="btn sm ton" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
+    else if (!isi.length || semuaSama) { ket = ''; akt = '<span class="pill p-ok">sama</span>'; }
+    else { ket = 'beda sejak awal (tanpa notif)'; akt = boleh ? `<button class="btn sm" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
+    return `<tr class="${cls}" data-sv="${f}" data-svv="${esc(v0 || '')}"><td><b>${esc(LABEL_SHEET[f])}</b></td><td>${esc(skm) || '<span class="dim">' + (f === 'NO_ORDER' && KD.bool(k.SOBelum) ? 'belum ditemukan' : '(kosong)') + '</span>'}</td>
+      ${x.posisi.map((p, i) => `<td>${nil[i] === undefined ? '<span class="dim">–</span>' : esc(nil[i]) || '<span class="dim">(kosong)</span>'}</td>`).join('')}<td class="muted" style="font-size:12px">${ket}</td><td style="white-space:nowrap;text-align:right">${akt}</td></tr>`;
+  }).join('');
+  const info = {}; x.posisi.forEach(p => Object.keys(p.d.b || {}).forEach(f => { if (FIELD_SKM[f] || !String(p.d.b[f]).trim()) return; (info[f] = info[f] || []).push(p.Nama + ': ' + p.d.b[f]); }));
+  return `${lain.map(n => `<div class="note warn" style="margin-bottom:10px">${ic('warn', 's')}<span class="tx"><b>${esc(n.Judul)}.</b> ${esc(n.Pesan)}${boleh ? `<span class="row" style="margin-top:8px;gap:6px">${aksiNotifHtml(n).replace(/data-nact/g, 'data-snact')}</span>` : ''}</span></div>`).join('')}
+   <div class="sec"><div class="row"><h3 style="margin:0">Posisi di sheet unit</h3><span class="sp"></span>${kirim ? `<button class="btn sm pri" id="sKirim">${ic('up2', 's')}Kirim ke sheet sekarang</button>` : ''}<button class="iconbtn" id="sMuat" aria-label="Muat ulang" title="Muat ulang">${ic('sync', 's')}</button></div>
+    ${kirim ? '<div class="muted" style="font-size:12px;margin:4px 0 8px">Kirim ke sheet sekarang = Update hanya untuk kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.</div>' : ''}
+    ${pos}${adaLuar ? `<div class="note warn" style="font-size:12.5px;margin-top:8px">${ic('warn', 's')}<span class="tx">Sel yang diubah di luar SKM dibiarkan. Begitu tahap/kendala/Update detil kontrak ini berubah di SKM, nilai baru ditulis lagi (update FF menang).</span></div>` : ''}</div>
+   ${fields.length ? `<div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Data kontrak dari sheet</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Data SKM dianggap tetap. Bila isi sheet berubah dibanding Cek sebelumnya, PIC dapat notifikasi. Tidak ada yang ditimpa otomatis.</div>
+    <div class="tbl-wrap"><table class="t sdata" style="font-size:12.5px"><thead><tr><th>Field</th><th>SKM</th>${x.posisi.map(p => `<th>${esc(p.Nama)}</th>`).join('')}<th></th><th></th></tr></thead><tbody>${rowsData}</tbody></table></div></div>` : ''}
+   ${Object.keys(info).length ? `<div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Info tambahan dari sheet</h3><dl class="kv" style="font-size:12.5px">${Object.keys(info).map(f => `<dt>${esc(labelSheet(f))}</dt><dd>${info[f].map(esc).join('<br>')}</dd>`).join('')}</dl></div>` : ''}
+   <div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Riwayat tulis SKM di sheet unit <small class="muted">bulan ini &amp; lalu</small></h3>${x.push.length ? `<div class="tbl-wrap"><table class="t" style="font-size:12px"><thead><tr><th>Waktu</th><th>Sheet · baris</th><th>Kolom</th><th>Oleh</th><th>Lama → baru</th></tr></thead><tbody>
+     ${x.push.map(r => `<tr><td class="tnum">${esc(waktuPendek(r.Waktu))}</td><td>${esc(x.nama[r.TargetID] || r.TargetID)} · ${esc(r.Baris)}</td><td>${esc(labelSheet(r.Field))}</td><td>${r.Oleh === 'otomatis' ? '<span class="pill p-dim">otomatis</span>' : esc(namaUser(r.Oleh))}</td><td class="mono" style="font-size:11px"><span class="diff-old">${esc(r.NilaiLama) || '(kosong)'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || '(kosong)'}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted" style="font-size:12.5px">Belum ada.</div>'}</div>`;
+}
+function bindSheetTab(b) {
+  const root = document.getElementById('sheet-root'), kid = b.k.KontrakID, x = S.su[kid] || { notif: [] }, q = s => root.querySelectorAll(s);
+  const m = root.querySelector('#sMuat'); if (m) m.onclick = () => { delete S.su[kid]; segarkanSheet(kid); muatSheetKontrak(kid, true); };
+  q('[data-ssalin]').forEach(bt => bt.onclick = () => { const [f, nid] = bt.dataset.ssalin.split('|'), tr = bt.closest('tr'), v = tr.dataset.svv;
+    if (!salinKeSkm(kid, f, v)) return; toast(LABEL_SHEET[f] + ' disalin dari sheet: ' + v);
+    const n = nid && x.notif.find(z => z.NotifID === nid); if (n) putusNotif(n, 'SALIN'); else segarkanSheet(kid); });
+  q('[data-stidak]').forEach(bt => bt.onclick = () => { const n = x.notif.find(z => z.NotifID === bt.dataset.stidak); if (n) putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap.')); });
+  q('[data-snact]').forEach(bt => bt.onclick = () => { const [id, a] = bt.dataset.snact.split('|'); aksiNotif(x.notif.find(z => z.NotifID === id) || cariNotif(id), a); });
+  const kr = root.querySelector('#sKirim'); if (kr) kr.onclick = async () => {
+    if (D.antre.some(a => a.kid === kid)) { toast('Tunggu perubahan kontrak ini tersimpan dulu.'); return; }
+    busy(kr, true, 'Mengirim…'); const hasil = [];
+    for (const p of x.posisi) { try { const r = await call('target.update', { id: p.TargetID, kid }); hasil.push(p.Nama + ': ' + (r.ditahan ? 'ditahan (' + (r.alarm[0] || {}).j + ')' : r.batalTulis ? 'dibatalkan' : r.ditulis + ' sel')); } catch (e) { hasil.push(p.Nama + ': ' + (e.pesan || e)); } }
+    busy(kr, false); toast('Kirim ke sheet: ' + hasil.join(' · ')); muatSheetKontrak(kid, true); };
+}
+
+/* ---------------- Perlu Perhatian: dari sheet unit ---------------- */
+async function muatSheetRingkas(paksa) {
+  if (!paksa && S.sr && Date.now() - S.srT < 60000) return;
+  try { S.sr = await call('sheet.ringkas'); S.srT = Date.now(); if (S.page === 'perhatian') segarkanTampilan(); perbaruiBadge(); } catch (e) { /* abaikan */ }
+}
+function dilengkapiItems(milikSaya) {
+  if (!S.sr) return [];
+  const it = [];
+  kontrakAktif().filter(b => b.k.StatusKontrak === 'OPEN' && (!milikSaya || b.k.PIC === S.me.alias)).forEach(b => {
+    const per = S.sr.per[b.k.KontrakID]; if (!per) return;
+    KD.fieldKurang(b, D.cfg).forEach(w => { const f = WAJIB_KE_SHEET[w], xs = f && per[f]; if (!xs || !xs.length) return;
+      const beda = new Set(xs.map(z => String(z[0]).trim().toUpperCase())).size > 1;
+      it.push({ b, f, v: xs[0][0], dari: xs.map(z => z[1] + ' baris ' + z[2]).join(' · '), beda }); });
+  });
+  return it;
+}
+function berubahItems(milikSaya) { return S.sr ? S.sr.berubah.filter(n => { const b = kontrak(n.KontrakID); return b && (!milikSaya || b.k.PIC === S.me.alias); }) : []; }
+function sheetPerhatian() {
+  if (!S.sr) return `<div class="card" style="opacity:.7"><h2>Data dari sheet unit<span class="sp"></span><span class="bspin"></span></h2><div class="muted" style="font-size:13px">Memuat…</div></div>`;
+  const br = berubahItems(S.pMine), dl = dilengkapiItems(S.pMine), MAKS = 50;
+  return `<div class="card"><h2><span style="width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn);flex:none"></span>Data kontrak berubah di sheet<span class="sp"></span><span class="pill p-dim tnum">${br.length}</span></h2>
+    <div style="display:flex;flex-direction:column;gap:8px">${br.slice(0, MAKS).map(n => `<div class="attn" data-pk="${esc(n.KontrakID)}" tabindex="0" role="button"><span class="bar" style="background:var(--warn)"></span><div style="min-width:0;flex:1"><span class="mono" style="font-size:11.5px">${esc((kontrak(n.KontrakID) || { k: {} }).k.NoKontrak || n.KontrakID)}</span><div class="muted" style="font-size:12.5px">${esc(n.Pesan)}</div></div>
+      ${can('kontrak.update') ? `<div class="row" style="gap:6px;flex:none"><button class="btn sm pri" data-pnact="${n.NotifID}|SALIN">Salin ke SKM</button><button class="btn sm" data-pnact="${n.NotifID}|TIDAK">Tidak perlu</button></div>` : ''}</div>`).join('') || '<div class="muted" style="font-size:13px">Tidak ada.</div>'}</div></div>
+   <div class="card"><h2><span style="width:10px;height:10px;border-radius:50%;background:var(--info);box-shadow:0 0 10px var(--info);flex:none"></span>Bisa dilengkapi dari sheet<span class="sp"></span><span class="pill p-dim tnum">${dl.length}</span></h2>
+    ${dl.length && can('kontrak.update') ? `<div class="row"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll" checked>Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin">Salin ke SKM untuk yang dicentang</button></div>` : ''}
+    <div style="display:flex;flex-direction:column;gap:8px">${dl.slice(0, MAKS).map((x, i) => `<div class="attn" data-pk="${esc(x.b.k.KontrakID)}" tabindex="0" role="button"><span class="bar" style="background:var(--info)"></span>${can('kontrak.update') ? `<input type="checkbox" class="chk" data-pdl="${i}" ${x.beda ? '' : 'checked'} aria-label="Pilih" style="flex:none;margin-top:3px">` : ''}
+      <div style="min-width:0;flex:1"><span class="mono" style="font-size:11.5px">${esc(x.b.k.NoKontrak)}</span><div><b>${esc(LABEL_SHEET[x.f])}</b>: <span class="mono">${esc(x.v)}</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}</div><div class="muted" style="font-size:12px">${esc(x.dari)}</div></div></div>`).join('') || '<div class="muted" style="font-size:13px">Tidak ada.</div>'}
+    ${dl.length ? '<div class="muted" style="font-size:12px">Nilai yang berbeda antar-sheet tidak dicentang otomatis; buka kontraknya untuk memilih.</div>' : ''}</div></div>`;
+}
+function bindSheetPerhatian() {
+  const $$c = s => document.querySelectorAll('#content ' + s);
+  $$c('[data-pnact]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, a] = b.dataset.pnact.split('|'), n = (S.sr.berubah || []).find(z => z.NotifID === id); if (n) aksiNotif(n, a); });
+  $$c('[data-pdl]').forEach(c => c.onclick = e => e.stopPropagation());
+  const all = document.getElementById('pdlAll'); if (all) all.onchange = () => $$c('[data-pdl]').forEach(c => { c.checked = all.checked; });
+  const s = document.getElementById('pdlSalin'); if (s) s.onclick = () => {
+    const dl = dilengkapiItems(S.pMine), pilih = [...$$c('[data-pdl]')].filter(c => c.checked).map(c => dl[+c.dataset.pdl]).filter(Boolean);
+    if (!pilih.length) { toast('Belum ada yang dicentang.'); return; }
+    let n = 0; pilih.forEach(x => { if (salinKeSkm(x.b.k.KontrakID, x.f, x.v)) n++; });
+    toast(n + ' nilai disalin dari sheet ke SKM.'); segarkanTampilan(); perbaruiBadge();
+  };
+}
+
+/* ---------------- halaman Google Sheet: sinkron otomatis ---------------- */
+const MODE_OTO = [['UPDATE', 'Update'], ['CEK', 'Cek saja'], ['MATI', 'Mati']];
+function otomatisKartu(G) {
+  const o = G.otomatis || {}, t = o.terakhir, kelola = can('target.kelola');
+  const berikut = (() => { if (!o.aktif) return 'mati'; if (!t || !t.waktu) return '±15 menit lagi'; const d = new Date(t.waktu.replace(' ', 'T')); d.setMinutes(d.getMinutes() + 15); return '±' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })();
+  const ringkas = t ? (t.catatan ? t.catatan : `${t.dicek || 0} sheet dicek, ${t.diupdate || 0} di-update, ${t.sel || 0} sel${t.ms ? ', ' + dtk(t.ms) : ''}`) : 'belum pernah jalan';
+  return `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Sinkron otomatis</h2>
+    <label class="sw ${o.aktif ? '' : 'off'}" style="cursor:${kelola ? 'pointer' : 'default'}"><input type="checkbox" id="otoAktif" ${o.aktif ? 'checked' : ''} ${kelola ? '' : 'disabled'} hidden><i></i>${o.aktif ? 'Aktif' : 'Mati'}</label><span class="sp"></span>
+    <span class="muted" style="font-size:12.5px">berikutnya <b>${esc(o.aktif && o.dalamJam ? berikut : o.aktif ? 'saat jam aktif' : '—')}</b> · jam aktif ${esc(String(o.jam || '').replace('-', '–'))}${o.hari === 'KERJA' ? ' Senin–Jumat' : ''} · terakhir ${esc(t ? waktuPendek(t.waktu) : '—')} (${esc(ringkas)})</span></div>
+   ${o.pemicu === false ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Pemicu 15 menit belum terpasang. Jalankan <span class="mono">setup()</span> sekali di editor Apps Script${kelola ? ', atau klik <b>Pasang pemicu</b>' : ''}.</span>${kelola ? '<button class="btn sm" id="otoPasang">Pasang pemicu</button>' : ''}</div>` : ''}
+   <div class="grid g3" style="gap:16px;margin-top:4px">
+    <div class="otob"><b>Jam aktif</b><select class="inp" id="otoJam" aria-label="Jam aktif" ${kelola ? '' : 'disabled'}>${opsi([['07:00-20:00', '07:00–20:00'], ['06:00-21:00', '06:00–21:00'], ['00:00-23:59', '24 jam']].concat([[o.jam, String(o.jam).replace('-', '–')]]).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i), o.jam)}</select>
+     <select class="inp" id="otoHari" aria-label="Hari aktif" ${kelola ? '' : 'disabled'}>${opsi([['SETIAP', 'setiap hari'], ['KERJA', 'Senin–Jumat']], o.hari)}</select><small class="muted" style="color:var(--dim)">Di luar jam ini tidak ada yang dijalankan.</small></div>
+    <div class="otob"><b>Kapan sheet diproses</b><small>Tiap 15 menit, <b>hanya bila ada yang berubah</b>: data kontrak di SKM, edit baru di sheet (pencatat edit), atau status error. Tetap dicek minimal <b>tiap 6 jam</b> untuk menemukan nomor baru & perubahan data.</small></div>
+    <div class="otob"><b>Yang menjalankan</b><small>Pemicu waktu di akun FF; di riwayat tercatat <span class="pill p-dim">otomatis</span>. Cek/Update manual tetap bisa kapan saja, apa pun modenya.</small>
+     ${kelola ? `<button class="btn sm" id="otoJalan" style="align-self:flex-start;margin-top:6px">${ic('sync', 's')}Jalankan putaran sekarang</button>` : ''}</div></div>
+   ${t && t.sheet && t.sheet.length ? `<div class="muted" style="font-size:12px">Putaran terakhir: ${t.sheet.map(x => `${esc(x.nama)} <b>${esc({ CEK: 'dicek', UPDATE: 'di-update' + (x.sel ? ' (' + x.sel + ' sel)' : ''), LEWAT: 'tidak ada perubahan', NANTI: 'putaran berikutnya', GAGAL: 'gagal', DITAHAN: 'ditahan' }[x.st] || x.st)}</b>`).join(' · ')}</div>` : ''}</div>`;
+}
+/** Dropdown kolom filter FF: judul dari Cek terakhir, yang mirip pilihan sekarang di atas (tanggal terbaru dulu). */
+function opsiFilter(t) {
+  let js = []; try { js = JSON.parse(t.DaftarJudul || '[]'); } catch (e) { js = []; }
+  js = js.filter((x, i) => x && js.indexOf(x) === i);
+  const akar = s => String(s || '').replace(/[\d\/\-.\s]+$/, '').trim().toUpperCase(), tgl = s => { const m = String(s).match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?\s*$/); return m ? (m[3] ? +String(m[3]).slice(-2) : 0) * 10000 + +m[2] * 100 + +m[1] : -1; };
+  const a = akar(t.FilterJudul), mirip = js.filter(x => a && akar(x) === a).sort((p, q) => tgl(q) - tgl(p)), lain = js.filter(x => mirip.indexOf(x) < 0);
+  if (t.FilterJudul && js.indexOf(t.FilterJudul) < 0) mirip.unshift(t.FilterJudul);
+  return `<option value="">— tanpa filter —</option>${mirip.length ? `<optgroup label="Mirip">${mirip.map(x => `<option ${x === t.FilterJudul ? 'selected' : ''}>${esc(x)}</option>`).join('')}</optgroup>` : ''}${lain.length ? `<optgroup label="Kolom lain">${lain.map(x => `<option ${x === t.FilterJudul ? 'selected' : ''}>${esc(x)}</option>`).join('')}</optgroup>` : ''}`;
+}
+function bindOtomatis() {
+  const q = s => document.querySelector('#content ' + s), kirim = async p => { try { const r = await call('otomatis.atur', p); S.gs.otomatis = r.otomatis; renderGs(); toast('Pengaturan sinkron otomatis disimpan.'); } catch (e) { modalGagal(e); renderGs(); } };
+  const a = q('#otoAktif'); if (a && !a.disabled) a.closest('label').onclick = e => { e.preventDefault(); kirim({ aktif: !S.gs.otomatis.aktif }); };
+  const j = q('#otoJam'); if (j) j.onchange = () => kirim({ jam: j.value });
+  const h = q('#otoHari'); if (h) h.onchange = () => kirim({ hari: h.value });
+  const p = q('#otoPasang'); if (p) p.onclick = () => kirim({});
+  const jl = q('#otoJalan'); if (jl) jl.onclick = async () => { busy(jl, true, 'Berjalan…'); try { const r = await call('otomatis.jalankan'); S.gs.otomatis = r.otomatis; S.gs.targets = r.targets; await muatGs(); toast('Putaran selesai: ' + ((r.hasil && r.hasil.sheet) || []).map(x => x.nama + ' ' + x.st.toLowerCase()).join(', ')); muatNotif(); } catch (e) { modalGagal(e); } finally { renderGs(); } };
+  document.querySelectorAll('#content [data-gmode]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = async () => { try { const r = await call('target.otomatis', { id: s.dataset.gmode, mode: s.value }); S.gs.targets = r.targets; renderGs(); toast(s.value === 'UPDATE' ? 'Otomatis: Update (menulis ke sheet).' : s.value === 'CEK' ? 'Otomatis: Cek saja (tidak menulis).' : 'Otomatis mati untuk sheet ini; manual tetap bisa.'); muatNotif(); } catch (e) { modalGagal(e); renderGs(); } }; });
+  document.querySelectorAll('#content [data-gfilter]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = () => pratinjauFilter(s.dataset.gfilter, s.value); });
+}
+async function pratinjauFilter(id, judul) {
+  const t = S.gs.targets.find(x => x.TargetID === id), lp = layarProgres('Pratinjau filter ' + t.Nama, ['Cek saja dengan kolom filter "' + (judul || 'tanpa filter') + '" (tidak menulis)']);
+  lp.langkah(0); let r;
+  try { r = await call('target.cek', { id, konfig: { target: { FilterJudul: judul, FilterTeks: t.FilterTeks || 'FF' } } }); } catch (e) { lp.selesai(); modalGagal(e); renderGs(); return; }
+  lp.selesai();
+  const n = r.n || {};
+  modal('Simpan kolom filter FF?', `<div>Dengan kolom <b>${esc(judul || '— tanpa filter —')}</b>${judul ? ` berisi "${esc(t.FilterTeks || 'FF')}"` : ''}: <b>${(n.cocok || 0) + (n.baru || 0)}</b> baris milik FF${judul ? `, <b>${n.diluarFilter || 0}</b> baris unit lain dilewati` : ''}, ${n.baru || 0} nomor belum terdaftar.</div>
+    <div class="muted" style="font-size:12.5px">Ini pratinjau (Cek saja): tidak ada yang ditulis dan Antrian tidak diisi. Teks yang dicari diatur di wizard.</div>`,
+    [{ l: 'Batal', fn: () => { renderGs(); } }, { l: 'Simpan filter', pri: true, fn: () => { call('target.filter', { id, judul }).then(x => { S.gs.targets = x.targets; renderGs(); toast('Kolom filter FF: ' + (judul || 'tanpa filter') + '.'); }).catch(e => { modalGagal(e); renderGs(); }); } }]);
+}

@@ -93,6 +93,7 @@ async function tarik(diam) {
   try { r = await call('data.perubahan', { sejak: D.seq }); } catch (e) { return; }
   D.terakhirTarik = Date.now();
   if (r.hariIni) D.hariIni = r.hariIni;
+  if (r.notifSeq !== undefined && r.notifSeq !== S.notifSeq) { S.notifSeq = r.notifSeq; muatNotif(); }
   if (r.muatUlang) { await muatUlangDiam(); return; }
   const hasil = terapkanFeed(r.entri), diubahOrangLain = hasil.orangLain, perluRef = hasil.muatRef, perluMuat = hasil.muatUlang;
   D.seq = r.seq;

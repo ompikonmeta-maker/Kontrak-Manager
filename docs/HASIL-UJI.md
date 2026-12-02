@@ -193,3 +193,14 @@ bagian simpan yang dikunci dipersingkat.
 - Catatan halaman uji: label langkah E28 dan E39–E41 ikut tertulis "v4.3.0" (seharusnya v4.2.0 / v4.2.1) karena penggantian teks versi
   di generator; isi langkahnya benar.
 - Fase F4a (termasuk F4a.1–F4a.3) selesai. Berikutnya F4b.
+
+## F4b v4.4.0 — dibangun 2 Des 2026 (menunggu uji)
+- Mockup F4b rev 4 disetujui ("build"). Sinkron otomatis tiap 15 menit (07:00–20:00), lonceng notifikasi, tab Sheet unit, Perlu Perhatian dari sheet,
+  kolom filter FF & mode Otomatis per sheet, MASTER.
+- Tes baru: `f4b.server` (10: edit di luar + pelaku, pindah unit Tetap FF/Ikuti, CLOSE ditandai FF lagi + Tetap CLOSE, reopen menutup notif, data berubah
+  + Tidak perlu/Salin, Kirim per kontrak, kolom filter, sinkron otomatis: jam aktif/Cek saja/Update/dilewati/pengingat, pemeriksaan pagi + ringkasan,
+  PIC digabung), `f4b.ui` (2: lonceng & aksi, tab Sheet unit, Perlu Perhatian, halaman Google Sheet, MASTER, layar HP). Total 136 tes.
+- Semua tes lulus bila dijalankan per file. Saat seluruh suite berjalan bersamaan, 1–2 tes UI lama (F1/F2/F4a.3, berganti-ganti) kadang gagal karena
+  timing; diulang sendiri lulus. Ras di "Update semua" (tampilan akhir digambar setelah memuat ulang daftar) dibetulkan.
+- Belum diukur di akun FF: lama satu putaran otomatis dengan sheet asli. Script penerima tidak berubah (v4).
+- Panduan uji: install/uji-f4b.html langkah F1–F29.

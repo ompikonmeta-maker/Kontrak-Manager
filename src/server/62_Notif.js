@@ -73,6 +73,7 @@ var Notif = (function () {
       ids.forEach(function (id) { var r = b.ubah[id]; Repo.ubah('Notifikasi', id, { Pesan: r.Pesan, Data: r.Data, Waktu: r.Waktu, Dibaca: r.Dibaca, Selesai: r.Selesai, SelesaiOleh: r.SelesaiOleh }); });
       Repo.tambahBanyak('Notifikasi', b.baru);
     }
+    PropertiesService.getScriptProperties().setProperty('NOTIF_ADA', '1');
     PropertiesService.getScriptProperties().setProperty('NOTIF_SEQ', String(Number(PropertiesService.getScriptProperties().getProperty('NOTIF_SEQ') || 0) + 1));
     buf = null;
   }
@@ -84,6 +85,13 @@ var Notif = (function () {
 
 /** Notif untuk browser: milik user, belum selesai, 30 hari terakhir, terbaru dulu. */
 function notifSaya_(u) {
+  // murah: belum pernah ada notif → tanpa baca sheet; selain itu hasil per user di-cache sampai ada notif baru/berubah (NOTIF_SEQ)
+  var sq = Notif.seq(), ck = 'notif:' + u;
+  if (!PropertiesService.getScriptProperties().getProperty('NOTIF_ADA')) return { list: [], baru: 0, seq: sq };
+  var c = Repo.cacheGet(ck); if (c && c.seq === sq) return c;
+  var hasil = notifSaya2_(u); hasil.seq = sq; Repo.cachePut(ck, hasil, 21600); return hasil;
+}
+function notifSaya2_(u) {
   var batas = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), APP.TZ, 'yyyy-MM-dd HH:mm:ss');
   var rows = Repo.semua('Notifikasi').filter(function (r) { return r.Untuk === u && !r.Selesai && r.Dibaca !== 'RINGKAS' && r.Waktu >= batas; })
     .sort(function (a, b) { return a.Waktu < b.Waktu ? 1 : a.Waktu > b.Waktu ? -1 : 0; }).slice(0, 100)

@@ -45,7 +45,7 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
     assert.equal(g.tab('Kontrak')[2].UIC, 'COMM-ENS');
     // detail: tab Detail + Riwayat saja
     await page.click('tr[data-k="K-000004"] td:nth-child(2)'); await page.waitForSelector('.drawer #dupd');
-    assert.deepEqual(await page.$$eval('[data-dtab]', e => e.map(x => x.textContent)), ['Detail', 'Riwayat']);
+    assert.deepEqual(await page.$$eval('[data-dtab]', e => e.map(x => x.textContent)), ['Detail', 'Sheet unit', 'Riwayat']);
     const teks = await page.textContent('.drawer');
     for (const x of ['Jenis dok', 'Populasi', 'Sumber', 'Tandai terverifikasi', 'Cakupan order']) assert.ok(!teks.includes(x), 'tidak tampil: ' + x);
     assert.match((await page.textContent('.drawer .push')).replace(/\s+/g, ' ').trim(), /^UIC ?SO-FF ?UPDATE SI ?Kompulir Eviden$/);

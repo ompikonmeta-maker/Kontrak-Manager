@@ -131,7 +131,7 @@ test('UI F4a: STAFF tidak melihat menu Google Sheet; dengan izin tambahan bisa C
     const ta = g.api(null, 'login', { username: 'admin', password: 'Rahasia2026' }).data.token;
     g.api(ta, 'users.simpan', { username: 'edo01', nama: 'Edo', alias: 'Edo', role: 'STAFF', izinTambahan: ['sinkron.jalankan'] });
     await page.reload(); await page.waitForSelector('.kpis');
-    await page.click('[data-go="gsheet"]'); await page.waitForSelector('#content .note.info');
+    await page.click('[data-go="gsheet"]'); await page.waitForSelector('#content #otoJalan, #content .card h2');
     assert.ok(!(await page.$('#gsAdd')), 'tanpa target.kelola tidak bisa menambah target');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
