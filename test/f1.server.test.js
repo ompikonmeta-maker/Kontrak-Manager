@@ -32,22 +32,23 @@ function loginBaru(g, username, pwSementara, pwBaru = 'Staff2026x') {
 test('setup: membuat database, tab skema v2, isi awal, admin awal; Sheet1 bawaan dibuang', () => {
   const { g, pwAdmin } = siapkan();
   const names = g.db().getSheets().map(s => s.getName()).sort();
-  assert.deepEqual(names, ['Antrian', 'BAST', 'Config', 'Indeks', 'JejakSel', 'Kendala', 'Kontrak', 'KontrakAlias', 'OrderInternal', 'Ref_DokTagih', 'Ref_JenisDok', 'Ref_Kendala',
+  assert.deepEqual(names, ['Antrian', 'BAST', 'Config', 'DataUnit', 'Indeks', 'JejakSel', 'Kendala', 'Kontrak', 'KontrakAlias', 'Notifikasi', 'OrderInternal', 'Ref_DokTagih', 'Ref_JenisDok', 'Ref_Kendala',
     'Ref_NilaiPush', 'Ref_Populasi', 'Ref_Role', 'Ref_Segment', 'Ref_Tahap', 'Ref_UIC', 'RiwayatTahap', 'Target', 'TargetKolom', 'TargetNilai', 'Users', '_Meta']);
   assert.equal(g.tab('Ref_Tahap').length, 6);
   assert.equal(g.tab('Ref_NilaiPush').length, 13);
   assert.ok(g.fileBernama('SKM_LOG_' + new Date().getFullYear()), 'Log ditulis ke file Log per tahun');
   assert.equal(g.triggers.filter(t => t.fn === 'pindahArsipTerjadwal' && t.hari === 1).length, 1, 'pemicu arsip bulanan terpasang');
+  assert.equal(g.triggers.filter(t => t.fn === 'sinkronOtomatis' && t.menit === 15).length, 1, 'F4b: pemicu sinkron otomatis tiap 15 menit');
   assert.match(pwAdmin, /^[A-Za-z0-9]{3}-[A-Za-z0-9]{3}-[A-Za-z0-9]{3}$/);
   assert.deepEqual(g.tab('Ref_Role').map(r => [r.Role, r.Izin.split(',').length]), [['ADMIN', 13], ['STAFF', 5], ['VIEWER', 3]]);
-  assert.equal(g.tab('Config').length, 15);
+  assert.equal(g.tab('Config').length, 19);
   const admin = g.tab('Users')[0];
   assert.equal(admin.Username, 'admin');
   assert.equal(admin.WajibGantiPassword, 'TRUE');
   assert.match(admin.PasswordHash, /^sha256\$500\$[0-9a-f]{64}$/);
   assert.ok(!JSON.stringify(g.tab('Users')).includes(pwAdmin), 'password tersimpan polos');
   assert.deepEqual(g.tab('Log').map(l => l.Aksi), ['MIGRASI_SKEMA', 'SETUP']);
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '6');
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '7');
   assert.ok(g.db().getSheetByName('Users').frozen === 1);
 });
 
@@ -66,7 +67,7 @@ test('setup: aman diulang — tidak membuat admin/tab baru dan tidak menyentuh d
   g.logs.length = 0;
   g.ctx.setup();
   assert.equal(JSON.stringify(g.tab('Users')), sebelum);
-  assert.equal(g.db().getSheets().length, 24);
+  assert.equal(g.db().getSheets().length, 26);
   assert.equal(g.triggers.filter(t => t.fn === 'pindahArsipTerjadwal').length, 1, 'pemicu tidak dobel');
   assert.match(g.logs.join('\n'), /User sudah ada; admin awal tidak dibuat ulang/);
 });
@@ -81,7 +82,7 @@ test('migrasi: kolom baru ditambahkan di akhir tanpa menghapus data lama; berjal
   g.baru(); g.ctx.doGet();
   assert.equal(users.data[0][users.data[0].length - 1], 'SesiVersi');
   assert.deepEqual(users.data[1].slice(0, sebelum.length), sebelum);
-  assert.equal(g.props.SKEMA_TERPASANG, '6');
+  assert.equal(g.props.SKEMA_TERPASANG, '7');
   assert.match(g.tab('Log').at(-1).Catatan, /kolom ditambah SesiVersi/);
 });
 
@@ -326,7 +327,7 @@ test('sistem: info & pemeriksaan kesehatan; file database dibagikan ke banyak or
   const { g, pwAdmin } = siapkan();
   const t = adminLogin(g, pwAdmin);
   const info = g.api(t, 'sistem.info').data;
-  assert.equal(info.skemaDb, '6');
+  assert.equal(info.skemaDb, '7');
   assert.equal(info.riwayat.length, 1);
   assert.equal(info.akunFF, 'ff.unit@gmail.com');
   assert.ok(g.api(t, 'sistem.cek').data.hasil.every(h => h.ok));

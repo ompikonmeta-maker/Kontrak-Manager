@@ -138,7 +138,7 @@ function createGas(opts = {}) {
       },
     },
     ScriptApp: { AuthMode: { FULL: 'FULL' }, getOAuthToken: () => 'token-uji', requireAllScopes(m) { logs.push('requireAllScopes ' + m); },
-      newTrigger(fn) { const b = { timeBased: () => b, after: ms => { b.ms = ms; return b; }, onMonthDay: d => { b.hari = d; return b; }, atHour: h => { b.jam = h; return b; }, create: () => { const t = { fn, ms: b.ms, hari: b.hari, getHandlerFunction: () => fn }; triggers.push(t); return t; } }; return b; },
+      newTrigger(fn) { const b = { timeBased: () => b, after: ms => { b.ms = ms; return b; }, onMonthDay: d => { b.hari = d; return b; }, atHour: h => { b.jam = h; return b; }, everyMinutes: m => { b.menit = m; return b; }, create: () => { const t = { fn, ms: b.ms, hari: b.hari, menit: b.menit, getHandlerFunction: () => fn }; triggers.push(t); return t; } }; return b; },
       getProjectTriggers: () => triggers.slice(), deleteTrigger(t) { const i = triggers.indexOf(t); if (i >= 0) triggers.splice(i, 1); } },
     UrlFetchApp: { fetch(url, opt) {
       fetches.push([url, opt]);

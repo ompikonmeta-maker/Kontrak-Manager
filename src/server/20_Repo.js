@@ -41,16 +41,21 @@ var Repo = (function () {
     // F4a · sinkron ke sheet unit (§7, §8). Kode rahasia per target di Script Properties, bukan di sini.
     Target: ['TargetID', 'Nama', 'ModeKoneksi', 'WebAppUrl', 'VersiScript', 'SpreadsheetID', 'NamaFile', 'ModeTab', 'TabNama', 'CaraTerbaru', 'TabTerakhirDipakai', 'TabBaru',
              'BarisHeader', 'AliasHeaderKunci', 'FormatTanggal', 'Aktif', 'TerakhirCek', 'TerakhirUpdate', 'StatusTerakhir', 'PesanTerakhir', 'AlarmTerakhir',
-             'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'FilterJudul', 'FilterTeks'],
+             'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'FilterJudul', 'FilterTeks',
+             // F4b · sinkron otomatis: mode (UPDATE/CEK/MATI), batas Cek saja, judul kolom terakhir (dropdown filter), catatan edit & seq terakhir yang sudah diproses
+             'Otomatis', 'CekSampai', 'DaftarJudul', 'EditSejak', 'SeqCek', 'TerakhirOtomatis'],
     TargetKolom: ['TargetID', 'Field', 'Arah', 'JudulHeader', 'AliasHeader', 'KolomTerakhir', 'Terjemah'],
     // F4a.1 · terjemahan nilai SKM → nilai versi sheet (per target & field), dan Antrian kontrak baru dari sheet unit (§9)
     TargetNilai: ['TargetID', 'Field', 'NilaiSKM', 'NilaiSheet'],
     Antrian: ['AntrianID', 'TargetID', 'Tab', 'Baris', 'NoKontrak', 'NoKontrakNorm', 'Data', 'Status', 'KontrakID', 'Catatan', 'PertamaDilihat', 'TerakhirDilihat', 'DiprosesOleh', 'DiprosesPada'],
-    JejakSel: ['TargetID', 'Tab', 'NoKontrakNorm', 'Field', 'NilaiDitulis', 'WaktuTulis', 'Baris', 'KontrakID']
+    JejakSel: ['TargetID', 'Tab', 'NoKontrakNorm', 'Field', 'NilaiDitulis', 'WaktuTulis', 'Baris', 'KontrakID'],
+    // F4b · notifikasi lonceng (§10.9) dan potret data kontrak di sheet unit per Cek (§8.7)
+    Notifikasi: ['NotifID', 'Untuk', 'Jenis', 'Kunci', 'Judul', 'Pesan', 'KontrakID', 'TargetID', 'Data', 'Dibaca', 'Waktu', 'Selesai', 'SelesaiOleh'],
+    DataUnit: ['TargetID', 'Tab', 'KontrakID', 'NoKontrakNorm', 'Baris', 'Data', 'Waktu']
   };
-  var LANGSUNG = { JejakSel: 1 };   // tab kecil yang bisa besar: dibaca langsung, tidak di-cache
+  var LANGSUNG = { JejakSel: 1, Notifikasi: 1, DataUnit: 1 };   // tab kecil yang bisa besar: dibaca langsung, tidak di-cache
   var KUNCI = { _Meta: 'Key', Users: 'Username', Ref_Role: 'Role', Config: 'Key', Ref_Tahap: 'Kode', Ref_Kendala: 'Kode', Ref_NilaiPush: 'Kondisi',
-                Ref_JenisDok: 'Kode', Ref_Populasi: 'Kode', Ref_Segment: 'Kode', Ref_DokTagih: 'Kode', Ref_UIC: 'Kode', Target: 'TargetID', Antrian: 'AntrianID' };
+                Ref_JenisDok: 'Kode', Ref_Populasi: 'Kode', Ref_Segment: 'Kode', Ref_DokTagih: 'Kode', Ref_UIC: 'Kode', Target: 'TargetID', Antrian: 'AntrianID', Notifikasi: 'NotifID' };
   // tab besar: kunci (null = hanya ditambah) dan kolom KontrakID (untuk arsip)
   var BESAR = { Kontrak: { key: 'KontrakID', kid: 'KontrakID' }, BAST: { key: 'BASTID', kid: 'KontrakID' }, OrderInternal: { key: 'OrderID', kid: 'KontrakID' },
                 Kendala: { key: 'KendalaID', kid: 'KontrakID' }, Indeks: { key: 'KontrakID', kid: 'KontrakID' }, RiwayatTahap: { key: null, kid: 'KontrakID' },
@@ -167,6 +172,17 @@ var Repo = (function () {
     rows.push(keObjek(h, nilai, r));
     simpanCache(tab);
     return o;
+  }
+  /** Tambah banyak baris ke tab kecil sekaligus (satu setValues). */
+  function tambahBanyak(tab, list) {
+    if (!list.length) return;
+    var rows = semua(tab), h = header(tab), r = 2;
+    rows.forEach(function (x) { if (x._row >= r) r = x._row + 1; });
+    var sh = sheet(tab), vals = list.map(function (o) { return barisNilai(h, isiOtomatis(h, o)); });
+    pastikanBaris(tab, sh, r + vals.length - 1, h.length);
+    sh.getRange(r, 1, vals.length, h.length).setValues(vals);
+    vals.forEach(function (v, i) { rows.push(keObjek(h, v, r + i)); });
+    simpanCache(tab);
   }
   /** Ubah baris berdasarkan kunci. versi (opsional) mencegah saling timpa (§7). */
   function ubah(tab, kunci, patch, oleh, versi) {
@@ -433,10 +449,12 @@ var Repo = (function () {
 
   // ---------- feed perubahan & snapshot (§4.4) ----------
   function seq() { return Number(props().getProperty('FEED_SEQ') || 0); }
+  function dataSeq() { return Number(props().getProperty('DATA_SEQ') || 0); }
   /** Catat perubahan untuk browser lain. entri: {bundle} atau {muatUlang: true}. Panggil di dalam kunci. */
   function feedTambah(entri) {
     var n = seq() + 1;
     props().setProperty('FEED_SEQ', String(n));
+    if (entri.bundle || entri.bundles || entri.muatUlang) props().setProperty('DATA_SEQ', String(dataSeq() + 1));   // F4b: data kontrak berubah → sinkron otomatis perlu jalan
     entri.seq = n;
     cachePut('feed:' + n, entri, CACHE_LAMA);
     if (entri.muatUlang) cache().remove('snap');
@@ -469,7 +487,7 @@ var Repo = (function () {
   function kunci(fn, tunggu) {
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(tunggu || 20000)) throw galat('SIBUK', 'Server sedang sibuk. Coba lagi beberapa detik lagi.');
-    _memo = {}; _idx = {};   // baca ulang dari cache yang sudah diperbarui permintaan lain sebelum kita mendapat kunci
+    _memo = {}; _idx = {}; if (typeof Notif !== 'undefined') Notif.lupakan();   // baca ulang dari cache yang sudah diperbarui permintaan lain sebelum kita mendapat kunci
     try { return fn(); }
     finally { try { flushLog(); } finally { lock.releaseLock(); } }   // log ikut ditulis selagi kunci masih dipegang
   }
@@ -566,6 +584,8 @@ var Repo = (function () {
     // F4a.2 · data: tanpa verifikasi, CLOSE → AR, pemetaan UPDATE SI, turunan dihitung ulang (fungsi di 60_Sync.js)
     if (!meta('F4A2_DATA')) { if (typeof migrasiF4a2_ === 'function') migrasiF4a2_(catatan, oleh); setMeta('F4A2_DATA', sekarang()); }
     // v4.2.1 · label UPDATE SI kontrak tanpa BAST diganti → hitung ulang sekali
+    // F4b · target lama mulai dengan sinkron otomatis "Cek saja" (fungsi di 61_SheetUnit.js)
+    if (!meta('F4B_DATA')) { if (typeof migrasiF4b_ === 'function') migrasiF4b_(catatan); setMeta('F4B_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);
     if (dari < APP.SKEMA || langkah.length) {
@@ -619,12 +639,12 @@ var Repo = (function () {
 
   return {
     SKEMA_TAB: SKEMA_TAB, KOL_DATA: KOL_DATA, KOL_LOG: KOL_LOG, BESAR: BESAR, galat: galat, sekarang: sekarang, siap: siap,
-    semua: semua, cari: cari, tambah: tambah, ubah: ubah, hapus: hapus, gantiSemua: gantiSemua, header: header,
+    semua: semua, cari: cari, tambah: tambah, tambahBanyak: tambahBanyak, ubah: ubah, hapus: hapus, gantiSemua: gantiSemua, header: header,
     besarBaca: besarBaca, besarSheet: besarSheet, besarBarisKe: besarBarisKe, besarCari: besarCari, besarTulis: besarTulis, besarTambah: besarTambah, besarGantiSemua: besarGantiSemua, besarTulisKolom: besarTulisKolom, lupakan: lupakan,
     bukaFile: bukaFile, tambahKeFile: tambahKeFile,
     tulisLog: tulisLog, flushLog: flushLog, logBulan: logBulan, logEntitas: logEntitas, daftarBulanLog: daftarBulanLog,
     arsipPindah: arsipPindah, aturLokasi: aturLokasi, arsipAmbil: arsipAmbil, arsipKeluarkan: arsipKeluarkan, idFile: idFile,
-    seq: seq, feedTambah: feedTambah, feedAmbil: feedAmbil, snapshot: snapshot, cacheGet: cacheGet, cachePut: cachePut,
+    seq: seq, dataSeq: dataSeq, feedTambah: feedTambah, feedAmbil: feedAmbil, snapshot: snapshot, cacheGet: cacheGet, cachePut: cachePut,
     kunci: kunci, nomorBaru: nomorBaru, config: config, semuaConfig: semuaConfig, meta: meta, setMeta: setMeta,
     migrasi: migrasi, pastikanMigrasi: pastikanMigrasi, buatDatabase: buatDatabase, infoDatabase: infoDatabase,
     _reset: function () { _ss = null; _memo = {}; _hdr = {}; _max = {}; _logBuf = []; _file = {}; _idx = {}; }

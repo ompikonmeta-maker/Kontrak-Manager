@@ -74,8 +74,34 @@ function terapkanHasil_(lama, hasil, ctx, opt) {
   hasil.log.forEach(function (l) {
     Repo.tulisLog({ user: ctx.user.Username, aksi: l.aksi, entitas: l.entitas, id: l.id, field: l.field, lama: l.lama, baru: l.baru, catatan: l.catatan });
   });
+  notifSetelahOp_(lama, k, ctx);
   if (!opt.tanpaFeed) return Repo.feedTambah({ kid: k.KontrakID, bundle: hasil.bundle });
   return Repo.seq();
+}
+/** F4b: notif saat kontrak CLOSE (notif lama hilang), reopen (Kembali ke FF beres), dan PIC baru ditugaskan. */
+function notifSetelahOp_(lama, k, ctx) {
+  try {
+    var dulu = lama ? lama.k : {}, kid = k.KontrakID;
+    if (k.StatusKontrak === 'CLOSE' && dulu.StatusKontrak !== 'CLOSE') Notif.tutupKontrak(kid);
+    if (lama && dulu.StatusKontrak === 'CLOSE' && k.StatusKontrak !== 'CLOSE') Notif.selesai(function (r) { return r.KontrakID === kid && r.Jenis === 'KEMBALI_FF'; }, 'PUTUS:BUKA', ctx.user.Username);
+    if (k.PIC && String(k.PIC) !== String(dulu.PIC || '') && k.StatusKontrak !== 'CLOSE') {
+      var untuk = Notif.pic(k.PIC).filter(function (u) { return u !== ctx.user.Username; });
+      if (untuk.length) {
+        // atur PIC sekaligus: digabung jadi satu notif per penerima (5 menit, oleh orang yang sama)
+        var batas = Utilities.formatDate(new Date(Date.now() - 5 * 60000), APP.TZ, 'yyyy-MM-dd HH:mm:ss'), sisa = [];
+        untuk.forEach(function (u) {
+          var g = Notif.semua().filter(function (r) { return r.Jenis === 'PIC_DITUGASKAN' && r.Untuk === u && !r.Dibaca && !r.Selesai && r.Waktu >= batas && r.Kunci.indexOf('PIC|' + ctx.user.Username + '|') === 0; })[0];
+          if (!g) { sisa.push(u); return; }
+          var d = {}; try { d = JSON.parse(g.Data || '{}'); } catch (e) { d = {}; }
+          d.kids = (d.kids || []); if (d.kids.indexOf(kid) < 0) d.kids.push(kid);
+          Notif.kirim({ jenis: 'PIC_DITUGASKAN', kunci: g.Kunci, untuk: [u], perbarui: true, judul: g.Judul, pesan: 'Anda jadi PIC ' + d.kids.length + ' kontrak · diatur oleh ' + (ctx.user.Nama || ctx.user.Username), data: d });
+        });
+        if (sisa.length) Notif.kirim({ jenis: 'PIC_DITUGASKAN', kunci: 'PIC|' + ctx.user.Username + '|' + kid + '|' + Repo.sekarang(), untuk: sisa, kid: kid, judul: 'Anda jadi PIC kontrak',
+          pesan: k.NoKontrak + ' · ' + (k.EndCustomer || k.NamaPelanggan || k.JudulKontrak || '') + ' · diatur oleh ' + (ctx.user.Nama || ctx.user.Username), data: { kids: [kid] } });
+      }
+    }
+    Notif.simpan();
+  } catch (e) { console.error('Notif gagal: ' + e.message); Notif.lupakan(); }
 }
 function bundleDariBaris_(rows) {
   var b = { k: null, bast: [], order: [], kend: [], alias: [] };
@@ -251,7 +277,7 @@ function muatDataKlien_() {
 }
 AKSI['data.muat'] = { izin: 'kontrak.lihat', fn: function () { return muatDataKlien_(); } };
 AKSI['data.ref'] = { izin: 'kontrak.lihat', fn: function () { return { ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), antrianBaru: jumlahAntrian_() }; } };
-AKSI['data.perubahan'] = { izin: 'kontrak.lihat', fn: function (ctx) { var r = Repo.feedAmbil(ctx.payload.sejak); r.hariIni = hariIni_(); return r; } };
+AKSI['data.perubahan'] = { izin: 'kontrak.lihat', fn: function (ctx) { var r = Repo.feedAmbil(ctx.payload.sejak); r.hariIni = hariIni_(); r.notifSeq = Notif.seq(); return r; } };
 
 AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
   var p = ctx.payload, op = String(p.op || ''), c = ctxKD_(ctx), lama = null, hasil;

@@ -205,6 +205,7 @@ function jalankanCek_(c) {
   out.rencana.rows.forEach(function (x) { if (x.st === 'BARU' && statusAntrian[SKD.normKey(x.raw)] === 'DIABAIKAN') { x.st = 'ABAI'; out.rencana.n.baru--; out.rencana.n.abai++; } });
   out.baru = out.rencana.rows.filter(function (x) { return x.st === 'BARU'; }).map(function (x) { return { r: x.r, raw: x.raw, baca: perBaris[x.r].baca }; });
   out.luar = a.luar || []; out.pratinjau = !!c.pratinjau;
+  out.barisData = baris; out.idx = idx; out.jejakMap = jejak; out.header = a.header || [];
   return out;
 }
 /** Simpan nomor baru ke Antrian sekali per nomor (§9); yang masih BARU diperbarui datanya. Dipanggil di dalam kunci. */
@@ -244,11 +245,13 @@ function ringkasCek_(r) {
            alarm: r.alarm, n: r.rencana ? r.rencana.n : null, rows: rows, tulis: r.tulis || [], filter: r.filter || null, hurufFilter: r.posFilter ? SKD.huruf(r.posFilter) : '',
            baru: (r.baru || []).length, antrianBaru: r.antrianBaru || 0, antrianBersih: r.antrianBersih || 0, pratinjau: !!r.pratinjau, waktu: ringkasWaktu_() };
 }
-function catatHasil_(id, patch, logRow, cek) {
+function catatHasil_(id, patch, logRow, cek, galat) {
   Repo.kunci(function () {
-    if (id) Repo.ubah('Target', id, patch, logRow.Oleh);
+    if (id && cek && !cek.pratinjau && cek.header && cek.header.length) patch.DaftarJudul = JSON.stringify(cek.header.map(function (h) { return String(h).trim(); }).slice(0, 200));
+    if (id) { patch.SeqCek = String(Repo.dataSeq()); if (logRow.Oleh === 'otomatis') patch.TerakhirOtomatis = Repo.sekarang(); Repo.ubah('Target', id, patch, logRow.Oleh); }
     if (id && cek && !cek.pratinjau) { cek.antrianBaru = simpanAntrian_(id, cek.tab, cek.baru); cek.antrianBersih = bersihkanAntrian_(cek.luar); }
     logBulan_('Sinkron', KOL_SINKRON_, [logRow]);
+    if (id) { try { notifSinkron_(id, cek, galat); } catch (e) { console.error('Notif sinkron gagal: ' + (e.stack || e.message)); Notif.lupakan(); } }
   });
   Repo.feedTambah({ muatRef: true });
 }
@@ -256,7 +259,7 @@ function alarmSingkat_(a) { return JSON.stringify((a || []).slice(0, 20).map(fun
 function daftarTargetKlien_(lengkap) {
   return Repo.semua('Target').map(function (t) {
     var o = { TargetID: t.TargetID, Nama: t.Nama, ModeTab: t.ModeTab, TabNama: t.TabNama, Tab: t.TabTerakhirDipakai, TabBaru: t.TabBaru, Aktif: Domain.bool(t.Aktif),
-              TerakhirCek: t.TerakhirCek, TerakhirUpdate: t.TerakhirUpdate, StatusTerakhir: t.StatusTerakhir, PesanTerakhir: t.PesanTerakhir, alarm: [] };
+              TerakhirCek: t.TerakhirCek, TerakhirUpdate: t.TerakhirUpdate, StatusTerakhir: t.StatusTerakhir, PesanTerakhir: t.PesanTerakhir, Otomatis: t.Otomatis || 'CEK', TerakhirOtomatis: t.TerakhirOtomatis, alarm: [] };
     try { o.alarm = JSON.parse(t.AlarmTerakhir || '[]'); } catch (e) { o.alarm = []; }
     if (lengkap) {
       Object.keys(t).forEach(function (k) { if (k !== '_row' && !(k in o)) o[k] = t[k]; });
@@ -276,7 +279,7 @@ AKSI['target.list'] = { izin: 'sinkron.jalankan', fn: function () {
     var o = tulis[x.TargetID] = tulis[x.TargetID] || { kali: {}, sel: 0 }; o.kali[x.Waktu] = 1; o.sel++;
   });
   Object.keys(tulis).forEach(function (id) { tulis[id] = { kali: Object.keys(tulis[id].kali).length, sel: tulis[id].sel }; });
-  return { targets: daftarTargetKlien_(true), log: syncLogTerbaru_(30), versiScript: RECEIVER_VERSI, tulisHariIni: tulis };
+  return { targets: daftarTargetKlien_(true), log: syncLogTerbaru_(30), versiScript: RECEIVER_VERSI, tulisHariIni: tulis, otomatis: statusOtomatis_() };
 } };
 /** F4a.3: riwayat sel yang ditulis SKM ke satu sheet unit (bulan ini + bulan lalu), terbaru dulu. */
 AKSI['target.riwayatTulis'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
@@ -328,7 +331,9 @@ AKSI['target.simpan'] = { izin: 'target.kelola', ubah: true, fn: function (ctx) 
   if (lama) {
     if (lama.ModeTab !== data.ModeTab || lama.TabNama !== data.TabNama) { data.TabTerakhirDipakai = ''; data.TabBaru = ''; }
     Repo.ubah('Target', id, data, oleh, p.version);
-  } else { data.TargetID = id; data.CreatedBy = oleh; data.UpdatedBy = oleh; data.StatusTerakhir = 'BARU'; data.PesanTerakhir = 'Belum pernah dicek'; Repo.tambah('Target', data); }
+  } else { data.TargetID = id; data.CreatedBy = oleh; data.UpdatedBy = oleh; data.StatusTerakhir = 'BARU'; data.PesanTerakhir = 'Belum pernah dicek';
+    data.Otomatis = 'CEK'; data.CekSampai = tanggalPlusHari_(Domain.num(Repo.config('CEK_SAJA_HARI', '2'), 2));   // F4b: sheet baru mulai "Cek saja" dulu
+    Repo.tambah('Target', data); }
   if (rahasia) PropertiesService.getScriptProperties().setProperty('RAHASIA_' + id, rahasia);
   var lain = Repo.semua('TargetKolom').filter(function (k) { return k.TargetID !== id; }).map(bersih_);
   Repo.gantiSemua('TargetKolom', lain.concat(kolom.map(function (k) { return { TargetID: id, Field: k.Field, Arah: k.Arah, JudulHeader: String(k.JudulHeader).trim(), AliasHeader: String(k.AliasHeader || ''), KolomTerakhir: String(k.KolomTerakhir || ''), Terjemah: k.Arah === 'TULIS' && Domain.bool(k.Terjemah) ? 'TRUE' : '' }; })));
@@ -349,15 +354,18 @@ AKSI['target.aktif'] = { izin: 'target.kelola', ubah: true, fn: function (ctx) {
   return { targets: daftarTargetKlien_(true) };
 } };
 /** Cek saja: tidak menulis apa pun ke sheet unit. Untuk target tersimpan, hasilnya dicatat di riwayat sinkron. */
-AKSI['target.cek'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
-  var c = konfig_(ctx.payload), oleh = ctx.user.Username, r;
+AKSI['target.cek'] = { izin: 'sinkron.jalankan', fn: function (ctx) { return cekTarget_(konfig_(ctx.payload), ctx.user.Username); } };
+/** Cek saja satu target (manual atau otomatis). Untuk target tersimpan: hasil, Antrian, potret data & notifikasi dicatat. */
+function cekTarget_(c, oleh) {
+  var r;
   wajib_(c.secret, 'Kode rahasia belum diisi.');
   try { r = jalankanCek_(c); }
   catch (e) {
-    if (!c.baru && e.kode) catatHasil_(c.t.TargetID, { TerakhirCek: Repo.sekarang(), StatusTerakhir: 'ERROR', PesanTerakhir: e.message, AlarmTerakhir: alarmSingkat_([{ j: e.kode, txt: e.message }]) },
-      { Waktu: Repo.sekarang(), Oleh: oleh, Jenis: 'CEK', TargetID: c.t.TargetID, Tab: '', BarisCocok: 0, SelDitulis: 0, Gagal: 1, Alarm: 1, Detail: e.kode + ': ' + e.message });
+    if (!c.baru && !c.pratinjau && e.kode) catatHasil_(c.t.TargetID, { TerakhirCek: Repo.sekarang(), StatusTerakhir: 'ERROR', PesanTerakhir: e.message, AlarmTerakhir: alarmSingkat_([{ j: e.kode, txt: e.message }]) },
+      { Waktu: Repo.sekarang(), Oleh: oleh, Jenis: 'CEK', TargetID: c.t.TargetID, Tab: '', BarisCocok: 0, SelDitulis: 0, Gagal: 1, Alarm: 1, Detail: e.kode + ': ' + e.message }, null, e);
     throw e;
   }
+  if (!c.baru && !c.pratinjau) { if (c.editAwal) r.edit = c.editAwal; ambilEdit_(c, r); }
   if (!c.baru) {
     var tC = Date.now(), n = r.rencana ? r.rencana.n : { cocok: 0, tulis: 0 };
     catatHasil_(c.t.TargetID, { TerakhirCek: Repo.sekarang(), StatusTerakhir: r.batal || r.tabBaru ? 'ALARM' : r.alarm.length ? 'PERINGATAN' : 'OK', TabBaru: r.tabBaru && r.tab !== r.tabBaru ? r.tabBaru : '',
@@ -366,28 +374,49 @@ AKSI['target.cek'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
     tandaWaktu_('simpan hasil & Antrian', tC);
   }
   return ringkasCek_(r);
-} };
+}
 /** Update ke GSheet: Cek ulang, lalu satu permintaan tulis (penerima mengunci, membaca ulang judul & kunci, menulis). */
 AKSI['target.update'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
-  var id = String(ctx.payload.id || ''), c = targetLengkap_(id), oleh = ctx.user.Username, now = Repo.sekarang();
+  var p = ctx.payload, out = updateTarget_(String(p.id || ''), ctx.user.Username, { kid: p.kid ? String(p.kid) : '' });
+  catat_(ctx, 'SINKRON_UPDATE', 'Target', String(p.id || ''), out.nama + ' · tab ' + out.tab + ' · ' + (out.ditulis || 0) + ' sel ditulis' + (p.kid ? ' (hanya kontrak ' + p.kid + ')' : ''));
+  return out;
+} };
+/** Update ke GSheet satu target. opt.kid: hanya sel kontrak itu (tombol "Kirim ke sheet sekarang"). */
+function updateTarget_(id, oleh, opt) {
+  opt = opt || {};
+  var c = targetLengkap_(id), now = Repo.sekarang(), r;
   wajib_(Domain.bool(c.t.Aktif), 'Target nonaktif. Aktifkan dulu.');
+  var props = PropertiesService.getScriptProperties(), kunciSibuk = 'SIBUK_' + id, sibuk = Number(props.getProperty(kunciSibuk) || 0);
+  if (sibuk && Date.now() - sibuk < 5 * 60000) throw Repo.galat('SIBUK', 'Update ke sheet ' + c.t.Nama + ' sedang berjalan (otomatis atau oleh anggota tim lain). Coba lagi sebentar.');
+  props.setProperty(kunciSibuk, String(Date.now()));
+  try { return updateTarget2_(c, id, oleh, opt, now); }
+  catch (e) {
+    if (e.kode && e.kode !== 'SIBUK' && e.kode !== 'VALIDASI') catatHasil_(id, { TerakhirCek: now, StatusTerakhir: 'ERROR', PesanTerakhir: e.message, AlarmTerakhir: alarmSingkat_([{ j: e.kode, txt: e.message }]) },
+      { Waktu: now, Oleh: oleh, Jenis: 'UPDATE', TargetID: id, Tab: '', BarisCocok: 0, SelDitulis: 0, Gagal: 1, Alarm: 1, Detail: e.kode + ': ' + e.message }, null, e);
+    throw e;
+  } finally { props.deleteProperty(kunciSibuk); }
+}
+function updateTarget2_(c, id, oleh, opt, now) {
   var r = jalankanCek_(c), log = { Waktu: now, Oleh: oleh, Jenis: 'UPDATE', TargetID: id, Tab: r.tab, BarisCocok: r.rencana ? r.rencana.n.cocok : 0, SelDitulis: 0, Gagal: 0, Alarm: r.alarm.length, Detail: '' };
   if (r.batal || (r.tabBaru && r.tab !== r.tabBaru)) {
     log.Jenis = 'BATAL'; log.Gagal = 1; log.Detail = r.alarm[0] ? r.alarm[0].j + ': ' + r.alarm[0].txt : 'dibatalkan';
-    catatHasil_(id, { TerakhirCek: now, StatusTerakhir: 'ALARM', TabBaru: r.tabBaru && r.tab !== r.tabBaru ? r.tabBaru : '', PesanTerakhir: 'Update ditahan: ' + (r.alarm[0] ? r.alarm[0].j : ''), AlarmTerakhir: alarmSingkat_(r.alarm) }, log);
+    catatHasil_(id, { TerakhirCek: now, StatusTerakhir: 'ALARM', TabBaru: r.tabBaru && r.tab !== r.tabBaru ? r.tabBaru : '', PesanTerakhir: 'Update ditahan: ' + (r.alarm[0] ? r.alarm[0].j : ''), AlarmTerakhir: alarmSingkat_(r.alarm) }, log, r);
     var hb = ringkasCek_(r); hb.ditahan = true; return hb;
   }
+  if (opt.edit) r.edit = opt.edit;
+  ambilEdit_(c, r);
   var plan = r.rencana, kunciBaris = {}, sel = [];
+  if (opt.kid) plan.tulis = plan.tulis.filter(function (x) { return x.kid === opt.kid; });
   plan.tulis.forEach(function (x) { kunciBaris[x.r] = SKD.normKey(plan.rows.filter(function (y) { return y.r === x.r; })[0].raw); sel.push({ r: x.r, c: r.pos[x.field], v: x.v }); });
   var harap = c.kolom.filter(function (k) { return k.Arah !== 'BACA'; }).map(function (k) { return { c: r.pos[k.Field], judul: k.JudulHeader }; });
   var hasil = { ok: true, ditulis: 0, dilewati: [] };
-  if (sel.length || r.titikAwal) {
+  if (sel.length || (r.titikAwal && !opt.kid)) {
     try {
       hasil = panggilPenerima_(c.t.WebAppUrl, c.secret, 'tulis', { tab: r.tab, hdrRow: r.hdrRow, harap: harap, kunci: { c: r.pos.KUNCI, baris: kunciBaris }, sel: sel,
         pantau: { judul: c.kolom.filter(function (k) { return k.Arah === 'TULIS'; }).map(function (k) { return k.JudulHeader; }), hdr: (function () { var o = {}; o[r.tab] = r.hdrRow; return o; })(), hdrDefault: r.hdrRow } });
     } catch (e) {
       log.Jenis = 'BATAL'; log.Gagal = 1; log.Detail = (e.kode || 'ERROR') + ': ' + e.message;
-      catatHasil_(id, { TerakhirCek: now, StatusTerakhir: 'ALARM', PesanTerakhir: 'Update dibatalkan: ' + e.message, AlarmTerakhir: alarmSingkat_([{ j: e.kode || 'ERROR', txt: e.message }].concat(r.alarm)) }, log);
+      catatHasil_(id, { TerakhirCek: now, StatusTerakhir: 'ALARM', PesanTerakhir: 'Update dibatalkan: ' + e.message, AlarmTerakhir: alarmSingkat_([{ j: e.kode || 'ERROR', txt: e.message }].concat(r.alarm)) }, log, null, e);
       var hg = ringkasCek_(r); hg.batalTulis = { kode: e.kode || 'ERROR', pesan: e.message }; return hg;
     }
   }
@@ -398,7 +427,7 @@ AKSI['target.update'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
     // jejak sel: titik awal tab baru + nilai yang baru ditulis (TGL_UPDATE tidak dijejak)
     var jejakAda = Repo.semua('JejakSel').map(bersih_), keep = jejakAda.filter(function (j) { return j.TargetID !== id; }), mine = {};
     jejakAda.forEach(function (j) { if (j.TargetID === id && j.Tab === r.tab) mine[j.NoKontrakNorm + '|' + j.Field] = j; });   // tab lama dibuang
-    if (r.jejakAwal) Object.keys(r.jejakAwal).forEach(function (k) { if (!mine[k]) { var p = k.split('|'); mine[k] = { TargetID: id, Tab: r.tab, NoKontrakNorm: p[0], Field: p[1], NilaiDitulis: r.jejakAwal[k], WaktuTulis: now, Baris: '', KontrakID: '' }; } });
+    if (r.jejakAwal && !opt.kid) Object.keys(r.jejakAwal).forEach(function (k) { if (!mine[k]) { var p = k.split('|'); mine[k] = { TargetID: id, Tab: r.tab, NoKontrakNorm: p[0], Field: p[1], NilaiDitulis: r.jejakAwal[k], WaktuTulis: now, Baris: '', KontrakID: '' }; } });
     ditulis.forEach(function (x) { if (x.field === 'TGL_UPDATE') return; mine[x.nk + '|' + x.field] = { TargetID: id, Tab: r.tab, NoKontrakNorm: x.nk, Field: x.field, NilaiDitulis: x.v, WaktuTulis: now, Baris: String(x.r), KontrakID: x.kid }; });
     // semua baris tempat kontrak itu muncul (bisa lebih dari satu karena periode tagih)
     var barisK = {}; plan.rows.forEach(function (row) { if (row.kid) (barisK[row.kid] = barisK[row.kid] || []).push(row.r); });
@@ -411,17 +440,17 @@ AKSI['target.update'] = { izin: 'sinkron.jalankan', fn: function (ctx) {
   log.SelDitulis = ditulis.length; log.Detail = (hasil.dilewati || []).length ? (hasil.dilewati.length + ' sel berformula dilewati saat menulis') : (r.titikAwal ? 'tab ' + r.tab + ' pertama kali dipakai: nilai yang ada dijadikan titik awal' : '');
   catatHasil_(id, { TerakhirCek: now, TerakhirUpdate: now, TabTerakhirDipakai: r.tab, TabBaru: '', StatusTerakhir: r.alarm.length ? 'PERINGATAN' : 'OK',
     PesanTerakhir: plan.n.cocok + ' baris cocok · ' + ditulis.length + ' sel ditulis' + (r.alarm.length ? ' · ' + r.alarm.length + ' alarm' : ''), AlarmTerakhir: alarmSingkat_(r.alarm), VersiScript: String(r.info.versi) }, log, r);
-  catat_(ctx, 'SINKRON_UPDATE', 'Target', id, c.t.Nama + ' · tab ' + r.tab + ' · ' + ditulis.length + ' sel ditulis');
   tandaWaktu_('simpan jejak, log & hasil', tS);
   var out = ringkasCek_(r); out.ditulisSel = ditulis.slice(0, 500).map(function (x) { return { r: x.r, field: x.field, huruf: SKD.huruf(r.pos[x.field]), now: x.now, v: x.v, kid: x.kid, no: x.no }; });
   out.ditulis = ditulis.length; out.dilewatiTulis = (hasil.dilewati || []).length; return out;
-} };
+}
 /** Konfirmasi tab bulan baru (§8.3): tab baru dipakai; nilai yang ada menjadi titik awal pada Update berikutnya. */
 AKSI['target.tabBaru'] = { izin: 'target.kelola', ubah: true, fn: function (ctx) {
   var id = String(ctx.payload.id || ''), t = Repo.cari('Target', id);
   wajib_(t && t.TabBaru, 'Tidak ada tab baru yang menunggu konfirmasi.');
   Repo.ubah('Target', id, { TabTerakhirDipakai: '', TabBaru: '', StatusTerakhir: 'OK', PesanTerakhir: 'Tab ' + t.TabBaru + ' dipakai; jalankan Cek saja / Update', AlarmTerakhir: '[]' }, ctx.user.Username);
   catat_(ctx, 'TAB_BARU', 'Target', id, (t.TabTerakhirDipakai || '—') + ' → ' + t.TabBaru, '', 'Tab', t.TabTerakhirDipakai, t.TabBaru);
+  Notif.selesai(function (r) { return r.Jenis === 'TAB_BERGANTI' && r.TargetID === id; }, 'OTOMATIS', ctx.user.Username); Notif.simpan();
   Repo.feedTambah({ muatRef: true });
   return { targets: daftarTargetKlien_(true) };
 } };

@@ -31,6 +31,8 @@ function setup() {
     }
     try { console.log(pasangPemicuArsip_() ? 'Pemicu pindah arsip bulanan dipasang (tanggal 1, ±01.00).' : 'Pemicu pindah arsip bulanan sudah ada.'); }
     catch (e) { console.log('Pemicu arsip belum bisa dipasang: ' + e.message + ' — jalankan mintaIzin lalu setup() lagi.'); }
+    try { console.log(pasangPemicuSinkron_() ? 'Pemicu sinkron otomatis dipasang (tiap 15 menit; jam aktif ' + aturJam_().dari + '–' + aturJam_().sampai + ').' : 'Pemicu sinkron otomatis sudah ada.'); }
+    catch (e) { console.log('Pemicu sinkron otomatis belum bisa dipasang: ' + e.message + ' — jalankan mintaIzin lalu setup() lagi.'); }
     console.log('Selesai (aplikasi v' + APP.VERSI + ', skema v' + APP.SKEMA + '). Buka Web app URL untuk login.');
   } finally { try { Repo.flushLog(); } finally { lock.releaseLock(); } }
 }

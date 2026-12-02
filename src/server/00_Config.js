@@ -7,9 +7,9 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.3.0',
-  FASE: 'F4a',
-  SKEMA: 6,                 // versi skema database yang dibutuhkan kode ini
+  VERSI: '4.4.0',
+  FASE: 'F4b',
+  SKEMA: 7,                 // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB'
 };
@@ -56,7 +56,11 @@ var CONFIG_AWAL = [
   ['DOKTAGIH_DEFAULT_BELUM', 'BAST', 'Dokumen tagih usulan bila jenis customer belum terdefinisi'],
   ['ARSIP_SETELAH_HARI', '90', 'Kontrak CLOSE lebih lama dari ini dipindah ke arsip tahunan'],
   ['SINKRON_KLIEN_DETIK', '30', 'Browser menarik perubahan dari anggota tim lain setiap … detik'],
-  ['KONFIRMASI_TAB_BARU', 'TRUE', 'Tab bulan baru pada sheet unit (mode TERBARU) harus dikonfirmasi admin sebelum di-update']
+  ['KONFIRMASI_TAB_BARU', 'TRUE', 'Tab bulan baru pada sheet unit (mode TERBARU) harus dikonfirmasi admin sebelum di-update'],
+  ['SINKRON_OTOMATIS', 'TRUE', 'Sinkron otomatis ke sheet unit tiap 15 menit (F4b)'],
+  ['SINKRON_JAM', '07:00-20:00', 'Jam aktif sinkron otomatis (WIB); di luar jam ini tidak ada yang dijalankan'],
+  ['SINKRON_HARI', 'SETIAP', 'Hari sinkron otomatis: SETIAP (setiap hari) atau KERJA (Senin–Jumat)'],
+  ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Update']
 ];
 
 // Isi awal referensi F2 (§5.1, §5.2, §5.5). Setelah terisi, diatur dari halaman Pengaturan.
