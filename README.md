@@ -4,7 +4,7 @@ Aplikasi Apps Script untuk Unit Fulfillment: status BAST diperbarui di satu temp
 
 | Folder | Isi |
 |---|---|
-| `SPEC.md` | Spesifikasi (sumber kebenaran). Versi terbaru v1.4. |
+| `SPEC.md` | Spesifikasi (sumber kebenaran). Versi terbaru v1.19 (lihat juga docs/HANDOFF.md). |
 | `mockup/mockup.html` | Mockup interaktif tampilan yang disetujui (desain "Orbit"). |
 | `f0/` | Fase F0: web app uji koneksi dari jaringan kantor. |
 | `src/server/` | Kode server Apps Script per modul (Config, Domain, Repo, Auth, Api, Setup). |

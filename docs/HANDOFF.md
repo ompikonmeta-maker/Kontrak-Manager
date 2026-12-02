@@ -1,0 +1,57 @@
+# Serah terima SKM — status per 2 Des 2026
+
+## 1. Posisi sekarang
+- **Versi aplikasi 4.3.0 · fase F4a · skema database 6 · script penerima v4.**
+- Fase **F0, F1, F2, F3, F4a (+F4a.1, F4a.2, v4.2.1, F4a.3) selesai dan LULUS uji pengguna** (laporan terakhir E1–E46 semua OK, lihat `docs/HASIL-UJI.md`).
+- Semua tes lulus (124). Branch `claude/peaceful-keller-42cnp7`, sudah di-push.
+- **Langkah berikutnya: F4b** — buat **mockup F4b** dulu (tunggu pengguna menulis "mockup F4b"). Isi F4b menurut SPEC §14: sinkron terjadwal tiap 15 menit, notifikasi lengkap ke PIC (+pelaku edit manual, tutup otomatis), tab "Sheet unit" di detail kontrak (posisi di semua sheet, beda data & kelengkapan). Pencatat edit manual, jejak sel, dan Antrian sudah ada di F4a. Setelah F4b: F5 (export xlsx, backup).
+- **Permintaan terbuka (E38 kecepatan):** pengguna ingin lebih cepat bila tidak mengganggu operasional. Update terakhir ±15 dtk (ambil ±5,9 · tulis 3 · di SKM ±6; di dalam penerima: buka 1,1 · judul 0,3 · data 2,3 · rumus 0,8). Sudah diminta baris "Waktu …" v4.3.0 yang memuat rincian "di SKM" (baca database, rencana, simpan) — **belum dikirim**. Jangan optimasi sebelum ada angka.
+- Bug kosmetik diketahui: di `install/uji-f4a.html` judul langkah E28 dan E39–E41 tertulis "v4.3.0" (seharusnya v4.2.0/v4.2.1) karena `tools/make-uji-f4a.py` mengganti teks versi secara global. Betulkan saat membuat halaman uji berikutnya.
+
+## 2. Link halaman (artifact claude.ai, perbarui ke URL yang SAMA)
+Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "read" dengan `url`), lalu publish dengan `url` + `file_path`.
+| Halaman | File sumber | URL |
+|---|---|---|
+| Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/3YSq8XodkSaXEY5g86M1Dr |
+| Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/SLhQSCXyKbYA5osK38V1Mp |
+| Mockup F4a.3 (daftar ringkas sheet) | `mockup/f4a3.html` | https://claude.ai/artifact/2TcjUu1wBmJndpMqPobVdW |
+| Mockup F4a.2 (detail kontrak, UPDATE SI) | `mockup/f4a2.html` | https://claude.ai/artifact/3Atr4C81xci3XRr6y3Dmfe |
+| Mockup F4a.1 | `mockup/f4a1.html` | https://claude.ai/artifact/662LFpNuJnKLXgA51JmoTs |
+| Mockup F4a | `mockup/f4a.html` | https://claude.ai/artifact/S78caHr3CxHrdGYtdsFCWq |
+| Halaman pasang F3 / uji F3 / mockup F3 | `install/install-f3.html`, `install/uji-f3.html`, `mockup/f3.html` | https://claude.ai/artifact/KV4Jym4MJjuFpKSCb5ZszB · https://claude.ai/artifact/RoEyStYM3eKELBu7neCQhi · https://claude.ai/artifact/FEw7zDeptPgLgBLUcLskeT |
+
+Untuk F4b: buat halaman pasang & uji baru (`tools/build-install.js` tambah fase `f4b`, generator uji baru meniru `tools/make-uji-f4a.py`) dan artifact baru.
+
+## 3. Arsitektur
+- **Apps Script web app**, satu gerbang `api(token, aksi, payload)`. Build `tools/build.js` menggabungkan `src/server/*`, `src/shared/kd.js` (aturan kontrak, dipakai server & browser), `src/shared/sync.js` (SKD: aturan sinkron), dan UI (`src/ui/*`) ke `dist/Code.gs`. `RECEIVER_CODE`/`RECEIVER_VERSI` disematkan dari `src/receiver/Penerima.gs` (regex `var SKM_VERSI = (\d+);`).
+- **Penyimpanan**: file Google Sheets `SKM_DB` (tab kecil di-cache; tab besar Kontrak/BAST/OrderInternal/Kendala/Indeks/RiwayatTahap/KontrakAlias berindeks), `SKM_ARSIP_<tahun>`, `SKM_LOG_<tahun>` (tab bulanan `Log-`, `Push-` = setiap sel yang ditulis ke sheet unit, `Sinkron-` = riwayat Cek/Update). Migrasi hanya menambah (`Repo.migrasi`, `src/server/20_Repo.js`); migrasi data sekali memakai kunci `_Meta` (mis. `F4A2_DATA`, `UIC_F4A11`, `LABEL_TANPA_BAST`). Hook data F4a.2: `migrasiF4a2_` di `src/server/60_Sync.js`.
+- **Browser**: data aktif dimuat sekali (boot), operasi optimis lewat `KD.jalankan` lalu diulang server; feed perubahan (`data.perubahan`).
+- **Script penerima** (`src/receiver/Penerima.gs`, dipasang pemilik sheet unit; Deploy Web app: Execute as Me, akses **Siapa saja/Anyone**): aksi `info`, `baca` (+`validasi` = isi dropdown), `ambil` (v2+: satu panggilan, filter baris di sheet; v4: baca satu blok + rincian waktu `ms`), `tulis` (cek ulang judul & kunci, lewati rumus, LockService), `edit` (catatan edit manual dari `skmCatatEdit`). Semua nama berawalan `skm`/`SKM_`, tanpa `doGet`, bisa di project terpisah (`SKM_SHEET_ID`).
+- **Sinkron (SKD `rencana`)**: status baris TULIS, SAMA, SELESAI (CLOSE), LUAR (diubah di luar SKM, tidak ditimpa — dibanding `JejakSel`), FORMULA, TANPA_TERJEMAH, TIDAK_ADA (nilai tidak tersedia di sheet), BARU (→ Antrian), ABAI (pernah diabaikan di Antrian), MULTI, BUKAN, ARSIP; alarm PINDAH_UIC, KOLOM_BERUBAH, TAB_BERGANTI.
+
+## 4. Aturan bisnis yang sudah disepakati (jangan diubah tanpa izin)
+- **Ke sheet unit hanya ditulis UIC dan UPDATE SI.** UPDATE SI = `Kendala; Update detil` bila ada kendala aktif, selain itu `Tahap BAST; Update detil` (tanpa `; …` bila Update detil kosong; beberapa BAST → tahap paling belakang; parsial menunggu sisa lokasi → "Menunggu BAST lanjutan"; tanpa BAST → "Sedang dikonfirmasi ke stakeholder terkait"). Aturan Nilai Push tidak dipakai (tab disembunyikan, data tetap).
+- **Update detil** per kontrak (`Kontrak.UpdateDetil`, maks 500), simpan otomatis 3 dtk setelah berhenti mengetik / tombol Simpan / Ctrl+Enter / keluar kotak; panel yang digambar ulang mengembalikan kursor.
+- **Satu kendala aktif per kontrak** (kendala prioritas). Dropdown Kendala di samping UIC (jenis dari Pengaturan › Kendala, keterangan = Update detil). Kendala tampil di bawah tahap; aging kendala tetap di Perlu Perhatian.
+- **UIC** per kontrak (Ref_UIC aktif: SO-FF, SO-SLAM, COMM-ENS, COMM-LBCS, COMM-GOS, COMM-OLOS, AR; BILLCO & REVAS nonaktif). Semua staff boleh ubah. **CLOSE → AR otomatis, reopen → SO-FF.**
+- **Filter baris FF** per target (mis. kolom "UIC TSAT 21/11" berisi "FF"): baris unit lain tidak pernah ditulis; kontrak SKM di baris non-FF → alarm PINDAH_UIC; nomor Antrian yang ternyata non-FF ditutup otomatis (BUKAN_FF), dibuka lagi bila kemudian di baris FF.
+- **Tanpa verifikasi**: import, upload, dan Antrian langsung dipakai. Daftarkan dari Antrian → 1 BAST di tahap pertama (Kompulir Eviden), UIC SO-FF, Update detil = keterangan update terakhir di sheet.
+- **Terjemahan nilai** per kolom per sheet (`TargetNilai`), saran dari dropdown sheet; nilai SKM yang tidak ada di dropdown → "tidak tersedia di sheet" (sel dibiarkan, bukan alarm). Saat ini dipakai untuk UIC.
+- Pemetaan kolom bertanggal (mis. "UIC TSAT 30/11") diganti **manual** tiap minggu (pengguna tidak mau otomatis).
+- Cek saja di wizard = pratinjau (pakai pengaturan wizard, tidak mengisi Antrian).
+- Upload/Import: izin `kontrak.import` (admin, bisa diberi per user). `sinkron.jalankan` bisa diberi per user (IzinTambahan).
+- Detail kontrak: tab Detail (Proses atas, Data kontrak bawah) + Riwayat; Jenis dok, Populasi, Sumber disembunyikan; Jumlah lokasi hanya bila parsial; SO/MI sebagai daftar teks, boleh "belum ditemukan". FIELD_WAJIB: Customer, End customer, Tahun, Nilai, Segment, SO/MI.
+- Halaman Google Sheet: daftar ringkas, Cek/Update semua (progres + durasi), detail sel ditulis, riwayat tulis per sheet. Pengguna suka progres & durasi.
+
+## 5. Lingkungan pengguna
+- Pengguna menguji di akun Gmail khusus FF; sheet uji: salinan "Komitmen Payment Plan Mansol Telkomsat" (tab "Data Mansol", ±1.940 baris, kolom sampai BK; UIC TSAT 30/11 = AX, UPDATE SI = BK, filter UIC TSAT 21/11 = AU). Script penerima dipasang di project terpisah dari script dashboard milik sheet itu.
+- Cara update yang diajarkan ke pengguna: tempel `dist/appsscript.json` & `dist/Code.gs` (file terpisah) → jalankan `setup()` → Deploy › Manage deployments › Edit › New version. Script penerima: salin dari wizard, isi `SKM_SECRET` (+`SKM_SHEET_ID`), New version, lalu Tes koneksi.
+
+## 6. Peta file penting
+- `src/shared/kd.js` — operasi kontrak (`kontrak.buat/ubah/pic`, `bast.*`, `kendala.buka/tutup/pilih`, `order.daftar`, `alias.tambah`), `evalPush`/`updateSI`, turunan, upload & import.
+- `src/shared/sync.js` — SKD: `FIELD` (field lama ditandai `1` = tidak ditawarkan), `nilaiField`, `rencana`, pola tab.
+- `src/server/60_Sync.js` — target, Cek/Update, Antrian, riwayat tulis, waktu (`WAKTU_`), migrasi data F4a.2.
+- `src/server/41_Kontrak.js` — API kontrak, upload, import, pengaturan, dashboard.
+- `src/ui/kontrak.js` (daftar, detail, form), `src/ui/sync.js` (Google Sheet, wizard, Antrian), `src/ui/dashboard.js`, `src/ui/pengaturan.js`, `src/ui/import.js`.
+- Tes per fase: `test/f*.test.js`; contoh sheet unit tiruan di `test/f4a*.test.js`.
+- Generator: `tools/build-install.js` (halaman pasang per fase), `tools/make-uji-f4a.py` (panduan uji), `tools/mockup/*` (mockup lama).
