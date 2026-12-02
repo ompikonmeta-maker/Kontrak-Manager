@@ -126,9 +126,9 @@ tr.saran td{background:var(--info-bg)}
 </style>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:8px">
-    <span class="eyebrow">Status Kontrak Manager · Mockup F4b rev 3 · v4.4.0 (rencana)</span>
+    <span class="eyebrow">Status Kontrak Manager · Mockup F4b rev 4 · v4.4.0 (rencana)</span>
     <h1>F4b: sinkron jalan sendiri, notifikasi, dan tab Sheet unit</h1>
-    <p class="lead">Empat hal baru: <b>sinkron otomatis tiap 15 menit</b>, <b>lonceng notifikasi</b> (termasuk siapa yang mengedit sheet), <b>tab Sheet unit</b> di detail kontrak (posisi di semua sheet, data sheet yang berubah, saran melengkapi), dan kelompok baru di <b>Perlu Perhatian</b>. Yang sudah ada di F4a tetap: pencatat edit, jejak sel, Antrian, Cek/Update manual.</p>
+    <p class="lead">Empat hal baru: <b>sinkron otomatis tiap 15 menit</b>, <b>lonceng notifikasi</b> (termasuk siapa yang mengedit sheet), <b>tab Sheet unit</b> di detail kontrak (posisi di semua sheet, data sheet yang berubah, saran melengkapi), kelompok baru di <b>Perlu Perhatian</b>, dan <b>Kembali ke FF / pindah unit</b> (layar ⑥). Yang sudah ada di F4a tetap: pencatat edit, jejak sel, Antrian, Cek/Update manual.</p>
     <div class="row"><span class="tag t-new">BARU</span><span class="muted sm">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted sm">tampilan lama yang berubah</span><span class="pt">①</span><span class="muted sm">nomor layar, sebut nomornya bila ada koreksi</span></div>
   </header>
 
@@ -192,13 +192,16 @@ tr.saran td{background:var(--info-bg)}
     </div>
     <div class="card">
       <div class="row"><b>3 sheet unit</b><span class="sp"></span><button class="btn" type="button">Cek semua</button><button class="btn pri" type="button">Update semua</button></div>
-      <div class="tbl-wrap"><table class="t"><thead><tr><th>Sheet</th><th class="hide-sm">Tab</th><th>Otomatis <span class="tag t-new">BARU</span></th><th class="hide-sm">Terakhir</th><th>Status</th></tr></thead><tbody>
-        <tr><td><b>Mansol</b></td><td class="mono hide-sm">Data Mansol</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">09:15 <span class="pill p-dim">otomatis</span><div class="muted sm">2 sel ditulis · 1 diubah di luar</div></td><td><span class="pill p-warn">1 alarm</span></td></tr>
-        <tr><td><b>Billcom</b></td><td class="mono hide-sm">DES 2026 <span class="pill p-warn">tab baru</span></td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option>Update</option><option selected>Cek saja</option><option>Mati</option></select><div class="muted sm">sementara Cek saja sampai "Pakai tab baru"</div></td><td class="hide-sm num">09:15 <span class="pill p-dim">otomatis</span><div class="muted sm">tidak menulis</div></td><td><span class="pill p-warn">tab baru</span></td></tr>
-        <tr><td><b>Witel Jabar</b></td><td class="mono hide-sm">NOV 2026</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">07:00 <span class="pill p-dim">otomatis</span><div class="muted sm">dilewati sejak 07:00: tidak ada perubahan</div></td><td><span class="pill p-crit">error</span></td></tr>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Sheet</th><th class="hide-sm">Tab</th><th>Kolom filter FF <span class="tag t-new">rev 4</span></th><th>Otomatis</th><th class="hide-sm">Terakhir</th><th>Status</th></tr></thead><tbody>
+        <tr><td><b>Mansol</b></td><td class="mono hide-sm">Data Mansol</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>UIC TSAT 30/11 · AX</option><option>UIC TSAT 21/11 · AU</option><option>UIC TSAT 14/11 · AR</option><option>— tanpa filter —</option></select><div class="muted sm">isi "FF" · <span class="pill p-info">baru diganti</span> dari UIC TSAT 21/11</div></td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">09:15 <span class="pill p-dim">otomatis</span><div class="muted sm">2 sel ditulis · 1 diubah di luar</div></td><td><span class="pill p-warn">1 alarm</span></td></tr>
+        <tr><td><b>Billcom</b> <span class="pill p-info">sheet asli</span></td><td class="mono hide-sm">DES 2026 <span class="pill p-warn">tab baru</span></td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>UNIT · K</option><option>— tanpa filter —</option></select><div class="muted sm">kolom tetap</div></td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option>Update</option><option selected>Cek saja</option><option>Mati</option></select><div class="muted sm">Cek saja s.d. 04/12, lalu Anda diingatkan ganti ke Update</div></td><td class="hide-sm num">09:15 <span class="pill p-dim">otomatis</span><div class="muted sm">tidak menulis</div></td><td><span class="pill p-warn">tab baru</span></td></tr>
+        <tr><td><b>Witel Jabar</b></td><td class="mono hide-sm">NOV 2026</td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>— tanpa filter —</option><option>PIC · F</option></select></td><td><select style="width:auto;padding:4px 8px;font-size:12.5px"><option selected>Update</option><option>Cek saja</option><option>Mati</option></select></td><td class="hide-sm num">07:00 <span class="pill p-dim">otomatis</span><div class="muted sm">dilewati sejak 07:00: tidak ada perubahan</div></td><td><span class="pill p-crit">error</span></td></tr>
       </tbody></table></div>
+      <div class="sub sm"><b>Kolom filter FF langsung dari tabel <span class="tag t-new">rev 4</span></b><span>Dropdown berisi judul kolom di baris header sheet itu; kolom yang mirip dengan pilihan sekarang (mis. semua <span class="mono">UIC TSAT …</span>) ditaruh paling atas, yang tanggalnya terbaru dulu. Ganti pilihan → SKM langsung menjalankan <b>Cek saja</b> sebagai pratinjau ("N baris milik FF, M baris dilewati"), lalu tombol <b>Simpan filter</b>. Teks yang dicari ("FF") tetap diatur di wizard. Sheet yang filternya di satu kolom tetap cukup dibiarkan.</span></div>
       <ul class="chg sm">
-        <li><b>Update</b> = otomatis menulis UIC & UPDATE SI seperti tombol Update. <b>Cek saja</b> = hanya membaca (Antrian, alarm, notifikasi, data sheet). <b>Mati</b> = hanya manual.</li>
+        <li><b>Update</b> = otomatis <b>menulis</b> UIC & UPDATE SI ke sheet, sama seperti tombol Update. <b>Cek saja</b> = hanya membaca (Antrian, alarm, notifikasi, data sheet), tidak menulis. <b>Mati</b> = hanya manual.</li>
+        <li><b>Sheet asli baru dihubungkan</b> <span class="tag t-new">rev 4</span>: mode awal <b>Cek saja</b> 2 hari. Setelah itu admin dapat notif "Billcom sudah 2 hari Cek saja tanpa galat · ganti ke Update?" (tidak berubah sendiri). Salinan uji boleh langsung Update.</li>
+        <li><b>Manual tetap bisa kapan saja</b>, apa pun modenya (juga saat Cek saja / Mati): tombol <b>Update</b> per sheet, <b>Update semua</b>, dan <b>Kirim ke sheet sekarang</b> per kontrak di tab Sheet unit.</li>
         <li>Sheet yang error/ditahan tetap dicoba tiap putaran, tetapi notifikasi galatnya hanya sekali sampai berhasil lagi.</li>
         <li>Satu putaran berhenti sebelum batas waktu Google (±5 menit); sheet yang belum sempat dikerjakan masuk putaran berikutnya.</li>
         <li>Bila tombol Update manual sedang berjalan, putaran otomatis menunggu (tidak menulis dobel).</li>
@@ -215,7 +218,8 @@ tr.saran td{background:var(--info-bg)}
       <div class="tabs"><span>Detail</span><span class="on">Sheet unit <span class="pill p-warn">2</span></span><span>Riwayat</span></div>
 
       <div class="sub" style="background:var(--surface)">
-        <div class="row"><h3>Posisi di sheet unit</h3><span class="sp"></span><span class="muted sm">dari Cek terakhir · 09:15</span></div>
+        <div class="row"><h3>Posisi di sheet unit</h3><span class="sp"></span><span class="muted sm">dari Cek terakhir · 09:15</span><button class="btn pri" type="button">Kirim ke sheet sekarang</button><span class="tag t-new">rev 4</span></div>
+        <span class="muted sm">Kirim ke sheet sekarang = Update manual hanya untuk kontrak ini di semua sheet tempat ia muncul (tidak menunggu putaran otomatis). Sel yang diubah di luar tetap tidak ditimpa.</span>
         <div class="tbl-wrap"><table class="t"><thead><tr><th>Sheet · tab</th><th>Baris</th><th>Kolom</th><th>Di sheet sekarang</th><th>Dari SKM</th><th>Status</th></tr></thead><tbody>
           <tr><td rowspan="2"><b>Mansol</b><div class="muted sm">Data Mansol</div></td><td rowspan="2" class="num">9, 10</td><td>UIC · AX</td><td class="mono">SO-FF</td><td class="mono">SO-FF</td><td><span class="pill p-ok">sama</span></td></tr>
           <tr><td>UPDATE SI · BK</td><td class="mono">BAST DONE</td><td class="mono">Kendala Sisi Customer; eviden 18/24</td><td><span class="pill p-warn">diubah di luar</span><div class="muted sm">staf.mansol@contoh.co.id · 02/12 09:14</div></td></tr>
@@ -279,6 +283,42 @@ tr.saran td{background:var(--info-bg)}
     <div class="note info sm"><span class="tag t-ubah">UBAH</span> Kartu "Status sinkron" di Dashboard menambah baris <b>Sinkron otomatis: aktif · berikutnya 09:30</b>. Pilihan Tim FF / Milik saya berlaku juga untuk tiga kelompok baru ini.</div>
   </section>
 
+  <!-- ⑥ KEMBALI KE FF / PINDAH UNIT -->
+  <section class="scr" aria-labelledby="s6b">
+    <div class="scrhead"><h2 id="s6b"><span class="pt">⑥</span> Kembali ke FF & pindah ke unit lain</h2><span class="tag t-new">rev 4</span><span class="muted sm">Sering terjadi; SKM tidak pernah mengubah status kontrak sendiri.</span></div>
+    <div class="g2">
+      <div class="card">
+        <h3>A. Kontrak CLOSE / arsip, di sheet jadi FF lagi</h3>
+        <div class="npanel" style="max-width:none">
+          <div class="ni new"><span class="ic warn">↺</span><div><b>Kontrak CLOSE ditandai FF lagi di sheet</b><div>TEL.2141/LG.270/DR3-11100000/2016 · Mansol baris 212 · UIC "AR" → "SO-FF"<br><b>Konfirmasi ke PIC unit terkait</b> kenapa kontrak ini dibuka lagi.</div><div class="w">ke PIC kontrak + admin · 02/12 09:15 · CLOSE sejak 14/10 (arsip 2026)</div><div class="row" style="margin-top:8px"><button class="btn pri" type="button">Buka kembali…</button><button class="btn" type="button">Tetap CLOSE…</button></div></div></div>
+        </div>
+        <div class="sub" style="background:var(--surface)">
+          <b>Buka kembali kontrak</b>
+          <label class="of"><span>Keterangan (wajib)</span><textarea placeholder="mis. Dikonfirmasi PIC Mansol 02/12: BAST revisi, tagihan ditolak customer"></textarea></label>
+          <label class="of"><span>Kendala pemicu</span><select><option>Revisi BAST</option><option>Revisi Kontrak</option><option>Lainnya</option></select></label>
+          <div class="row"><span class="sp"></span><button class="btn" type="button">Batal</button><button class="btn pri" type="button">Buka kembali</button></div>
+          <span class="muted sm">Sama dengan tombol reopen yang sudah ada (juga untuk kontrak dari arsip). UIC otomatis SO-FF, putaran berikutnya SKM menulis lagi ke sheet. Keterangan masuk Riwayat & Update detil.</span>
+        </div>
+        <ul class="chg sm">
+          <li>Pemicu: kolom UIC (atau kolom filter FF) di baris kontrak itu berisi FF/SO-FF lagi, padahal kontrak CLOSE di SKM. Berlaku juga untuk kontrak yang sudah di <b>arsip</b>.</li>
+          <li><b>Tetap CLOSE</b>: keterangan boleh diisi; notif ditutup dan muncul lagi hanya bila sel itu berubah lagi.</li>
+          <li>Pengecualian dari aturan "kontrak CLOSE tanpa notif". Tidak ada reopen otomatis.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>B. Kontrak FF (OPEN), di sheet dipindah ke unit lain</h3>
+        <div class="npanel" style="max-width:none">
+          <div class="ni new"><span class="ic warn">⇢</span><div><b>Kontrak dipindah ke unit lain di sheet</b><div>TEL.0917-0134/P8/LG.270/DES-A2020000/2017 · Mansol baris 55 · UIC TSAT 30/11: "SO-FF" → "COMM-ENS"<br>Konfirmasi ke PIC unit terkait.</div><div class="w">ke PIC kontrak + admin · 02/12 09:15 · SKM berhenti menulis baris ini</div><div class="row" style="margin-top:8px"><button class="btn pri" type="button">Ikuti sheet (UIC COMM-ENS)</button><button class="btn" type="button">Tetap FF</button></div></div></div>
+        </div>
+        <ul class="chg sm">
+          <li><b>Ikuti sheet</b>: UIC kontrak di SKM jadi COMM-ENS (keterangan wajib, masuk Riwayat). Kontrak tetap OPEN dan tetap tersimpan di SKM, tapi keluar dari Perlu Perhatian FF.</li>
+          <li><b>Tetap FF</b>: bila yang berubah kolom UIC yang diisi SKM → SKM menulis ulang SO-FF di putaran berikutnya. Bila yang berubah kolom filter FF (SKM tidak pernah menulis kolom itu) → notif menyarankan menghubungi pemilik sheet.</li>
+          <li>Notif hilang sendiri bila baris kembali FF atau kontrak CLOSE.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- RENCANA TEKNIS -->
   <section class="card" aria-labelledby="s6">
     <h2 id="s6">Yang perlu diganti saat build (rencana)</h2>
@@ -304,6 +344,14 @@ tr.saran td{background:var(--info-bg)}
       <li>Role <b>STAFF</b> tampil dengan nama <b>MASTER</b> di semua tempat (kanan atas, Users, Role & izin, Log). Kode di database tetap <span class="mono">STAFF</span>, jadi data dan izin tidak berubah.</li>
       <li>Kontrak yang masuk <b>Perlu Perhatian</b> dan kontrak yang <b>perlu dilengkapi</b> ikut dikirim notif ke PIC kontrak (layar ① dan ②).</li>
       <li>Layar ①–⑤ selain itu: disetujui.</li></ul></div>
-    <p class="muted">Silakan beri masukan per nomor layar (①–⑤). Kalau sudah setuju, tulis <b>build</b>.</p>
+    <div class="sub"><b>Masukan rev 4 (2 Des)</b><ul class="chg sm">
+      <li>Sinkron otomatis mode Update memang <b>menulis</b> ke sheet. Sheet asli baru: Cek saja 2 hari dulu ✔. Update manual tetap bisa kapan saja, juga per kontrak (layar ③, ④).</li>
+      <li>Notif edit manual di sheet: ke PIC kontrak + admin ✔.</li>
+      <li>Kontrak CLOSE/arsip jadi FF lagi: notif ke admin + PIC dengan arahan konfirmasi, buka kembali langsung dari notif, keterangan wajib; tanpa reopen otomatis (layar ⑥A).</li>
+      <li>Kontrak FF dipindah unit di sheet: Ikuti sheet / Tetap FF (layar ⑥B).</li>
+      <li>Dropdown <b>kolom filter FF</b> di tabel sheet (layar ③).</li>
+      <li><b>Nanti, setelah F4b</b>: laporan tahunan / bulanan / triwulan / pilih bulan pengurusan kontrak. Semua kontrak tetap tersimpan di SKM (aktif + arsip tahunan, tidak pernah dihapus).</li></ul></div>
+    
+    <p class="muted">Silakan beri masukan per nomor layar (①–⑥). Kalau sudah setuju, tulis <b>build</b>.</p>
   </section>
 </div>
