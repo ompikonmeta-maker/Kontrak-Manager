@@ -188,7 +188,9 @@ var SKD = (function () {
    */
   function rencana(o) {
     var out = { rows: [], tulis: [], alarm: [], n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
-    (o.luar || []).forEach(function (x) { var h = o.cari(normKey(x.kunci)); if (h && h.status === 'AKTIF' && s(h.bundle.k.StatusKontrak) !== 'CLOSE') out.alarm.push({ j: 'PINDAH_UIC', r: x.r, kid: h.bundle.k.KontrakID, txt: h.bundle.k.NoKontrak + ': di sheet ini tertulis "' + t(x.fv) + '" (bukan milik FF). Tidak diupdate SKM.' }); });
+    // kontrak yang masih punya baris milik FF di sheet ini (mis. periode tagih lain) tidak dianggap pindah unit
+    var diFF = {}; (o.baris || []).forEach(function (b) { var h0 = o.cari(normKey(b.kunci)); if (h0 && h0.bundle) diFF[h0.bundle.k.KontrakID] = 1; });
+    (o.luar || []).forEach(function (x) { var h = o.cari(normKey(x.kunci)); if (h && h.status === 'AKTIF' && s(h.bundle.k.StatusKontrak) !== 'CLOSE' && !diFF[h.bundle.k.KontrakID]) out.alarm.push({ j: 'PINDAH_UIC', r: x.r, kid: h.bundle.k.KontrakID, txt: h.bundle.k.NoKontrak + ': di sheet ini tertulis "' + t(x.fv) + '" (bukan milik FF). Tidak diupdate SKM.' }); });
     var fields = (o.tulis || []).filter(function (f) { return f !== 'TGL_UPDATE'; }), adaTgl = (o.tulis || []).indexOf('TGL_UPDATE') >= 0;
     (o.baris || []).forEach(function (b) {
       var raw = t(b.kunci); if (!raw) return;

@@ -227,10 +227,11 @@ function simpanAntrian_(id, tab, baru) {
   return n;
 }
 /** Nomor di Antrian yang ternyata ada di baris milik unit lain (di luar filter FF) → ditutup otomatis, bukan tugas FF. */
-function bersihkanAntrian_(luar) {
+function bersihkanAntrian_(luar, baru) {
   if (!luar || !luar.length) return 0;
-  var peta = {}, now = Repo.sekarang(), n = 0;
-  luar.forEach(function (x) { peta[SKD.normKey(x.kunci)] = x; });
+  var peta = {}, now = Repo.sekarang(), n = 0, ff = {};
+  (baru || []).forEach(function (x) { ff[SKD.normKey(x.raw)] = 1; });   // nomor yang juga ada di baris milik FF tetap milik FF (tidak bolak-balik)
+  luar.forEach(function (x) { var nk = SKD.normKey(x.kunci); if (!ff[nk]) peta[nk] = x; });
   Repo.semua('Antrian').forEach(function (a) {
     var x = a.Status === 'BARU' && peta[a.NoKontrakNorm]; if (!x) return;
     Repo.ubah('Antrian', a.AntrianID, { Status: 'BUKAN_FF', Catatan: 'Otomatis: di sheet baris ' + x.r + ' milik UIC "' + String(x.fv || '').trim() + '" (bukan FF)', DiprosesOleh: 'SISTEM', DiprosesPada: now }); n++;
@@ -249,7 +250,7 @@ function catatHasil_(id, patch, logRow, cek, galat) {
   Repo.kunci(function () {
     if (id && cek && !cek.pratinjau && cek.header && cek.header.length) patch.DaftarJudul = JSON.stringify(cek.header.map(function (h) { return String(h).trim(); }).slice(0, 200));
     if (id) { patch.SeqCek = String(Repo.dataSeq()); if (logRow.Oleh === 'otomatis') patch.TerakhirOtomatis = Repo.sekarang(); Repo.ubah('Target', id, patch, logRow.Oleh); }
-    if (id && cek && !cek.pratinjau) { cek.antrianBaru = simpanAntrian_(id, cek.tab, cek.baru); cek.antrianBersih = bersihkanAntrian_(cek.luar); }
+    if (id && cek && !cek.pratinjau) { cek.antrianBaru = simpanAntrian_(id, cek.tab, cek.baru); cek.antrianBersih = bersihkanAntrian_(cek.luar, cek.baru); }
     logBulan_('Sinkron', KOL_SINKRON_, [logRow]);
     if (id) { try { notifSinkron_(id, cek, galat); } catch (e) { console.error('Notif sinkron gagal: ' + (e.stack || e.message)); Notif.lupakan(); } }
   });

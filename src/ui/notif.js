@@ -92,7 +92,11 @@ function aksiNotif(n, a) {
     return;
   }
   if (a === 'IKUTI') {
-    const uic = aktifRef(D.ref.uic || []);
+    // semua UIC (juga yang nonaktif, mis. BILLCO) supaya nilai dari sheet bisa dipilih; saran dari sheet di paling atas
+    const semuaU = (D.ref.uic || []).slice().sort((a, b2) => (KD.bool(b2.Aktif) - KD.bool(a.Aktif)) || (Number(a.Urutan) - Number(b2.Urutan)));
+    const uic = semuaU.map(u => ({ Kode: u.Kode, Label: (u.Label || u.Kode) + (KD.bool(u.Aktif) ? '' : ' (nonaktif)') }));
+    if (d.saran && !uic.some(u => u.Kode === d.saran)) uic.unshift({ Kode: d.saran, Label: d.saran + ' (dari sheet)' });
+    if (!d.saran && d.now && !uic.some(u => u.Kode === d.now)) uic.unshift({ Kode: d.now, Label: d.now + ' (dari sheet, belum ada di daftar UIC)' });
     modal('Ikuti sheet: kontrak pindah unit?', `<div class="muted">${esc(n.Pesan)}</div>
       <label class="of"><span>UIC kontrak di SKM</span><select class="inp" id="niU">${opsi(uic.map(u => [u.Kode, u.Label || u.Kode]), d.saran || '', '— pilih UIC —')}</select><small>Kontrak tetap OPEN dan tetap tersimpan di SKM, tapi keluar dari Perlu Perhatian FF.</small></label>
       <label class="of"><span>Keterangan (wajib)</span><input class="inp" id="niKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol 02/12: pindah ke COMM-ENS"></label>`,

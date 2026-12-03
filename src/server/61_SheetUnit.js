@@ -129,7 +129,7 @@ function notifSinkron_(id, r, galat) {
   });
   // baris kontrak OPEN yang kini di luar filter FF (kolom penanda diganti unit lain)
   (r.luar || []).forEach(function (x) {
-    var h = r.idx[SKD.normKey(x.kunci)]; if (!h || h.status !== 'AKTIF' || h.bundle.k.StatusKontrak === 'CLOSE') return;
+    var h = r.idx[SKD.normKey(x.kunci)]; if (!h || h.status !== 'AKTIF' || h.bundle.k.StatusKontrak === 'CLOSE' || grup[h.bundle.k.KontrakID]) return;   // masih ada baris FF → bukan pindah
     var k = h.bundle.k;
     kirim({ jenis: 'PINDAH_UIC', kunci: 'PINDAH|' + id + '|' + k.KontrakID + '|FILTER|' + String(x.fv || '').trim(), untuk: Notif.gabung(Notif.pic(k.PIC), admin), kid: k.KontrakID, tid: id,
       judul: 'Kontrak dipindah ke unit lain di sheet',

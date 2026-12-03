@@ -2,7 +2,7 @@
 import os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f4a.html', encoding='utf-8').read()
-VERSI = '4.5.0'
+VERSI = '4.5.1'
 INSTALL = 'https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM'
 MOCK = 'https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy'
 UJI_F4A = 'https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ'
@@ -76,12 +76,15 @@ langkah = r"""var F4=[
  ['v4.5.0: pindah tahap mengosongkan Update detil','Isi Update detil, lalu pindah tahap (maju atau mundur dengan keterangan).','Kotak Update detil kosong setelah pindah; UPDATE SI hanya "Tahap" sampai diisi update baru. Riwayat: UPDATE_DETIL "→ (kosong) · dikosongkan: pindah tahap".'],
  ['v4.5.0: SO/MI apa adanya','Detail → Data kontrak → Ubah: isi SO/MI <span class="mono">123456, MI.9800</span> → Simpan. Buka Ubah lagi.','Tampil persis <span class="mono">123456, MI.9800</span> (tidak jadi "SO 123456" / "MI 9800"). Kontrak lama yang terlanjur "MI 9800": ketik ulang sesuai keinginan, tersimpan tanpa membuat nomor dobel.'],
  ['v4.5.0: tabel Kontrak','Buka menu Kontrak.','Kolom <b>UPDATE SI (di sheet)</b> tidak ada. Kontrak dengan kendala aktif menampilkan label kendala kecil di bawah tahap. UPDATE SI tetap terlihat di detail kontrak, tab Sheet unit, dan hasil Cek/Update.']
+,
+ ['v4.5.1: baris FF + baris unit lain','Pasang v4.5.1 (tempel 2 file, <span class="mono">setup()</span>, New version). Jalankan Cek saja dua kali pada salinan yang punya nomor kontrak di beberapa baris (sebagian FF, sebagian unit lain, mis. BILLCO/AR).','Kontrak yang masih punya baris milik FF <b>tidak</b> lagi dianggap pindah unit (tidak ada notif/alarm PINDAH_UIC untuknya). Nomor baru seperti itu masuk Antrian sekali dan tetap di Menunggu diproses; Cek kedua tidak lagi menulis "N nomor … ditutup otomatis" dan "N baru masuk Antrian" berulang-ulang.'],
+ ['v4.5.1: Ikuti sheet','Pada notif pindah unit yang nilainya UIC nonaktif (mis. BILLCO), klik <b>Ikuti sheet…</b>.','Dropdown UIC berisi juga UIC nonaktif, ditandai "(nonaktif)", dan nilai dari sheet sudah terpilih. Nilai sheet yang belum ada di daftar UIC muncul sebagai "(dari sheet, belum ada di daftar UIC)".']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4a';", "var KEY='skm-uji-f4b';")
 i = s.index("sec('secF4a'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1)','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
+s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
 rep("[['E',F4]].forEach(", "[['F',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F4a"); j = s.index("];", i) + 2
 s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]

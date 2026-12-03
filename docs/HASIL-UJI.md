@@ -224,3 +224,10 @@ bagian simpan yang dikunci dipersingkat.
 - Tes baru: `f4b1` (4: rumus UPDATE SI, reopen mengosongkan, SO/MI apa adanya + data lama + SO-A≠MI-A, migrasi + tulis ulang sekali) dan `f4b1.ui` (1). Tes lama
   disesuaikan (rumus CLOSE, SO/MI teks asli, kolom tabel). Total 141 tes; semua lulus per file (suite penuh: 1 tes UI lama F4a.3 sesekali gagal timing, diulang lulus).
 - Panduan uji: install/uji-f4b.html langkah F30–F38. Script penerima tidak berubah.
+
+## v4.5.1 — perbaikan dari uji F4b (3 Des 2026)
+- Laporan pengguna: "Ikuti sheet" tidak bisa memilih BILLCO (UIC nonaktif tidak ada di dropdown) → dropdown kini memuat semua UIC (nonaktif ditandai) + nilai dari sheet.
+- Laporan pengguna: hasil Cek terus menulis "2 nomor ditutup otomatis (BUKAN_FF)" dan "2 baru masuk Antrian" walau Antrian kosong → nomor yang muncul di baris FF
+  dan di baris unit lain bolak-balik (didaftarkan lalu ditutup tiap Cek). Kini nomor yang punya baris FF tetap milik FF. Aturan yang sama untuk kontrak: kontrak yang
+  masih punya baris FF di sheet itu tidak dianggap pindah unit (alarm & notif PINDAH_UIC hanya bila tidak ada baris FF lagi).
+- Tes baru di `f4b.server`; total 142 tes, semua lulus (suite penuh lulus). Script penerima tidak berubah. Panduan uji F39–F40.

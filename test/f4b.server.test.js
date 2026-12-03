@@ -249,3 +249,23 @@ test('PIC ditugaskan → notif ke PIC baru (digabung bila atur sekaligus); kontr
   assert.equal(n.length, 1); assert.match(n[0].Pesan, /Anda jadi PIC 3 kontrak/);
   assert.deepEqual(JSON.parse(n[0].Data).kids, ['K-000001', 'K-000002', 'K-000003']);
 });
+
+test('v4.5.1: nomor di baris FF dan baris unit lain sekaligus → tetap FF (tidak pindah unit, Antrian tidak bolak-balik)', () => {
+  const { g, t, unit, id } = siapkan();
+  const sh = unit.tab('Data Mansol');
+  // K-000001 punya baris lain (periode tagih) milik BILLCO; nomor baru KL.0099 ada di baris FF dan baris AR
+  sh.set(5, 1, 'KL.0001/TSAT/2026'); sh.set(5, 2, 'BILLCO');
+  sh.set(6, 1, 'KL.0099/TSAT/2026'); sh.set(6, 2, 'SO-FF');
+  sh.set(7, 1, 'KL.0099/TSAT/2026'); sh.set(7, 2, 'AR');
+  let c = ok(g.api(t, 'target.cek', { id }));
+  assert.ok(!c.alarm.some(a => a.j === 'PINDAH_UIC'), 'masih ada baris FF → bukan pindah');
+  assert.equal(notif(g, 'edo').filter(n => n.Jenis === 'PINDAH_UIC').length, 0);
+  assert.equal(c.antrianBaru, 1); assert.equal(c.antrianBersih, 0);
+  c = ok(g.api(t, 'target.cek', { id }));
+  assert.equal(c.antrianBaru, 0, 'Cek berikutnya tidak membuka ulang'); assert.equal(c.antrianBersih, 0);
+  assert.equal(g.tab('Antrian').find(a => a.NoKontrak === 'KL.0099/TSAT/2026').Status, 'BARU');
+  // semua baris kontrak pindah ke unit lain → baru dianggap pindah
+  sh.set(2, 2, 'COMM-ENS');
+  c = ok(g.api(t, 'target.cek', { id }));
+  assert.ok(c.alarm.some(a => a.j === 'PINDAH_UIC' && /KL.0001/.test(a.txt)));
+});

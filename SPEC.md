@@ -3,6 +3,8 @@
 Versi 1.21 · 2 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
 
+**v4.5.1** (perbaikan): nomor/kontrak yang punya baris milik FF dan baris unit lain di sheet yang sama tetap dianggap milik FF (tidak ditutup BUKAN_FF, tidak PINDAH_UIC); dialog "Ikuti sheet" menawarkan semua UIC termasuk yang nonaktif dan nilai dari sheet.
+
 **Perubahan v1.21** (build F4b.1 v4.5.0, `mockup/f4b1.html` rev 1)
 - **Tanggal BAST Done** (`BAST.TglBastDone`) diisi saat BAST pindah ke tahap `BAST_DONE`; **serah terima AR** (`BAST.TglSertimAR`, `BAST.PenerimaAR`) saat pindah ke tahap penutup. Browser mewajibkan isian; bila operasi datang tanpa tanggal (impor/API) dipakai hari ini. Bisa diubah lewat Ubah BAST (tercatat di Riwayat).
 - **UPDATE SI**: tahap BAST Done → `BAST DONE tanggal dd/mm/yyyy` (ada kendala: `Kendala; BAST DONE tanggal dd/mm/yyyy`); kontrak CLOSE → `BAST serah terima AR tanggal dd/mm/yyyy oleh Nama` (tanpa nama: tanpa "oleh …"). Update detil (bila diisi) tetap di belakang `; …`. Tahap lain tetap `Tahap; Update detil` / `Kendala; Update detil`. Beberapa BAST: tanggal dari BAST terbaru di tahap itu.
