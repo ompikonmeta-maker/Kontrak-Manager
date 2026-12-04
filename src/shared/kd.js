@@ -39,7 +39,8 @@ var KD = (function () {
       return { Kode: s(r.Kode), Urutan: num(r.Urutan), Label: s(r.Label) || s(r.Kode), Penutup: bool(r.Penutup), BatasAgingHari: num(r.BatasAgingHari, 14), Aktif: bool(r.Aktif) };
     }).sort(function (a, b) { return a.Urutan - b.Urutan; });
     var kendala = (raw.kendala || []).map(function (r) {
-      return { Kode: s(r.Kode), Label: s(r.Label) || s(r.Kode), WajibKeterangan: bool(r.WajibKeterangan), MemicuReopen: bool(r.MemicuReopen), Aktif: bool(r.Aktif), Urutan: num(r.Urutan) };
+      return { Kode: s(r.Kode), Label: s(r.Label) || s(r.Kode), WajibKeterangan: bool(r.WajibKeterangan), MemicuReopen: bool(r.MemicuReopen), Aktif: bool(r.Aktif), Urutan: num(r.Urutan),
+               UicOtomatis: s(r.UicOtomatis), DetilOtomatis: s(r.DetilOtomatis), Arsipkan: bool(r.Arsipkan) };   // F4b.2
     }).sort(function (a, b) { return a.Urutan - b.Urutan; });
     var push = (raw.push || []).map(function (r) {
       return { Urutan: num(r.Urutan), Kondisi: s(r.Kondisi), Nilai: s(r.Nilai), Aktif: bool(r.Aktif) };
@@ -206,6 +207,13 @@ var KD = (function () {
     return o;
   }
   /** F4b.1: pindah tahap → Update detil dikosongkan (isi lama tercatat di Riwayat), supaya sheet unit tidak menerima update lama. */
+  var LABEL_ARSIP = { SELESAI: 'Selesai', DOBEL: 'Dobel', BATAL: 'Batal', KENDALA: 'Kendala' };
+  /** Jenis arsip manual/otomatis; data lama tanpa jenis: CLOSE = Selesai, lainnya = Batal. */
+  function jenisArsip(k) { return s(k.JenisArsip) || (s(k.StatusKontrak) === 'CLOSE' ? 'SELESAI' : 'BATAL'); }
+  /** Kontrak diarsipkan yang nilai akhirnya tetap ditulis sekali ke sheet unit (Selesai, karena kendala). */
+  function arsipTulis(k) { var j = jenisArsip(k); return bool(k.Arsip) && (j === 'SELESAI' || j === 'KENDALA'); }
+  /** UIC otomatis jenis kendala: kode UIC, COMM-SEG (COMM-<segment kontrak>), atau ''/MANUAL (tidak diubah). */
+  function uicKendala(jp, k) { var v = s(jp.UicOtomatis); if (!v || v === 'MANUAL') return ''; if (v === 'COMM-SEG') return t(k.Segment) ? 'COMM-' + t(k.Segment).toUpperCase() : ''; return v; }
   function kosongkanDetil(k, ctx, lg) { if (t(k.UpdateDetil)) { lg('UPDATE_DETIL', 'Kontrak', k.KontrakID, LABEL.UpdateDetil, k.UpdateDetil, '', 'dikosongkan: pindah tahap'); k.UpdateDetil = ''; } }
   /** Teks SO/MI untuk tampilan: apa adanya; data lama (MI tanpa awalan) diberi "MI ". */
   function teksOrder(o) { var no = s(o.NoOrder); return /^(SO|MI)\b/i.test(no) || s(o.JenisOrder).toUpperCase() !== 'MI' ? no : 'MI ' + no; }
@@ -306,11 +314,24 @@ var KD = (function () {
       if (pic === s(k.PIC)) out.kosong = true; else { lg('ATUR_PIC', 'Kontrak', k.KontrakID, 'PIC', k.PIC, pic, data.massal ? 'atur PIC massal' : ''); k.PIC = pic; }
     } else if (op === 'kontrak.arsip') {
       cekIzin(ctx, 'kontrak.arsip');
-      wajib(t(data.alasan), 'Alasan wajib diisi.');
-      k.Arsip = 'TRUE'; k.AlasanArsip = t(data.alasan); lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'tidak', 'ya', t(data.alasan));
+      // F4b.2: alasan Selesai / Dobel / Batal (+ catatan; wajib untuk Dobel/Batal). Pemanggil lama: hanya teks alasan.
+      var ja = t(data.jenis).toUpperCase(), cat = t(data.catatan);
+      if (!ja) { wajib(t(data.alasan), 'Alasan wajib diisi.'); ja = s(k.StatusKontrak) === 'CLOSE' ? 'SELESAI' : 'BATAL'; cat = t(data.alasan); }
+      wajib(LABEL_ARSIP[ja] && ja !== 'KENDALA', 'Alasan arsip harus Selesai, Dobel, atau Batal.');
+      if (ja !== 'SELESAI') wajib(cat, 'Catatan wajib diisi untuk alasan ' + LABEL_ARSIP[ja] + '.');
+      wajib(!bool(k.Arsip), 'Kontrak ini sudah diarsipkan.');
+      k.Arsip = 'TRUE'; k.JenisArsip = ja; k.AlasanArsip = LABEL_ARSIP[ja] + (cat ? ' — ' + cat : ''); lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'tidak', 'ya', k.AlasanArsip);
     } else if (op === 'kontrak.unarsip') {
-      cekIzin(ctx, 'kontrak.arsip');
-      k.Arsip = 'FALSE'; k.AlasanArsip = ''; lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'ya', 'tidak', 'dikembalikan dari arsip');
+      // diarsipkan karena kendala (mis. Kontrak Perpanjangan): PIC boleh membuka lagi → kendala selesai, UIC SO-FF, Update detil kosong
+      var olehKendala = s(k.JenisArsip) === 'KENDALA';
+      cekIzin(ctx, olehKendala ? 'kontrak.update' : 'kontrak.arsip');
+      if (olehKendala) {
+        kendalaAktif(b).forEach(function (x) { var jx = ctx.ref.KD[x.Jenis]; if (!jx || !jx.Arsipkan) return; x.Status = 'SELESAI'; x.Selesai = ctx.now; x.DiselesaikanOleh = ctx.user; x.CatatanSelesai = 'kontrak dibuka lagi'; x.Version = s(num(x.Version) + 1);
+          lg('TUTUP_KENDALA', 'Kendala', x.KendalaID, 'Status', 'AKTIF', 'SELESAI', 'kontrak dibuka lagi'); });
+        if (s(k.StatusKontrak) !== 'CLOSE' && t(k.UIC) !== 'SO-FF') { lg('ATUR_UIC', 'Kontrak', k.KontrakID, 'UIC', k.UIC, 'SO-FF', 'otomatis: kontrak dibuka lagi'); k.UIC = 'SO-FF'; }
+        kosongkanDetil(k, ctx, lg);
+      }
+      k.Arsip = 'FALSE'; k.AlasanArsip = ''; k.JenisArsip = ''; lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'ya', 'tidak', olehKendala ? 'dibuka lagi (arsip karena kendala)' : 'dikembalikan dari arsip');
     } else if (op === 'alias.tambah') {
       // nomor dari sheet unit yang beda penulisan → dikenali sebagai kontrak ini (Antrian, §9)
       cekIzin(ctx, 'kontrak.update');
@@ -365,6 +386,8 @@ var KD = (function () {
       if (jenis) wajib(jp && jp.Aktif, 'Jenis kendala tidak dikenal atau nonaktif.');
       if (aktifK.length === 1 && aktifK[0].Jenis === jenis) { out.kosong = true; }
       else {
+        // F4b.2: Update detil otomatis dari jenis kendala (mis. Kontrak Perpanjangan → "Butuh BAPL/BAPLA")
+        if (jp && t(jp.DetilOtomatis) && t(jp.DetilOtomatis) !== t(k.UpdateDetil)) { lg('UPDATE_DETIL', 'Kontrak', k.KontrakID, LABEL.UpdateDetil, k.UpdateDetil, jp.DetilOtomatis, 'otomatis: kendala ' + jp.Label); k.UpdateDetil = t(jp.DetilOtomatis); }
         var ketP = t(data.Keterangan) || t(k.UpdateDetil);
         if (jp && jp.WajibKeterangan) wajib(ketP, 'Kendala ' + jp.Label + ' wajib disertai keterangan. Isi Update detil dulu.');
         aktifK.forEach(function (x) { x.Status = 'SELESAI'; x.Selesai = ctx.now; x.DiselesaikanOleh = ctx.user; x.CatatanSelesai = jp ? 'diganti kendala ' + jp.Label : 'tidak ada kendala'; x.Version = s(num(x.Version) + 1);
@@ -379,6 +402,12 @@ var KD = (function () {
                      DibuatOleh: ctx.user, Selesai: '', DiselesaikanOleh: '', CatatanSelesai: '', Version: '1' };
           b.kend.push(kp); lg('BUKA_KENDALA', 'Kendala', kp.KendalaID, 'Jenis', '', jp.Kode, ketP);
         }
+        // F4b.2: UIC otomatis dari jenis kendala; tanpa kendala = FF; kendala ber-"arsipkan" → kontrak diarsipkan (bisa dibuka lagi)
+        var uicK = jp ? uicKendala(jp, k) : 'SO-FF';
+        if (!jp && !aktifK.length) uicK = '';
+        if (uicK && uicK !== t(k.UIC)) { lg('ATUR_UIC', 'Kontrak', k.KontrakID, 'UIC', k.UIC, uicK, jp ? 'otomatis: kendala ' + jp.Label : 'otomatis: tidak ada kendala'); k.UIC = uicK; }
+        if (jp && jp.UicOtomatis === 'COMM-SEG' && !t(k.Segment)) out.uicManual = true;
+        if (jp && jp.Arsipkan && !bool(k.Arsip)) { k.Arsip = 'TRUE'; k.JenisArsip = 'KENDALA'; k.AlasanArsip = jp.Label + (t(k.UpdateDetil) ? ' — ' + t(k.UpdateDetil) : ''); lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'tidak', 'ya', 'otomatis: kendala ' + jp.Label); }
       }
     } else if (op === 'order.hapus') {
       cekIzin(ctx, 'kontrak.update');
@@ -729,7 +758,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, beda: beda, KUNCI_TAB: KUNCI_TAB, TAB_BUNDLE: TAB_BUNDLE,
     KOL_UPLOAD: KOL_UPLOAD, KOL_SO: KOL_SO, pecahNomor: pecahNomor, petaKolom: petaKolom, barisDariAoa: barisDariAoa, periksaUpload: periksaUpload, perubahanUpload: perubahanUpload, periksaSO: periksaSO

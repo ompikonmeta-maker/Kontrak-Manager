@@ -2,7 +2,7 @@
 import os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f4a.html', encoding='utf-8').read()
-VERSI = '4.5.1'
+VERSI = '4.6.0'
 INSTALL = 'https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM'
 MOCK = 'https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy'
 UJI_F4A = 'https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ'
@@ -78,13 +78,23 @@ langkah = r"""var F4=[
  ['v4.5.0: tabel Kontrak','Buka menu Kontrak.','Kolom <b>UPDATE SI (di sheet)</b> tidak ada. Kontrak dengan kendala aktif menampilkan label kendala kecil di bawah tahap. UPDATE SI tetap terlihat di detail kontrak, tab Sheet unit, dan hasil Cek/Update.']
 ,
  ['v4.5.1: baris FF + baris unit lain','Pasang v4.5.1 (tempel 2 file, <span class="mono">setup()</span>, New version). Jalankan Cek saja dua kali pada salinan yang punya nomor kontrak di beberapa baris (sebagian FF, sebagian unit lain, mis. BILLCO/AR).','Kontrak yang masih punya baris milik FF <b>tidak</b> lagi dianggap pindah unit (tidak ada notif/alarm PINDAH_UIC untuknya). Nomor baru seperti itu masuk Antrian sekali dan tetap di Menunggu diproses; Cek kedua tidak lagi menulis "N nomor … ditutup otomatis" dan "N baru masuk Antrian" berulang-ulang.'],
- ['v4.5.1: Ikuti sheet','Pada notif pindah unit yang nilainya UIC nonaktif (mis. BILLCO), klik <b>Ikuti sheet…</b>.','Dropdown UIC berisi juga UIC nonaktif, ditandai "(nonaktif)", dan nilai dari sheet sudah terpilih. Nilai sheet yang belum ada di daftar UIC muncul sebagai "(dari sheet, belum ada di daftar UIC)".']
+ ['v4.5.1: Ikuti sheet','Pada notif pindah unit yang nilainya UIC nonaktif (mis. BILLCO), klik <b>Ikuti sheet…</b>.','Dropdown UIC berisi juga UIC nonaktif, ditandai "(nonaktif)", dan nilai dari sheet sudah terpilih. Nilai sheet yang belum ada di daftar UIC muncul sebagai "(dari sheet, belum ada di daftar UIC)".'],
+ ['v4.6.0: pasang','Halaman pasang ①: tempel 2 file, <span class="mono">setup()</span>, New version. Script penerima <b>tidak</b> diganti.','Log setup: migrasi ke <span class="mono">v9</span>, "Jenis kendala Kontrak Perpanjangan ditambah", "N jenis kendala: UIC otomatis bawaan diisi". Kiri bawah <b>Versi 4.6.0</b>.'],
+ ['v4.6.0: salin nomor','Kontrak → klik ikon salin di sebelah nomor kontrak, lalu tempel di mana saja.','Nomor tersalin persis; detail kontrak tidak terbuka.'],
+ ['v4.6.0: arsip dari tabel','Centang 2 kontrak (mis. dobel) → <b>Arsipkan…</b> → alasan Dobel tanpa catatan, lalu dengan catatan.','Tanpa catatan ditolak. Setelah diisi: kedua kontrak hilang dari daftar aktif, tampil di filter Diarsipkan dengan alasan "Dobel — catatan". Kontrak Dobel/Batal tidak dikirim ke sheet.'],
+ ['v4.6.0: UIC & Kendala di atas','Buka detail kontrak OPEN. Pindah tahap maju.','UIC (kiri) dan Kendala (kanan) berada di atas kotak Update detil. Jendela pindah tahap maju tidak lagi punya kolom keterangan (mundur tetap wajib keterangan).'],
+ ['v4.6.0: kendala → UIC otomatis','Pengaturan › Kendala: cek kolom UIC otomatis. Lalu di kontrak dengan Segment terisi (mis. LBCS) pilih Kendala Revisi Kontrak, lalu Revisi Dokumen, lalu Tidak ada kendala. Di kontrak tanpa Segment pilih Kendala Sisi Customer.','Bawaan: Revisi Kontrak, Kendala Sisi Customer, AO_SID → COMM-[segment]; Revisi Dokumen, Return Customer → SO-FF; Kendala Lainnya → Pilih manual. UIC berubah COMM-LBCS → SO-FF → SO-FF, dengan toast "(otomatis)". Tanpa Segment: toast minta pilih UIC COMM-…; memilih COMM-GOS ikut mengisi Segment GOS.'],
+ ['v4.6.0: Kontrak Perpanjangan','Pilih Kendala <b>Kontrak Perpanjangan</b> → konfirmasi. Jalankan Update. Lalu klik <b>Buka lagi</b>.','Jendela konfirmasi menyebut UIC SO-SLAM, Update detil "Butuh BAPL/BAPLA", diarsipkan. Setelah Update: sheet berisi UIC SO-SLAM dan UPDATE SI <span class="mono">Kontrak Perpanjangan; Butuh BAPL/BAPLA</span>; Update berikutnya "Diarsipkan · tidak ditulis lagi". Buka lagi: kontrak aktif, UIC SO-FF, Update detil kosong.'],
+ ['v4.6.0: arsip Selesai ditulis sekali (K-000020)','Pada kontrak CLOSE yang sudah diarsipkan sebelum nilai akhirnya tertulis (mis. K-000020), jalankan Update.','Sheet menerima UIC AR + UPDATE SI serah terima sekali. Cek berikutnya: "Diarsipkan · tidak ditulis lagi". Lalu ubah UIC di sheet ke SO-FF dan Cek: notif "ditandai FF lagi" (langkah F16 kini bisa diuji).'],
+ ['v4.6.0: nomor mirip','Di salinan sheet tambahkan baris FF dengan nomor kontrak terdaftar yang diketik beda (mis. titik dobel <span class="mono">LG..270</span> atau <span class="mono">//</span>). Jalankan Cek. Buka Antrian: klik <b>Samakan</b> pada satu, <b>Beda</b> pada yang lain.','Lonceng: "N nomor mirip perlu dikonfirmasi". Antrian punya kotak <b>Nomor mirip</b> (nomor di sheet ↔ kontrak yang mirip). Samakan → nomor dicatat sebagai nomor lama kontrak itu dan ikut di-update. Beda → pindah ke Menunggu diproses dan tidak ditanyakan lagi.'],
+ ['v4.6.0: nilai ribuan','Buka detail kontrak → Ubah → ketik nilai kontrak. Buka tab Sheet unit.','Isian nilai otomatis bertitik ribuan saat mengetik (mis. 2.500.000) dan tersimpan sebagai angka. Kolom SKM di "Data kontrak dari sheet" tampil Rp 1.860.000.'],
+ ['v4.6.0: daftar dari Antrian → notif PIC','Daftarkan satu nomor dari Antrian, lalu atur PIC-nya ke user kedua.','User kedua mendapat notif "Anda jadi PIC kontrak". Notif nomor baru di Antrian hilang setelah semua nomornya diproses.']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4a';", "var KEY='skm-uji-f4b';")
 i = s.index("sec('secF4a'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
+s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2)','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
 rep("[['E',F4]].forEach(", "[['F',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F4a"); j = s.index("];", i) + 2
 s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]

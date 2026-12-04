@@ -3,7 +3,7 @@ Object.assign(S, { gs: null, gsCek: {}, gsF: {}, gsSibuk: {}, wz: null, posisi: 
 const dtk = ms => (ms / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dtk';
 /** Rincian waktu: total, tiap panggilan ke sheet unit, dan sisanya di SKM (baca/tulis database). */
 const waktuHtml = w => `Waktu ${dtk(w.total)} · ke sheet unit: ${w.sheet.map(x => x.aksi + ' ' + dtk(x.ms) + (x.gagal ? ' (gagal)' : '')).join(', ') || '—'}${w.penerima ? ` (di dalam script penerima: buka ${dtk(w.penerima.buka || 0)}, judul ${dtk(w.penerima.judul || 0)}, data ${dtk(w.penerima.data || 0)}, rumus ${dtk(w.penerima.rumus || 0)})` : ''} · di SKM ${dtk(w.skm)}${(w.skmLangkah || []).length ? ' (' + w.skmLangkah.map(x => x.nama + ' ' + dtk(x.ms)).join(', ') + ')' : ''}`;
-const ACT_GS = { ABAI: ['p-dim', 'Sudah diabaikan di Antrian'], TIDAK_ADA: ['p-dim', 'Nilai tidak tersedia di sheet · tidak ditulis'], VERIF: ['p-info', 'Perlu verifikasi · belum dikirim'], TANPA_TERJEMAH: ['p-crit', 'Belum ada terjemahan nilai'], TULIS: ['p-acc', 'Tulis'], SAMA: ['p-dim', 'Sudah sama'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], LUAR: ['p-warn', 'Diubah di luar SKM · tidak ditimpa'],
+const ACT_GS = { ABAI: ['p-dim', 'Sudah diabaikan di Antrian'], TIDAK_ADA: ['p-dim', 'Nilai tidak tersedia di sheet · tidak ditulis'], VERIF: ['p-info', 'Perlu verifikasi · belum dikirim'], TANPA_TERJEMAH: ['p-crit', 'Belum ada terjemahan nilai'], TULIS: ['p-acc', 'Tulis'], SAMA: ['p-dim', 'Sudah sama'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], ARSIP_DITULIS: ['p-dim', 'Diarsipkan · tidak ditulis lagi'], LUAR: ['p-warn', 'Diubah di luar SKM · tidak ditimpa'],
   FORMULA: ['p-crit', 'Berisi rumus · tidak ditimpa'], TANPA_ATURAN: ['p-crit', 'Tanpa aturan Nilai Push'], MULTI: ['p-crit', 'Lebih dari satu nomor'], BARU: ['p-info', 'Belum terdaftar di SKM'],
   BUKAN: ['p-dim', 'Bukan nomor kontrak'], ARSIP: ['p-dim', 'Kontrak lama (arsip) · dilewati'], DIARSIPKAN: ['p-dim', 'Diarsipkan · dilewati'] };
 const labelField = f => SKD.infoField(f)[1];
@@ -437,11 +437,23 @@ function wzNilai() {
 
 /* ---------------- F4a.1 · Antrian: kontrak baru dari sheet unit (baris milik FF) ---------------- */
 Object.assign(S, { antr: null, antrSel: new Set() });
-async function muatAntrian() { S.antr = await call('antrian.list'); D.antrianBaru = S.antr.baru.length; perbaruiBadge(); }
+async function muatAntrian() { S.antr = await call('antrian.list'); D.antrianBaru = S.antr.baru.length + (S.antr.mirip || []).length; perbaruiBadge(); }
+/** F4b.2: nomor mirip nomor kontrak yang sudah ada → Samakan (nomor lama) atau Beda. */
+function miripHtml(A) {
+  const M = A.mirip || [], bisa = can('kontrak.daftar');
+  if (!M.length) return '';
+  return `<div class="card" style="display:flex;flex-direction:column;gap:12px;border-color:var(--warn)"><h2>Nomor mirip · perlu dikonfirmasi <small>${M.length} nomor</small></h2>
+   <div class="muted" style="font-size:12.5px">Sama dengan nomor kontrak yang sudah ada bila titik, garis miring, strip, dan spasi diabaikan. Tidak disamakan otomatis. <b>Samakan</b> = dicatat sebagai nomor lama kontrak itu (dikenali di semua sheet). <b>Beda</b> = kontrak lain, masuk Menunggu diproses.</div>
+   <div class="tbl-wrap"><table class="t"><thead><tr><th style="min-width:220px">Nomor di sheet</th><th style="min-width:220px">Mirip dengan</th><th></th></tr></thead><tbody>
+   ${M.map(a => `<tr><td><span class="no" style="overflow-wrap:anywhere">${esc(a.NoKontrak)}</span><span class="sub" style="font-size:12px">${esc(a.NamaTarget)} · tab ${esc(a.Tab)} · baris ${esc(a.Baris)}</span></td>
+     <td><span class="no" style="overflow-wrap:anywhere">${esc((a.Mirip || {}).no || a.Catatan)}</span><span class="sub" style="font-size:12px"><a href="#" data-ank="${esc(a.KontrakID)}">${esc(a.KontrakID)}</a> · ${esc((a.Mirip || {}).cust || '')}</span></td>
+     <td style="white-space:nowrap">${bisa ? `<button class="btn sm pri" data-ansama="${esc(a.AntrianID)}">Samakan</button> <button class="btn sm" data-anbeda="${esc(a.AntrianID)}">Beda</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
 function viewAntrian() {
   if (!S.antr) return '<div class="loading"><div class="spinner"></div>Memuat Antrian…</div>';
   const A = S.antr, bisa = can('kontrak.daftar'), dt = a => a.data || {};
   return `<div class="note info">${ic('inbox', 's')}<span class="tx">Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.</span></div>
+  ${miripHtml(A)}
   <div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Menunggu diproses <small>${A.baru.length} nomor</small><span class="sp"></span>${bisa && A.baru.length ? `<button class="btn sm ghost" id="anAll">${S.antrSel.size === A.baru.length ? 'Batal pilih' : 'Pilih semua'}</button>` : ''}</h2>
    ${A.baru.length ? `<div class="tbl-wrap"><table class="t"><thead><tr>${bisa ? '<th style="width:30px"></th>' : ''}<th style="min-width:220px">No. kontrak di sheet</th><th>Sumber</th><th style="min-width:200px">Data dari sheet</th><th style="min-width:200px">Keterangan update terakhir</th><th></th></tr></thead><tbody>
     ${A.baru.map(a => `<tr>${bisa ? `<td><input type="checkbox" class="chk" data-ansel="${esc(a.AntrianID)}" ${S.antrSel.has(a.AntrianID) ? 'checked' : ''} aria-label="Pilih ${esc(a.NoKontrak)}"></td>` : ''}
@@ -459,6 +471,11 @@ function bindAntrian() {
   $$a('[data-ansel]').forEach(c => c.onchange = () => { c.checked ? S.antrSel.add(c.dataset.ansel) : S.antrSel.delete(c.dataset.ansel); renderAntrian(); });
   if ($a('#anAll')) $a('#anAll').onclick = () => { if (S.antrSel.size === S.antr.baru.length) S.antrSel.clear(); else S.antr.baru.forEach(a => S.antrSel.add(a.AntrianID)); renderAntrian(); };
   $$a('[data-ank]').forEach(x => x.onclick = e => { e.preventDefault(); if (kontrak(x.dataset.ank)) openDrawer(x.dataset.ank); });
+  const pakaiAntr = r => { S.antr = r.antrian; D.antrianBaru = r.antrian.baru.length + (r.antrian.mirip || []).length; renderAntrian(); perbaruiBadge(); };
+  $$a('[data-ansama]').forEach(b => b.onclick = async () => { const a = S.antr.mirip.find(x => x.AntrianID === b.dataset.ansama); busy(b, true);
+    try { const r = await call('antrian.alias', { id: a.AntrianID, kid: a.KontrakID }); D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); pakaiAntr(r); toast(a.NoKontrak + ' disamakan dengan ' + a.KontrakID + ' (nomor lama).'); muatNotif(); } catch (e) { busy(b, false); modalGagal(e); } });
+  $$a('[data-anbeda]').forEach(b => b.onclick = async () => { busy(b, true);
+    try { const r = await call('antrian.beda', { id: b.dataset.anbeda }); pakaiAntr(r); toast('Dicatat beda. Nomor masuk Menunggu diproses.'); } catch (e) { busy(b, false); modalGagal(e); } });
   if ($a('#anDaftar')) $a('#anDaftar').onclick = () => {
     const ids = [...S.antrSel];
     modal('Daftarkan ' + ids.length + ' kontrak?', `<div>Kontrak dibuat dari data sheet dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b>, UIC <b>SO-FF</b>, dan Update detil dari keterangan update terakhir di sheet. PIC bisa menggeser tahap kapan saja.</div>`,

@@ -250,7 +250,7 @@ test('pengaturan: label tahap diganti → UPDATE SI dihitung ulang; tahap aktif 
   assert.equal(g.tab('Ref_Populasi').length, 5);
   assert.match(g.api(t, 'pengaturan.ref', { jenis: 'dokTagih', list: ref.dokTagih.map(d => ({ ...d, Aktif: d.Kode === 'BAA' ? 'FALSE' : 'TRUE' })) }).pesan, /BAST dan BAA/);
   ok(g.api(t, 'pengaturan.kendala', { list: ref.kendala.concat([{ Kode: 'IZIN_LOKASI', Label: 'Izin lokasi', WajibKeterangan: 'TRUE', MemicuReopen: 'FALSE', Aktif: 'TRUE' }]) }));
-  assert.equal(g.tab('Ref_Kendala').length, 6);
+  assert.equal(g.tab('Ref_Kendala').length, 7, 'bawaan 6 (termasuk Kontrak Perpanjangan F4b.2) + 1');
   // config baru divalidasi
   assert.equal(g.api(t, 'config.simpan', { key: 'TAHAP_REOPEN', nilai: 'TAKEOUT' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'config.simpan', { key: 'AGING_BATAS', nilai: '14,7,30' }).kode, 'VALIDASI');
@@ -284,7 +284,7 @@ test('log per bulan & migrasi Log F1 ke file Log', () => {
   g.props.SKEMA_TERPASANG = '1';
   g.ctx.Repo.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '1' });
   g.baru(); g.ctx.doGet();
-  assert.equal(g.props.SKEMA_TERPASANG, '8');
+  assert.equal(g.props.SKEMA_TERPASANG, '9');
   const f = g.fileBernama('SKM_LOG_2026');
   assert.ok(f.getSheetByName('Log-2026-10').data.some(r => r[2] === 'LOGIN'));
   assert.ok(db.getSheetByName('Log'), 'tab Log lama dibiarkan sebagai cadangan');

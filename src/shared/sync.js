@@ -190,7 +190,7 @@ var SKD = (function () {
     var out = { rows: [], tulis: [], alarm: [], n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
     // kontrak yang masih punya baris milik FF di sheet ini (mis. periode tagih lain) tidak dianggap pindah unit
     var diFF = {}; (o.baris || []).forEach(function (b) { var h0 = o.cari(normKey(b.kunci)); if (h0 && h0.bundle) diFF[h0.bundle.k.KontrakID] = 1; });
-    (o.luar || []).forEach(function (x) { var h = o.cari(normKey(x.kunci)); if (h && h.status === 'AKTIF' && s(h.bundle.k.StatusKontrak) !== 'CLOSE' && !diFF[h.bundle.k.KontrakID]) out.alarm.push({ j: 'PINDAH_UIC', r: x.r, kid: h.bundle.k.KontrakID, txt: h.bundle.k.NoKontrak + ': di sheet ini tertulis "' + t(x.fv) + '" (bukan milik FF). Tidak diupdate SKM.' }); });
+    (o.luar || []).forEach(function (x) { var h = o.cari(normKey(x.kunci)); if (h && h.status === 'AKTIF' && s(h.bundle.k.StatusKontrak) !== 'CLOSE' && !h.arsip && !diFF[h.bundle.k.KontrakID]) out.alarm.push({ j: 'PINDAH_UIC', r: x.r, kid: h.bundle.k.KontrakID, txt: h.bundle.k.NoKontrak + ': di sheet ini tertulis "' + t(x.fv) + '" (bukan milik FF). Tidak diupdate SKM.' }); });
     var fields = (o.tulis || []).filter(function (f) { return f !== 'TGL_UPDATE'; }), adaTgl = (o.tulis || []).indexOf('TGL_UPDATE') >= 0;
     (o.baris || []).forEach(function (b) {
       var raw = t(b.kunci); if (!raw) return;
@@ -203,7 +203,7 @@ var SKD = (function () {
       row.kid = hit.kid || (hit.bundle && hit.bundle.k.KontrakID);
       if (hit.status !== 'AKTIF') { row.st = hit.status; out.n.arsip++; out.rows.push(row); return; }
       out.n.cocok++;
-      var k = hit.bundle.k, close = s(k.StatusKontrak) === 'CLOSE', nkK = s(k.NoKontrakNorm) || nk;
+      var k = hit.bundle.k, close = s(k.StatusKontrak) === 'CLOSE', arsip = !!hit.arsip, nkK = s(k.NoKontrakNorm) || nk;
       if (s(k.PerluVerifikasi).toUpperCase() === 'TRUE') { row.st = 'VERIF'; out.n.verif++; out.rows.push(row); return; }   // data belum diverifikasi PIC: belum dikirim ke sheet unit
       fields.forEach(function (f) {
         var cur = (b.sel || {})[f] || {}, now = t(cur.v), asli = nilaiField(hit.bundle, f, o.ref, o), tj = (o.terjemah || {})[f], next = asli;
@@ -215,7 +215,7 @@ var SKD = (function () {
         else if (next === undefined) { c.act = 'TANPA_TERJEMAH'; out.n.terjemah++; out.alarm.push({ j: 'TANPA_TERJEMAH', r: b.r, kid: row.kid, txt: 'Nilai SKM "' + asli + '" belum punya terjemahan untuk ' + infoField(f)[1] + ' di sheet ini. Tidak ditulis; tambahkan di Pemetaan › Terjemahan nilai.' }); }
         else if (next === null) { c.act = 'TANPA_ATURAN'; out.alarm.push({ j: 'TANPA_ATURAN', r: b.r, kid: row.kid, txt: k.NoKontrak + ': tidak ada aturan Nilai Push yang cocok; ' + infoField(f)[1] + ' tidak ditulis.' }); }
         else if (cur.formula) { c.act = 'FORMULA'; out.n.formula++; out.alarm.push({ j: 'FORMULA', r: b.r, kid: row.kid, txt: 'Sel ' + infoField(f)[1] + ' baris ' + b.r + ' berisi rumus. Tidak ditimpa.' }); }
-        else if (close && jj !== undefined && jj === now && jj === next) c.act = 'SELESAI';
+        else if ((close || arsip) && jj !== undefined && jj === now && jj === next) c.act = arsip ? 'ARSIP_DITULIS' : 'SELESAI';
         else if (jj !== undefined && now !== jj && next === jj) { c.act = 'LUAR'; out.n.luar++; out.alarm.push({ j: 'DIUBAH_LUAR', r: b.r, kid: row.kid, txt: infoField(f)[1] + ' ' + k.NoKontrak + ' diubah di luar SKM: "' + jj + '" → "' + now + '". Tidak ditimpa sampai status di SKM berubah.' }); }
         else if (now === next) c.act = 'SAMA';
         else { c.act = 'TULIS'; if (jj !== undefined && now !== jj) c.why = 'status di SKM berubah · update FF menang'; }
@@ -225,8 +225,8 @@ var SKD = (function () {
       if (adaTgl) { var cur2 = (b.sel || {}).TGL_UPDATE || {}, nowT = t(cur2.v); row.sel.push({ field: 'TGL_UPDATE', now: nowT, next: adaTulis && !cur2.formula ? fmtTanggal(o.hariIni, o.fmtTgl) : nowT, act: adaTulis && !cur2.formula ? 'TULIS' : 'SAMA' }); }
       row.sel.forEach(function (c) { if (c.act === 'TULIS') out.tulis.push({ r: b.r, field: c.field, v: c.next, now: c.now, kid: row.kid, nk: nkK, no: k.NoKontrak }); });
       var acts = row.sel.map(function (c) { return c.act; });
-      row.st = acts.indexOf('TULIS') >= 0 ? 'TULIS' : acts.indexOf('TANPA_TERJEMAH') >= 0 ? 'TANPA_TERJEMAH' : acts.indexOf('LUAR') >= 0 ? 'LUAR' : acts.indexOf('FORMULA') >= 0 ? 'FORMULA' : acts.indexOf('TANPA_ATURAN') >= 0 ? 'TANPA_ATURAN' : acts.indexOf('TIDAK_ADA') >= 0 ? 'TIDAK_ADA' : acts.indexOf('SELESAI') >= 0 ? 'SELESAI' : 'SAMA';
-      if (row.st === 'SAMA') out.n.sama++; if (row.st === 'TIDAK_ADA') out.n.barisTidakAda++; if (row.st === 'SELESAI') out.n.selesai++;
+      row.st = acts.indexOf('TULIS') >= 0 ? 'TULIS' : acts.indexOf('TANPA_TERJEMAH') >= 0 ? 'TANPA_TERJEMAH' : acts.indexOf('LUAR') >= 0 ? 'LUAR' : acts.indexOf('FORMULA') >= 0 ? 'FORMULA' : acts.indexOf('TANPA_ATURAN') >= 0 ? 'TANPA_ATURAN' : acts.indexOf('TIDAK_ADA') >= 0 ? 'TIDAK_ADA' : acts.indexOf('SELESAI') >= 0 ? 'SELESAI' : acts.indexOf('ARSIP_DITULIS') >= 0 ? 'ARSIP_DITULIS' : 'SAMA';
+      if (row.st === 'SAMA') out.n.sama++; if (row.st === 'TIDAK_ADA') out.n.barisTidakAda++; if (row.st === 'SELESAI' || row.st === 'ARSIP_DITULIS') out.n.selesai++;
       out.rows.push(row);
     });
     out.n.tulis = out.tulis.length;

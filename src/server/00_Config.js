@@ -7,9 +7,9 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.5.1',
+  VERSI: '4.6.0',
   FASE: 'F4b',
-  SKEMA: 8,                 // versi skema database yang dibutuhkan kode ini
+  SKEMA: 9,                 // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB'
 };
@@ -63,14 +63,20 @@ var CONFIG_AWAL = [
   ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Update']
 ];
 
+// F4b.2: UIC otomatis / Update detil otomatis / arsipkan otomatis per jenis kendala (bawaan; diatur di Pengaturan › Kendala)
+var KENDALA_OTOMATIS_ = { REV_KONTRAK: { uic: 'COMM-SEG' }, REV_DOKUMEN: { uic: 'SO-FF' }, RETURN_CUST: { uic: 'SO-FF' }, KENDALA_CUST: { uic: 'COMM-SEG' },
+  LAINNYA: { uic: 'MANUAL' }, KONTRAK_PERPANJANGAN: { uic: 'SO-SLAM', detil: 'Butuh BAPL/BAPLA', arsip: true } };
+
 // Isi awal referensi F2 (§5.1, §5.2, §5.5). Setelah terisi, diatur dari halaman Pengaturan.
 var REF_AWAL = {
   Ref_Tahap: [['KOMPULIR', 'Kompulir Eviden'], ['DRAFTING', 'Drafting Dokumen'], ['REVIEW_CUST', 'Draft Review Customer'], ['SIRKULIR', 'Sirkulir Dokumen'],
               ['BAST_DONE', 'BAST Done'], ['TAKEOUT', 'BAST Takeout / BAST Sertim AR']].map(function (x, i) {
     return { Kode: x[0], Urutan: String(i + 1), Label: x[1], Penutup: x[0] === 'TAKEOUT' ? 'TRUE' : 'FALSE', BatasAgingHari: '14', Aktif: 'TRUE' }; }),
   Ref_Kendala: [['REV_KONTRAK', 'Revisi Kontrak', true], ['REV_DOKUMEN', 'Revisi Dokumen', true], ['RETURN_CUST', 'Return Customer', true],
-                ['KENDALA_CUST', 'Kendala Sisi Customer', false], ['LAINNYA', 'Kendala Lainnya', false]].map(function (x, i) {
-    return { Kode: x[0], Label: x[1], WajibKeterangan: 'TRUE', MemicuReopen: x[2] ? 'TRUE' : 'FALSE', Aktif: 'TRUE', Urutan: String(i + 1) }; }),
+                ['KENDALA_CUST', 'Kendala Sisi Customer', false], ['LAINNYA', 'Kendala Lainnya', false], ['KONTRAK_PERPANJANGAN', 'Kontrak Perpanjangan', false]].map(function (x, i) {
+    var o = KENDALA_OTOMATIS_[x[0]] || {};
+    return { Kode: x[0], Label: x[1], WajibKeterangan: x[0] === 'KONTRAK_PERPANJANGAN' ? 'FALSE' : 'TRUE', MemicuReopen: x[2] ? 'TRUE' : 'FALSE', Aktif: 'TRUE', Urutan: String(i + 1),
+             UicOtomatis: o.uic || '', DetilOtomatis: o.detil || '', Arsipkan: o.arsip ? 'TRUE' : 'FALSE' }; }),
   Ref_NilaiPush: [['CLOSE', 'BAST TAKEOUT/SERTIM AR'], ['KENDALA:REV_KONTRAK', 'REVISI KONTRAK'], ['KENDALA:REV_DOKUMEN', 'REVISI DOKUMEN'],
     ['KENDALA:RETURN_CUST', 'RETURN CUSTOMER'], ['KENDALA:KENDALA_CUST', 'KENDALA CUSTOMER'], ['KENDALA:*', 'KENDALA LAINNYA'],
     ['SISA_LOKASI', 'BAST PARSIAL - MENUNGGU SISA LOKASI'], ['TAHAP:BAST_DONE', 'BAST DONE'], ['TAHAP:SIRKULIR', 'SIRKULIR DOKUMEN'],

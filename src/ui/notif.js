@@ -111,6 +111,7 @@ function aksiNotif(n, a) {
   if (a === 'BUKA') {
     S.notifBuka = false; renderNotif(); tandaiBaca(n);
     const b = kontrak(kid);
+    if (b && KD.bool(b.k.Arsip)) { openDrawer(kid); bukaArsipModal(b); return; }
     if (b) { openDrawer(kid); kendalaModal(b); toast('Pilih kendala pemicu reopen dan isi keterangan hasil konfirmasi.'); }
     else { bukaLama(kid); toast('Kontrak dari arsip: klik "Buka kembali (reopen)" lalu isi keterangan hasil konfirmasi.'); }
   }
@@ -125,7 +126,7 @@ async function muatSheetKontrak(kid, paksa) {
   segarkanSheet(kid);
 }
 function segarkanSheet(kid) { if (S.drawer === kid && S.dtab === 'sheet') { const body = document.getElementById('dbody'), b = bundleDrawer(); if (body && b) { body.innerHTML = dSheet(b); bindSheetTab(b); } } }
-const ST_SHEET = { TULIS: ['p-acc', 'akan ditulis'], SAMA: ['p-ok', 'sama'], LUAR: ['p-warn', 'diubah di luar'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], FORMULA: ['p-crit', 'berisi rumus'], TIDAK_ADA: ['p-dim', 'tidak tersedia di sheet'], TANPA_TERJEMAH: ['p-crit', 'belum ada terjemahan'], ARSIP: ['p-dim', 'kontrak lama (arsip)'] };
+const ST_SHEET = { TULIS: ['p-acc', 'akan ditulis'], SAMA: ['p-ok', 'sama'], LUAR: ['p-warn', 'diubah di luar'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], ARSIP_DITULIS: ['p-dim', 'diarsipkan · tidak ditulis lagi'], FORMULA: ['p-crit', 'berisi rumus'], TIDAK_ADA: ['p-dim', 'tidak tersedia di sheet'], TANPA_TERJEMAH: ['p-crit', 'belum ada terjemahan'], ARSIP: ['p-dim', 'kontrak lama (arsip)'] };
 function dSheet(b) {
   const k = b.k, kid = k.KontrakID, x = S.su[kid];
   if (!x) return '<div class="loading"><div class="spinner"></div>Memuat data sheet unit…</div>';
@@ -159,7 +160,7 @@ function dSheet(b) {
     else if (!String(skm).trim() && isi.length) { cls = 'saran'; ket = 'SKM kosong, sheet terisi'; akt = boleh ? `<button class="btn sm ton" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
     else if (!isi.length || semuaSama) { ket = ''; akt = '<span class="pill p-ok">sama</span>'; }
     else { ket = 'beda sejak awal (tanpa notif)'; akt = boleh ? `<button class="btn sm" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
-    return `<tr class="${cls}" data-sv="${f}" data-svv="${esc(v0 || '')}"><td><b>${esc(LABEL_SHEET[f])}</b></td><td>${esc(skm) || '<span class="dim">' + (f === 'NO_ORDER' && KD.bool(k.SOBelum) ? 'belum ditemukan' : '(kosong)') + '</span>'}</td>
+    return `<tr class="${cls}" data-sv="${f}" data-svv="${esc(v0 || '')}"><td><b>${esc(LABEL_SHEET[f])}</b></td><td>${f === 'NILAI' && skm ? rp(skm) : esc(skm) || '<span class="dim">' + (f === 'NO_ORDER' && KD.bool(k.SOBelum) ? 'belum ditemukan' : '(kosong)') + '</span>'}</td>
       ${x.posisi.map((p, i) => `<td>${nil[i] === undefined ? '<span class="dim">–</span>' : esc(nil[i]) || '<span class="dim">(kosong)</span>'}</td>`).join('')}<td class="muted" style="font-size:12px">${ket}</td><td style="white-space:nowrap;text-align:right">${akt}</td></tr>`;
   }).join('');
   const info = {}; x.posisi.forEach(p => Object.keys(p.d.b || {}).forEach(f => { if (FIELD_SKM[f] || !String(p.d.b[f]).trim()) return; (info[f] = info[f] || []).push(p.Nama + ': ' + p.d.b[f]); }));

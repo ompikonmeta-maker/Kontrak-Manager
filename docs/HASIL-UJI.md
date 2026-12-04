@@ -245,3 +245,17 @@ bagian simpan yang dikunci dipersingkat.
 - Keputusan 4 Des: UPDATE SI Kontrak Perpanjangan pakai titik koma; segment kosong → UIC dipilih manual dan segment ikut terisi; arsip manual untuk semua
   kontrak (Selesai/Dobel/Batal); Kontrak Perpanjangan dibuka lagi → UIC SO-FF + Update detil kosong; nomor mirip dikumpulkan untuk dikonfirmasi (tidak otomatis).
   Mockup F4b.2 rev 1 dibuat. Pengguna belum memasang v4.5.1 saat Cek 04/12 10:47.
+
+### Laporan uji pengguna F4b v4.5.1 (4 Des 2026)
+- F1–F15, F17–F19, F21–F27, F29–F37 OK. F38–F40 belum (diuji setelah v4.6.0). F20 belum (tidak paham maksudnya → dijelaskan di chat).
+- F16 GAGAL: kontrak arsip (K-000020, diarsipkan manual saat CLOSE sebelum AR tertulis) tidak memunculkan notif "ditandai FF lagi" walau sheet SO-FF. Penyebab: sel itu
+  memang tidak pernah berisi AR (SKM tidak pernah menulisnya), jadi tidak ada perubahan "dari bukan FF ke FF". Diperbaiki di v4.6.0: arsip Selesai ditulis sekali
+  (AR + UPDATE SI); sesudah itu perubahan ke SO-FF memunculkan notif.
+- F19 OK, catatan: Kirim ke sheet sekarang untuk 1 sel terasa lama (tetap membaca seluruh sheet dulu, ±10–30 dtk). Belum dioptimasi.
+- F22 OK, catatan: nomor baru di Antrian → notif ke admin & yang mengurus Antrian; setelah didaftarkan dengan PIC → notif ke PIC (v4.6.0).
+- F28 belum: pengguna bertanya apakah Claude bisa mengambil angka sendiri → tidak (aplikasi di akun Google FF, butuh login).
+- Masukan: kolom keterangan di jendela pindah tahap (maju) dihapus (v4.6.0).
+
+## F4b.2 v4.6.0 — dibangun 4 Des 2026 (menunggu uji)
+- Mockup F4b.2 rev 1 disetujui ("build"). Tes baru `f4b2` (4) + `f4b2.ui` (1); tes lama disesuaikan (jumlah jenis kendala, klik baris tabel). Total 147 tes;
+  semua lulus per file (suite penuh: 1 tes UI lama F1 sesekali gagal timing, diulang lulus). Panduan uji F41–F50. Script penerima tidak berubah.

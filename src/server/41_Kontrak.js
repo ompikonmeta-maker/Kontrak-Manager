@@ -83,6 +83,8 @@ function notifSetelahOp_(lama, k, ctx) {
   try {
     var dulu = lama ? lama.k : {}, kid = k.KontrakID;
     if (k.StatusKontrak === 'CLOSE' && dulu.StatusKontrak !== 'CLOSE') Notif.tutupKontrak(kid);
+    if (KD.bool(k.Arsip) && !KD.bool(dulu.Arsip)) Notif.tutupKontrak(kid);   // F4b.2: diarsipkan → notif terbuka hilang
+    if (lama && KD.bool(dulu.Arsip) && !KD.bool(k.Arsip)) Notif.selesai(function (r) { return r.KontrakID === kid && r.Jenis === 'KEMBALI_FF'; }, 'PUTUS:BUKA', ctx.user.Username);
     if (lama && dulu.StatusKontrak === 'CLOSE' && k.StatusKontrak !== 'CLOSE') Notif.selesai(function (r) { return r.KontrakID === kid && r.Jenis === 'KEMBALI_FF'; }, 'PUTUS:BUKA', ctx.user.Username);
     if (k.PIC && String(k.PIC) !== String(dulu.PIC || '') && k.StatusKontrak !== 'CLOSE') {
       var untuk = Notif.pic(k.PIC).filter(function (u) { return u !== ctx.user.Username; });
@@ -590,7 +592,8 @@ AKSI['pengaturan.pindahTahap'] = { izin: 'pengaturan.kelola', ubah: true, fn: fu
 AKSI['pengaturan.kendala'] = { izin: 'pengaturan.kelola', ubah: true, fn: function (ctx) {
   var list = (ctx.payload.list || []).map(function (r, i) {
     var o = { Kode: KD.t(r.Kode).toUpperCase(), Label: KD.t(r.Label), WajibKeterangan: KD.bool(r.WajibKeterangan) ? 'TRUE' : 'FALSE',
-              MemicuReopen: KD.bool(r.MemicuReopen) ? 'TRUE' : 'FALSE', Aktif: KD.bool(r.Aktif) ? 'TRUE' : 'FALSE', Urutan: String(i + 1) };
+              MemicuReopen: KD.bool(r.MemicuReopen) ? 'TRUE' : 'FALSE', Aktif: KD.bool(r.Aktif) ? 'TRUE' : 'FALSE', Urutan: String(i + 1),
+              UicOtomatis: KD.t(r.UicOtomatis) || 'MANUAL', DetilOtomatis: KD.t(r.DetilOtomatis).slice(0, 200), Arsipkan: KD.bool(r.Arsipkan) ? 'TRUE' : 'FALSE' };
     wajib_(cekKode_(o.Kode), 'Kode kendala "' + o.Kode + '" harus 2–32 huruf kapital/angka/garis bawah, diawali huruf.');
     wajib_(o.Label, 'Label kendala ' + o.Kode + ' wajib diisi.');
     return o;

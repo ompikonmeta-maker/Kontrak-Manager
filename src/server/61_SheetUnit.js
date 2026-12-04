@@ -55,6 +55,8 @@ function notifSinkron_(id, r, galat) {
     pesan: 'Tab "' + r.tabBaru + '" terdeteksi. Klik "Pakai tab baru" di halaman Google Sheet supaya SKM menulis ke tab itu.' });
   if (r.antrianBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'ANTRIAN|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.antrianBaru + ' nomor baru masuk Antrian',
     pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, aliaskan, atau abaikan di menu Antrian.', data: { nk: (r.baru || []).map(function (x) { return SKD.normKey(x.raw); }) } });
+  if (r.miripBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'MIRIP|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.miripBaru + ' nomor mirip perlu dikonfirmasi',
+    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Nomor ini mirip nomor kontrak yang sudah ada (beda titik/garis miring/strip/spasi). Samakan atau Beda di menu Antrian.', data: { nk: (r.baru || []).filter(function (x) { return x.mirip; }).map(function (x) { return SKD.normKey(x.raw); }) } });
   tutupAntrian_();
 
   var c = targetLengkap_(id), tj = terjemahTarget_(c), filter = r.filter, teks = (filter ? filter.teks : ['FF']).map(function (x) { return String(x).toUpperCase(); });
@@ -73,7 +75,7 @@ function notifSinkron_(id, r, galat) {
   var prev = {}; Repo.semua('DataUnit').forEach(function (d) { if (d.TargetID === id) { try { prev[d.KontrakID] = JSON.parse(d.Data || '{}'); } catch (e) { /* abaikan */ } } });
   var grup = {}, urut = [];
   r.rencana.rows.forEach(function (x) {
-    if (!x.kid || ['AKTIF', 'TULIS', 'SAMA', 'LUAR', 'FORMULA', 'SELESAI', 'TIDAK_ADA', 'TANPA_TERJEMAH', 'TANPA_ATURAN', 'ARSIP', 'DIARSIPKAN'].indexOf(x.st) < 0) return;
+    if (!x.kid || ['AKTIF', 'TULIS', 'SAMA', 'LUAR', 'FORMULA', 'SELESAI', 'TIDAK_ADA', 'TANPA_TERJEMAH', 'TANPA_ATURAN', 'ARSIP', 'DIARSIPKAN', 'ARSIP_DITULIS'].indexOf(x.st) < 0) return;
     if (!grup[x.kid]) { grup[x.kid] = { rows: [], first: x }; urut.push(x.kid); }
     grup[x.kid].rows.push(x);
   });
@@ -88,7 +90,7 @@ function notifSinkron_(id, r, galat) {
     du.push({ TargetID: id, Tab: r.tab, KontrakID: kid, NoKontrakNorm: SKD.normKey(x0.raw), Baris: g.rows.map(function (y) { return y.r; }).join(','),
               Data: JSON.stringify({ b: b0.baca || {}, t: tulis, s: x0.st, h: huruf, no: x0.raw }), Waktu: now });
     if (aktif) {
-      var open = k.StatusKontrak !== 'CLOSE', pic = Notif.pic(k.PIC), lihat = {};
+      var open = k.StatusKontrak !== 'CLOSE' && !KD.bool(k.Arsip), pic = Notif.pic(k.PIC), lihat = {};
       g.rows.forEach(function (row) {
         (row.sel || []).forEach(function (s) {
           if (s.act !== 'LUAR' || lihat[s.field + '|' + s.now]) return; lihat[s.field + '|' + s.now] = 1;
@@ -101,7 +103,7 @@ function notifSinkron_(id, r, galat) {
             kirim({ jenis: 'DIUBAH_LUAR', kunci: 'LUAR|' + id + '|' + kid + '|' + s.field + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: labelFieldSrv_(s.field) + ' diubah di luar SKM',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Sel tidak ditimpa sampai status kontrak di SKM berubah.', data: { tab: r.tab, r: row.r, field: s.field, now: s.now } });
           else if (s.field === 'UIC' && ffIsh(s.now))
-            kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: 'Kontrak CLOSE ditandai FF lagi di sheet',
+            kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: KD.bool(k.Arsip) && k.StatusKontrak !== 'CLOSE' ? 'Kontrak diarsipkan ditandai FF lagi di sheet' : 'Kontrak CLOSE ditandai FF lagi di sheet',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi.', data: { tab: r.tab, r: row.r, now: s.now, lokasi: 'AKTIF' } });
         });
       });
@@ -112,7 +114,7 @@ function notifSinkron_(id, r, galat) {
         var skm = nilaiSkm_(hit.bundle, f); if (!String(skm).trim() || samaNilai_(f, v, skm)) return;
         var pv = p0 && p0.b ? p0.b[f] : undefined, berubah = pv !== undefined && String(pv).trim() && !samaNilai_(f, pv, v);
         kirim({ buat: !!berubah, jenis: 'DATA_BERUBAH', kunci: 'DATA|' + id + '|' + kid + '|' + f + '|' + normTeks_(v), untuk: pic, kid: kid, tid: id, judul: 'Data kontrak di sheet berubah',
-          pesan: k.NoKontrak + ' · ' + t.Nama + ' baris ' + x0.r + ' · ' + labelFieldSrv_(f) + ': "' + pv + '" → "' + v + '" (di SKM: "' + skm + '"). Pilih Salin ke SKM atau Tidak perlu.',
+          pesan: k.NoKontrak + ' · ' + t.Nama + ' baris ' + x0.r + ' · ' + labelFieldSrv_(f) + ': "' + pv + '" → "' + v + '" (di SKM: "' + (f === 'NILAI' && /^\d+$/.test(skm) ? skm.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : skm) + '"). Pilih Salin ke SKM atau Tidak perlu.',
           data: { field: f, v: v, dulu: pv, skm: skm } });
       });
     } else if (hit.status === 'ARSIP' || hit.status === 'DIARSIPKAN') {
@@ -129,7 +131,7 @@ function notifSinkron_(id, r, galat) {
   });
   // baris kontrak OPEN yang kini di luar filter FF (kolom penanda diganti unit lain)
   (r.luar || []).forEach(function (x) {
-    var h = r.idx[SKD.normKey(x.kunci)]; if (!h || h.status !== 'AKTIF' || h.bundle.k.StatusKontrak === 'CLOSE' || grup[h.bundle.k.KontrakID]) return;   // masih ada baris FF → bukan pindah
+    var h = r.idx[SKD.normKey(x.kunci)]; if (!h || h.status !== 'AKTIF' || h.bundle.k.StatusKontrak === 'CLOSE' || h.arsip || grup[h.bundle.k.KontrakID]) return;   // masih ada baris FF → bukan pindah
     var k = h.bundle.k;
     kirim({ jenis: 'PINDAH_UIC', kunci: 'PINDAH|' + id + '|' + k.KontrakID + '|FILTER|' + String(x.fv || '').trim(), untuk: Notif.gabung(Notif.pic(k.PIC), admin), kid: k.KontrakID, tid: id,
       judul: 'Kontrak dipindah ke unit lain di sheet',
@@ -147,7 +149,7 @@ function labelFieldSrv_(f) { return f === 'NO_ORDER' ? 'SO/MI' : f === 'UPDATE_S
 
 /** Notif "nomor baru masuk Antrian" selesai bila semua nomornya sudah diproses. */
 function tutupAntrian_() {
-  var baru = {}; Repo.semua('Antrian').forEach(function (a) { if (a.Status === 'BARU') baru[a.NoKontrakNorm] = 1; });
+  var baru = {}; Repo.semua('Antrian').forEach(function (a) { if (a.Status === 'BARU' || a.Status === 'MIRIP') baru[a.NoKontrakNorm] = 1; });
   Notif.selesai(function (n) {
     if (n.Jenis !== 'ANTRIAN_BARU') return false;
     var d = {}; try { d = JSON.parse(n.Data || '{}'); } catch (e) { d = {}; }
@@ -241,4 +243,22 @@ function migrasiF4b1_(catatan) {
   if (nD || nS) { Repo.besarTulisKolom('BAST', 'TglBastDone', blok); Repo.lupakan('BAST'); catatan.push(nD + ' BAST: tanggal BAST Done diisi dari tanggal masuk tahap; ' + nS + ' BAST: tanggal serah terima AR diisi (nama penerima AR masih kosong)'); }
   var n = typeof hitungUlang_ === 'function' ? hitungUlang_() : 0;
   if (n) catatan.push(n + ' kontrak: UPDATE SI dihitung ulang (BAST DONE tanggal …, BAST serah terima AR tanggal … oleh …)');
+}
+
+/** Migrasi data F4b.2 (sekali): UIC otomatis bawaan untuk jenis kendala yang sudah ada (AO_SID → COMM-[segment]); jenis "Kontrak Perpanjangan" ditambah. */
+function migrasiF4b2_(catatan, oleh) {
+  var rows = Repo.semua('Ref_Kendala').map(bersih_); if (!rows.length) return;
+  var n = 0;
+  rows.forEach(function (r) {
+    if (r.UicOtomatis) return;
+    var o = KENDALA_OTOMATIS_[r.Kode] || (/AO.?SID/i.test(r.Label + ' ' + r.Kode) ? { uic: 'COMM-SEG' } : { uic: 'MANUAL' });
+    r.UicOtomatis = o.uic || 'MANUAL'; if (o.detil && !r.DetilOtomatis) r.DetilOtomatis = o.detil; if (o.arsip) r.Arsipkan = 'TRUE'; if (!r.Arsipkan) r.Arsipkan = 'FALSE'; n++;
+  });
+  if (!rows.some(function (r) { return r.Kode === 'KONTRAK_PERPANJANGAN' || /PERPANJANGAN/i.test(r.Label); })) {
+    rows.push({ Kode: 'KONTRAK_PERPANJANGAN', Label: 'Kontrak Perpanjangan', WajibKeterangan: 'FALSE', MemicuReopen: 'FALSE', Aktif: 'TRUE', Urutan: String(rows.length + 1),
+                UicOtomatis: 'SO-SLAM', DetilOtomatis: 'Butuh BAPL/BAPLA', Arsipkan: 'TRUE', UpdatedBy: oleh });
+    catatan.push('Jenis kendala "Kontrak Perpanjangan" ditambah (UIC SO-SLAM, Update detil "Butuh BAPL/BAPLA", arsipkan otomatis)');
+  }
+  Repo.gantiSemua('Ref_Kendala', rows);
+  if (n) catatan.push(n + ' jenis kendala: UIC otomatis bawaan diisi (Revisi Kontrak, Kendala Sisi Customer, AO_SID → COMM-[segment]; Revisi Dokumen, Return Customer → SO-FF; lainnya pilih manual)');
 }

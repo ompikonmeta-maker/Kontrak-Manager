@@ -41,10 +41,13 @@ function setTahap() {
 function setKendala() {
   const L = S.set.draft, aktif = {}; semuaKontrak().forEach(b => KD.kendalaAktif(b).forEach(k => { aktif[k.Jenis] = (aktif[k.Jenis] || 0) + 1; }));
   return `<div class="card"><h2>Jenis kendala <small>kendala tidak mengubah tahap; pemicu reopen membuka lagi BAST yang sudah close</small><span class="sp"></span><button class="btn sm" id="kAdd">${ic('add', 's')}Jenis baru</button></h2>
-   <div class="tbl-wrap"><table class="t"><thead><tr><th>Urutan</th><th>Kode</th><th>Label</th><th>Wajib keterangan</th><th>Memicu reopen</th><th>Aktif</th><th class="num">Aktif di kontrak</th></tr></thead><tbody>
+   <div class="tbl-wrap"><table class="t"><thead><tr><th>Urutan</th><th>Kode</th><th>Label</th><th>Wajib keterangan</th><th>Memicu reopen</th><th>UIC otomatis</th><th>Update detil otomatis</th><th>Arsipkan otomatis</th><th>Aktif</th><th class="num">Aktif di kontrak</th></tr></thead><tbody>
    ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono" style="font-size:12px">${esc(x.Kode)}</span>`}</td>
-     <td><input class="inp" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="60"></td><td>${tog('wajib', i, x.WajibKeterangan, 'Wajib keterangan')}</td><td>${tog('reopen', i, x.MemicuReopen, 'Memicu reopen')}</td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td><td class="num">${aktif[x.Kode] || 0}</td></tr>`).join('')}
-   </tbody></table></div><div class="muted" style="font-size:12px;margin-top:10px">Jenis lama tidak dihapus, hanya dinonaktifkan, supaya riwayat tetap terbaca. Jenis baru otomatis tercakup aturan <span class="mono">KENDALA:*</span> bila aturan itu ada.</div></div>`;
+     <td><input class="inp" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="60"></td><td>${tog('wajib', i, x.WajibKeterangan, 'Wajib keterangan')}</td><td>${tog('reopen', i, x.MemicuReopen, 'Memicu reopen')}</td>
+     <td><select class="inp" data-tf="UicOtomatis" data-i="${i}" aria-label="UIC otomatis" style="padding:5px 8px;width:auto">${opsi([['MANUAL', 'Pilih manual'], ['COMM-SEG', 'COMM-[segment]']].concat((D.ref.uic || []).map(u => [u.Kode, u.Kode + (KD.bool(u.Aktif) ? '' : ' (nonaktif)')])), x.UicOtomatis || 'MANUAL')}</select></td>
+     <td><input class="inp" data-tf="DetilOtomatis" data-i="${i}" value="${esc(x.DetilOtomatis || '')}" maxlength="200" placeholder="—" style="min-width:140px"></td>
+     <td>${tog('arsipk', i, x.Arsipkan, 'Arsipkan otomatis')}</td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td><td class="num">${aktif[x.Kode] || 0}</td></tr>`).join('')}
+   </tbody></table></div><div class="muted" style="font-size:12px;margin-top:10px"><b>UIC otomatis</b>: saat kendala dipilih, UIC kontrak diganti (COMM-[segment] = COMM- + segment kontrak; Pilih manual = tidak diubah); tanpa kendala = SO-FF. <b>Update detil otomatis</b>: isi Update detil saat kendala dipilih. <b>Arsipkan otomatis</b>: kontrak langsung diarsipkan (bisa dibuka lagi), nilai akhirnya tetap ditulis sekali ke sheet unit. Jenis lama tidak dihapus, hanya dinonaktifkan, supaya riwayat tetap terbaca. Jenis baru otomatis tercakup aturan <span class="mono">KENDALA:*</span> bila aturan itu ada.</div></div>`;
 }
 function opsiKondisi() {
   const o = [['CLOSE', 'CLOSE · kontrak close'], ['SISA_LOKASI', 'SISA_LOKASI · menunggu BAST lanjutan'], ['BELUM_ADA_BAST', 'BELUM_ADA_BAST · belum punya BAST'], ['KENDALA:*', 'KENDALA:* · kendala apa pun']];
@@ -114,13 +117,13 @@ function bindPengaturan() {
     if (S.set.tab === 'push') segarHitungPush();
   }));
   const flip = (attr, key) => $$p(`[data-${attr}]`).forEach(b => b.onclick = () => { const x = L[+b.dataset[attr]]; x[key] = KD.bool(x[key]) ? 'FALSE' : 'TRUE'; rerenderSet(); });
-  flip('aktif', 'Aktif'); flip('wajib', 'WajibKeterangan'); flip('reopen', 'MemicuReopen');
+  flip('aktif', 'Aktif'); flip('wajib', 'WajibKeterangan'); flip('reopen', 'MemicuReopen'); flip('arsipk', 'Arsipkan');
   $$p('[data-pen]').forEach(r => r.onchange = () => { L.forEach((x, i) => { x.Penutup = i === +r.dataset.pen ? 'TRUE' : 'FALSE'; }); rerenderSet(); });
   $$p('[data-naik]').forEach(b => b.onclick = () => { const i = +b.dataset.naik; [L[i - 1], L[i]] = [L[i], L[i - 1]]; rerenderSet(); });
   $$p('[data-turun]').forEach(b => b.onclick = () => { const i = +b.dataset.turun; [L[i + 1], L[i]] = [L[i], L[i + 1]]; rerenderSet(); });
   $$p('[data-phapus]').forEach(b => b.onclick = () => { L.splice(+b.dataset.phapus, 1); rerenderSet(); });
   if ($p('#tAdd')) $p('#tAdd').onclick = () => { const i = L.findIndex(x => KD.bool(x.Penutup)); L.splice(i < 0 ? L.length : i, 0, { Kode: '', Label: '', Penutup: 'FALSE', BatasAgingHari: '14', Aktif: 'TRUE', _baru: true }); rerenderSet(); };
-  if ($p('#kAdd')) $p('#kAdd').onclick = () => { L.push({ Kode: '', Label: '', WajibKeterangan: 'TRUE', MemicuReopen: 'FALSE', Aktif: 'TRUE', _baru: true }); rerenderSet(); };
+  if ($p('#kAdd')) $p('#kAdd').onclick = () => { L.push({ Kode: '', Label: '', WajibKeterangan: 'TRUE', MemicuReopen: 'FALSE', Aktif: 'TRUE', UicOtomatis: 'MANUAL', DetilOtomatis: '', Arsipkan: 'FALSE', _baru: true }); rerenderSet(); };
   if ($p('#pAdd')) $p('#pAdd').onclick = () => { L.push({ Kondisi: 'KENDALA:*', Nilai: '', Aktif: 'TRUE' }); rerenderSet(); };
   if ($p('#rAdd')) $p('#rAdd').onclick = () => { L.push({ Kode: '', Label: '', Aktif: 'TRUE', _baru: true }); rerenderSet(); };
   if ($p('#setBatal')) $p('#setBatal').onclick = () => { S.set.draft = null; rerenderSet(); };

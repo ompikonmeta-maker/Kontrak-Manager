@@ -1,10 +1,11 @@
 # Serah terima SKM — status per 2 Des 2026
 
 ## 1. Posisi sekarang
-- **Versi aplikasi 4.5.1 (F4b.1 + perbaikan) · fase F4b · skema database 8 · script penerima v4 (tidak berubah).**
+- **Versi aplikasi 4.6.0 (F4b.2) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
 - F0–F4a (+F4a.1–F4a.3) LULUS uji pengguna. **F4b dibangun 2 Des 2026, menunggu uji pengguna** (panduan uji F1–F29, link §2).
 - Tes: 136 (F4b menambah `f4b.server` 10 + `f4b.ui` 2). Semua lulus per file; saat suite penuh, 1–2 tes UI lama (F1/F2/F4a.3, berganti-ganti) kadang gagal karena timing → ulangi file itu sendiri.
 - F4b berisi: sinkron otomatis 15 menit (07:00–20:00; per sheet Update/Cek saja/Mati; sheet baru Cek saja 2 hari lalu admin diingatkan), lonceng notifikasi (edit di luar + pelaku, pindah unit Ikuti/Tetap FF, CLOSE/arsip jadi FF lagi → Buka kembali/Tetap CLOSE, data kontrak berubah → Salin/Tidak perlu, Perlu Perhatian & perlu dilengkapi ke PIC tiap pagi, PIC ditugaskan, Antrian, galat, tab baru, pengingat Cek saja), tab Sheet unit, Perlu Perhatian dari sheet, dropdown kolom filter FF & mode Otomatis di tabel sheet, "Kirim ke sheet sekarang" per kontrak, STAFF tampil MASTER (label "ROLE · Nama").
+- **F4b.2 v4.6.0 dibangun 4 Des** (UIC otomatis per kendala, Kontrak Perpanjangan + arsip, arsip Selesai/Dobel/Batal + tulis sekali, nomor mirip, salin nomor & arsip massal di tabel, nilai ribuan). Laporan uji v4.5.1: F16 gagal (diperbaiki), F20/F28/F38–F40 belum. Panduan F1–F50.
 - **F4b.1 v4.5.0 dibangun 2 Des** (tanggal BAST Done, serah terima AR + penerima, UPDATE SI baru, Update detil dikosongkan saat pindah tahap, SO/MI apa adanya, kolom UPDATE SI di tabel dihapus). Menunggu uji: panduan F1–F38 (F30–F38 = v4.5.0). Pengguna sudah memasang v4.4.0 (sinkron otomatis Cek saja berjalan).
 - **Langkah berikutnya:** tunggu laporan uji "F1 … OK/GAGAL" → catat di `docs/HASIL-UJI.md`, perbaiki. Rencana fase (disepakati 2 Des): **F5** = export xlsx + backup mingguan/manual + **laporan pengurusan kontrak (annual report)** tahunan / bulanan / triwulan / pilih bulan (semua kontrak tetap disimpan di SKM, tidak pernah dihapus). **F6** = desain ulang seluruh tampilan (pengguna menilai desain sekarang kurang oke; kumpulkan masukan desain di sini sampai F6 dimulai). Tiap fase mockup dulu (pengguna menulis "gas").
 - **Masukan desain untuk F6:** (belum ada — catat di sini)
@@ -18,7 +19,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| Mockup F4b.2 rev 1 (arsip & salin nomor di tabel, UIC/Kendala di atas Update detil, UIC otomatis per kendala, Kontrak Perpanjangan, 3 jenis arsip, nomor mirip, pemisah ribuan) — menunggu "build" | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
+| Mockup F4b.2 rev 1 (disetujui, dibangun v4.6.0) | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
 | Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |
 | **Halaman pasang F4b** (dipakai untuk semua update F4b.x) | `install/install-f4b.html` (dari `npm run build`) | https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM |
 | **Panduan uji F4b (F1–F29)** | `install/uji-f4b.html` (dari `python3 tools/make-uji-f4b.py`, dibuat dari uji-f4a.html) | https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj |

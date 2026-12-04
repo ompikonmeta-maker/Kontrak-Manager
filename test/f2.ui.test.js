@@ -54,7 +54,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     await page.click('[data-kq="nopic"]');
 
     // detail + pindah tahap: tampilan dulu, server menyusul
-    await page.click('tr[data-k="K-000002"] td:nth-child(2)'); await page.waitForSelector('.drawer .ost');
+    await page.click('tr[data-k="K-000002"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer .ost');
     await page.click('.ost[data-t="REVIEW_CUST"]'); await page.waitForSelector('.modal'); await page.click('.modal [data-a="1"]');
     assert.equal(await page.evaluate(() => kontrak('K-000002').k.TahapKontrak), 'REVIEW_CUST', 'langsung berubah di layar');
     await tunggu(page, () => D.antre.length === 0);
@@ -67,7 +67,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     // F4a.2: Update detil + dropdown Kendala → UPDATE SI "Kendala; Update detil"
     await page.fill('#dupd', 'PIC cuti'); await page.click('#dupdSave');
     await page.selectOption('#dkend', 'KENDALA_CUST');
-    await tunggu(page, () => D.antre.length === 0);
+    await tunggu(page, () => D.antre.length === 0 && kontrak('K-000002').k.KendalaUmum === 'Kendala Sisi Customer');
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').KendalaUmum, 'Kendala Sisi Customer');
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').UpdateDetil, 'PIC cuti');
     assert.match(await page.textContent('.drawer .push'), /Kendala Sisi Customer; PIC cuti/);

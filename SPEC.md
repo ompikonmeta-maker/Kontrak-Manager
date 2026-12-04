@@ -1,7 +1,14 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.21 · 2 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.22 · 4 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**Perubahan v1.22** (build F4b.2 v4.6.0, `mockup/f4b2.html` rev 1)
+- **UIC otomatis per jenis kendala** (`Ref_Kendala.UicOtomatis`: kode UIC, `COMM-SEG` = COMM- + segment kontrak, `MANUAL`): diterapkan saat kendala dipilih (dropdown Kendala); kendala ditutup → SO-FF. Segment kosong pada COMM-SEG → UIC dipilih manual; memilih UIC COMM-X saat Segment kosong ikut mengisi Segment X. `Ref_Kendala.DetilOtomatis` mengisi Update detil; `Ref_Kendala.Arsipkan` mengarsipkan kontrak (`Kontrak.JenisArsip = KENDALA`). Bawaan: Revisi Kontrak, Kendala Sisi Customer, AO_SID → COMM-SEG; Revisi Dokumen, Return Customer → SO-FF; Kendala Lainnya → MANUAL; **Kontrak Perpanjangan** (baru) → SO-SLAM, "Butuh BAPL/BAPLA", arsipkan. UPDATE SI: `Kontrak Perpanjangan; Butuh BAPL/BAPLA`.
+- **Arsip**: (1) otomatis CLOSE > 90 hari ke file arsip tahunan (tetap); (2) manual dengan alasan Selesai / Dobel / Batal (`JenisArsip`, catatan wajib untuk Dobel/Batal; data lama: CLOSE = Selesai, lainnya = Batal), juga dari tabel untuk beberapa kontrak; (3) karena kendala. Arsip Selesai & karena kendala: nilai akhir ditulis **sekali** ke sheet (status `ARSIP_DITULIS` sesudahnya, lewat jejak sel); Dobel/Batal dilewati. Arsip karena kendala dibuka lagi oleh pemegang `kontrak.update` (**Buka lagi**): kendala selesai, UIC SO-FF, Update detil kosong. Diarsipkan → notif terbuka kontrak itu hilang; notif "ditandai FF lagi" juga untuk kontrak diarsipkan.
+- **Nomor mirip**: nomor baru dari sheet yang sama dengan nomor terdaftar bila semua karakter selain huruf/angka diabaikan → Antrian status `MIRIP` (KontrakID = kontrak yang mirip) + notif; **Samakan** (antrian.alias) / **Beda** (antrian.beda → BARU, tidak ditanyakan lagi).
+- Tabel Kontrak: tombol salin nomor, **Arsipkan…** untuk yang dicentang. Detail: UIC & Kendala di atas Update detil. Pindah tahap maju tanpa keterangan (mundur tetap wajib). Nilai kontrak bertitik ribuan di form & tab Sheet unit. Daftar dari Antrian dengan PIC → notif PIC.
+- Skema 9 (hanya menambah): Ref_Kendala `UicOtomatis, DetilOtomatis, Arsipkan`; Kontrak `JenisArsip`. Migrasi data sekali `F4B2_DATA`. Script penerima tidak berubah (v4).
 
 **v4.5.1** (perbaikan): nomor/kontrak yang punya baris milik FF dan baris unit lain di sheet yang sama tetap dianggap milik FF (tidak ditutup BUKAN_FF, tidak PINDAH_UIC); dialog "Ikuti sheet" menawarkan semua UIC termasuk yang nonaktif dan nilai dari sheet.
 

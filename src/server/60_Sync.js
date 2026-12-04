@@ -85,11 +85,13 @@ function indeksSync_() {
   var semuaB = bundleSemua_(), byNorm = {}, out = {};
   Object.keys(semuaB).forEach(function (kid) { var b = semuaB[kid]; byNorm[b.k.NoKontrakNorm] = b; });
   Repo.semua('Indeks').forEach(function (r) { if (r.Lokasi && r.Lokasi !== 'AKTIF') out[r.NoKontrakNorm] = { status: 'ARSIP', kid: r.KontrakID }; });
-  Object.keys(byNorm).forEach(function (nk) { var b = byNorm[nk]; out[nk] = KD.bool(b.k.Arsip) ? { status: 'DIARSIPKAN', kid: b.k.KontrakID } : { status: 'AKTIF', bundle: b }; });
+  // F4b.2: diarsipkan "Selesai" / karena kendala → nilai akhirnya tetap ditulis sekali (lalu dilewati lewat jejak sel); Dobel/Batal → dilewati
+  var stArsip = function (b) { return !KD.bool(b.k.Arsip) ? { status: 'AKTIF', bundle: b } : KD.arsipTulis(b.k) ? { status: 'AKTIF', bundle: b, arsip: true } : { status: 'DIARSIPKAN', kid: b.k.KontrakID }; };
+  Object.keys(byNorm).forEach(function (nk) { out[nk] = stArsip(byNorm[nk]); });
   Repo.semua('KontrakAlias').forEach(function (a) {
     if (out[a.AliasNorm]) return;
     var b = semuaB[a.KontrakID];
-    if (b) out[a.AliasNorm] = KD.bool(b.k.Arsip) ? { status: 'DIARSIPKAN', kid: b.k.KontrakID } : { status: 'AKTIF', bundle: b };
+    if (b) out[a.AliasNorm] = stArsip(b);
   });
   return out;
 }
@@ -204,12 +206,19 @@ function jalankanCek_(c) {
   out.rencana.n.abai = 0;
   out.rencana.rows.forEach(function (x) { if (x.st === 'BARU' && statusAntrian[SKD.normKey(x.raw)] === 'DIABAIKAN') { x.st = 'ABAI'; out.rencana.n.baru--; out.rencana.n.abai++; } });
   out.baru = out.rencana.rows.filter(function (x) { return x.st === 'BARU'; }).map(function (x) { return { r: x.r, raw: x.raw, baca: perBaris[x.r].baca }; });
+  // F4b.2: nomor baru yang "mirip" nomor kontrak yang sudah ada (sama bila titik, garis miring, strip, spasi diabaikan) → dikonfirmasi dulu, tidak disamakan otomatis
+  if (out.baru.length) {
+    var longgar = {}; Object.keys(idx).forEach(function (nk) { var h = idx[nk], lk = kunciLonggar_(nk); if (lk && !longgar[lk]) longgar[lk] = { nk: nk, kid: h.bundle ? h.bundle.k.KontrakID : h.kid, no: h.bundle ? h.bundle.k.NoKontrak : '' }; });
+    out.baru.forEach(function (x) { var m = longgar[kunciLonggar_(SKD.normKey(x.raw))]; if (m) x.mirip = m; });
+  }
   out.luar = a.luar || []; out.pratinjau = !!c.pratinjau;
   out.barisData = baris; out.idx = idx; out.jejakMap = jejak; out.header = a.header || [];
   return out;
 }
 /** Simpan nomor baru ke Antrian sekali per nomor (§9); yang masih BARU diperbarui datanya. Dipanggil di dalam kunci. */
-function simpanAntrian_(id, tab, baru) {
+function kunciLonggar_(nk) { return String(nk || '').replace(/[^A-Z0-9]/g, ''); }
+function simpanAntrian_(id, tab, baru, hasil) {
+  hasil = hasil || {}; hasil.mirip = 0;
   if (!baru || !baru.length) return 0;
   var now = Repo.sekarang(), ada = {}, n = 0;
   Repo.semua('Antrian').forEach(function (a) { ada[a.NoKontrakNorm] = a; });
@@ -220,9 +229,10 @@ function simpanAntrian_(id, tab, baru) {
       else if (a.Status === 'BUKAN_FF') { Repo.ubah('Antrian', a.AntrianID, { Status: 'BARU', TargetID: id, Tab: tab, Baris: String(x.r), Data: data, TerakhirDilihat: now, Catatan: 'dibuka lagi: kini di baris milik FF', DiprosesOleh: '', DiprosesPada: '' }); a.Status = 'BARU'; n++; }   // kini baris milik FF
       return;
     }
-    var aid = 'A-' + ('0000' + Repo.nomorBaru('ANTRIAN')).slice(-4);
-    Repo.tambah('Antrian', { AntrianID: aid, TargetID: id, Tab: tab, Baris: String(x.r), NoKontrak: String(x.raw).trim(), NoKontrakNorm: nk, Data: data, Status: 'BARU', PertamaDilihat: now, TerakhirDilihat: now });
-    ada[nk] = { Status: 'BARU', AntrianID: aid }; n++;
+    var aid = 'A-' + ('0000' + Repo.nomorBaru('ANTRIAN')).slice(-4), m = x.mirip;
+    Repo.tambah('Antrian', { AntrianID: aid, TargetID: id, Tab: tab, Baris: String(x.r), NoKontrak: String(x.raw).trim(), NoKontrakNorm: nk, Data: data, Status: m ? 'MIRIP' : 'BARU',
+      KontrakID: m ? m.kid : '', Catatan: m ? 'mirip dengan ' + (m.no || m.nk) : '', PertamaDilihat: now, TerakhirDilihat: now });
+    ada[nk] = { Status: m ? 'MIRIP' : 'BARU', AntrianID: aid }; if (m) hasil.mirip++; else n++;
   });
   return n;
 }
@@ -250,7 +260,7 @@ function catatHasil_(id, patch, logRow, cek, galat) {
   Repo.kunci(function () {
     if (id && cek && !cek.pratinjau && cek.header && cek.header.length) patch.DaftarJudul = JSON.stringify(cek.header.map(function (h) { return String(h).trim(); }).slice(0, 200));
     if (id) { patch.SeqCek = String(Repo.dataSeq()); if (logRow.Oleh === 'otomatis') patch.TerakhirOtomatis = Repo.sekarang(); Repo.ubah('Target', id, patch, logRow.Oleh); }
-    if (id && cek && !cek.pratinjau) { cek.antrianBaru = simpanAntrian_(id, cek.tab, cek.baru); cek.antrianBersih = bersihkanAntrian_(cek.luar, cek.baru); }
+    if (id && cek && !cek.pratinjau) { var hs = {}; cek.antrianBaru = simpanAntrian_(id, cek.tab, cek.baru, hs); cek.miripBaru = hs.mirip; cek.antrianBersih = bersihkanAntrian_(cek.luar, cek.baru); }
     logBulan_('Sinkron', KOL_SINKRON_, [logRow]);
     if (id) { try { notifSinkron_(id, cek, galat); } catch (e) { console.error('Notif sinkron gagal: ' + (e.stack || e.message)); Notif.lupakan(); } }
   });
@@ -483,7 +493,9 @@ AKSI['target.nilaiKolom'] = { izin: 'target.kelola', fn: function (ctx) {
 function daftarAntrian_() {
   var nama = {}; Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; });
   var rows = Repo.semua('Antrian').map(function (a) { var o = bersih_(a); try { o.data = JSON.parse(a.Data || '{}'); } catch (e) { o.data = {}; } o.NamaTarget = nama[a.TargetID] || a.TargetID; delete o.Data; return o; });
-  return { baru: rows.filter(function (a) { return a.Status === 'BARU'; }), selesai: rows.filter(function (a) { return a.Status !== 'BARU'; }).sort(function (a, b) { return a.DiprosesPada < b.DiprosesPada ? 1 : -1; }).slice(0, 40) };
+  var noK = {}; rows.forEach(function (a) { if (a.Status === 'MIRIP' && a.KontrakID && !noK[a.KontrakID]) { var ix = Repo.besarBaca('Indeks', a.KontrakID); noK[a.KontrakID] = ix ? { no: ix.NoKontrak, cust: ix.EndCustomer || ix.NamaPelanggan } : { no: '', cust: '' }; } });
+  rows.forEach(function (a) { if (a.Status === 'MIRIP') a.Mirip = noK[a.KontrakID] || {}; });
+  return { baru: rows.filter(function (a) { return a.Status === 'BARU'; }), mirip: rows.filter(function (a) { return a.Status === 'MIRIP'; }), selesai: rows.filter(function (a) { return a.Status !== 'BARU' && a.Status !== 'MIRIP'; }).sort(function (a, b) { return a.DiprosesPada < b.DiprosesPada ? 1 : -1; }).slice(0, 40) };
 }
 AKSI['antrian.list'] = { izin: 'kontrak.lihat', fn: function () { return daftarAntrian_(); } };
 /** Daftarkan dari Antrian (F4a.2): langsung 1 BAST di tahap pertama, tanpa verifikasi; Update detil diisi keterangan update terakhir di sheet. */
@@ -516,6 +528,8 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
   });
   Object.keys(tambah).forEach(function (tab) { if (tambah[tab].length) Repo.besarTambah(tab, tambah[tab]); });
   if (out.dibuat.length) catat_(ctx, 'DAFTAR_ANTRIAN', 'Antrian', '—', out.dibuat.length + ' kontrak didaftarkan dari Antrian');
+  // F4b.2: kontrak dari Antrian yang langsung diberi PIC → notif ke PIC itu; Antrian yang sudah habis → notif Antrian selesai
+  try { bundles.forEach(function (b) { notifSetelahOp_(null, b.k, ctx); }); tutupAntrian_(); Notif.simpan(); } catch (e) { Notif.lupakan(); }
   out.seq = bundles.length ? Repo.feedTambah({ bundles: bundles }) : Repo.seq();
   out.bundles = bundles; out.antrian = daftarAntrian_();
   return out;
@@ -523,7 +537,7 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
 /** Nomor di sheet = kontrak yang sudah ada dengan penulisan berbeda → simpan sebagai nomor lama (alias). */
 AKSI['antrian.alias'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
   var a = Repo.cari('Antrian', String(ctx.payload.id || '')), kid = String(ctx.payload.kid || '');
-  wajib_(a && a.Status === 'BARU', 'Nomor ini sudah diproses.');
+  wajib_(a && (a.Status === 'BARU' || a.Status === 'MIRIP'), 'Nomor ini sudah diproses.');
   var row = Repo.besarBaca('Kontrak', kid); wajib_(row, 'Kontrak tidak ditemukan.', 'TIDAK_ADA');
   var semuaB = bundleSemua_(), lama = semuaB[kid];
   lama.alias = Repo.semua('KontrakAlias').filter(function (x) { return x.KontrakID === kid; }).map(bersih_);
@@ -540,7 +554,15 @@ AKSI['antrian.abaikan'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ct
   return { antrian: daftarAntrian_() };
 } };
 
-function jumlahAntrian_() { return Repo.semua('Antrian').filter(function (a) { return a.Status === 'BARU'; }).length; }
+function jumlahAntrian_() { return Repo.semua('Antrian').filter(function (a) { return a.Status === 'BARU' || a.Status === 'MIRIP'; }).length; }
+/** F4b.2: nomor mirip → Samakan (dicatat sebagai nomor lama kontrak itu, lewat antrian.alias) atau Beda (masuk Antrian biasa). */
+AKSI['antrian.beda'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx) {
+  var a = Repo.cari('Antrian', String(ctx.payload.id || '')); wajib_(a && a.Status === 'MIRIP', 'Nomor ini sudah diproses.');
+  Repo.ubah('Antrian', a.AntrianID, { Status: 'BARU', KontrakID: '', Catatan: 'dikonfirmasi beda dari ' + (a.Catatan || '').replace(/^mirip dengan /, '') });
+  catat_(ctx, 'ANTRIAN_BEDA', 'Antrian', a.AntrianID, a.NoKontrak + ' · ' + a.Catatan);
+  tutupAntrian_(); Notif.simpan();
+  return { antrian: daftarAntrian_() };
+} };
 
 // ---------------- migrasi data F4a.2 (sekali, dipanggil dari Repo.migrasi)
 /**
