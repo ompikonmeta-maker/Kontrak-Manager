@@ -18,6 +18,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
+| Mockup F4b.2 rev 1 (arsip & salin nomor di tabel, UIC/Kendala di atas Update detil, UIC otomatis per kendala, Kontrak Perpanjangan, 3 jenis arsip, nomor mirip, pemisah ribuan) — menunggu "build" | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
 | Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |
 | **Halaman pasang F4b** (dipakai untuk semua update F4b.x) | `install/install-f4b.html` (dari `npm run build`) | https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM |
 | **Panduan uji F4b (F1–F29)** | `install/uji-f4b.html` (dari `python3 tools/make-uji-f4b.py`, dibuat dari uji-f4a.html) | https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj |

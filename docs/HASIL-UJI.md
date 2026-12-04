@@ -242,3 +242,6 @@ bagian simpan yang dikunci dipersingkat.
 - Pertanyaan normalisasi nomor kontrak (spasi, titik/garis miring berlebih) di SKM & banyak sheet.
 - Nilai kontrak dengan pemisah ribuan di semua menu (tab Sheet unit menampilkan 1860000).
 - Hasil Cek 04/12 10:47 masih menulis "2 ditutup otomatis (BUKAN_FF)" + "2 baru masuk Antrian" → perlu dipastikan versi terpasang (perbaikan di v4.5.1).
+- Keputusan 4 Des: UPDATE SI Kontrak Perpanjangan pakai titik koma; segment kosong → UIC dipilih manual dan segment ikut terisi; arsip manual untuk semua
+  kontrak (Selesai/Dobel/Batal); Kontrak Perpanjangan dibuka lagi → UIC SO-FF + Update detil kosong; nomor mirip dikumpulkan untuk dikonfirmasi (tidak otomatis).
+  Mockup F4b.2 rev 1 dibuat. Pengguna belum memasang v4.5.1 saat Cek 04/12 10:47.

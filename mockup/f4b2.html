@@ -1,0 +1,293 @@
+<title>Mockup F4b.2 Arsip dan Kendala</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: tema "Orbit" SKM apa adanya; halaman mockup = tumpukan layar per perubahan, tiap layar diberi label poin laporan uji. */
+:root{
+  --bg:#edf2f5; --surface:#ffffff; --surface2:#f3f7f9; --surface3:#e5edf1;
+  --line:#d9e3e9; --line2:#c3d1d9; --fg:#0c1a24; --muted:#4d606d; --dim:#7b8d99;
+  --accent:#07857b; --on-accent:#ffffff; --accent-bg:rgba(7,133,123,.10);
+  --violet:#5559e8; --violet-bg:rgba(85,89,232,.10);
+  --ok:#14905a; --ok-bg:rgba(20,144,90,.11); --warn:#9c6205; --warn-bg:rgba(214,150,30,.15);
+  --crit:#cc3b3b; --crit-bg:rgba(204,59,59,.10); --info:#3a58d6; --info-bg:rgba(58,88,214,.10);
+  --del:#cc3b3b; --new:#07857b;
+  --shadow:0 1px 2px rgba(12,26,36,.05),0 10px 30px rgba(12,26,36,.06);
+  --font:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+  --r:18px; --r-sm:11px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#060b14; --surface:#0d1522; --surface2:#121d2e; --surface3:#1a283e;
+  --line:#1b293d; --line2:#2a3c57; --fg:#e4edf6; --muted:#93a6bb; --dim:#617490;
+  --accent:#37e2cb; --on-accent:#022320; --accent-bg:rgba(55,226,203,.12);
+  --violet:#9ca2ff; --violet-bg:rgba(156,162,255,.13);
+  --ok:#4fd897; --ok-bg:rgba(79,216,151,.12); --warn:#f4c552; --warn-bg:rgba(244,197,82,.12);
+  --crit:#ff7c78; --crit-bg:rgba(255,124,120,.12); --info:#92a8ff; --info-bg:rgba(146,168,255,.12);
+  --del:#ff7c78; --new:#37e2cb;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 34px rgba(0,0,0,.38); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#060b14; --surface:#0d1522; --surface2:#121d2e; --surface3:#1a283e;
+  --line:#1b293d; --line2:#2a3c57; --fg:#e4edf6; --muted:#93a6bb; --dim:#617490;
+  --accent:#37e2cb; --on-accent:#022320; --accent-bg:rgba(55,226,203,.12);
+  --violet:#9ca2ff; --violet-bg:rgba(156,162,255,.13);
+  --ok:#4fd897; --ok-bg:rgba(79,216,151,.12); --warn:#f4c552; --warn-bg:rgba(244,197,82,.12);
+  --crit:#ff7c78; --crit-bg:rgba(255,124,120,.12); --info:#92a8ff; --info-bg:rgba(146,168,255,.12);
+  --del:#ff7c78; --new:#37e2cb;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 34px rgba(0,0,0,.38); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 small{font-size:12.5px;color:var(--muted);font-weight:500}
+h3{font-size:14px;margin:0}
+p{margin:0}
+.lead{color:var(--muted);max-width:75ch}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)} .dim{color:var(--dim)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sub{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-acc{background:var(--accent-bg);color:var(--accent)} .p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-info{background:var(--info-bg);color:var(--info)} .p-dim{background:var(--surface3);color:var(--muted)} .p-vio{background:var(--violet-bg);color:var(--violet)} .p-crit{background:var(--crit-bg);color:var(--crit)}
+.btn{font:inherit;font-weight:600;font-size:13px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);padding:7px 14px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ton{background:var(--accent-bg);border-color:transparent;color:var(--accent)}
+.btn:focus-visible,.inp:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.of{display:flex;flex-direction:column;gap:5px;min-width:0}
+.of > span{font-size:12px;font-weight:700;color:var(--muted)}
+.of small{font-size:11.5px;color:var(--dim)}
+.inp,select,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:9px 12px;width:100%}
+textarea{min-height:88px;resize:vertical}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.tbl-wrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;border-radius:6px;padding:1px 7px}
+.t-new{background:var(--accent-bg);color:var(--new)} .t-del{background:var(--crit-bg);color:var(--del)} .t-ubah{background:var(--warn-bg);color:var(--warn)}
+.scr{border:1px solid var(--line2);border-radius:22px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:14px;min-width:0}
+.scrhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pt{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:1px 7px}
+.orbit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}
+.orbit .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;margin:0 auto 4px;font-weight:700;font-size:12px;color:var(--muted)}
+.orbit .on .n{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.orbit .on{color:var(--accent);font-weight:700}
+.strike{text-decoration:line-through;color:var(--dim)}
+ul.chg{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:var(--r-sm);padding:10px 14px;background:var(--surface2);font-size:13px}
+.note.info{background:var(--info-bg);color:var(--info)} .note.warn{background:var(--warn-bg);color:var(--warn)} .note.ok{background:var(--ok-bg);color:var(--ok)}
+.chk{width:16px;height:16px;accent-color:var(--accent)}
+.bulk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--accent);color:var(--on-accent);border-radius:var(--r-sm);padding:10px 14px}
+.bulk select{width:auto;padding:5px 10px;font-size:13px}
+.bulk .btn{background:var(--on-accent);color:var(--accent);border-color:transparent}
+.num{font-variant-numeric:tabular-nums}
+</style>
+<style>
+/* Tambahan F4b.1: jendela (modal) tiruan, label nomor bagian, tahapan BAST. */
+.lbl{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 8px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:12.5px;font-family:var(--mono)}
+.lbl.sm{align-self:flex-start;min-width:26px;height:20px;font-size:11px;border-radius:6px;background:var(--accent-bg);color:var(--accent)}
+.modalx{background:var(--surface);border:1px solid var(--line2);border-radius:20px;box-shadow:0 18px 50px rgba(12,26,36,.18);padding:20px;display:flex;flex-direction:column;gap:14px;max-width:460px;width:100%}
+.modalx h3{font-size:16px}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.steps6{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:11.5px}
+.steps6 .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;margin:0 auto 4px;font-weight:700;font-size:12px}
+.steps6 .now .n{box-shadow:0 0 0 4px var(--accent-bg)}
+.steps6 .todo .n{background:var(--surface3);color:var(--muted)}
+.si{font-family:var(--mono);font-size:12.5px;background:var(--accent-bg);color:var(--accent);border-radius:8px;padding:3px 8px;display:inline-block}
+.si.old{background:var(--crit-bg);color:var(--crit);text-decoration:line-through}
+@media (max-width:720px){.steps6{grid-template-columns:repeat(4,minmax(0,1fr))}.hide-sm{display:none}}
+</style>
+<style>.ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);font-size:13px;cursor:pointer;vertical-align:middle}</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="eyebrow">Status Kontrak Manager · Mockup F4b.2 rev 1 · v4.6.0 (rencana)</span>
+    <h1>Arsip, kendala → UIC otomatis, nomor mirip, dan tampilan</h1>
+    <p class="lead">Masukan 4 Des. Delapan layar, tiap bagian berlabel (mis. <span class="lbl sm">3A</span>). Sebut labelnya bila ada koreksi.</p>
+    <div class="row"><span class="tag t-new">BARU</span><span class="muted" style="font-size:12.5px">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted" style="font-size:12.5px">berubah</span></div>
+  </header>
+
+  <!-- 1 -->
+  <section class="scr" aria-labelledby="s1">
+    <div class="scrhead"><span class="lbl">1</span><h2 id="s1">Tabel Kontrak: salin nomor & arsipkan</h2><span class="tag t-new">BARU</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl sm">1B</span></div>
+      <div class="bulk"><b>2 dipilih</b><select><option>Atur PIC…</option></select><select><option>Atur UIC…</option></select><button class="btn" type="button">Arsipkan…</button><span class="sp"></span><button class="btn" type="button" style="background:transparent;color:var(--on-accent);border-color:var(--on-accent)">Batal pilih</button></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Kontrak</th><th>Tahap</th><th>PIC</th><th>UIC</th><th class="num">Nilai</th><th>Status</th></tr></thead><tbody>
+        <tr><td><input type="checkbox" class="chk" checked aria-label="Pilih"></td><td><span class="mono">TEL.1276/LG.270/DR3-114000000/2019</span> <span class="ico" title="Salin nomor">⧉</span> <span class="lbl sm">1A</span><div class="muted" style="font-size:12.5px"><b style="color:var(--fg)">DES(PT DAYAH ANUGR</b> · VSAT MANGOESKY</div></td><td><span class="pill p-ok">● BAST Takeout</span></td><td>Anjar</td><td class="mono">AR</td><td class="num">Rp 15.968.600</td><td><span class="pill p-ok">CLOSE</span></td></tr>
+        <tr><td><input type="checkbox" class="chk" checked aria-label="Pilih"></td><td><span class="mono">TEL.2141/LG.270/DR3-11100000/2016</span> <span class="ico" title="Salin nomor">⧉</span><div class="muted" style="font-size:12.5px"><b style="color:var(--fg)">Kantor Desa Mekarmukti</b></div></td><td><span class="pill p-acc">● Draft Review Customer</span></td><td>Edo</td><td class="mono">SO-FF</td><td class="num">Rp 1.860.000</td><td><span class="pill p-dim">OPEN</span></td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li><span class="lbl sm">1A</span> Klik ⧉ → nomor kontrak tersalin (toast "Nomor disalin"). Tidak membuka detail.</li>
+        <li><span class="lbl sm">1B</span> <b>Arsipkan…</b> untuk kontrak yang dicentang → jendela alasan (lihat <span class="lbl sm">6B</span>). Hanya user dengan izin arsip.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scr" aria-labelledby="s2">
+    <div class="scrhead"><span class="lbl">2</span><h2 id="s2">Detail kontrak: UIC & Kendala di atas Update detil</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="card" style="max-width:640px">
+      <div class="row"><span class="lbl sm">2A</span><h3>Update detil</h3><span class="muted" style="font-size:12.5px">ikut ditulis di kolom UPDATE SI sheet unit</span></div>
+      <div class="g2">
+        <label class="of"><span>UIC</span><select><option>COMM-LBCS</option></select><small>Otomatis dari kendala; bisa diganti.</small></label>
+        <label class="of"><span>Kendala</span><select><option>Revisi Kontrak</option></select><small>Satu kendala prioritas.</small></label>
+      </div>
+      <label class="of"><span>Isi update</span><textarea>Menunggu adendum dari COMM, target 10/12</textarea></label>
+      <div class="row"><button class="btn pri" type="button">✓ Simpan</button><span class="muted" style="font-size:12px">Tersimpan otomatis 3 detik setelah berhenti mengetik.</span></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scr" aria-labelledby="s3">
+    <div class="scrhead"><span class="lbl">3</span><h2 id="s3">Pilih kendala → UIC otomatis</h2><span class="tag t-new">BARU</span></div>
+    <div class="g3">
+      <div class="card"><div class="row"><span class="lbl sm">3A</span><b>Segment terisi</b></div>
+        <div style="font-size:13px">Segment <b>LBCS</b>, pilih Kendala <b>Revisi Kontrak</b></div>
+        <div style="font-size:13px">→ UIC otomatis <span class="si">COMM-LBCS</span></div>
+        <div class="muted" style="font-size:12px">Toast: "UIC → COMM-LBCS (otomatis dari kendala Revisi Kontrak)". Masih bisa diganti di dropdown UIC.</div></div>
+      <div class="card"><div class="row"><span class="lbl sm">3B</span><b>Segment kosong</b></div>
+        <div style="font-size:13px">Pilih Kendala <b>Kendala Sisi Customer</b></div>
+        <div class="note warn" style="font-size:12.5px"><span>Segment kontrak belum diisi. Pilih UIC COMM-… di dropdown. Segment ikut terisi (COMM-GOS → GOS) dan Kelengkapan ikut beres.</span></div></div>
+      <div class="card"><div class="row"><span class="lbl sm">3C</span><b>Kendala ditutup</b></div>
+        <div style="font-size:13px">Kendala → <b>Tidak ada kendala</b></div>
+        <div style="font-size:13px">→ UIC kembali <span class="si">SO-FF</span></div>
+        <div class="muted" style="font-size:12px">Tanpa kendala = prosesnya di FF. Kontrak CLOSE tetap AR.</div></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scr" aria-labelledby="s4">
+    <div class="scrhead"><span class="lbl">4</span><h2 id="s4">Pengaturan › Kendala: UIC otomatis & tindakan</h2><span class="tag t-new">BARU</span></div>
+    <div class="card">
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Jenis kendala</th><th>UIC otomatis <span class="lbl sm">4A</span></th><th>Update detil otomatis <span class="lbl sm">4B</span></th><th>Arsipkan otomatis <span class="lbl sm">4C</span></th></tr></thead><tbody>
+        <tr><td>Revisi Kontrak</td><td><select style="width:auto"><option>COMM-[segment]</option></select></td><td class="muted">—</td><td><input type="checkbox" class="chk" aria-label="Arsipkan"></td></tr>
+        <tr><td>Revisi Dokumen</td><td><select style="width:auto"><option>SO-FF</option></select></td><td class="muted">—</td><td><input type="checkbox" class="chk" aria-label="Arsipkan"></td></tr>
+        <tr><td>Return Customer</td><td><select style="width:auto"><option>SO-FF</option></select></td><td class="muted">—</td><td><input type="checkbox" class="chk" aria-label="Arsipkan"></td></tr>
+        <tr><td>Kendala Sisi Customer</td><td><select style="width:auto"><option>COMM-[segment]</option></select></td><td class="muted">—</td><td><input type="checkbox" class="chk" aria-label="Arsipkan"></td></tr>
+        <tr><td>AO_SID NOK</td><td><select style="width:auto"><option>COMM-[segment]</option></select></td><td class="muted">—</td><td><input type="checkbox" class="chk" aria-label="Arsipkan"></td></tr>
+        <tr><td>Kendala Lainnya</td><td><select style="width:auto"><option>Pilih manual</option></select></td><td class="muted">—</td><td><input type="checkbox" class="chk" aria-label="Arsipkan"></td></tr>
+        <tr><td><b>Kontrak Perpanjangan</b> <span class="tag t-new">BARU</span></td><td><select style="width:auto"><option>SO-SLAM</option></select></td><td><input class="inp" value="Butuh BAPL/BAPLA" style="padding:5px 8px"></td><td><input type="checkbox" class="chk" checked aria-label="Arsipkan"></td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li><span class="lbl sm">4A</span> Pilihan: UIC tertentu (SO-FF, SO-SLAM, AR, COMM-…), <b>COMM-[segment]</b> (ikut segment kontrak), atau <b>Pilih manual</b> (UIC tidak diubah otomatis).</li>
+        <li><span class="lbl sm">4B</span> Bila diisi: saat kendala dipilih, Update detil langsung berisi teks ini.</li>
+        <li><span class="lbl sm">4C</span> Bila dicentang: kontrak langsung diarsipkan saat kendala dipilih (lihat <span class="lbl sm">5</span>).</li>
+        <li>Jenis kendala baru tetap ditambah dari halaman ini, dengan tiga pengaturan yang sama.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scr" aria-labelledby="s5">
+    <div class="scrhead"><span class="lbl">5</span><h2 id="s5">Kendala "Kontrak Perpanjangan"</h2><span class="tag t-new">BARU</span></div>
+    <div class="g2">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">5A</span>
+        <div class="modalx" role="dialog" aria-label="Contoh jendela Kontrak Perpanjangan">
+          <h3>Kontrak Perpanjangan?</h3>
+          <div style="font-size:13px">K-000031 akan:</div>
+          <ul class="chg" style="font-size:13px"><li>UIC → <b>SO-SLAM</b></li><li>Update detil → <b>Butuh BAPL/BAPLA</b></li><li><b>Diarsipkan</b> (hilang dari daftar aktif & Perlu Perhatian)</li></ul>
+          <div class="muted" style="font-size:12px">Sebelum dilewati, sheet unit menerima nilai akhirnya sekali (<span class="lbl sm">6C</span>).</div>
+          <div class="acts"><button class="btn" type="button">Batal</button><button class="btn pri" type="button">Ya, arsipkan</button></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">5B</span>
+        <div class="card">
+          <div class="muted" style="font-size:12.5px">UPDATE SI di sheet unit:</div>
+          <div><span class="si">Kontrak Perpanjangan; Butuh BAPL/BAPLA</span></div>
+          <div class="muted" style="font-size:12.5px">UIC di sheet: <span class="si">SO-SLAM</span></div>
+        </div>
+        <span class="lbl sm">5C</span>
+        <div class="card">
+          <div class="note warn" style="font-size:12.5px"><span><b>Diarsipkan · Kontrak Perpanjangan.</b> Bila ternyata tetap butuh BAST, klik Buka lagi.</span></div>
+          <div class="row"><button class="btn pri" type="button">Buka lagi</button><span class="muted" style="font-size:12px">Kendala selesai, UIC → SO-FF, Update detil dikosongkan, kontrak aktif lagi.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="scr" aria-labelledby="s6">
+    <div class="scrhead"><span class="lbl">6</span><h2 id="s6">Tiga jenis arsip</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl sm">6A</span></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Jenis</th><th>Kapan</th><th>Ke sheet unit</th><th>Buka lagi</th></tr></thead><tbody>
+        <tr><td><b>Otomatis (CLOSE lama)</b></td><td>CLOSE &gt; 90 hari, dipindah ke file arsip tahunan (sudah ada)</td><td>Nilai penutup sudah tertulis sebelumnya</td><td>Buka kembali (reopen) dari pencarian</td></tr>
+        <tr><td><b>Manual</b></td><td>Tombol Arsipkan (detail atau tabel) dengan alasan <b>Selesai / Dobel / Batal</b></td><td>Selesai: nilai terakhir ditulis <b>sekali</b>, lalu dilewati. Dobel/Batal: tidak ditulis</td><td>Kembalikan dari arsip</td></tr>
+        <tr><td><b>Kontrak Perpanjangan</b></td><td>Otomatis saat kendala dipilih (<span class="lbl sm">5</span>)</td><td>Ditulis <b>sekali</b> (SO-SLAM + UPDATE SI), lalu dilewati</td><td>Buka lagi (<span class="lbl sm">5C</span>)</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="g2">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl sm">6B</span>
+        <div class="modalx" role="dialog" aria-label="Contoh jendela arsip manual">
+          <h3>Arsipkan 2 kontrak?</h3>
+          <label class="of"><span>Alasan</span><select><option>Selesai (sudah CLOSE)</option><option>Dobel</option><option>Batal</option></select></label>
+          <label class="of"><span>Catatan (wajib untuk Dobel / Batal)</span><input class="inp" placeholder="mis. dobel dengan K-000044"></label>
+          <div class="acts"><button class="btn" type="button">Batal</button><button class="btn pri" type="button">Arsipkan</button></div>
+        </div>
+      </div>
+      <div class="card"><div class="row"><span class="lbl sm">6C</span><b>Di hasil Cek / Update</b></div>
+        <div class="tbl-wrap"><table class="t" style="font-size:12.5px"><tbody>
+          <tr><td class="num">9</td><td class="mono">TEL.1276/…/2019</td><td class="mono">AR · BAST serah terima AR …</td><td><span class="pill p-acc">Diarsipkan · nilai akhir ditulis</span></td></tr>
+          <tr><td class="num">9</td><td class="mono">TEL.1276/…/2019</td><td class="muted">(Update berikutnya)</td><td><span class="pill p-dim">Diarsipkan · tidak ditulis lagi</span></td></tr>
+        </tbody></table></div>
+        <div class="muted" style="font-size:12px">Ini juga membereskan kasus K-000020: diarsipkan sebelum AR tertulis → Update berikutnya menulis AR + UPDATE SI sekali.</div></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="scr" aria-labelledby="s7">
+    <div class="scrhead"><span class="lbl">7</span><h2 id="s7">Nomor kontrak mirip: dikumpulkan untuk dikonfirmasi</h2><span class="tag t-new">BARU</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl sm">7A</span><h3>Antrian › Nomor mirip · 2</h3></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Nomor di sheet</th><th>Mirip dengan</th><th>Beda</th><th></th></tr></thead><tbody>
+        <tr><td class="mono">TEL.1276/LG..270/DR3-114000000/2019<div class="muted" style="font-size:12px;font-family:var(--font)">Billcom · DES 2026 baris 88</div></td><td class="mono">TEL.1276/LG.270/DR3-114000000/2019<div class="muted" style="font-size:12px;font-family:var(--font)">K-000020 · DES(PT DAYAH ANUGR</div></td><td>titik dobel</td><td style="white-space:nowrap"><button class="btn pri" type="button">Samakan</button> <button class="btn" type="button">Beda</button></td></tr>
+        <tr><td class="mono">TEL.2141/LG.270//DR3-11100000/2016<div class="muted" style="font-size:12px;font-family:var(--font)">Mansol · baris 1203</div></td><td class="mono">TEL.2141/LG.270/DR3-11100000/2016<div class="muted" style="font-size:12px;font-family:var(--font)">K-000021 · Kantor Desa Mekarmukti</div></td><td>garis miring dobel</td><td style="white-space:nowrap"><button class="btn pri" type="button">Samakan</button> <button class="btn" type="button">Beda</button></td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li><b>Mirip</b> = sama persis bila semua titik, garis miring, strip, dan spasi diabaikan. Tidak disamakan otomatis.</li>
+        <li><b>Samakan</b> = nomor di sheet dicatat sebagai nomor lama (alias) kontrak itu → dikenali di <b>semua</b> sheet, ikut di-update.</li>
+        <li><b>Beda</b> = memang kontrak lain → masuk Antrian biasa (Daftarkan / Abaikan). Tidak ditanyakan lagi.</li>
+        <li>Lonceng: satu notif "N nomor mirip perlu dikonfirmasi" per Cek, untuk yang mengurus Antrian.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="scr" aria-labelledby="s8">
+    <div class="scrhead"><span class="lbl">8</span><h2 id="s8">Nilai kontrak dengan pemisah ribuan di semua menu</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="g2">
+      <div class="card"><div class="row"><span class="lbl sm">8A</span><b>Tampilan</b></div>
+        <div style="font-size:13px">Tab Sheet unit, detail kontrak, Antrian, hasil Cek: <span class="si old">1860000</span> → <span class="si">Rp 1.860.000</span></div></div>
+      <div class="card"><div class="row"><span class="lbl sm">8B</span><b>Isian form</b></div>
+        <label class="of"><span>Nilai kontrak</span><input class="inp" value="15.968.600"><small>Titik ribuan muncul sendiri saat mengetik. Tersimpan tetap angka.</small></label></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s9">
+    <h2 id="s9">Yang perlu diganti saat build (rencana)</h2>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Bagian</th><th>Ganti?</th><th>Isi</th></tr></thead><tbody>
+      <tr><td><b>Code.gs + appsscript.json</b></td><td><span class="pill p-warn">ya</span></td><td>v4.6.0 → tempel 2 file, <span class="mono">setup()</span>, New version.</td></tr>
+      <tr><td><b>Script penerima</b></td><td><span class="pill p-ok">tidak</span></td><td>Tetap v4.</td></tr>
+      <tr><td><b>Database</b></td><td><span class="pill p-warn">migrasi otomatis</span></td><td>Skema 9, hanya menambah: Ref_Kendala <span class="mono">UicOtomatis, DetilOtomatis, Arsipkan</span>; Kontrak <span class="mono">JenisArsip, ArsipDitulis</span>; isi awal jenis kendala "Kontrak Perpanjangan" + UIC otomatis bawaan (<span class="lbl sm">4</span>); Antrian status <span class="mono">MIRIP</span>.</td></tr>
+    </tbody></table></div>
+    <div class="sub" style="font-size:13px"><b>Keputusan (4 Des)</b>
+      <ul class="chg">
+        <li>UPDATE SI Kontrak Perpanjangan pakai titik koma: <span class="mono">Kontrak Perpanjangan; Butuh BAPL/BAPLA</span>.</li>
+        <li>Segment kosong → UIC dipilih manual; segment ikut terisi dari UIC COMM-… yang dipilih.</li>
+        <li>Arsip manual untuk semua kontrak, alasan Selesai / Dobel / Batal. Kontrak Perpanjangan dibuka lagi → UIC SO-FF, Update detil kosong.</li>
+        <li>Nomor mirip dikumpulkan untuk dikonfirmasi, tidak disamakan otomatis.</li>
+      </ul></div>
+    <p class="muted">Koreksi: sebut label (mis. 4A, 6C). Kalau setuju, tulis <b>build</b>.</p>
+  </section>
+</div>
