@@ -231,3 +231,14 @@ bagian simpan yang dikunci dipersingkat.
   dan di baris unit lain bolak-balik (didaftarkan lalu ditutup tiap Cek). Kini nomor yang punya baris FF tetap milik FF. Aturan yang sama untuk kontrak: kontrak yang
   masih punya baris FF di sheet itu tidak dianggap pindah unit (alarm & notif PINDAH_UIC hanya bila tidak ada baris FF lagi).
 - Tes baru di `f4b.server`; total 142 tes, semua lulus (suite penuh lulus). Script penerima tidak berubah. Panduan uji F39–F40.
+
+### Masukan pengguna 4 Des 2026 (→ mockup F4b.2)
+- Arsipkan dari tabel Kontrak; tombol salin nomor kontrak di tabel; UIC (kiri) & Kendala (kanan) dipindah ke atas kotak Update detil.
+- Tiga jenis arsip: (1) otomatis CLOSE > 90 hari (sudah ada), (2) manual untuk kontrak CLOSE, (3) otomatis saat kendala "Kontrak Perpanjangan": UIC → SO-SLAM,
+  Update detil "Butuh BAPL/BAPLA", UPDATE SI "Kontrak Perpanjangan: Butuh BAPL/BAPLA", bisa dibuka lagi. Temuan: K-000020 (CLOSE) diarsipkan manual sebelum
+  nilai penutup tertulis → di sheet tetap SO-FF, baris berstatus "Diarsipkan · dilewati".
+- UIC otomatis per jenis kendala (Pengaturan › Kendala): Revisi Kontrak → COMM-[segment], Revisi Dokumen → SO-FF, Return Customer → SO-FF,
+  Kendala Sisi Customer → COMM-[segment], AO_SID NOK → COMM-[segment], lainnya diatur/dipilih manual; tanpa kendala = FF.
+- Pertanyaan normalisasi nomor kontrak (spasi, titik/garis miring berlebih) di SKM & banyak sheet.
+- Nilai kontrak dengan pemisah ribuan di semua menu (tab Sheet unit menampilkan 1860000).
+- Hasil Cek 04/12 10:47 masih menulis "2 ditutup otomatis (BUKAN_FF)" + "2 baru masuk Antrian" → perlu dipastikan versi terpasang (perbaikan di v4.5.1).
