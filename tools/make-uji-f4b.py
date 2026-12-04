@@ -101,3 +101,41 @@ s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]
 rep("[['E','F4a',F4]].forEach(", "[['F','F4b',F4]].forEach(")
 open(R + 'install/uji-f4b.html', 'w', encoding='utf-8').write(s)
 print('ok')
+
+# 4 Des: langkah yang belum diuji, gagal, atau punya catatan dikumpulkan di paling bawah (halaman & laporan) supaya mudah dicari
+s = open(R + 'install/uji-f4b.html', encoding='utf-8').read()
+def rep2(a, b):
+    global s
+    assert s.count(a) == 1, a[:70]
+    s = s.replace(a, b)
+rep2(".opt{", ".divider{margin:22px 0 4px;padding-top:14px;border-top:2px dashed var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.divider h2{font-size:18px;margin:0}\n.opt{")
+rep2("""sec('secF4b',""", """function perluCek(k){var e=st[k]||{};return e.v!=='OK'||!!(e.n&&e.n.trim());}
+function kelompok(k){var e=st[k]||{};return e.v==='GAGAL'?1:(e.v==='OK'&&e.n&&e.n.trim())?2:e.v==='OK'?0:3;}
+/** urutan tampil: yang sudah OK tanpa catatan di atas; GAGAL, ada catatan, belum diuji di bawah (dalam urutan nomor) */
+function urut(){var sec=document.getElementById('secF4b'),steps=[].slice.call(sec.querySelectorAll('.step')),dv=document.getElementById('divCek');
+  if(!dv){dv=document.createElement('div');dv.id='divCek';dv.className='divider';}
+  steps.sort(function(a,b){var ka=kelompok(a.id.slice(3)),kb=kelompok(b.id.slice(3));if((ka>0)!==(kb>0))return ka>0?1:-1;if(ka!==kb)return ka-kb;return (+a.id.split('-')[2])-(+b.id.split('-')[2]);});
+  var n=steps.filter(function(x){return kelompok(x.id.slice(3))>0;}).length;
+  dv.innerHTML='<h2>Perlu dicek · '+n+' langkah</h2><span class="muted" style="font-size:13px">gagal → ada catatan → belum diuji. Klik <b>Urutkan ulang</b> setelah menandai.</span>';
+  steps.forEach(function(x){if(kelompok(x.id.slice(3))>0&&!dv.parentNode)sec.appendChild(dv);sec.appendChild(x);});
+  if(!n&&dv.parentNode)dv.remove(); else if(n&&!dv.parentNode)sec.appendChild(dv);
+  if(n){var first=steps.filter(function(x){return kelompok(x.id.slice(3))>0;})[0];sec.insertBefore(dv,first);}
+}
+sec('secF4b',""")
+rep2("""function report(){
+  var lines=['Laporan uji SKM F4b""", """function report(){
+  var ok=[],cek=[];
+  [['F','F4b',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
+  cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  return ['Laporan uji SKM F4b v""" + VERSI + """','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\\n');
+}
+function reportLama(){
+  var lines=['Laporan uji SKM F4b""")
+rep2("""<button class="btn" id="copy">Salin laporan</button>""", """<button class="btn" id="copy">Salin laporan</button><button class="btn ghost" id="urutBtn">Urutkan ulang</button>""")
+rep2("""paint();
+</script>""", """document.getElementById('urutBtn').onclick=function(){urut();var d=document.getElementById('divCek');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};
+paint();urut();
+</script>""")
+rep2("""  <p class="muted">Laporan berisi status setiap langkah dan catatan Anda.""", """  <p class="muted">Laporan: langkah yang sudah OK di atas; yang gagal, punya catatan, atau belum diuji dikumpulkan di bawah (sama dengan urutan di halaman).""")
+open(R + 'install/uji-f4b.html', 'w', encoding='utf-8').write(s)
+print('ok urut')

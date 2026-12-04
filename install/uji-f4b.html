@@ -45,6 +45,7 @@ a{color:var(--accent);font-weight:600}
 .ctl button.on.okb{background:var(--ok);border-color:var(--ok);color:var(--on-accent)}
 .ctl button.on.failb{background:var(--crit);border-color:var(--crit);color:#fff}
 .ctl input{flex:1 1 220px;min-width:0;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--surface);color:var(--fg)}
+.divider{margin:22px 0 4px;padding-top:14px;border-top:2px dashed var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.divider h2{font-size:18px;margin:0}
 .opt{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surface2)}
 pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatures:none;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);max-height:320px;overflow:auto}
@@ -76,9 +77,9 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
  <section class="sec" id="secF4b"></section>
 
  <div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Laporan</h2>
-  <p class="muted">Laporan berisi status setiap langkah dan catatan Anda. Tempel di chat; kalau ada langkah gagal, sertakan screenshot.</p>
+  <p class="muted">Laporan: langkah yang sudah OK di atas; yang gagal, punya catatan, atau belum diuji dikumpulkan di bawah (sama dengan urutan di halaman). Tempel di chat; kalau ada langkah gagal, sertakan screenshot.</p>
   <pre id="rep"></pre>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">Salin laporan</button><button class="btn ghost" id="reset">Kosongkan semua centang</button><span id="msg" class="muted" style="align-self:center;font-size:13px"></span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">Salin laporan</button><button class="btn ghost" id="urutBtn">Urutkan ulang</button><button class="btn ghost" id="reset">Kosongkan semua centang</button><span id="msg" class="muted" style="align-self:center;font-size:13px"></span></div>
  </div>
 </div>
 
@@ -146,6 +147,18 @@ function sec(id,kode,judul,intro,list){
    list.map(function(s,i){var k=kode+'-'+(i+1);return '<div class="step" id="st-'+k+'"><div class="num">'+kode+(i+1)+'</div><div class="body"><h3>'+s[0]+(s[3]?'<span class="opt">opsional</span>':'')+'</h3><div class="do">'+s[1]+'</div><div class="exp"><b>Harusnya:</b> '+s[2]+'</div>'+
     '<div class="ctl"><button type="button" class="okb" data-k="'+k+'" data-v="OK">OK</button><button type="button" class="failb" data-k="'+k+'" data-v="GAGAL">Gagal</button><input type="text" data-n="'+k+'" placeholder="Catatan (opsional)" aria-label="Catatan '+k+'"></div></div></div>';}).join('');
 }
+function perluCek(k){var e=st[k]||{};return e.v!=='OK'||!!(e.n&&e.n.trim());}
+function kelompok(k){var e=st[k]||{};return e.v==='GAGAL'?1:(e.v==='OK'&&e.n&&e.n.trim())?2:e.v==='OK'?0:3;}
+/** urutan tampil: yang sudah OK tanpa catatan di atas; GAGAL, ada catatan, belum diuji di bawah (dalam urutan nomor) */
+function urut(){var sec=document.getElementById('secF4b'),steps=[].slice.call(sec.querySelectorAll('.step')),dv=document.getElementById('divCek');
+  if(!dv){dv=document.createElement('div');dv.id='divCek';dv.className='divider';}
+  steps.sort(function(a,b){var ka=kelompok(a.id.slice(3)),kb=kelompok(b.id.slice(3));if((ka>0)!==(kb>0))return ka>0?1:-1;if(ka!==kb)return ka-kb;return (+a.id.split('-')[2])-(+b.id.split('-')[2]);});
+  var n=steps.filter(function(x){return kelompok(x.id.slice(3))>0;}).length;
+  dv.innerHTML='<h2>Perlu dicek · '+n+' langkah</h2><span class="muted" style="font-size:13px">gagal → ada catatan → belum diuji. Klik <b>Urutkan ulang</b> setelah menandai.</span>';
+  steps.forEach(function(x){if(kelompok(x.id.slice(3))>0&&!dv.parentNode)sec.appendChild(dv);sec.appendChild(x);});
+  if(!n&&dv.parentNode)dv.remove(); else if(n&&!dv.parentNode)sec.appendChild(dv);
+  if(n){var first=steps.filter(function(x){return kelompok(x.id.slice(3))>0;})[0];sec.insertBefore(dv,first);}
+}
 sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2)','Pakai SALINAN sheet unit. "Jalankan putaran sekarang" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);
 function paint(){
   document.querySelectorAll('[data-k]').forEach(function(b){var v=(st[b.dataset.k]||{}).v;b.classList.toggle('on',v===b.dataset.v);});
@@ -156,6 +169,12 @@ function paint(){
   document.getElementById('rep').textContent=report();
 }
 function report(){
+  var ok=[],cek=[];
+  [['F','F4b',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
+  cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  return ['Laporan uji SKM F4b v4.6.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+}
+function reportLama(){
   var lines=['Laporan uji SKM F4b v4.6.0'];
   [['F','F4b',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
@@ -167,5 +186,6 @@ document.getElementById('copy').onclick=function(){var t=report(),m=document.get
   try{navigator.clipboard.writeText(t).then(function(){m.textContent='Laporan tersalin. Tempel di chat.';},pilih);}catch(err){pilih();}};
 var resetArmed=false;document.getElementById('reset').onclick=function(){var b=this,m=document.getElementById('msg');if(!resetArmed){resetArmed=true;b.textContent='Klik lagi untuk mengosongkan';m.textContent='';setTimeout(function(){resetArmed=false;b.textContent='Kosongkan semua centang';},4000);return;}
   st={};save();paint();resetArmed=false;b.textContent='Kosongkan semua centang';m.textContent='Semua centang dikosongkan.';};
-paint();
+document.getElementById('urutBtn').onclick=function(){urut();var d=document.getElementById('divCek');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};
+paint();urut();
 </script>

@@ -10,6 +10,7 @@
 - **Langkah berikutnya:** tunggu laporan uji "F1 … OK/GAGAL" → catat di `docs/HASIL-UJI.md`, perbaiki. Rencana fase (disepakati 2 Des): **F5** = export xlsx + backup mingguan/manual + **laporan pengurusan kontrak (annual report)** tahunan / bulanan / triwulan / pilih bulan (semua kontrak tetap disimpan di SKM, tidak pernah dihapus). **F6** = desain ulang seluruh tampilan (pengguna menilai desain sekarang kurang oke; kumpulkan masukan desain di sini sampai F6 dimulai). Tiap fase mockup dulu (pengguna menulis "gas").
 - **Masukan desain untuk F6:** (belum ada — catat di sini)
 - **Belum diukur:** lama satu putaran otomatis di akun FF (langkah uji F28). Permintaan kecepatan E38 masih terbuka (angka rincian "di SKM" belum dikirim).
+- Panduan uji: langkah yang **gagal, punya catatan, atau belum diuji dikumpulkan di paling bawah** (halaman & teks laporan; permintaan 4 Des). Generator fase berikutnya meniru `tools/make-uji-f4b.py` bagian akhir.
 - Perintah pengguna: **"gas"** = buat mockup, **"build"** = mulai build. Mockup: setiap layar/bagian diberi label nomor terlihat (1, 2, 6A…).
 
 ## 2. Link halaman (artifact claude.ai, perbarui ke URL yang SAMA)
