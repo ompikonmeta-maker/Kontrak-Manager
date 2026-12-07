@@ -110,7 +110,7 @@ test('server: arsip Selesai ditulis sekali lalu dilewati; Dobel tidak ditulis; n
   g.ctx.setup(); g.baru();
   const K = g.tab('Ref_Kendala');
   assert.ok(K.some(k => k.Kode === 'KONTRAK_PERPANJANGAN'));
-  assert.equal(K.find(k => k.Kode === 'REV_KONTRAK').UicOtomatis, 'COMM-SEG'); assert.equal(K.find(k => k.Kode === 'LAINNYA').UicOtomatis, 'MANUAL');
+  assert.equal(K.find(k => k.Kode === 'REV_KONTRAK').UicOtomatis, 'COMM-SEG'); assert.equal(K.find(k => k.Kode === 'AO_SID').UicOtomatis, 'COMM-SEG');
 });
 
 test('v4.6.1: nilai kontrak = jumlah semua baris FF nomor yang sama; Antrian menyimpan UIC di sheet', () => {

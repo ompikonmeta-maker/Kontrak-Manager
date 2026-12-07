@@ -334,7 +334,7 @@ AKSI['arsip.cari'] = { izin: 'kontrak.lihat', fn: function (ctx) {
     var teks = (r.NoKontrak + ' ' + r.NamaPelanggan + ' ' + r.EndCustomer + ' ' + r.JudulKontrak + ' ' + r.KontrakID).toLowerCase();
     return teks.indexOf(ql) >= 0 || (qn.length >= 4 && String(r.NoKontrakNorm).indexOf(qn) >= 0) || alias[r.KontrakID];
   }).slice(0, 50).map(function (r) { var o = bersih_(r); o.aliasCocok = alias[r.KontrakID] || null; return o; });
-  return { hasil: hasil };
+  return { hasil: hasil, antrian: cariAntrian_(ql, qn) };
 } };
 
 AKSI['arsip.buka'] = { izin: 'kontrak.lihat', fn: function (ctx) {

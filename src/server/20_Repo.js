@@ -591,6 +591,7 @@ var Repo = (function () {
     // F4b · target lama mulai dengan sinkron otomatis "Cek saja" (fungsi di 61_SheetUnit.js)
     if (!meta('F4B_DATA')) { if (typeof migrasiF4b_ === 'function') migrasiF4b_(catatan); setMeta('F4B_DATA', sekarang()); }
     if (!meta('F4B2_DATA')) { if (typeof migrasiF4b2_ === 'function') migrasiF4b2_(catatan, oleh); setMeta('F4B2_DATA', sekarang()); }
+    if (!meta('F4B3_DATA')) { if (typeof migrasiF4b3_ === 'function') migrasiF4b3_(catatan, oleh); setMeta('F4B3_DATA', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);

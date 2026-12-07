@@ -103,13 +103,15 @@ function aksiNotif(n, a) {
     if (d.saran && !uic.some(u => u.Kode === d.saran)) uic.unshift({ Kode: d.saran, Label: d.saran + ' (dari sheet)' });
     if (!d.saran && d.now && !uic.some(u => u.Kode === d.now)) uic.unshift({ Kode: d.now, Label: d.now + ' (dari sheet, belum ada di daftar UIC)' });
     modal('Ikuti sheet: kontrak pindah unit?', `<div class="muted">${esc(n.Pesan)}</div>
-      <label class="of"><span>UIC kontrak di SKM</span><select class="inp" id="niU">${opsi(uic.map(u => [u.Kode, u.Label || u.Kode]), d.saran || '', '— pilih UIC —')}</select><small>Kontrak tetap OPEN dan tetap tersimpan di SKM, tapi keluar dari Perlu Perhatian FF.</small></label>
+      <label class="of"><span>UIC kontrak di SKM</span><select class="inp" id="niU">${opsi(uic.map(u => [u.Kode, u.Label || u.Kode]), d.saran || '', '— pilih UIC —')}</select><small>Kontrak diarsipkan sebagai <b>Pindah unit</b>: tetap tersimpan, tetap bisa dicari dan dibuka lagi. Ke sheet ditulis sekali: UIC ini + UPDATE SI dikosongkan.</small></label>
       <label class="of"><span>Keterangan (wajib)</span><input class="inp" id="niKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol 02/12: pindah ke COMM-ENS"></label>`,
       [{ l: 'Batal' }, { l: 'Ikuti sheet', pri: true, fn: dd => {
         const u = dd.querySelector('#niU').value, ket = dd.querySelector('#niKet').value.trim();
         if (!u) { toast('Pilih UIC.'); return false; } if (!ket) { toast('Keterangan wajib diisi.'); return false; }
-        if (kontrak(kid) && !jalankanOp('kontrak.ubah', kid, { f: { UIC: u } })) return false;
-        toast(`UIC ${kid} → ${u}.`); return putusNotif(n, 'IKUTI', ket + ' · UIC → ' + u);
+        if (u === 'SO-FF') { toast('Pilih UIC unit lain (bukan SO-FF). Untuk tetap FF, pakai tombol Tetap FF.'); return false; }
+        const bk = kontrak(kid);
+        if (bk && !KD.bool(bk.k.Arsip) && !jalankanOp('kontrak.pindahUnit', kid, { UIC: u, catatan: ket })) return false;
+        toast(`${kid} pindah unit → ${u} (diarsipkan, bisa dibuka lagi).`); return putusNotif(n, 'IKUTI', ket + ' · UIC → ' + u);
       } }]);
     return;
   }

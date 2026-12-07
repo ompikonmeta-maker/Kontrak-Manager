@@ -250,7 +250,7 @@ test('pengaturan: label tahap diganti → UPDATE SI dihitung ulang; tahap aktif 
   assert.equal(g.tab('Ref_Populasi').length, 5);
   assert.match(g.api(t, 'pengaturan.ref', { jenis: 'dokTagih', list: ref.dokTagih.map(d => ({ ...d, Aktif: d.Kode === 'BAA' ? 'FALSE' : 'TRUE' })) }).pesan, /BAST dan BAA/);
   ok(g.api(t, 'pengaturan.kendala', { list: ref.kendala.concat([{ Kode: 'IZIN_LOKASI', Label: 'Izin lokasi', WajibKeterangan: 'TRUE', MemicuReopen: 'FALSE', Aktif: 'TRUE' }]) }));
-  assert.equal(g.tab('Ref_Kendala').length, 7, 'bawaan 6 (termasuk Kontrak Perpanjangan F4b.2) + 1');
+  assert.equal(g.tab('Ref_Kendala').length, 8, 'bawaan 7 (v4.7.0: + AO_SID NOK, CANCEL; tanpa Kendala Lainnya) + 1');
   // config baru divalidasi
   assert.equal(g.api(t, 'config.simpan', { key: 'TAHAP_REOPEN', nilai: 'TAKEOUT' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'config.simpan', { key: 'AGING_BATAS', nilai: '14,7,30' }).kode, 'VALIDASI');

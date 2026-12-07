@@ -162,7 +162,7 @@ test('import.simpan: Lampiran A → kontrak langsung dipakai (tanpa verifikasi),
   assert.equal(tsel.StatusKontrak, 'CLOSE'); assert.equal(tsel.TglClose.slice(0, 10), hariIni); assert.equal(tsel.PerluVerifikasi, 'FALSE'); assert.equal(tsel.UIC, 'AR', 'import CLOSE → UIC AR');
   assert.equal(tsel.Populasi, 'TELKOMSEL'); assert.equal(tsel.PIC, ''); assert.equal(tsel.JenisDok, 'WO');
   assert.equal(K('TEL.0418-0152/P8/LG.270/DES-A2020000/2018').TahapKontrak, 'BAST_DONE');
-  assert.equal(K('TEL.0820-0311/HK.810/DES-A1000000/2023').KendalaUmum, g.tab('Ref_Kendala').find(x => x.Kode === 'LAINNYA').Label);
+  assert.equal(K('TEL.0820-0311/HK.810/DES-A1000000/2023').KendalaUmum, g.tab('Ref_Kendala').find(x => x.Kode === 'KENDALA_CUST').Label, 'v4.7.0: teks kendala tak dikenal → Kendala Sisi Customer (Kendala Lainnya tidak ada lagi di bawaan)');
   assert.equal(g.tab('Indeks').length, 6);
   const logImp = g.tab('Log').filter(l => l.Aksi === 'IMPORT_DATA_LAMA');
   assert.equal(logImp.length, 1); assert.match(logImp[0].Catatan, /5 diimport, 1 dilewati, 1 error/);

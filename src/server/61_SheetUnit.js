@@ -262,3 +262,38 @@ function migrasiF4b2_(catatan, oleh) {
   Repo.gantiSemua('Ref_Kendala', rows);
   if (n) catatan.push(n + ' jenis kendala: UIC otomatis bawaan diisi (Revisi Kontrak, Kendala Sisi Customer, AO_SID → COMM-[segment]; Revisi Dokumen, Return Customer → SO-FF; lainnya pilih manual)');
 }
+
+/**
+ * Migrasi data v4.7.0 (sekali): jenis kendala mengikuti daftar pengguna (7 Des).
+ * - Kode LAINNYA yang labelnya "Kontrak Perpanjangan" diganti KONTRAK_PERPANJANGAN (juga di catatan kendala yang memakainya).
+ * - Kontrak Perpanjangan: Update detil otomatis "Butuh BAPL/BAPLA" + arsipkan otomatis bila belum diatur. CANCEL: UIC COMM-[segment] + arsipkan otomatis.
+ * - Jenis bawaan yang belum ada ditambah (AO_SID NOK, CANCEL, Kontrak Perpanjangan).
+ */
+function migrasiF4b3_(catatan, oleh) {
+  var rows = Repo.semua('Ref_Kendala').map(bersih_); if (!rows.length) return;
+  var ada = function (kode) { return rows.filter(function (r) { return r.Kode === kode; })[0]; }, ubah = [];
+  var lain = ada('LAINNYA');
+  if (lain && /perpanjangan/i.test(lain.Label) && !ada('KONTRAK_PERPANJANGAN')) {
+    lain.Kode = 'KONTRAK_PERPANJANGAN';
+    var kd = Repo.semua('Kendala'), maks = 1, peta = {}, n = 0;
+    kd.forEach(function (r) { maks = Math.max(maks, r._row); peta[r._row] = r; });
+    var blok = []; for (var i = 2; i <= maks; i++) { var r = peta[i]; var j = r ? (r.Jenis === 'LAINNYA' ? 'KONTRAK_PERPANJANGAN' : r.Jenis) : ''; if (r && r.Jenis === 'LAINNYA') n++; blok.push([j]); }
+    if (n) { Repo.besarTulisKolom('Kendala', 'Jenis', blok); Repo.lupakan('Kendala'); Repo.feedTambah({ muatUlang: true }); }
+    ubah.push('kode LAINNYA ("' + lain.Label + '") → KONTRAK_PERPANJANGAN' + (n ? ' (' + n + ' catatan kendala ikut diganti)' : ''));
+  }
+  var pp = ada('KONTRAK_PERPANJANGAN') || rows.filter(function (r) { return /perpanjangan/i.test(r.Label); })[0];
+  if (pp) {
+    if (!pp.DetilOtomatis) { pp.DetilOtomatis = 'Butuh BAPL/BAPLA'; ubah.push(pp.Label + ': Update detil otomatis "Butuh BAPL/BAPLA"'); }
+    if (!Domain.bool(pp.Arsipkan)) { pp.Arsipkan = 'TRUE'; ubah.push(pp.Label + ': arsipkan otomatis'); }
+    if (!pp.UicOtomatis || pp.UicOtomatis === 'MANUAL') pp.UicOtomatis = 'SO-SLAM';
+  }
+  var cancel = ada('CANCEL') || rows.filter(function (r) { return /^(cancel|kontrak batal|batal)$/i.test(String(r.Label).trim()); })[0];
+  if (cancel) { if (!Domain.bool(cancel.Arsipkan)) { cancel.Arsipkan = 'TRUE'; ubah.push(cancel.Label + ': arsipkan otomatis (kontrak batal)'); } if (!cancel.UicOtomatis || cancel.UicOtomatis === 'MANUAL') cancel.UicOtomatis = 'COMM-SEG'; }
+  [['KONTRAK_PERPANJANGAN', 'Kontrak Perpanjangan', /perpanjangan/i], ['AO_SID', 'AO_SID NOK', /AO.?SID/i], ['CANCEL', 'CANCEL', /^(cancel|kontrak batal|batal)$/i]].forEach(function (x) {
+    if (rows.some(function (r) { return r.Kode === x[0] || x[2].test(String(r.Label).trim()) || x[2].test(r.Kode); })) return;
+    var o = KENDALA_OTOMATIS_[x[0]] || {};
+    rows.push({ Kode: x[0], Label: x[1], WajibKeterangan: 'TRUE', MemicuReopen: 'FALSE', Aktif: 'TRUE', Urutan: String(rows.length + 1), UicOtomatis: o.uic || 'MANUAL', DetilOtomatis: o.detil || '', Arsipkan: o.arsip ? 'TRUE' : 'FALSE', UpdatedBy: oleh });
+    ubah.push('jenis kendala ' + x[1] + ' ditambah');
+  });
+  if (ubah.length) { Repo.gantiSemua('Ref_Kendala', rows); catatan.push('Jenis kendala (v4.7.0): ' + ubah.join('; ')); }
+}

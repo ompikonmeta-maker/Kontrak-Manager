@@ -28,13 +28,20 @@ test('UI F4b.2: salin nomor, arsip massal, UIC otomatis dari kendala, Kontrak Pe
     await page.evaluate(() => { window.__salin = ''; window.copyText = v => { window.__salin = v; }; });
     await page.click('[data-kcopy="KL.2/2026"]');
     assert.equal(await page.evaluate(() => window.__salin), 'KL.2/2026'); assert.equal(await page.$('#sheet-root .drawer'), null);
-    // arsip massal: Dobel wajib catatan
+    // v4.7.0: arsip massal hanya untuk CLOSE (Selesai); yang belum CLOSE dilewati + petunjuk CANCEL
     await page.click('.rowchk[data-id="K-000002"]'); await page.click('.rowchk[data-id="K-000003"]');
-    await page.click('#bulkArsip'); await page.waitForSelector('.modal #mArJ');
-    await page.selectOption('.modal #mArJ', 'DOBEL'); await page.click('.modal .btn.pri'); await page.waitForSelector('.toast:has-text("Catatan wajib")');
-    await page.fill('.modal #mAr', 'uji dobel'); await page.click('.modal .btn.pri');
-    await page.waitForFunction(() => !D.antre.length && KD.bool(kontrak('K-000003').k.Arsip), null, { timeout: 15000 });
+    await page.click('#bulkArsip'); await page.waitForSelector('.modal:has-text("2 kontrak belum CLOSE dilewati")');
+    assert.match(await page.textContent('.modal'), /CANCEL/); assert.equal(await page.$('.modal .btn.pri'), null, 'tidak ada tombol Arsipkan');
+    await page.click('.modal .btn:has-text("Batal")'); await page.waitForSelector('.modal', { state: 'detached' });
+    await page.click('.rowchk[data-id="K-000002"]'); await page.click('.rowchk[data-id="K-000003"]');
+    // dobel: Arsipkan di detail → Gabungkan ke kontrak lain
+    await page.click('tr[data-k="K-000002"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #darsip'); await page.click('#darsip');
+    await page.waitForSelector('.modal #mGb'); await page.fill('.modal #mGb', 'K-000003'); await page.click('.modal .btn.pri');
+    await page.waitForFunction(() => !D.antre.length && KD.bool(kontrak('K-000002').k.Arsip) && kontrak('K-000003').alias.length === 1, null, { timeout: 15000 });
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').JenisArsip, 'DOBEL');
+    assert.match(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').AlasanArsip, /Digabung ke KL\.3\/2026 \(K-000003\)/);
+    assert.equal(g.tab('KontrakAlias').find(a => a.KontrakID === 'K-000003').NoAsli, 'KL.2/2026');
+    await page.keyboard.press('Escape');
     // detail: UIC & Kendala di atas Update detil; kendala → UIC otomatis
     await page.click('tr[data-k="K-000001"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #dkend');
     const atas = await page.evaluate(() => document.querySelector('#dkend').getBoundingClientRect().top < document.querySelector('#dupd').getBoundingClientRect().top);

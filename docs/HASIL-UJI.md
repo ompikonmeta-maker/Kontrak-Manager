@@ -271,3 +271,13 @@ bagian simpan yang dikunci dipersingkat.
 - v4.6.1 (7 Des) memperbaiki: tanda proses, urutan Kendala/UIC/Update detil + kendala tanpa wajib Update detil, salin nomor, Arsipkan, nilai = jumlah baris FF,
   UIC di sheet di Antrian, Riwayat dimuat ulang. Tes baru di `f4b2`; total 148 tes, semua lulus (suite penuh). Panduan uji F51–F57.
 - Menunggu keputusan (mockup F4b.3): Batal/Dobel/Pindah unit sebagai alur (kendala), bukan arsip manual; Ikuti sheet → kontrak keluar dari FF.
+
+## F4b.3 v4.7.0 — dibangun 7 Des 2026 (menunggu uji)
+- Permintaan 7 Des: nomor yang diabaikan di Antrian harus keluar saat mencari (UIC bisa kembali FF); perkiraan durasi Cek/Update saat berjalan supaya PIC bisa
+  mengerjakan hal lain; baris kendala LAINNYA (label Kontrak Perpanjangan) kodenya tidak bisa diedit → jadikan Perpanjangan; daftar kendala di screenshot jadi bawaan.
+- Keputusan: (1) Batal = kendala CANCEL (COMM-[segment], arsip otomatis, ditulis sekali) — ya; (2) pindah unit ditulis ke sheet sekali, UIC yang benar, UPDATE SI
+  tanpa isi; (3) kontrak Batal tetap muncul (riwayat; status cancel hanya dari sisi FF). Usulan Claude ikut dibangun: arsip manual hanya CLOSE; dobel → Gabungkan.
+- Dibangun tanpa mockup atas permintaan pengguna ("seluruh tes yang belum dilakukan setelah kamu kerjakan chat ini"). Tes baru `f4b3` (6) + `f4b3.ui` (1); tes lama
+  disesuaikan (versi, jumlah jenis kendala, import kendala tak dikenal → Kendala Sisi Customer, arsip massal hanya CLOSE + Gabungkan). Total 157 tes, semua lulus
+  per file (suite penuh: 1 tes UI F1 gagal timing, diulang sendiri lulus). Panduan uji F58–F66; F43 & F45 teksnya diperbarui. Script penerima tidak berubah.
+- Belum diverifikasi di akun FF: kecepatan nyata Cek/Update (perkiraan durasi baru akurat setelah satu kali jalan per sheet di browser itu).
