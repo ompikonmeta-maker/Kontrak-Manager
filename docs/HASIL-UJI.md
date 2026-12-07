@@ -259,3 +259,15 @@ bagian simpan yang dikunci dipersingkat.
 ## F4b.2 v4.6.0 — dibangun 4 Des 2026 (menunggu uji)
 - Mockup F4b.2 rev 1 disetujui ("build"). Tes baru `f4b2` (4) + `f4b2.ui` (1); tes lama disesuaikan (jumlah jenis kendala, klik baris tabel). Total 147 tes;
   semua lulus per file (suite penuh: 1 tes UI lama F1 sesekali gagal timing, diulang lulus). Panduan uji F41–F50. Script penerima tidak berubah.
+
+### Laporan uji pengguna F4b v4.6.0 (7 Des 2026)
+- OK: F1–F19, F21–F27, F29–F38, F41, F42, F45, F47–F50. F16 kini OK (setelah arsip Selesai ditulis sekali).
+- Dengan catatan: F20 (tidak paham) · F40 (Ikuti sheet ke BILLCO: kontrak tetap OPEN/Kompulir, BAST tidak close, Riwayat tidak menampilkan perubahan) ·
+  F43 (mekanisme arsip manual perlu dipertimbangkan: Batal seharusnya ditulis ke sheet & UIC ke COMM sebagai kendala; Dobel seharusnya dialiaskan sejak awal) ·
+  F44 (salah minta: urutan Kendala → UIC → Update detil; kendala harus bisa dipilih sebelum Update detil) · F46 (Buka lagi = tombol di detail).
+- Belum: F28 (putaran terakhir 07/12 09:05: 0 sheet dicek, 3,7 dtk; minta perkiraan 5–10 sheet) · F39 (tidak paham).
+- Masukan lain: tanda sedang proses di tombol (klik berulang); kolom UIC di sheet di Antrian (TEL.339 & TEL.447 ternyata bukan FF, terlewat dipindah pemilik sheet);
+  ikon salin di semua nomor kontrak; Arsipkan masih muncul untuk yang sudah diarsipkan; nilai kontrak = jumlah baris FF nomor yang sama (Bank Jateng 8 × 3.348.000 = 26.784.000).
+- v4.6.1 (7 Des) memperbaiki: tanda proses, urutan Kendala/UIC/Update detil + kendala tanpa wajib Update detil, salin nomor, Arsipkan, nilai = jumlah baris FF,
+  UIC di sheet di Antrian, Riwayat dimuat ulang. Tes baru di `f4b2`; total 148 tes, semua lulus (suite penuh). Panduan uji F51–F57.
+- Menunggu keputusan (mockup F4b.3): Batal/Dobel/Pindah unit sebagai alur (kendala), bukan arsip manual; Ikuti sheet → kontrak keluar dari FF.

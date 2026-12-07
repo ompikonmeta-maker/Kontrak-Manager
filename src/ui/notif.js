@@ -1,5 +1,8 @@
 /* ================= F4b · lonceng notifikasi, tab Sheet unit, Perlu Perhatian dari sheet, sinkron otomatis ================= */
 Object.assign(S, { notif: null, notifSeq: -1, notifBuka: false, notifF: 'semua', su: {}, sr: null, srT: 0 });
+/** Tombol salin nomor kontrak (di mana pun nomor tampil). Klik tidak membuka baris/kontrak. */
+const copyNo = no => no ? ` <button type="button" class="iconbtn" data-copyno="${esc(no)}" aria-label="Salin nomor ${esc(no)}" title="Salin nomor" style="width:22px;height:22px;display:inline-grid;vertical-align:middle">${ic('copy', 's')}</button>` : '';
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-copyno]'); if (!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.copyno, 'Nomor disalin: ' + b.dataset.copyno); }, true);
 const roleLabel = r => r === 'STAFF' ? 'MASTER' : r;
 const NOTIF_IC = { DIUBAH_LUAR: ['warn', '✎'], PINDAH_UIC: ['warn', '⇢'], KEMBALI_FF: ['warn', '↺'], DATA_BERUBAH: ['info', '⇄'], PERLU_PERHATIAN: ['warn', '⏱'], PERLU_LENGKAP: ['info', '✚'],
   PIC_DITUGASKAN: ['acc', '👤'], ANTRIAN_BARU: ['info', '＋'], SINKRON_ERROR: ['crit', '!'], TAB_BERGANTI: ['warn', '▦'], MODE_CEK: ['info', '◐'], RINGKASAN: ['acc', '☰'] };
@@ -33,8 +36,10 @@ function renderNotif() {
   p.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => { S.notifF = b.dataset.nf; renderNotif(); });
   p.querySelector('#nBacaSemua').onclick = async () => { try { pakaiNotif(await call('notif.baca', { semua: true })); } catch (e) { gagal(e); } };
   p.querySelectorAll('[data-nid]').forEach(el => el.onclick = e => { if (e.target.closest('button')) return; bukaNotif(cariNotif(el.dataset.nid)); });
-  p.querySelectorAll('[data-nact]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, a] = b.dataset.nact.split('|'); aksiNotif(cariNotif(id), a); });
+  p.querySelectorAll('[data-nact]').forEach(b => b.onclick = e => { e.stopPropagation(); jalanBusy(b, () => { const [id, a] = b.dataset.nact.split('|'); return aksiNotif(cariNotif(id), a); }); });
 }
+/** Tombol berputar selama aksi berjalan; klik berulang diabaikan (v4.6.1). */
+function jalanBusy(b, fn) { if (b.classList.contains('busy')) return; const r = fn(); if (r && typeof r.then === 'function') { busy(b, true, 'Memproses…'); r.finally(() => { if (b.isConnected) busy(b, false); }); } }
 const cariNotif = id => (S.notif && S.notif.list || []).find(n => n.NotifID === id);
 function notifItem(n) {
   const m = NOTIF_IC[n.Jenis] || ['dim', '•'], d = n.Data || {};
@@ -65,7 +70,7 @@ function bukaNotif(n) {
   if (kontrak(kid)) { openDrawer(kid, d.kids && d.kids.length > 1 ? d.kids : null); if (sheet) { S.dtab = 'sheet'; renderDrawer(false, true); } }
   else bukaLama(kid);
 }
-async function putusNotif(n, pilih, catatan) {
+async function putusNotif(n, pilih, catatan) {   // mengembalikan true bila berhasil
   try { pakaiNotif(await call('notif.putus', { id: n.NotifID, pilih, catatan: catatan || '' })); delete S.su[n.KontrakID]; S.sr = null; segarkanSheet(n.KontrakID); return true; }
   catch (e) { modalGagal(e); return false; }
 }
@@ -81,14 +86,14 @@ function salinKeSkm(kid, f, v) {
 function aksiNotif(n, a) {
   if (!n) return;
   const d = n.Data || {}, kid = n.KontrakID;
-  if (a === 'SALIN') { if (salinKeSkm(kid, d.field, d.v)) { putusNotif(n, 'SALIN'); toast(labelSheet(d.field) + ' ' + kid + ' disalin dari sheet.'); } return; }
-  if (a === 'TIDAK') { putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap. Muncul lagi hanya bila sheet berubah lagi.')); return; }
-  if (a === 'TETAP_FF') { putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada Update berikutnya.')); return; }
-  if (a === 'MODE_UPDATE') { call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini Update (menulis).'); muatNotif(); }).catch(modalGagal); return; }
+  if (a === 'SALIN') { if (salinKeSkm(kid, d.field, d.v)) { toast(labelSheet(d.field) + ' ' + kid + ' disalin dari sheet.'); return putusNotif(n, 'SALIN'); } return; }
+  if (a === 'TIDAK') return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap. Muncul lagi hanya bila sheet berubah lagi.'));
+  if (a === 'TETAP_FF') return putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada Update berikutnya.'));
+  if (a === 'MODE_UPDATE') { return call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini Update (menulis).'); muatNotif(); }).catch(modalGagal); return; }
   if (a === 'TETAP_CLOSE') {
     modal('Kontrak tetap CLOSE?', `<div class="muted">${esc(n.Pesan)}</div><label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="ntKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol: salah ketik di sheet"></label>
       <div class="muted" style="font-size:12.5px">Notif ditutup. Muncul lagi hanya bila sel itu berubah lagi.</div>`,
-      [{ l: 'Batal' }, { l: 'Tetap CLOSE', pri: true, fn: dd => { putusNotif(n, 'TETAP_CLOSE', dd.querySelector('#ntKet').value.trim()); } }]);
+      [{ l: 'Batal' }, { l: 'Tetap CLOSE', pri: true, fn: dd => putusNotif(n, 'TETAP_CLOSE', dd.querySelector('#ntKet').value.trim()) }]);
     return;
   }
   if (a === 'IKUTI') {
@@ -104,7 +109,7 @@ function aksiNotif(n, a) {
         const u = dd.querySelector('#niU').value, ket = dd.querySelector('#niKet').value.trim();
         if (!u) { toast('Pilih UIC.'); return false; } if (!ket) { toast('Keterangan wajib diisi.'); return false; }
         if (kontrak(kid) && !jalankanOp('kontrak.ubah', kid, { f: { UIC: u } })) return false;
-        putusNotif(n, 'IKUTI', ket + ' · UIC → ' + u); toast(`UIC ${kid} → ${u}.`);
+        toast(`UIC ${kid} → ${u}.`); return putusNotif(n, 'IKUTI', ket + ' · UIC → ' + u);
       } }]);
     return;
   }
@@ -161,9 +166,9 @@ function dSheet(b) {
     else if (!isi.length || semuaSama) { ket = ''; akt = '<span class="pill p-ok">sama</span>'; }
     else { ket = 'beda sejak awal (tanpa notif)'; akt = boleh ? `<button class="btn sm" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
     return `<tr class="${cls}" data-sv="${f}" data-svv="${esc(v0 || '')}"><td><b>${esc(LABEL_SHEET[f])}</b></td><td>${f === 'NILAI' && skm ? rp(skm) : esc(skm) || '<span class="dim">' + (f === 'NO_ORDER' && KD.bool(k.SOBelum) ? 'belum ditemukan' : '(kosong)') + '</span>'}</td>
-      ${x.posisi.map((p, i) => `<td>${nil[i] === undefined ? '<span class="dim">–</span>' : esc(nil[i]) || '<span class="dim">(kosong)</span>'}</td>`).join('')}<td class="muted" style="font-size:12px">${ket}</td><td style="white-space:nowrap;text-align:right">${akt}</td></tr>`;
+      ${x.posisi.map((p, i) => `<td>${nil[i] === undefined ? '<span class="dim">–</span>' : (f === 'NILAI' ? esc(nilaiTampil(nil[i])) + ((p.d.b || {}).__NILAI_BARIS ? ` <span class="muted" style="font-size:11.5px">(jumlah ${esc(p.d.b.__NILAI_BARIS)} baris)</span>` : '') : esc(nil[i])) || '<span class="dim">(kosong)</span>'}</td>`).join('')}<td class="muted" style="font-size:12px">${ket}</td><td style="white-space:nowrap;text-align:right">${akt}</td></tr>`;
   }).join('');
-  const info = {}; x.posisi.forEach(p => Object.keys(p.d.b || {}).forEach(f => { if (FIELD_SKM[f] || !String(p.d.b[f]).trim()) return; (info[f] = info[f] || []).push(p.Nama + ': ' + p.d.b[f]); }));
+  const info = {}; x.posisi.forEach(p => Object.keys(p.d.b || {}).forEach(f => { if (FIELD_SKM[f] || f.indexOf('__') === 0 || !String(p.d.b[f]).trim()) return; (info[f] = info[f] || []).push(p.Nama + ': ' + p.d.b[f]); }));
   return `${lain.map(n => `<div class="note warn" style="margin-bottom:10px">${ic('warn', 's')}<span class="tx"><b>${esc(n.Judul)}.</b> ${esc(n.Pesan)}${boleh ? `<span class="row" style="margin-top:8px;gap:6px">${aksiNotifHtml(n).replace(/data-nact/g, 'data-snact')}</span>` : ''}</span></div>`).join('')}
    <div class="sec"><div class="row"><h3 style="margin:0">Posisi di sheet unit</h3><span class="sp"></span>${kirim ? `<button class="btn sm pri" id="sKirim">${ic('up2', 's')}Kirim ke sheet sekarang</button>` : ''}<button class="iconbtn" id="sMuat" aria-label="Muat ulang" title="Muat ulang">${ic('sync', 's')}</button></div>
     ${kirim ? '<div class="muted" style="font-size:12px;margin:4px 0 8px">Kirim ke sheet sekarang = Update hanya untuk kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.</div>' : ''}
@@ -180,8 +185,8 @@ function bindSheetTab(b) {
   q('[data-ssalin]').forEach(bt => bt.onclick = () => { const [f, nid] = bt.dataset.ssalin.split('|'), tr = bt.closest('tr'), v = tr.dataset.svv;
     if (!salinKeSkm(kid, f, v)) return; toast(LABEL_SHEET[f] + ' disalin dari sheet: ' + v);
     const n = nid && x.notif.find(z => z.NotifID === nid); if (n) putusNotif(n, 'SALIN'); else segarkanSheet(kid); });
-  q('[data-stidak]').forEach(bt => bt.onclick = () => { const n = x.notif.find(z => z.NotifID === bt.dataset.stidak); if (n) putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap.')); });
-  q('[data-snact]').forEach(bt => bt.onclick = () => { const [id, a] = bt.dataset.snact.split('|'); aksiNotif(x.notif.find(z => z.NotifID === id) || cariNotif(id), a); });
+  q('[data-stidak]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const n = x.notif.find(z => z.NotifID === bt.dataset.stidak); if (n) return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap.')); }));
+  q('[data-snact]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const [id, a] = bt.dataset.snact.split('|'); return aksiNotif(x.notif.find(z => z.NotifID === id) || cariNotif(id), a); }));
   const kr = root.querySelector('#sKirim'); if (kr) kr.onclick = async () => {
     if (D.antre.some(a => a.kid === kid)) { toast('Tunggu perubahan kontrak ini tersimpan dulu.'); return; }
     busy(kr, true, 'Mengirim…'); const hasil = [];
@@ -215,12 +220,12 @@ function sheetPerhatian() {
    <div class="card"><h2><span style="width:10px;height:10px;border-radius:50%;background:var(--info);box-shadow:0 0 10px var(--info);flex:none"></span>Bisa dilengkapi dari sheet<span class="sp"></span><span class="pill p-dim tnum">${dl.length}</span></h2>
     ${dl.length && can('kontrak.update') ? `<div class="row"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll" checked>Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin">Salin ke SKM untuk yang dicentang</button></div>` : ''}
     <div style="display:flex;flex-direction:column;gap:8px">${dl.slice(0, MAKS).map((x, i) => `<div class="attn" data-pk="${esc(x.b.k.KontrakID)}" tabindex="0" role="button"><span class="bar" style="background:var(--info)"></span>${can('kontrak.update') ? `<input type="checkbox" class="chk" data-pdl="${i}" ${x.beda ? '' : 'checked'} aria-label="Pilih" style="flex:none;margin-top:3px">` : ''}
-      <div style="min-width:0;flex:1"><span class="mono" style="font-size:11.5px">${esc(x.b.k.NoKontrak)}</span><div><b>${esc(LABEL_SHEET[x.f])}</b>: <span class="mono">${esc(x.v)}</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}</div><div class="muted" style="font-size:12px">${esc(x.dari)}</div></div></div>`).join('') || '<div class="muted" style="font-size:13px">Tidak ada.</div>'}
+      <div style="min-width:0;flex:1"><span class="mono" style="font-size:11.5px">${esc(x.b.k.NoKontrak)}</span>${copyNo(x.b.k.NoKontrak)}<div><b>${esc(LABEL_SHEET[x.f])}</b>: <span class="mono">${esc(x.v)}</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}</div><div class="muted" style="font-size:12px">${esc(x.dari)}</div></div></div>`).join('') || '<div class="muted" style="font-size:13px">Tidak ada.</div>'}
     ${dl.length ? '<div class="muted" style="font-size:12px">Nilai yang berbeda antar-sheet tidak dicentang otomatis; buka kontraknya untuk memilih.</div>' : ''}</div></div>`;
 }
 function bindSheetPerhatian() {
   const $$c = s => document.querySelectorAll('#content ' + s);
-  $$c('[data-pnact]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, a] = b.dataset.pnact.split('|'), n = (S.sr.berubah || []).find(z => z.NotifID === id); if (n) aksiNotif(n, a); });
+  $$c('[data-pnact]').forEach(b => b.onclick = e => { e.stopPropagation(); jalanBusy(b, () => { const [id, a] = b.dataset.pnact.split('|'), n = (S.sr.berubah || []).find(z => z.NotifID === id); if (n) return aksiNotif(n, a); }); });
   $$c('[data-pdl]').forEach(c => c.onclick = e => e.stopPropagation());
   const all = document.getElementById('pdlAll'); if (all) all.onchange = () => $$c('[data-pdl]').forEach(c => { c.checked = all.checked; });
   const s = document.getElementById('pdlSalin'); if (s) s.onclick = () => {
@@ -276,5 +281,5 @@ async function pratinjauFilter(id, judul) {
   const n = r.n || {};
   modal('Simpan kolom filter FF?', `<div>Dengan kolom <b>${esc(judul || '— tanpa filter —')}</b>${judul ? ` berisi "${esc(t.FilterTeks || 'FF')}"` : ''}: <b>${(n.cocok || 0) + (n.baru || 0)}</b> baris milik FF${judul ? `, <b>${n.diluarFilter || 0}</b> baris unit lain dilewati` : ''}, ${n.baru || 0} nomor belum terdaftar.</div>
     <div class="muted" style="font-size:12.5px">Ini pratinjau (Cek saja): tidak ada yang ditulis dan Antrian tidak diisi. Teks yang dicari diatur di wizard.</div>`,
-    [{ l: 'Batal', fn: () => { renderGs(); } }, { l: 'Simpan filter', pri: true, fn: () => { call('target.filter', { id, judul }).then(x => { S.gs.targets = x.targets; renderGs(); toast('Kolom filter FF: ' + (judul || 'tanpa filter') + '.'); }).catch(e => { modalGagal(e); renderGs(); }); } }]);
+    [{ l: 'Batal', fn: () => { renderGs(); } }, { l: 'Simpan filter', pri: true, fn: () => { return call('target.filter', { id, judul }).then(x => { S.gs.targets = x.targets; renderGs(); toast('Kolom filter FF: ' + (judul || 'tanpa filter') + '.'); }).catch(e => { modalGagal(e); renderGs(); }); } }]);
 }

@@ -185,8 +185,13 @@ function jalankanCek_(c) {
     var sel = {}, baca = {};
     tulis.forEach(function (f) { sel[f] = { v: (row.v || {})[f], formula: (row.fm || []).indexOf(f) >= 0 }; });
     bacaF.forEach(function (f) { if (row.v && row.v[f] !== undefined) baca[f] = String(row.v[f]); });
-    return { r: row.r, kunci: row.kunci, sel: sel, baca: baca };
+    return { r: row.r, kunci: row.kunci, sel: sel, baca: baca, fv: row.fv };
   });
+  // v4.6.1: Nilai kontrak dari sheet = jumlah nilai semua baris milik FF dengan nomor yang sama (mis. 8 baris periode tagih × 3.348.000)
+  var jml = {};
+  baris.forEach(function (b) { if (b.baca.NILAI === undefined) return; var v = KD.bacaRupiah(b.baca.NILAI).v; if (v === null || v === undefined || v === '' || !isFinite(Number(v))) return;
+    var nk0 = SKD.normKey(b.kunci), j = jml[nk0] = jml[nk0] || { n: 0, s: 0 }; j.n++; j.s += Number(v); });
+  baris.forEach(function (b) { var j = jml[SKD.normKey(b.kunci)]; if (j && j.n > 1) { b.baca.NILAI = String(Math.round(j.s * 100) / 100); b.baca.__NILAI_BARIS = String(j.n); } });
   var tW = Date.now();
   var idx = indeksSync_(), jejak = out.titikAwal ? {} : jejakTarget_(t.TargetID, tab);
   if (out.titikAwal) baris.forEach(function (b) { var hit = idx[SKD.normKey(b.kunci)]; if (hit && hit.status === 'AKTIF') tulis.forEach(function (f) { if (f !== 'TGL_UPDATE' && !b.sel[f].formula) jejak[hit.bundle.k.NoKontrakNorm + '|' + f] = String(b.sel[f].v || '').trim(); }); });
@@ -205,7 +210,10 @@ function jalankanCek_(c) {
   var statusAntrian = {}; Repo.semua('Antrian').forEach(function (a) { statusAntrian[a.NoKontrakNorm] = a.Status; });
   out.rencana.n.abai = 0;
   out.rencana.rows.forEach(function (x) { if (x.st === 'BARU' && statusAntrian[SKD.normKey(x.raw)] === 'DIABAIKAN') { x.st = 'ABAI'; out.rencana.n.baru--; out.rencana.n.abai++; } });
-  out.baru = out.rencana.rows.filter(function (x) { return x.st === 'BARU'; }).map(function (x) { return { r: x.r, raw: x.raw, baca: perBaris[x.r].baca }; });
+  var kolUic = c.kolom.filter(function (k) { return k.Field === 'UIC'; })[0];
+  out.baru = out.rencana.rows.filter(function (x) { return x.st === 'BARU'; }).map(function (x) { var pb = perBaris[x.r];
+    // v4.6.1: isi kolom UIC & kolom penanda FF di baris itu ikut disimpan (Antrian menampilkan "UIC di sheet")
+    return { r: x.r, raw: x.raw, baca: pb.baca, uic: kolUic && pb.sel.UIC ? String(pb.sel.UIC.v || '') : undefined, uj: kolUic ? kolUic.JudulHeader : '', fv: pb.fv, fj: filter ? filter.judul : '' }; });
   // F4b.2: nomor baru yang "mirip" nomor kontrak yang sudah ada (sama bila titik, garis miring, strip, spasi diabaikan) → dikonfirmasi dulu, tidak disamakan otomatis
   if (out.baru.length) {
     var longgar = {}; Object.keys(idx).forEach(function (nk) { var h = idx[nk], lk = kunciLonggar_(nk); if (lk && !longgar[lk]) longgar[lk] = { nk: nk, kid: h.bundle ? h.bundle.k.KontrakID : h.kid, no: h.bundle ? h.bundle.k.NoKontrak : '' }; });
@@ -223,7 +231,9 @@ function simpanAntrian_(id, tab, baru, hasil) {
   var now = Repo.sekarang(), ada = {}, n = 0;
   Repo.semua('Antrian').forEach(function (a) { ada[a.NoKontrakNorm] = a; });
   baru.forEach(function (x) {
-    var nk = SKD.normKey(x.raw), a = ada[nk], data = JSON.stringify(x.baca || {});
+    var dd = {}; Object.keys(x.baca || {}).forEach(function (k) { dd[k] = x.baca[k]; });
+    if (x.uic !== undefined) { dd._uic = x.uic; dd._uj = x.uj; } if (x.fj) { dd._fv = String(x.fv || ''); dd._fj = x.fj; }
+    var nk = SKD.normKey(x.raw), a = ada[nk], data = JSON.stringify(dd);
     if (a) {
       if (a.Status === 'BARU') Repo.ubah('Antrian', a.AntrianID, { TargetID: id, Tab: tab, Baris: String(x.r), Data: data, TerakhirDilihat: now });
       else if (a.Status === 'BUKAN_FF') { Repo.ubah('Antrian', a.AntrianID, { Status: 'BARU', TargetID: id, Tab: tab, Baris: String(x.r), Data: data, TerakhirDilihat: now, Catatan: 'dibuka lagi: kini di baris milik FF', DiprosesOleh: '', DiprosesPada: '' }); a.Status = 'BARU'; n++; }   // kini baris milik FF

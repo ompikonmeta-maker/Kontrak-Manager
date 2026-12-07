@@ -133,7 +133,7 @@ test('kendala (F4a.2): satu kendala aktif; UPDATE SI = Kendala; Update detil / T
   b = KD.jalankan('kendala.pilih', b, { Jenis: '' }, ctx()).bundle;
   assert.equal(KD.kendalaAktif(b).length, 0); assert.equal(b.k.KendalaUmum, 'Kompulir Eviden');
   b = KD.jalankan('kontrak.ubah', b, { f: { UpdateDetil: '' } }, ctx()).bundle;
-  assert.throws(() => KD.jalankan('kendala.pilih', b, { Jenis: 'LAINNYA' }, ctx()), /Isi Update detil dulu/);
+  assert.doesNotThrow(() => KD.jalankan('kendala.pilih', b, { Jenis: 'LAINNYA' }, ctx()), 'v4.6.1: kendala dipilih dulu, Update detil sesudahnya');
   b = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'KENDALA_CUST', Keterangan: 'x' }, ctx()).bundle;
   b = KD.jalankan('kendala.tutup', b, { id: KD.kendalaAktif(b)[0].KendalaID, catatan: 'beres' }, ctx()).bundle;
   assert.throws(() => KD.jalankan('kendala.tutup', b, { id: id + '-K1' }, ctx()), /sudah selesai/);

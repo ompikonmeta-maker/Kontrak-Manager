@@ -389,7 +389,7 @@ var KD = (function () {
         // F4b.2: Update detil otomatis dari jenis kendala (mis. Kontrak Perpanjangan → "Butuh BAPL/BAPLA")
         if (jp && t(jp.DetilOtomatis) && t(jp.DetilOtomatis) !== t(k.UpdateDetil)) { lg('UPDATE_DETIL', 'Kontrak', k.KontrakID, LABEL.UpdateDetil, k.UpdateDetil, jp.DetilOtomatis, 'otomatis: kendala ' + jp.Label); k.UpdateDetil = t(jp.DetilOtomatis); }
         var ketP = t(data.Keterangan) || t(k.UpdateDetil);
-        if (jp && jp.WajibKeterangan) wajib(ketP, 'Kendala ' + jp.Label + ' wajib disertai keterangan. Isi Update detil dulu.');
+        // v4.6.1: kendala dipilih dulu, Update detil diisi sesudahnya (keterangan kendala = Update detil saat itu, boleh kosong)
         aktifK.forEach(function (x) { x.Status = 'SELESAI'; x.Selesai = ctx.now; x.DiselesaikanOleh = ctx.user; x.CatatanSelesai = jp ? 'diganti kendala ' + jp.Label : 'tidak ada kendala'; x.Version = s(num(x.Version) + 1);
           lg('TUTUP_KENDALA', 'Kendala', x.KendalaID, 'Status', 'AKTIF', 'SELESAI', x.CatatanSelesai); });
         if (jp) {

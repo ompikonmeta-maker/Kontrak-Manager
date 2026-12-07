@@ -153,6 +153,8 @@ async function prosesAntre() {
     D.base[real] = r.bundle;
     hitungView(real);
     D.tersimpan = Date.now();
+    // v4.6.1: Riwayat kontrak dimuat ulang setelah perubahan tersimpan (sebelumnya bisa tampil versi lama sampai 60 dtk)
+    if (S.riw) { delete S.riw[real]; if (S.drawer === real && S.dtab === 'riwayat' && typeof muatRiwayat === 'function') muatRiwayat(real, 'AKTIF'); }
   } catch (e) {
     if ((e.kode === 'JARINGAN' || e.kode === 'SIBUK') && D.gagalKirim < 6) {
       D.gagalKirim++; D.kirim = false; syncChip();

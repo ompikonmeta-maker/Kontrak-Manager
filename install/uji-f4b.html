@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status Kontrak Manager · F4b v4.6.0</div><h1>Panduan uji F4b</h1>
+ <div><div class="eyebrow">Status Kontrak Manager · F4b v4.6.1</div><h1>Panduan uji F4b</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -135,7 +135,14 @@ var F4=[
  ['v4.6.0: arsip Selesai ditulis sekali (K-000020)','Pada kontrak CLOSE yang sudah diarsipkan sebelum nilai akhirnya tertulis (mis. K-000020), jalankan Update.','Sheet menerima UIC AR + UPDATE SI serah terima sekali. Cek berikutnya: "Diarsipkan · tidak ditulis lagi". Lalu ubah UIC di sheet ke SO-FF dan Cek: notif "ditandai FF lagi" (langkah F16 kini bisa diuji).'],
  ['v4.6.0: nomor mirip','Di salinan sheet tambahkan baris FF dengan nomor kontrak terdaftar yang diketik beda (mis. titik dobel <span class="mono">LG..270</span> atau <span class="mono">//</span>). Jalankan Cek. Buka Antrian: klik <b>Samakan</b> pada satu, <b>Beda</b> pada yang lain.','Lonceng: "N nomor mirip perlu dikonfirmasi". Antrian punya kotak <b>Nomor mirip</b> (nomor di sheet ↔ kontrak yang mirip). Samakan → nomor dicatat sebagai nomor lama kontrak itu dan ikut di-update. Beda → pindah ke Menunggu diproses dan tidak ditanyakan lagi.'],
  ['v4.6.0: nilai ribuan','Buka detail kontrak → Ubah → ketik nilai kontrak. Buka tab Sheet unit.','Isian nilai otomatis bertitik ribuan saat mengetik (mis. 2.500.000) dan tersimpan sebagai angka. Kolom SKM di "Data kontrak dari sheet" tampil Rp 1.860.000.'],
- ['v4.6.0: daftar dari Antrian → notif PIC','Daftarkan satu nomor dari Antrian, lalu atur PIC-nya ke user kedua.','User kedua mendapat notif "Anda jadi PIC kontrak". Notif nomor baru di Antrian hilang setelah semua nomornya diproses.']
+ ['v4.6.0: daftar dari Antrian → notif PIC','Daftarkan satu nomor dari Antrian, lalu atur PIC-nya ke user kedua.','User kedua mendapat notif "Anda jadi PIC kontrak". Notif nomor baru di Antrian hilang setelah semua nomornya diproses.'],
+ ['v4.6.1: tanda sedang proses','Klik tombol yang memanggil server: Daftarkan di Antrian, Salin ke SKM / Tidak perlu / Tetap FF di lonceng, Ikuti sheet, Simpan filter.','Tombol berputar "Memproses…" sampai selesai; klik berulang diabaikan; jendela baru tertutup setelah berhasil.'],
+ ['v4.6.1: Kendala → UIC → Update detil','Buka detail kontrak OPEN. Pilih Kendala tanpa mengisi Update detil dulu.','Urutan: <b>1 · Kendala</b> (kiri), <b>2 · UIC</b> (kanan), <b>3 · Update detil</b> (bawah). Kendala bisa dipilih walau Update detil kosong; UIC terisi otomatis; kursor pindah ke kotak Update detil.'],
+ ['v4.6.1: salin nomor di semua tempat','Cek ikon salin di Antrian (menunggu, mirip, sudah diproses), Perlu Perhatian, hasil Cek/Update, daftar sel ditulis.','Setiap nomor kontrak punya ikon salin; klik tidak membuka kontrak/baris.'],
+ ['v4.6.1: arsipkan tidak muncul untuk yang sudah diarsipkan','Kontrak → filter Diarsipkan → centang kontrak.','Tombol <b>Arsipkan…</b> tidak tampil bila semua yang dicentang sudah diarsipkan.'],
+ ['v4.6.1: nilai = jumlah baris FF','Jalankan Cek pada sheet yang punya kontrak dengan beberapa baris FF (mis. Bank Jateng 8 baris × 3.348.000).','Antrian / tab Sheet unit: Nilai Rp 26.784.000 "(jumlah 8 baris)". Baris milik unit lain tidak ikut dijumlah. Kontrak yang di SKM masih nilai 1 baris mendapat notif <b>Data kontrak di sheet berubah</b> sekali → Salin ke SKM.'],
+ ['v4.6.1: UIC di sheet (Antrian)','Jalankan Cek, buka Antrian.','Kolom baru <b>UIC di sheet</b>: isi kolom UIC (mis. UIC TSAT 30/11) dan kolom penanda FF di baris itu. Nilai UIC yang bukan FF diberi tanda "bukan FF?" (mis. COMM-ENS yang terlewat dipindah pemilik sheet).'],
+ ['v4.6.1: Riwayat langsung terbarui','Ubah UIC / kendala sebuah kontrak, lalu buka tab Riwayat.','Perubahan barusan langsung tampil (tidak menunggu 1 menit).']
 ];
 var KEY='skm-uji-f4b';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
@@ -159,7 +166,7 @@ function urut(){var sec=document.getElementById('secF4b'),steps=[].slice.call(se
   if(!n&&dv.parentNode)dv.remove(); else if(n&&!dv.parentNode)sec.appendChild(dv);
   if(n){var first=steps.filter(function(x){return kelompok(x.id.slice(3))>0;})[0];sec.insertBefore(dv,first);}
 }
-sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2)','Pakai SALINAN sheet unit. "Jalankan putaran sekarang" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);
+sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2) · F51–F57: v4.6.1','Pakai SALINAN sheet unit. "Jalankan putaran sekarang" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);
 function paint(){
   document.querySelectorAll('[data-k]').forEach(function(b){var v=(st[b.dataset.k]||{}).v;b.classList.toggle('on',v===b.dataset.v);});
   document.querySelectorAll('[data-n]').forEach(function(i){if(document.activeElement!==i)i.value=(st[i.dataset.n]||{}).n||'';});
@@ -172,10 +179,10 @@ function report(){
   var ok=[],cek=[];
   [['F','F4b',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM F4b v4.6.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM F4b v4.6.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM F4b v4.6.0'];
+  var lines=['Laporan uji SKM F4b v4.6.1'];
   [['F','F4b',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

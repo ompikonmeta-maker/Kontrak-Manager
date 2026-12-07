@@ -1,7 +1,7 @@
 # Serah terima SKM — status per 2 Des 2026
 
 ## 1. Posisi sekarang
-- **Versi aplikasi 4.6.0 (F4b.2) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
+- **Versi aplikasi 4.6.1 (F4b.2 + perbaikan) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
 - F0–F4a (+F4a.1–F4a.3) LULUS uji pengguna. **F4b dibangun 2 Des 2026, menunggu uji pengguna** (panduan uji F1–F29, link §2).
 - Tes: 136 (F4b menambah `f4b.server` 10 + `f4b.ui` 2). Semua lulus per file; saat suite penuh, 1–2 tes UI lama (F1/F2/F4a.3, berganti-ganti) kadang gagal karena timing → ulangi file itu sendiri.
 - F4b berisi: sinkron otomatis 15 menit (07:00–20:00; per sheet Update/Cek saja/Mati; sheet baru Cek saja 2 hari lalu admin diingatkan), lonceng notifikasi (edit di luar + pelaku, pindah unit Ikuti/Tetap FF, CLOSE/arsip jadi FF lagi → Buka kembali/Tetap CLOSE, data kontrak berubah → Salin/Tidak perlu, Perlu Perhatian & perlu dilengkapi ke PIC tiap pagi, PIC ditugaskan, Antrian, galat, tab baru, pengingat Cek saja), tab Sheet unit, Perlu Perhatian dari sheet, dropdown kolom filter FF & mode Otomatis di tabel sheet, "Kirim ke sheet sekarang" per kontrak, STAFF tampil MASTER (label "ROLE · Nama").

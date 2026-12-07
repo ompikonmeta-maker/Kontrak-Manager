@@ -609,7 +609,16 @@ function modal(title, body, acts) {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = acts[+b.dataset.a];
     if (!a.fn && !a.pri && berubah() && !confirm('Isian di jendela ini belum disimpan. Tutup dan buang isian?')) return;
-    if (!a.fn || a.fn(d) !== false) close();
+    if (d.classList.contains('sibuk')) return;   // sedang memproses: klik berulang diabaikan
+    const r = a.fn ? a.fn(d) : undefined;
+    // fn yang mengembalikan Promise: tombol berputar ("Memproses…") dan jendela menunggu sampai selesai (F4b.2 v4.6.1)
+    if (r && typeof r.then === 'function') {
+      d.classList.add('sibuk'); busy(b, true, 'Memproses…'); d.querySelectorAll('.acts .btn').forEach(x => { if (x !== b) x.disabled = true; });
+      const beres = v => { d.classList.remove('sibuk'); busy(b, false); d.querySelectorAll('.acts .btn').forEach(x => { x.disabled = false; }); if (v !== false) close(); };
+      r.then(beres, () => beres(false));
+      return;
+    }
+    if (r !== false) close();
   });
   setTimeout(() => { const f = d.querySelector('input:not([disabled]),select,.btn.pri'); if (f) f.focus(); }, 60);
 }

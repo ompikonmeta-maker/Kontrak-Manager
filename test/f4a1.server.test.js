@@ -66,7 +66,9 @@ test('penerima v2: Cek saja 1 panggilan, filter FF, terjemahan nilai, PINDAH_UIC
   // Antrian berisi data dari kolom BACA, sekali per nomor
   const an = g.tab('Antrian');
   assert.equal(an.length, 1); assert.equal(an[0].NoKontrak, 'KL.0099/TSAT/2026');
-  assert.deepEqual(JSON.parse(an[0].Data), { PELANGGAN: 'DBS', END_CUSTOMER: 'Pemkab Sorong', TAHUN: '2026', KET_UPDATE: 'kompulir eviden belum lengkap' });
+  const dAn = JSON.parse(an[0].Data);
+  assert.deepEqual({ PELANGGAN: dAn.PELANGGAN, END_CUSTOMER: dAn.END_CUSTOMER, TAHUN: dAn.TAHUN, KET_UPDATE: dAn.KET_UPDATE }, { PELANGGAN: 'DBS', END_CUSTOMER: 'Pemkab Sorong', TAHUN: '2026', KET_UPDATE: 'kompulir eviden belum lengkap' });
+  assert.equal(dAn._fj, 'UIC TSAT 21/11', 'v4.6.1: kolom penanda FF ikut disimpan (UIC di sheet)');
   ok(g.api(t, 'target.cek', { id }));
   assert.equal(g.tab('Antrian').length, 1);
   // Update: hanya baris FF; nilai diterjemahkan; baris BILLCO tidak disentuh

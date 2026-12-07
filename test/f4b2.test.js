@@ -112,3 +112,23 @@ test('server: arsip Selesai ditulis sekali lalu dilewati; Dobel tidak ditulis; n
   assert.ok(K.some(k => k.Kode === 'KONTRAK_PERPANJANGAN'));
   assert.equal(K.find(k => k.Kode === 'REV_KONTRAK').UicOtomatis, 'COMM-SEG'); assert.equal(K.find(k => k.Kode === 'LAINNYA').UicOtomatis, 'MANUAL');
 });
+
+test('v4.6.1: nilai kontrak = jumlah semua baris FF nomor yang sama; Antrian menyimpan UIC di sheet', () => {
+  const URL = 'https://script.google.com/macros/s/AKfycbF461/exec';
+  const unit = createUnit({ url: URL, secret: 'r', nama: 'Mansol', tabs: { Data: [['No SPK', 'Penanda', 'UIC', 'UPDATE SI', 'Nilai'],
+    ['TEL.9023/LG.270/DR4-11400000/2022', 'FF', 'SO-FF', '', '3.348.000'], ['TEL.9023/LG.270/DR4-11400000/2022', 'FF', 'SO-FF', '', '3.348.000'], ['TEL.9023/LG.270/DR4-11400000/2022', 'FF', 'SO-FF', '', '3.348.000'],
+    ['TEL.9023/LG.270/DR4-11400000/2022', 'BILLCO', 'BILLCO', '', '3.348.000'], ['TEL.339/LG.270/DR5-11300000/2020', 'FF', 'COMM-ENS', '', '223.325.000']] } });
+  const g = createGas({ units: [unit] }); g.ctx.setup();
+  const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1];
+  const t = g.api(null, 'login', { username: 'admin', password: pw }).data.token; g.api(t, 'gantiPassword', { baru: 'Rahasia2026' });
+  const ok = r => { assert.equal(r.ok, true, JSON.stringify(r)); return r.data; };
+  const id = ok(g.api(t, 'target.simpan', { target: { Nama: 'Mansol', WebAppUrl: URL, ModeTab: 'FIXED', TabNama: 'Data', FilterJudul: 'Penanda', FilterTeks: 'FF' }, kolom: [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'No SPK' }, { Field: 'UIC', Arah: 'TULIS', JudulHeader: 'UIC' }, { Field: 'UPDATE_SI', Arah: 'TULIS', JudulHeader: 'UPDATE SI' }, { Field: 'NILAI', Arah: 'BACA', JudulHeader: 'Nilai' }], rahasia: 'r' })).id;
+  ok(g.api(t, 'target.tes', { id }));
+  ok(g.api(t, 'target.cek', { id }));
+  const A = ok(g.api(t, 'antrian.list')).baru;
+  const a1 = A.find(a => a.NoKontrak.startsWith('TEL.9023')), a2 = A.find(a => a.NoKontrak.startsWith('TEL.339'));
+  assert.equal(a1.data.NILAI, '10044000', '3 baris FF dijumlah (baris BILLCO tidak)'); assert.equal(a1.data.__NILAI_BARIS, '3');
+  assert.equal(a2.data._uic, 'COMM-ENS'); assert.equal(a2.data._uj, 'UIC'); assert.equal(a2.data._fv, 'FF');
+  const r = ok(g.api(t, 'antrian.daftar', { items: [{ id: a1.AntrianID }] }));
+  assert.equal(g.tab('Kontrak').find(k => k.KontrakID === r.dibuat[0].KontrakID).NilaiKontrak, '10044000');
+});
