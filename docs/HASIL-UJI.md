@@ -291,3 +291,7 @@ bagian simpan yang dikunci dipersingkat.
 - Masukan: kontrak diarsipkan jangan menampilkan pilihan PIC/UIC (bilah centang), cukup tombol kembalikan ke aktif.
 - v4.7.2 (7 Des) memperbaiki: UIC wajib dipilih di jendela konfirmasi bila tidak bisa otomatis; PIC/Kendala/UIC terkunci (teks) untuk kontrak diarsipkan;
   bilah centang kontrak diarsipkan → Kembalikan ke aktif (N). Tes baru di `f4b3` + `f4b3.ui`. Panduan uji F68–F70.
+
+### Laporan uji pengguna F4b v4.7.2 (7 Des 2026)
+- **Semua OK: F1–F70** (termasuk F59 ulang, F68 CANCEL tanpa Segment, F69 arsip terkunci, F70 centang → Kembalikan ke aktif).
+- **Fase F4b selesai.** Berikutnya F5 (mockup dulu, pengguna menulis "gas").
