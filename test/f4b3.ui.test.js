@@ -18,6 +18,7 @@ test('UI v4.7.0: CANCEL, Ikuti sheet → pindah unit, cari nomor diabaikan di An
   ok(g.api(t, 'users.simpan', { username: 'admin', nama: 'Admin', alias: 'omPik', role: 'ADMIN' }));
   for (const no of ['KL.0001/TSAT/2026', 'KL.0002/TSAT/2026'])
     ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: no, JudulKontrak: 'K', PIC: 'omPik', UIC: 'SO-FF', Segment: 'ENS' }, buatBast: true } }));
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'TEL.1098.4432', JudulKontrak: 'M2M', PIC: 'omPik', UIC: 'SO-FF' }, buatBast: true } }));
   const id = ok(g.api(t, 'target.simpan', { target: { Nama: 'Mansol', WebAppUrl: URL, ModeTab: 'FIXED', TabNama: 'Data', FilterJudul: 'UIC TSAT 21/11', FilterTeks: 'FF' },
     kolom: [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'No SPK' }, { Field: 'UIC', Arah: 'TULIS', JudulHeader: 'UIC TSAT 30/11' }, { Field: 'UPDATE_SI', Arah: 'TULIS', JudulHeader: 'UPDATE SI' }], rahasia: 'r' })).id;
   ok(g.api(t, 'target.tes', { id })); ok(g.api(t, 'target.update', { id }));
@@ -46,6 +47,23 @@ test('UI v4.7.0: CANCEL, Ikuti sheet → pindah unit, cari nomor diabaikan di An
     assert.equal(k1.UIC, 'COMM-ENS'); assert.equal(k1.UpdateDetil, 'customer batal'); assert.match(k1.AlasanArsip, /CANCEL/);
     await page.waitForSelector('.drawer #dunarsip'); assert.match(await page.textContent('#dunarsip'), /Buka lagi/);
     await page.keyboard.press('Escape');
+    // 1a · v4.7.2: CANCEL di kontrak tanpa Segment → pilih UIC di jendela konfirmasi
+    await page.click('tr[data-k="K-000003"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #dkend');
+    await page.selectOption('#dkend', 'CANCEL'); await page.waitForSelector('.modal #kaUic');
+    await page.fill('.modal #kaKet', 'Cancel informasi PM'); await page.click('.modal .btn.pri'); await page.waitForSelector('.toast:has-text("Pilih UIC")');
+    await page.selectOption('.modal #kaUic', 'COMM-GOS'); await page.click('.modal .btn.pri');
+    await page.waitForFunction(() => !D.antre.length && KD.bool(kontrak('K-000003').k.Arsip), null, { timeout: 15000 });
+    assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000003').UIC, 'COMM-GOS');
+    assert.equal(await page.$('.drawer #duic'), null, 'diarsipkan: UIC tidak bisa diubah'); assert.equal(await page.$('.drawer #dpic'), null, 'diarsipkan: PIC tidak tampil sebagai pilihan');
+    await page.keyboard.press('Escape');
+    // 1c · v4.7.2: centang kontrak diarsipkan → hanya Kembalikan ke aktif
+    await page.click('[data-kst="ARSIP"]'); await page.waitForSelector('.rowchk[data-id="K-000003"]');
+    await page.click('.rowchk[data-id="K-000003"]'); await page.waitForSelector('#bulkRestore');
+    assert.equal(await page.$('#bulkPic'), null); assert.equal(await page.$('#bulkUic'), null);
+    await page.click('#bulkRestore'); await page.waitForSelector('.modal #mRs'); await page.click('.modal .btn.pri');
+    await page.waitForFunction(() => !D.antre.length && !KD.bool(kontrak('K-000003').k.Arsip), null, { timeout: 15000 });
+    assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000003').UIC, 'SO-FF');
+    await page.click('[data-kst="OPEN"]');
     // 1b · v4.7.1: Pengaturan › Kendala: tanda dipakai, peringatan saat dinonaktifkan, lompat ke Kontrak tersaring
     await page.evaluate(() => { go('pengaturan'); S.set.tab = 'kendala'; S.set.draft = null; rerenderSet(); });
     await page.waitForSelector('[data-kpakai="CANCEL"]');

@@ -146,3 +146,17 @@ test('nomor diabaikan di Antrian ikut keluar saat mencari, lalu bisa dikembalika
   assert.equal(g.api(t, 'antrian.buka', { id: a.AntrianID }).kode, 'VALIDASI', 'sudah BARU');
   assert.ok(g.tab('Log').some(l => l.Aksi === 'BUKA_ANTRIAN'));
 });
+
+test('v4.7.2: CANCEL di kontrak tanpa Segment → UIC wajib dipilih di konfirmasi; COMM-… ikut mengisi Segment; UPDATE SI tetap CANCEL', () => {
+  const { g, t, unit, id } = siapkan();
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'TEL.1098.4432', JudulKontrak: 'M2M', UIC: 'SO-FF' }, buatBast: true } }));
+  const r0 = kop(g, t, 'K-000004', 'kendala.pilih', { Jenis: 'CANCEL', UpdateDetil: 'Cancel informasi PM' });
+  assert.equal(r0.ok, false); assert.match(r0.pesan, /Pilih UIC/);
+  assert.equal(K(g, 'K-000004').Arsip, 'FALSE', 'tidak diarsipkan tanpa UIC');
+  ok(kop(g, t, 'K-000004', 'kendala.pilih', { Jenis: 'CANCEL', UpdateDetil: 'Cancel informasi PM', UIC: 'COMM-GOS' }));
+  const k = K(g, 'K-000004');
+  assert.equal(k.UIC, 'COMM-GOS'); assert.equal(k.Segment, 'GOS'); assert.equal(k.Arsip, 'TRUE'); assert.equal(k.KendalaUmum, 'CANCEL');
+  // kontrak dengan Segment: UIC dari kendala, pilihan dari jendela tidak dipakai
+  ok(kop(g, t, 'K-000003', 'kendala.pilih', { Jenis: 'CANCEL', UpdateDetil: 'batal', UIC: 'COMM-GOS' }));
+  assert.equal(K(g, 'K-000003').UIC, 'COMM-ENS');
+});

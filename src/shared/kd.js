@@ -422,8 +422,15 @@ var KD = (function () {
         // F4b.2: UIC otomatis dari jenis kendala; tanpa kendala = FF; kendala ber-"arsipkan" → kontrak diarsipkan (bisa dibuka lagi)
         var uicK = jp ? uicKendala(jp, k) : 'SO-FF';
         if (!jp && !aktifK.length) uicK = '';
+        // v4.7.2: UIC tidak bisa ditentukan otomatis (segment kosong / pilih manual) → UIC dari jendela konfirmasi; wajib untuk kendala yang mengarsipkan (sesudahnya UIC tidak bisa diubah)
+        if (jp && !uicK && t(data.UIC)) {
+          uicK = t(data.UIC);
+          var segU = (/^COMM-(.+)$/.exec(uicK) || [])[1];
+          if (segU && !t(k.Segment) && (ctx.ref.segment || []).some(function (x) { return x.Kode === segU && x.Aktif; })) { lg('UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL.Segment, '', segU, 'ikut UIC ' + uicK); k.Segment = segU; }
+        }
+        if (jp && jp.Arsipkan && !bool(k.Arsip)) wajib(uicK, 'Pilih UIC untuk kendala ' + jp.Label + ' (segment kontrak belum diisi).');
         if (uicK && uicK !== t(k.UIC)) { lg('ATUR_UIC', 'Kontrak', k.KontrakID, 'UIC', k.UIC, uicK, jp ? 'otomatis: kendala ' + jp.Label : 'otomatis: tidak ada kendala'); k.UIC = uicK; }
-        if (jp && jp.UicOtomatis === 'COMM-SEG' && !t(k.Segment)) out.uicManual = true;
+        if (jp && jp.UicOtomatis === 'COMM-SEG' && !t(k.Segment) && !t(data.UIC)) out.uicManual = true;
         if (jp && jp.Arsipkan && !bool(k.Arsip)) { k.Arsip = 'TRUE'; k.JenisArsip = 'KENDALA'; k.AlasanArsip = jp.Label + (t(k.UpdateDetil) ? ' — ' + t(k.UpdateDetil) : ''); lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'tidak', 'ya', 'otomatis: kendala ' + jp.Label); }
       }
     } else if (op === 'order.hapus') {

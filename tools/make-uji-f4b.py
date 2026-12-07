@@ -2,7 +2,7 @@
 import os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f4a.html', encoding='utf-8').read()
-VERSI = '4.7.1'
+VERSI = '4.7.2'
 INSTALL = 'https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM'
 MOCK = 'https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy'
 UJI_F4A = 'https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ'
@@ -105,13 +105,16 @@ langkah = r"""var F4=[
  ['v4.7.0: kembalikan dari daftar Antrian','Antrian → kotak Sudah diproses → nomor berstatus DIABAIKAN / BUKAN FF.','Ada tombol <b>Kembalikan ke Antrian</b>. Nomor BUKAN FF yang barisnya masih milik unit lain ditutup lagi otomatis pada Cek berikutnya (wajar).'],
  ['v4.7.0: estimasi durasi Cek / Update','Google Sheet → klik <b>Cek</b> satu sheet. Sambil berjalan pindah ke menu Kontrak. Ulangi Cek sheet yang sama.','Di bawah tombol: "±N dtk lagi · selesai ±jam:menit". Di halaman lain muncul kotak kecil kanan bawah "Cek Mansol · ±N dtk lagi · lihat" (klik → kembali ke Google Sheet); hilang setelah selesai. Cek kedua memakai durasi Cek pertama (lebih tepat). Perkiraan disimpan di browser ini saja.'],
  ['v4.7.0: estimasi Update semua','Klik <b>Update semua</b> (atau Cek semua), lalu pindah halaman.','Baris judul: "· perkiraan ±N mnt lagi (selesai ±jam:menit)"; sheet yang antre menampilkan ±durasinya; catatan "Boleh pindah ke halaman lain…". Kotak kanan bawah "Update semua · 2/5 · ±N lagi". Jangan tutup/muat ulang tab SKM selama proses.'],
- ['v4.7.1: kendala masih dipakai','Pengaturan › Kendala. Lihat kolom <b>Dipakai kontrak</b>. Klik tanda kuning pada satu kendala. Lalu kembali, matikan saklar <b>Aktif</b> kendala yang masih dipakai.','Kolom berisi <b>● Masih dipakai · N ›</b> (kuning) atau <b>Tidak dipakai</b> (abu). Klik tanda kuning → menu Kontrak tersaring <b>Kendala aktif</b> = kendala itu (termasuk kontrak yang diarsipkan karena kendala). Mematikan Aktif → peringatan "masih dipakai N kontrak" + daftar kontrak (nomor, customer, PIC, sejak) dengan tombol Batal / Lihat di menu Kontrak / Tetap nonaktifkan. Kendala yang tidak dipakai langsung mati tanpa peringatan.']
+ ['v4.7.1: kendala masih dipakai','Pengaturan › Kendala. Lihat kolom <b>Dipakai kontrak</b>. Klik tanda kuning pada satu kendala. Lalu kembali, matikan saklar <b>Aktif</b> kendala yang masih dipakai.','Kolom berisi <b>● Masih dipakai · N ›</b> (kuning) atau <b>Tidak dipakai</b> (abu). Klik tanda kuning → menu Kontrak tersaring <b>Kendala aktif</b> = kendala itu (termasuk kontrak yang diarsipkan karena kendala). Mematikan Aktif → peringatan "masih dipakai N kontrak" + daftar kontrak (nomor, customer, PIC, sejak) dengan tombol Batal / Lihat di menu Kontrak / Tetap nonaktifkan. Kendala yang tidak dipakai langsung mati tanpa peringatan.'],
+ ['v4.7.2: CANCEL tanpa Segment','Kontrak OPEN yang <b>Segment-nya kosong</b> → 1 · Kendala → CANCEL. Isi keterangan, jangan pilih UIC → Ya, arsipkan. Lalu pilih UIC (mis. COMM-GOS) → Ya, arsipkan. Jalankan Update. (Kontrak K-000002 yang sudah terlanjur CANCEL tanpa UIC: Kembalikan ke aktif dulu, lalu pilih CANCEL lagi.)','Jendela konfirmasi punya isian <b>UIC (wajib) · segment kontrak belum diisi</b>. Tanpa UIC ditolak ("Pilih UIC dulu"). Setelah dipilih: UIC COMM-GOS, Segment ikut terisi GOS, kontrak diarsipkan. Sheet menerima UIC COMM-GOS + UPDATE SI <span class="mono">CANCEL; keterangan</span> sekali. Kontrak yang Segment-nya terisi tetap otomatis COMM-[segment] tanpa isian UIC.'],
+ ['v4.7.2: kontrak diarsipkan terkunci','Buka detail kontrak yang diarsipkan.','PIC tampil sebagai teks (bukan pilihan). Di kotak Update detil, Kendala dan UIC tampil sebagai label "Kendala: … · UIC: …" (bukan pilihan), dengan catatan "kembalikan ke aktif dulu". Tombol di atas: <b>Buka lagi</b> (karena kendala / pindah unit) atau <b>Kembalikan dari arsip</b> (Selesai / Dobel).'],
+ ['v4.7.2: centang kontrak diarsipkan','Kontrak → filter Diarsipkan → centang 1–2 kontrak → <b>Kembalikan ke aktif (N)</b> → isi keterangan (boleh kosong) → Kembalikan.','Bilah atas hanya menampilkan <b>Kembalikan ke aktif (N)</b> dan Batal (tidak ada Pilih PIC / Pilih UIC). Kalau centang campur aktif + diarsipkan, PIC/UIC hanya diterapkan ke yang aktif. Setelah Kembalikan: kontrak aktif lagi; yang diarsipkan karena kendala / pindah unit → UIC SO-FF, kendala selesai, Update detil kosong.']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4a';", "var KEY='skm-uji-f4b';")
 i = s.index("sec('secF4a'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2) · F51–F57: v4.6.1 · F58–F66: v4.7.0 · F67: v4.7.1','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
+s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2) · F51–F57: v4.6.1 · F58–F66: v4.7.0 · F67: v4.7.1 · F68–F70: v4.7.2','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
 rep("[['E',F4]].forEach(", "[['F',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F4a"); j = s.index("];", i) + 2
 s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]

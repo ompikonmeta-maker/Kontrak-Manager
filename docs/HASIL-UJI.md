@@ -283,3 +283,11 @@ bagian simpan yang dikunci dipersingkat.
 - Belum diverifikasi di akun FF: kecepatan nyata Cek/Update (perkiraan durasi baru akurat setelah satu kali jalan per sheet di browser itu).
 - v4.7.1 (7 Des): pengguna tidak paham kolom "Aktif di kontrak" (angka = jumlah kontrak dengan kendala itu yang belum selesai). Diganti tanda Masih dipakai /
   Tidak dipakai (klik → Kontrak tersaring kendala), peringatan + daftar kontrak saat menonaktifkan, filter Kendala aktif di menu Kontrak. Panduan uji F67.
+
+### Laporan uji pengguna F4b v4.7.1 (7 Des 2026)
+- OK: F1–F38, F40–F45, F47–F58, F60–F67 (termasuk F20, F28 yang sebelumnya belum). F39 OK tapi tidak paham maksudnya (dijelaskan di chat).
+  F46 OK, pertanyaan: Buka lagi hanya lewat tombol? → tombol "Buka lagi" di atas detail (kini juga lewat centang › Kembalikan ke aktif).
+- F59 GAGAL: CANCEL di kontrak tanpa Segment (K-000002, TEL.1098.4432) → UIC tidak terisi dan tidak bisa dipilih karena kontrak langsung diarsipkan.
+- Masukan: kontrak diarsipkan jangan menampilkan pilihan PIC/UIC (bilah centang), cukup tombol kembalikan ke aktif.
+- v4.7.2 (7 Des) memperbaiki: UIC wajib dipilih di jendela konfirmasi bila tidak bisa otomatis; PIC/Kendala/UIC terkunci (teks) untuk kontrak diarsipkan;
+  bilah centang kontrak diarsipkan → Kembalikan ke aktif (N). Tes baru di `f4b3` + `f4b3.ui`. Panduan uji F68–F70.

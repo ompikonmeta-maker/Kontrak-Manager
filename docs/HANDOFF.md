@@ -1,7 +1,7 @@
 # Serah terima SKM — status per 2 Des 2026
 
 ## 1. Posisi sekarang
-- **Versi aplikasi 4.7.1 (F4b.3 + tanda kendala dipakai; kendala bawaan baru, CANCEL, Gabungkan dobel, pindah unit, cari Antrian diabaikan, perkiraan durasi) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
+- **Versi aplikasi 4.7.2 (F4b.3 + tanda kendala dipakai + UIC wajib untuk CANCEL tanpa segment, arsip terkunci/Kembalikan ke aktif; kendala bawaan baru, CANCEL, Gabungkan dobel, pindah unit, cari Antrian diabaikan, perkiraan durasi) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
 - **v4.7.0 dibangun 7 Des** tanpa mockup (pengguna: "kerjakan, lalu semua yang belum dites akan saya uji"). Panduan uji F58–F66 + semua langkah lama yang belum/catatan. Tes: 157 (baru `f4b3` 6 + `f4b3.ui` 1).
 - Keputusan 7 Des: (1) Batal = kendala CANCEL, UIC COMM-[segment], arsip otomatis, ditulis sekali; (2) pindah unit ditulis ke sheet sekali dengan UIC yang benar, UPDATE SI tanpa isi; (3) kontrak Batal/pindah tetap tampil (riwayat), status cancel hanya dari sisi FF. Arsip manual hanya untuk CLOSE; dobel → Gabungkan.
 - F0–F4a (+F4a.1–F4a.3) LULUS uji pengguna. **F4b dibangun 2 Des 2026, menunggu uji pengguna** (panduan uji F1–F29, link §2).
