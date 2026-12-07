@@ -1,0 +1,89 @@
+"""Panduan uji F5 (install/uji-f5.html), dibuat dari panduan uji F4b (sudah berisi urutan "perlu dicek di bawah").
+Jalankan: python3 tools/make-uji-f4b.py && python3 tools/make-uji-f5.py"""
+import os, subprocess
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
+subprocess.run(['python3', R + 'tools/make-uji-f4b.py'], check=True, capture_output=True)
+s = open(R + 'install/uji-f4b.html', encoding='utf-8').read()
+VERSI = '4.8.0'
+INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
+MOCK = 'https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v'
+UJI_F4B = 'https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj'
+
+
+def rep(a, b, n=1):
+    global s
+    assert s.count(a) == n, (a[:70], s.count(a))
+    s = s.replace(a, b)
+
+
+rep('<title>Panduan Uji F4b</title>', '<title>Panduan Uji F5</title>')
+i = s.index('<div class="eyebrow">Status Kontrak Manager'); j = s.index('</h1>', i) + 5
+s = s[:i] + f'<div class="eyebrow">Status Kontrak Manager · F5 v{VERSI}</div><h1>Panduan uji F5</h1>' + s[j:]
+i = s.index(' <div class="card"><h2>Persiapan</h2>')
+j = s.index(' <section class="sec" id="secF4b"></section>')
+s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
+  <div class="prep">
+   <div><b>Akun Gmail khusus FF</b>Project Status Kontrak Manager v4.7.2 (lulus F4b) dengan data kontrak sungguhan. F5 tidak menulis ke sheet unit kecuali saat menguji Pulihkan (G29–G30).</div>
+   <div><b>Akun kedua (MASTER) &amp; VIEWER</b>Satu user MASTER dan, bila ada, satu VIEWER. Buka di jendela Incognito untuk G2, G22, G33.</div>
+   <div><b>±60 menit</b>Pasang ±10 menit, uji ±50 menit. G28 dicek Senin pagi (backup Minggu 02.00). Centang tersimpan di browser ini.</div>
+  </div>
+  <div class="links">
+   <a class="lk main" href="{INSTALL}" target="_blank" rel="noopener"><b>① Halaman pasang F5 →</b><span>Update project + tombol Salin Code.gs</span></a>
+   <a class="lk" href="{MOCK}" target="_blank" rel="noopener"><b>Mockup F5 →</b><span>Pembanding tampilan (layar 1–6)</span></a>
+   <a class="lk" href="{UJI_F4B}" target="_blank" rel="noopener"><b>Panduan uji F4b →</b><span>Langkah lama, bila perlu mengulang</span></a>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Catat lama proses (detik) di kolom catatan untuk G3, G17, G21, G25: kecepatan di akun FF belum pernah diukur.</p>
+ </div>
+
+''' + s[j:]
+rep(' <section class="sec" id="secF4b"></section>', ' <section class="sec" id="secF5"></section>')
+i = s.index('var F4=[')
+j = s.index("var KEY='skm-uji-f4b';")
+langkah = r"""var F4=[
+ ['Pasang F5','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 6 langkahnya (termasuk cek Triggers).','Log setup: <span class="mono">Isi awal Config: BACKUP_HARI=MINGGU, BACKUP_JAM=2, BACKUP_SIMPAN=8</span>, <span class="mono">Pemicu harian dipasang</span>, <span class="mono">Selesai (aplikasi v4.8.0, skema v10)</span>. Triggers: <span class="mono">tugasHarian</span> (Day timer ±02.00) satu saja. Kiri bawah <b>Versi 4.8.0 · F5</b>.'],
+ ['Menu Laporan','Lihat menu kiri di akun admin dan akun MASTER.','Ada menu <b>Laporan</b> (ikon batang) di bawah Antrian untuk ADMIN dan MASTER (juga VIEWER). Halaman berisi pilihan Tahunan / Triwulan / Bulanan / Pilih bulan, filter PIC / Segment / Populasi / Customer, tombol <b>Buat laporan</b>.'],
+ ['Laporan tahunan','Pilih <b>Tahunan</b> tahun ini → <b>Buat laporan</b>.','Ada hitungan detik saat menunggu. Hasil: judul <b>Laporan Tahunan 2026</b>, "01/01/2026 – hari ini (periode berjalan)", 8 kotak angka (masuk, selesai, BAST Done, OPEN akhir periode, rata-rata lama, kendala, batal, keluar lainnya). <b>Catat lamanya (detik).</b>'],
+ ['Angka masuk masuk akal','Bandingkan angka <b>Kontrak masuk</b> dengan perkiraan Anda. Klik daftar <b>Masuk</b> di bawah, buka 2 kontrak.','Jumlah baris daftar Masuk = angka kotak. Tanggal masuk kontrak yang dibuka ada di tahun ini. Bila angka jauh dari perkiraan, tulis di catatan (data import lama bisa mempengaruhi).'],
+ ['Selesai = Sertim AR','Klik daftar <b>Selesai</b>. Buka 2 kontrak di daftar itu.','Setiap baris punya tanggal <b>Sertim AR</b> dan lama (hari). Kontrak yang dibuka: CLOSE, BAST-nya punya tanggal serah terima AR. Kontrak CLOSE yang dibatalkan (CANCEL) tidak ada di daftar Selesai.'],
+ ['CLOSE tanpa Sertim AR','Lihat di bawah kotak angka.','Bila ada kontrak CLOSE tanpa tanggal Sertim AR: kotak kuning "<b>N kontrak CLOSE belum punya tanggal Sertim AR</b>, tidak dihitung selesai". Bila tidak muncul: tulis "tidak ada" di catatan (bukan gagal).'],
+ ['Grafik','Arahkan kursor ke beberapa bulan. Buka <b>Lihat sebagai tabel</b>.','Batang hijau = Masuk, ungu = Selesai; kotak angka muncul saat kursor di atas bulan. Angka sumbu bilangan bulat. Total di tabel = angka Kontrak masuk dan Selesai di atas.'],
+ ['Triwulan','Pilih <b>Triwulan</b> → Q4 → Buat laporan.','Judul "Laporan Triwulan Q4 2026 (Okt–Des)". Grafik per <b>minggu</b> (14 batang, label tanggal dd/mm).'],
+ ['Bulanan','Pilih <b>Bulanan</b> → bulan lalu → Buat laporan.','Judul "Laporan Bulan November 2026", periode 1–30 Nov (bukan berjalan), grafik per minggu.'],
+ ['Pilih bulan','Pilih <b>Pilih bulan</b>: Agu 2026 s.d. Nov 2026 → Buat. Lalu coba awal Nov 2026, akhir Agu 2026.','Rentang benar, grafik per bulan (4 batang). Urutan terbalik → pesan merah "Bulan awal harus sebelum bulan akhir".'],
+ ['Filter PIC','Kembali ke Tahunan, pilih satu PIC → Buat laporan.','Semua angka mengecil; judul menyebut "PIC nama". Tabel Per PIC hanya berisi PIC itu. Pilih <b>(tanpa PIC)</b> → hanya kontrak tanpa PIC.'],
+ ['Filter lain','Kosongkan PIC. Coba Segment, lalu Populasi, lalu Customer (satu per satu).','Angka berubah sesuai filter; judul menyebut filter yang dipakai. Pilihan di daftar filter berasal dari semua kontrak (termasuk arsip).'],
+ ['Tahap & kendala','Lihat kartu <b>Rata-rata hari di tiap tahap</b> dan <b>Kendala per jenis</b>.','Tahap urut dari awal ke akhir; baris terakhir "BAST Done → BAST Sertim AR" (atau nama tahap penutup Anda). Kendala yang mengarsipkan (CANCEL, Kontrak Perpanjangan) bertanda "arsip". Angka masuk akal menurut Anda (tulis bila aneh).'],
+ ['Per PIC & per kelompok','Lihat tabel <b>Per PIC</b>. Di kartu Per kelompok klik Segment / Populasi / Jenis customer / 10 customer teratas.','Baris Total = angka kotak di atas (Masuk, Selesai, OPEN akhir). 10 customer teratas diurut dari nilai selesai terbesar.'],
+ ['Daftar → detail','Klik satu baris daftar Selesai. Bila ada baris berlabel <b>arsip 2025</b> (atau tahun lain), klik juga.','Detail kontrak terbuka di kanan. Kontrak dari arsip terbuka sebagai kontrak lama (hanya baca).'],
+ ['Hasil disimpan 6 jam','Buat laporan yang sama sekali lagi. Lalu Sistem › Log audit, saring aksi LAPORAN.','Laporan kedua muncul cepat (± 1–2 detik). Log LAPORAN hanya tercatat sekali untuk laporan yang sama (yang kedua dari simpanan).'],
+ ['Unduh xlsx laporan','Klik <b>Unduh xlsx</b>. Buka file di Excel.','File <span class="mono">SKM_Laporan_2026_Tahunan.xlsx</span>, 13 tab: Ringkasan, Per bulan, Per tahap, Kendala, Per PIC, Per segment, Per populasi, Per jenis customer, 10 customer teratas, Kontrak selesai, Kontrak masuk, OPEN akhir periode, Keluar dari FF. Kolom nilai (Rp) berupa angka (bisa dijumlah). Baris judul tebal &amp; dibekukan. <b>Catat lamanya.</b>'],
+ ['Cetak / PDF','Klik <b>Cetak / PDF</b> → Simpan sebagai PDF.','Pratinjau cetak tanpa menu kiri, tanpa kotak pilihan periode, tanpa tombol; latar putih; judul + periode + tanggal dibuat di atas.'],
+ ['Export kontrak: hasil filter','Menu Kontrak → saring OPEN + satu PIC → klik <b>Export xlsx</b> (kanan, di samping jumlah kontrak) → <b>Hasil filter sekarang</b> → Unduh.','Jendela menulis jumlah kontrak sama dengan tabel + ringkasan filter. File <span class="mono">SKM_Kontrak_yyyy-mm-dd_hhmm.xlsx</span>: tab Kontrak (jumlah baris = jumlah kontrak), BAST, SO-MI. Kolom ID, No. Kontrak, Customer, … Nilai (angka), Tahap, PIC, UIC, Update detil, UPDATE SI, tanggal BAST Done / Sertim AR, Lokasi data.'],
+ ['Export semua aktif + tab lain','Export lagi: <b>Semua kontrak di database aktif</b>, centang <b>Kendala</b> dan <b>Riwayat tahap</b>.','File berisi semua kontrak aktif; tab Kendala (buka–selesai, lama hari) dan Riwayat tahap ada.'],
+ ['Export termasuk arsip','Export: <b>Semua, termasuk arsip tahunan</b>.','Berhasil (bisa ±30–60 detik; <b>catat lamanya</b>). Kontrak dari arsip punya kolom Lokasi data <span class="mono">ARSIP_tahun</span>. Bila belum ada file arsip: sama dengan semua aktif.'],
+ ['Export oleh MASTER / VIEWER','Di akun MASTER (dan VIEWER bila ada) coba Export xlsx di Kontrak dan Buat laporan.','Keduanya bisa. Log audit (admin): <span class="mono">EXPORT</span> dengan user masing-masing, jumlah kontrak, cakupan.'],
+ ['Export Log','Sistem › Buka log audit → saring bulan ini (dan satu Aksi) → <b>Export xlsx</b>.','File <span class="mono">SKM_Log_2026-12.xlsx</span>; jumlah baris = jumlah entri sesuai filter (bisa lebih banyak dari yang tampil di layar). Password tidak ada di file.'],
+ ['Kartu Backup','Buka <b>Sistem</b>.','Ada kartu <b>Backup database</b>: status "belum pernah", Berikutnya "Minggu dd/mm/yyyy ±02.00", Pemicu harian <b>terpasang</b>, Disimpan 8 salinan, jadwal (Hari/Jam/Simpan), daftar salinan kosong.'],
+ ['Backup sekarang','Klik <b>Backup sekarang</b>. Lalu <b>Buka folder</b> dan <b>Buka</b> salinan.','Toast "Backup selesai: SKM_DB_…_manual"; status <b>● OK</b>; baris Manual oleh Anda, jumlah kontrak. Di Drive akun FF ada folder <span class="mono">SKM_Backup</span> berisi salinan; salinan terbuka dan isinya sama (tab Kontrak, Users, …). Log: <span class="mono">BACKUP</span>. <b>Catat lamanya.</b>'],
+ ['Ubah jadwal','Ganti Hari Sabtu, Jam 03.00–04.00 → Simpan jadwal. Cek Triggers di editor. Lalu kembalikan Minggu 02.00, 8 salinan.','Toast "Jadwal backup disimpan"; Berikutnya berubah ke Sabtu ±03.00; Triggers: tugasHarian pindah ke jam 3 (tetap satu). Log <span class="mono">UBAH_CONFIG</span>. Setelah dikembalikan: Minggu ±02.00.'],
+ ['Batas salinan','Set Simpan = 3 → Simpan jadwal. Klik Backup sekarang 3 kali. Lalu kembalikan ke 8.','Daftar tidak pernah lebih dari 3; salinan paling lama hilang dari daftar dan ada di <b>Sampah</b> Drive. Isi angka 2 atau 31 → ditolak "3–30".'],
+ ['Backup otomatis (Senin)','Senin pagi buka Sistem.','Ada baris <b>Otomatis</b> (oleh pemicu) Minggu ±02.00; status OK. Bila tidak ada: cek Executions di editor (tugasHarian) dan kirim screenshot.'],
+ ['Pulihkan (uji aman)','Ubah <b>Update detil</b> satu kontrak (tulis "UJI PULIH"). Sistem › salinan sebelum perubahan → <b>Pulihkan…</b>. Klik Pulihkan tanpa mengetik, lalu ketik <span class="mono">PULIHKAN</span> → Pulihkan.','Tanpa ketik: pesan merah. Setelah ketik: layar masuk dengan pesan "Database dipulihkan dari …". Akun lain (Incognito) juga harus masuk lagi. Setelah masuk: Update detil "UJI PULIH" <b>hilang</b>. Daftar salinan punya baris <b>Sebelum pulih</b>; Drive: file lama berganti nama <span class="mono">SKM_DB_…_sebelum_pulih</span>.'],
+ ['Pulihkan balik','Pada baris <b>Sebelum pulih</b> klik Pulihkan… → PULIHKAN. Masuk lagi. Lalu Google Sheet → <b>Cek saja</b> semua sheet.','"UJI PULIH" kembali. Log: dua <span class="mono">PULIHKAN_BACKUP</span>. Cek saja tidak menunjukkan perubahan aneh (bila ada, kirim screenshot). Hapus teks "UJI PULIH".'],
+ ['Laporan tahunan otomatis','Di editor Apps Script pilih fungsi <span class="mono">buatLaporanTahunan</span> → Run (membuat laporan 2025).','Drive: folder <span class="mono">SKM_Laporan</span> berisi Google Sheet <span class="mono">SKM_Laporan_2025_Tahunan</span> (tab sama dengan G17). Lonceng admin: <b>Laporan tahunan 2025 siap</b> dengan tombol <b>Buka file di Drive</b>; klik notif → halaman Laporan Tahunan 2025. Sistem › kartu Backup mencantumkan laporan itu. Tiap 1 Januari ini berjalan sendiri.'],
+ ['Ctrl+K','Tekan Ctrl+K, ketik "laporan", lalu "export", lalu "backup".','Muncul perintah <b>Laporan pengurusan kontrak</b>, <b>Export kontrak ke Excel</b> (membuka jendela export), dan (admin) <b>Backup database sekarang</b>.'],
+ ['Izin','Di akun MASTER: cek menu Sistem dan Log. Di VIEWER: Kontrak (tanpa tombol ubah) + Export.','MASTER/VIEWER tidak melihat Sistem/Backup/Log; Export &amp; Laporan bisa. Admin saja yang bisa Backup &amp; Pulihkan.'],
+ ['Ponsel','Buka Laporan di HP, buat laporan tahunan.','Tidak ada geser ke samping di halaman; grafik boleh digeser di dalam kartunya; tabel bisa digeser; tombol Unduh xlsx bisa ditekan.'],
+ ['1 Januari (nanti)','Tanggal 1–2 Januari 2027 buka lonceng dan Drive.','Notif <b>Laporan tahunan 2026 siap</b>, file di SKM_Laporan, dan salinan <span class="mono">SKM_LOG_2026</span> di SKM_Backup/Tahunan. (Tandai belum sampai tanggalnya.)']
+];
+"""
+s = s[:i] + langkah + s[j:]
+rep("var KEY='skm-uji-f4b';", "var KEY='skm-uji-f5';")
+i = s.index("sec('secF4b'"); j = s.index('\n', i)
+s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0)','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
+rep("document.getElementById('secF4b')", "document.getElementById('secF5')")
+rep("[['F',F4]].forEach(", "[['G',F4]].forEach(")
+rep("[['F','F4b',F4]].forEach(", "[['G','F5',F4]].forEach(", 2)
+rep("Laporan uji SKM F4b v4.7.2", "Laporan uji SKM F5 v" + VERSI, 2)
+open(R + 'install/uji-f5.html', 'w', encoding='utf-8').write(s)
+print('ok')

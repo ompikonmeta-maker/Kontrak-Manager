@@ -60,6 +60,28 @@ function userSesi_(token) {
   return u;
 }
 
+/** Log sesuai filter (dipakai log.list & log.export F5). */
+function logSaring_(ctx) {
+  var semuaLog = ctx.izin.indexOf('log.semua') >= 0, f = ctx.payload || {}, me = ctx.user.Username;
+  var bulanIni = Repo.sekarang().slice(0, 7), daftar = Repo.daftarBulanLog();
+  if (daftar.indexOf(bulanIni) < 0) daftar.unshift(bulanIni);
+  var bulan = /^\d{4}-\d{2}$/.test(f.bulan || '') ? f.bulan : '', rows;
+  if (bulan) rows = Repo.logBulan(bulan);
+  else {   // 30 hari terakhir: bulan ini + bulan lalu
+    var d = new Date(), lalu = Utilities.formatDate(new Date(d.getFullYear(), d.getMonth() - 1, 1), APP.TZ, 'yyyy-MM');
+    var batas = Utilities.formatDate(new Date(d.getTime() - 30 * 864e5), APP.TZ, 'yyyy-MM-dd');
+    rows = Repo.logBulan(lalu).concat(Repo.logBulan(bulanIni)).filter(function (l) { return String(l.Timestamp) >= batas; });
+  }
+  rows = rows.slice().reverse().filter(function (l) { return semuaLog || l.Username === me; });
+  var uniq = function (k) { var s = {}; rows.forEach(function (l) { s[l[k]] = 1; }); return Object.keys(s).sort(); };
+  var users = uniq('Username'), aksi = uniq('Aksi'), q = String(f.q || '').toLowerCase();
+  rows = rows.filter(function (l) {
+    return (!f.user || l.Username === f.user) && (!f.aksi || l.Aksi === f.aksi) && (!f.hasil || l.Hasil === f.hasil) &&
+           (!q || [l.EntitasID, l.Catatan, l.NilaiLama, l.NilaiBaru, l.Field].join(' ').toLowerCase().indexOf(q) >= 0);
+  });
+  return { rows: rows, f: f, semua: semuaLog, users: users, aksi: aksi, bulan: bulan, daftar: daftar };
+}
+
 // ---------------------------------------------------------------- helper
 function catat_(ctx, aksi, entitas, id, catatan, hasil, field, lama, baru) {
   Repo.tulisLog({ user: ctx.user ? ctx.user.Username : 'sistem', aksi: aksi, entitas: entitas, id: id, catatan: catatan,
@@ -298,25 +320,9 @@ var AKSI = {
 
   // ---------------- log ----------------
   'log.list': { fn: function (ctx) {
-    var semuaLog = ctx.izin.indexOf('log.semua') >= 0, f = ctx.payload || {}, me = ctx.user.Username;
-    var bulanIni = Repo.sekarang().slice(0, 7), daftar = Repo.daftarBulanLog();
-    if (daftar.indexOf(bulanIni) < 0) daftar.unshift(bulanIni);
-    var bulan = /^\d{4}-\d{2}$/.test(f.bulan || '') ? f.bulan : '', rows;
-    if (bulan) rows = Repo.logBulan(bulan);
-    else {   // 30 hari terakhir: bulan ini + bulan lalu
-      var d = new Date(), lalu = Utilities.formatDate(new Date(d.getFullYear(), d.getMonth() - 1, 1), APP.TZ, 'yyyy-MM');
-      var batas = Utilities.formatDate(new Date(d.getTime() - 30 * 864e5), APP.TZ, 'yyyy-MM-dd');
-      rows = Repo.logBulan(lalu).concat(Repo.logBulan(bulanIni)).filter(function (l) { return String(l.Timestamp) >= batas; });
-    }
-    rows = rows.slice().reverse().filter(function (l) { return semuaLog || l.Username === me; });
-    var uniq = function (k) { var s = {}; rows.forEach(function (l) { s[l[k]] = 1; }); return Object.keys(s).sort(); };
-    var users = uniq('Username'), aksi = uniq('Aksi'), q = String(f.q || '').toLowerCase();
-    rows = rows.filter(function (l) {
-      return (!f.user || l.Username === f.user) && (!f.aksi || l.Aksi === f.aksi) && (!f.hasil || l.Hasil === f.hasil) &&
-             (!q || [l.EntitasID, l.Catatan, l.NilaiLama, l.NilaiBaru, l.Field].join(' ').toLowerCase().indexOf(q) >= 0);
-    });
+    var x = logSaring_(ctx), rows = x.rows, f = x.f;
     var total = rows.length;
-    return { semua: semuaLog, total: total, users: users, aksi: aksi, bulan: bulan, daftarBulan: daftar,
+    return { semua: x.semua, total: total, users: x.users, aksi: x.aksi, bulan: x.bulan, daftarBulan: x.daftar,
       entri: rows.slice(0, Math.min(Domain.num(f.limit, 300), 1000)).map(function (l) {
         return { waktu: l.Timestamp, user: l.Username, aksi: l.Aksi, entitas: l.Entitas, id: l.EntitasID, field: l.Field,
                  lama: l.NilaiLama, baru: l.NilaiBaru, catatan: l.Catatan, hasil: l.Hasil || 'BERHASIL' };
@@ -361,7 +367,7 @@ var AKSI = {
   'config.simpan': { izin: 'pengaturan.kelola', ubah: true, fn: function (ctx) {
     var key = String(ctx.payload.key || ''), nilai = String(ctx.payload.nilai == null ? '' : ctx.payload.nilai).trim();
     var BATAS = { SESI_JAM: [1, 6], LOGIN_GAGAL_MAKS: [3, 20], KUNCI_MENIT: [1, 1440], PASSWORD_MIN: [6, 64], KENDALA_BATAS_HARI: [1, 365],
-                  ARSIP_SETELAH_HARI: [30, 3650], SINKRON_KLIEN_DETIK: [15, 300] };
+                  ARSIP_SETELAH_HARI: [30, 3650], SINKRON_KLIEN_DETIK: [15, 300], BACKUP_JAM: [0, 23], BACKUP_SIMPAN: [3, 30] };
     wajib_(CONFIG_AWAL.some(function (c) { return c[0] === key; }), 'Key config tidak dikenal.');
     var ref = KD.siapkanRef(refRaw_());
     if (key === 'TAHAP_REOPEN') {
@@ -380,6 +386,8 @@ var AKSI = {
     } else if (BATAS[key]) {
       var n = Number(nilai);
       wajib_(/^\d+$/.test(nilai) && n >= BATAS[key][0] && n <= BATAS[key][1], key + ' harus angka ' + BATAS[key][0] + '–' + BATAS[key][1] + '.');
+    } else if (key === 'BACKUP_HARI') {
+      nilai = nilai.toUpperCase(); wajib_(HARI_.indexOf(nilai) >= 0, 'BACKUP_HARI salah satu: ' + HARI_.join(', ') + '.');
     } else if (key === 'KONFIRMASI_TAB_BARU') {
       nilai = nilai.toUpperCase(); wajib_(nilai === 'TRUE' || nilai === 'FALSE', 'KONFIRMASI_TAB_BARU harus TRUE atau FALSE.');
     } else wajib_(nilai && nilai.length <= 60, key + ' wajib diisi (maks. 60 karakter).');
@@ -387,6 +395,7 @@ var AKSI = {
     if (lama.Nilai === nilai) return { berubah: false, app: infoApp_() };
     Repo.ubah('Config', key, { Nilai: nilai }, ctx.user.Username);
     catat_(ctx, 'UBAH_CONFIG', 'Config', key, '', '', 'Nilai', lama.Nilai, nilai);
+    if (key === 'BACKUP_JAM') { try { pasangPemicuHarian_(true); } catch (e) { console.error('Pemicu harian: ' + e.message); } }
     if (['SESI_JAM', 'LOGIN_GAGAL_MAKS', 'KUNCI_MENIT', 'PASSWORD_MIN', 'APP_NAMA'].indexOf(key) < 0) Repo.feedTambah({ muatRef: true });
     return { berubah: true, app: infoApp_() };
   } }

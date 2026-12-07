@@ -7,9 +7,9 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.7.2',
-  FASE: 'F4b',
-  SKEMA: 9,                 // versi skema database yang dibutuhkan kode ini
+  VERSI: '4.8.0',
+  FASE: 'F5',
+  SKEMA: 10,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB'
 };
@@ -60,6 +60,9 @@ var CONFIG_AWAL = [
   ['SINKRON_OTOMATIS', 'TRUE', 'Sinkron otomatis ke sheet unit tiap 15 menit (F4b)'],
   ['SINKRON_JAM', '07:00-20:00', 'Jam aktif sinkron otomatis (WIB); di luar jam ini tidak ada yang dijalankan'],
   ['SINKRON_HARI', 'SETIAP', 'Hari sinkron otomatis: SETIAP (setiap hari) atau KERJA (Senin–Jumat)'],
+  ['BACKUP_HARI', 'MINGGU', 'Hari backup otomatis mingguan (MINGGU … SABTU)'],
+  ['BACKUP_JAM', '2', 'Jam backup otomatis & tugas harian (0–23 WIB)'],
+  ['BACKUP_SIMPAN', '8', 'Jumlah salinan backup yang disimpan; yang lebih lama ke Sampah Drive'],
   ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Update']
 ];
 

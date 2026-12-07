@@ -102,7 +102,12 @@ function createGas(opts = {}) {
   const logs = [];
   const lockState = { held: false };
   const triggers = [], drive = {}, fetches = [], units = opts.units || [];
-  const driveObj = id => ({ getId: () => id, setTrashed(b) { drive[id].trashed = b; return this; }, moveTo(f) { drive[id].folder = f.getId(); return this; } });
+  const salinSs = (src, name) => { const id = 'ss_' + crypto.randomUUID().slice(0, 8), f = new Spreadsheet(id, name, owner); f.sheets = src.sheets.map(sh => { const c = new Sheet(sh.name); c.data = sh.data.map(r => r ? r.slice() : r); c.maxRows = sh.maxRows; c.maxCols = sh.maxCols; c.frozen = sh.frozen; c.ss = f; return c; }); files[id] = f; return id; };
+  const driveObj = id => ({ getId: () => id, getName: () => (files[id] ? files[id].name : drive[id].name), getSize: () => 1024 * 4,
+    isTrashed: () => !!drive[id].trashed, setTrashed(b) { drive[id].trashed = b; return this; }, moveTo(f) { drive[id].folder = f.getId(); return this; },
+    setName(n) { if (files[id]) files[id].name = n; drive[id].name = n; return this; },
+    createFolder(name) { const fid = 'fd_' + crypto.randomUUID().slice(0, 8); drive[fid] = { name, trashed: false, isFolder: true, folder: id }; return driveObj(fid); },
+    makeCopy(name, folder) { if (opts.driveGagal) throw new Error(opts.driveGagal); if (!files[id]) throw new Error('Bukan spreadsheet'); const cid = salinSs(files[id], name); drive[cid] = { name, trashed: false, folder: folder ? folder.getId() : '' }; return driveObj(cid); } });
   const fmt2 = n => String(n).padStart(2, '0');
   const gas = {
     Date: clock.Date,
@@ -138,7 +143,7 @@ function createGas(opts = {}) {
       },
     },
     ScriptApp: { AuthMode: { FULL: 'FULL' }, getOAuthToken: () => 'token-uji', requireAllScopes(m) { logs.push('requireAllScopes ' + m); },
-      newTrigger(fn) { const b = { timeBased: () => b, after: ms => { b.ms = ms; return b; }, onMonthDay: d => { b.hari = d; return b; }, atHour: h => { b.jam = h; return b; }, everyMinutes: m => { b.menit = m; return b; }, create: () => { const t = { fn, ms: b.ms, hari: b.hari, menit: b.menit, getHandlerFunction: () => fn }; triggers.push(t); return t; } }; return b; },
+      newTrigger(fn) { const b = { timeBased: () => b, after: ms => { b.ms = ms; return b; }, onMonthDay: d => { b.hari = d; return b; }, atHour: h => { b.jam = h; return b; }, everyDays: n => { b.hariN = n; return b; }, everyMinutes: m => { b.menit = m; return b; }, create: () => { const t = { fn, ms: b.ms, hari: b.hari, menit: b.menit, jam: b.jam, hariN: b.hariN, getHandlerFunction: () => fn }; triggers.push(t); return t; } }; return b; },
       getProjectTriggers: () => triggers.slice(), deleteTrigger(t) { const i = triggers.indexOf(t); if (i >= 0) triggers.splice(i, 1); } },
     UrlFetchApp: { fetch(url, opt) {
       fetches.push([url, opt]);

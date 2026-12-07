@@ -5,7 +5,8 @@ const copyNo = no => no ? ` <button type="button" class="iconbtn" data-copyno="$
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-copyno]'); if (!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.copyno, 'Nomor disalin: ' + b.dataset.copyno); }, true);
 const roleLabel = r => r === 'STAFF' ? 'MASTER' : r;
 const NOTIF_IC = { DIUBAH_LUAR: ['warn', '✎'], PINDAH_UIC: ['warn', '⇢'], KEMBALI_FF: ['warn', '↺'], DATA_BERUBAH: ['info', '⇄'], PERLU_PERHATIAN: ['warn', '⏱'], PERLU_LENGKAP: ['info', '✚'],
-  PIC_DITUGASKAN: ['acc', '👤'], ANTRIAN_BARU: ['info', '＋'], SINKRON_ERROR: ['crit', '!'], TAB_BERGANTI: ['warn', '▦'], MODE_CEK: ['info', '◐'], RINGKASAN: ['acc', '☰'] };
+  PIC_DITUGASKAN: ['acc', '👤'], ANTRIAN_BARU: ['info', '＋'], SINKRON_ERROR: ['crit', '!'], TAB_BERGANTI: ['warn', '▦'], MODE_CEK: ['info', '◐'], RINGKASAN: ['acc', '☰'],
+  BACKUP_GAGAL: ['crit', '⛁'], LAPORAN_SIAP: ['acc', '◔'] };
 const FIELD_SKM = { PELANGGAN: 'NamaPelanggan', END_CUSTOMER: 'EndCustomer', JUDUL: 'JudulKontrak', NILAI: 'NilaiKontrak', TAHUN: 'TahunProject', SEGMENT: 'Segment', NO_ORDER: 'OrderInternal' };
 const LABEL_SHEET = { PELANGGAN: 'Customer', END_CUSTOMER: 'End customer', JUDUL: 'Judul', NILAI: 'Nilai kontrak', TAHUN: 'Tahun', SEGMENT: 'Segment', NO_ORDER: 'SO/MI', KET_UPDATE: 'Keterangan update terakhir', UIC: 'UIC', UPDATE_SI: 'UPDATE SI' };
 const WAJIB_KE_SHEET = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', TahunProject: 'TAHUN', NilaiKontrak: 'NILAI', Segment: 'SEGMENT', OrderInternal: 'NO_ORDER', JudulKontrak: 'JUDUL' };
@@ -35,7 +36,7 @@ function renderNotif() {
    <div class="notif-h" style="border-top:1px solid var(--line);border-bottom:0;gap:8px"><button class="btn sm" id="nBacaSemua" ${S.notif && S.notif.baru ? '' : 'disabled'}>Tandai semua sudah dibaca</button><span class="sp"></span><span class="muted" style="font-size:12px">30 hari terakhir</span></div>`;
   p.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => { S.notifF = b.dataset.nf; renderNotif(); });
   p.querySelector('#nBacaSemua').onclick = async () => { try { pakaiNotif(await call('notif.baca', { semua: true })); } catch (e) { gagal(e); } };
-  p.querySelectorAll('[data-nid]').forEach(el => el.onclick = e => { if (e.target.closest('button')) return; bukaNotif(cariNotif(el.dataset.nid)); });
+  p.querySelectorAll('[data-nid]').forEach(el => el.onclick = e => { if (e.target.closest('[data-nlink]')) { tandaiBaca(cariNotif(el.dataset.nid)); return; } if (e.target.closest('button')) return; bukaNotif(cariNotif(el.dataset.nid)); });
   p.querySelectorAll('[data-nact]').forEach(b => b.onclick = e => { e.stopPropagation(); jalanBusy(b, () => { const [id, a] = b.dataset.nact.split('|'); return aksiNotif(cariNotif(id), a); }); });
 }
 /** Tombol berputar selama aksi berjalan; klik berulang diabaikan (v4.6.1). */
@@ -54,6 +55,7 @@ function aksiNotifHtml(n) {
   if (n.Jenis === 'KEMBALI_FF' && boleh) return b('BUKA', 'Buka kembali…', 1) + b('TETAP_CLOSE', 'Tetap CLOSE…');
   if (n.Jenis === 'PINDAH_UIC' && boleh) return b('IKUTI', 'Ikuti sheet' + (d.saran ? ' (UIC ' + esc(d.saran) + ')' : '') + '…', 1) + b('TETAP_FF', 'Tetap FF');
   if (n.Jenis === 'MODE_CEK' && can('target.kelola')) return b('MODE_UPDATE', 'Ganti ke Update', 1);
+  if (n.Jenis === 'LAPORAN_SIAP' && d.url) return `<a class="btn sm pri" href="${esc(d.url)}" target="_blank" rel="noopener" data-nlink="1">Buka file di Drive</a>`;
   return '';
 }
 async function tandaiBaca(n) { if (!n || n.Dibaca) return; n.Dibaca = 'x'; if (S.notif) S.notif.baru = Math.max(0, S.notif.baru - 1); perbaruiBell(); try { pakaiNotif(await call('notif.baca', { ids: [n.NotifID] })); } catch (e) { /* abaikan */ } }
@@ -64,6 +66,8 @@ function bukaNotif(n) {
   const d = n.Data || {}, sheet = ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH'].indexOf(n.Jenis) >= 0;
   if (n.Jenis === 'ANTRIAN_BARU') { go('antrian'); return; }
   if (n.Jenis === 'RINGKASAN') { S.pMine = true; go('perhatian'); return; }
+  if (n.Jenis === 'BACKUP_GAGAL') { go(can('user.kelola') ? 'sistem' : 'beranda'); return; }
+  if (n.Jenis === 'LAPORAN_SIAP') { if (can('export')) bukaLaporanTahun(d.tahun); return; }
   if (['SINKRON_ERROR', 'TAB_BERGANTI', 'MODE_CEK'].indexOf(n.Jenis) >= 0) { if (n.TargetID) { S.gsBuka = n.TargetID; store.set('skm-gs-buka', n.TargetID); } go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'); return; }
   const kid = n.KontrakID || (d.kids || [])[0];
   if (!kid) return;

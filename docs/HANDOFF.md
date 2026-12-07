@@ -1,7 +1,8 @@
-# Serah terima SKM — status per 2 Des 2026
+# Serah terima SKM — status per 9 Des 2026
 
 ## 1. Posisi sekarang
-- **Versi aplikasi 4.7.2 (F4b.3 + tanda kendala dipakai + UIC wajib untuk CANCEL tanpa segment, arsip terkunci/Kembalikan ke aktif; kendala bawaan baru, CANCEL, Gabungkan dobel, pindah unit, cari Antrian diabaikan, perkiraan durasi) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
+- **Versi aplikasi 4.8.0 · fase F5 · skema database 10 · script penerima v4 (tidak berubah).** F5 dibangun 9 Des (menunggu uji G1–G35): menu Laporan (`src/shared/lap.js`, `src/ui/laporan.js`), Export xlsx kontrak/laporan/Log, Backup mingguan/manual/pulihkan + backup tahunan arsip & log, laporan tahunan otomatis (`src/server/64_F5.js`, pemicu harian `tugasHarian`). Jawaban T1–T7 di HASIL-UJI. **Terbuka:** permintaan T4 "PIC pindah ke yang update terakhir" belum dibangun (butuh konfirmasi + mockup).
+- Sebelumnya: **Versi aplikasi 4.7.2 (F4b.3 + tanda kendala dipakai + UIC wajib untuk CANCEL tanpa segment, arsip terkunci/Kembalikan ke aktif; kendala bawaan baru, CANCEL, Gabungkan dobel, pindah unit, cari Antrian diabaikan, perkiraan durasi) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
 - **v4.7.0 dibangun 7 Des** tanpa mockup (pengguna: "kerjakan, lalu semua yang belum dites akan saya uji"). Panduan uji F58–F66 + semua langkah lama yang belum/catatan. Tes: 157 (baru `f4b3` 6 + `f4b3.ui` 1).
 - Keputusan 7 Des: (1) Batal = kendala CANCEL, UIC COMM-[segment], arsip otomatis, ditulis sekali; (2) pindah unit ditulis ke sheet sekali dengan UIC yang benar, UPDATE SI tanpa isi; (3) kontrak Batal/pindah tetap tampil (riwayat), status cancel hanya dari sisi FF. Arsip manual hanya untuk CLOSE; dobel → Gabungkan.
 - F0–F4a (+F4a.1–F4a.3) LULUS uji pengguna. **F4b dibangun 2 Des 2026, menunggu uji pengguna** (panduan uji F1–F29, link §2).
@@ -13,7 +14,7 @@
 - **F5 mockup rev 1 dibuat 7 Des** (link di §2). Langkah berikutnya: koreksi/jawaban T1–T7 → "build" (v4.8.0, skema 10). Rencana fase (disepakati 2 Des): **F5** = export xlsx + backup mingguan/manual + **laporan pengurusan kontrak (annual report)** tahunan / bulanan / triwulan / pilih bulan (semua kontrak tetap disimpan di SKM, tidak pernah dihapus). **F6** = desain ulang seluruh tampilan (pengguna menilai desain sekarang kurang oke; kumpulkan masukan desain di sini sampai F6 dimulai). Tiap fase mockup dulu (pengguna menulis "gas").
 - **Masukan desain untuk F6:** (belum ada — catat di sini)
 - **Belum diukur:** lama satu putaran otomatis di akun FF (langkah uji F28). Permintaan kecepatan E38 masih terbuka (angka rincian "di SKM" belum dikirim).
-- Panduan uji: langkah yang **gagal, punya catatan, atau belum diuji dikumpulkan di paling bawah** (halaman & teks laporan; permintaan 4 Des). Generator fase berikutnya meniru `tools/make-uji-f4b.py` bagian akhir.
+- Panduan uji: langkah yang **gagal, punya catatan, atau belum diuji dikumpulkan di paling bawah** (halaman & teks laporan; permintaan 4 Des). Generator fase berikutnya meniru `tools/make-uji-f5.py` (dibangun dari uji-f4b.html).
 - Perintah pengguna: **"gas"** = buat mockup, **"build"** = mulai build. Mockup: setiap layar/bagian diberi label nomor terlihat (1, 2, 6A…).
 
 ## 2. Link halaman (artifact claude.ai, perbarui ke URL yang SAMA)
@@ -23,11 +24,13 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| Mockup F5 rev 1 (export xlsx, laporan pengurusan, backup; menunggu persetujuan + jawaban T1–T7) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |
+| **Halaman pasang F5** (dipakai untuk semua update F5.x) | `install/install-f5.html` (dari `npm run build`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
+| **Panduan uji F5 (G1–G35)** | `install/uji-f5.html` (dari `python3 tools/make-uji-f5.py`, dibuat dari uji-f4b.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
+| Mockup F5 rev 1 (disetujui 9 Des, dibangun v4.8.0) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |
 | Mockup F4b.2 rev 1 (disetujui, dibangun v4.6.0) | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
 | Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |
-| **Halaman pasang F4b** (dipakai untuk semua update F4b.x) | `install/install-f4b.html` (dari `npm run build`) | https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM |
-| **Panduan uji F4b (F1–F29)** | `install/uji-f4b.html` (dari `python3 tools/make-uji-f4b.py`, dibuat dari uji-f4a.html) | https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj |
+| Halaman pasang F4b (selesai) | `install/install-f4b.html` (dari `npm run build`) | https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM |
+| Panduan uji F4b (F1–F70, semua OK) | `install/uji-f4b.html` (dari `python3 tools/make-uji-f4b.py`, dibuat dari uji-f4a.html) | https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj |
 | Mockup F4b rev 4 (disetujui) | `mockup/f4b.html` (dari `python3 tools/mockup/make_f4b.py` + `tools/mockup/f4b_body.html`) | https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy |
 | Mockup F4a.3 (daftar ringkas sheet) | `mockup/f4a3.html` | https://claude.ai/artifact/2TcjUu1wBmJndpMqPobVdW |
 | Mockup F4a.2 (detail kontrak, UPDATE SI) | `mockup/f4a2.html` | https://claude.ai/artifact/3Atr4C81xci3XRr6y3Dmfe |
@@ -70,7 +73,8 @@ Akun Claude ini juga pernah membuat salinan panduan uji F4a di https://claude.ai
 - `src/server/41_Kontrak.js` — API kontrak, upload, import, pengaturan, dashboard.
 - `src/ui/kontrak.js` (daftar, detail, form), `src/ui/sync.js` (Google Sheet, wizard, Antrian), `src/ui/dashboard.js`, `src/ui/pengaturan.js`, `src/ui/import.js`.
 - Tes per fase: `test/f*.test.js`; contoh sheet unit tiruan di `test/f4a*.test.js`.
-- Generator: `tools/build-install.js` (halaman pasang per fase), `tools/make-uji-f4a.py` (panduan uji), `tools/mockup/*` (mockup lama).
+- `src/server/64_F5.js` — export xlsx, laporan (`laporan.buat/unduh`), backup (`backup.*`), `tugasHarian`, laporan tahunan; `src/shared/lap.js` — hitung laporan (dipakai server); `src/ui/laporan.js` — halaman Laporan, jendela Export, kartu Backup, Export Log.
+- Generator: `tools/build-install.js` (halaman pasang per fase; `npm run build` → install-f5.html), `tools/make-uji-f5.py` (panduan uji F5), `tools/mockup/*` (mockup).
 
 ## 7. Bila pindah ke akun Claude lain
 - Kode, dokumen, mockup, halaman pasang & uji semuanya ada di repo GitHub `ompikonmeta-maker/Kontrak-Manager` branch `claude/peaceful-keller-42cnp7` — itu satu-satunya sumber yang perlu dibawa.

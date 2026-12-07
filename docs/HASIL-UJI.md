@@ -295,3 +295,14 @@ bagian simpan yang dikunci dipersingkat.
 ### Laporan uji pengguna F4b v4.7.2 (7 Des 2026)
 - **Semua OK: F1–F70** (termasuk F59 ulang, F68 CANCEL tanpa Segment, F69 arsip terkunci, F70 centang → Kembalikan ke aktif).
 - **Fase F4b selesai.** Berikutnya F5 (mockup dulu, pengguna menulis "gas").
+
+## F5 v4.8.0 — dibangun 9 Des 2026 (menunggu uji)
+- Mockup F5 rev 1 disetujui ("build") dengan jawaban: T1 selesai = Sertim AR; T2 tidak ada yang selesai sebelum ada keterangan Sertim AR (CLOSE tanpa tanggal
+  Sertim AR tidak dihitung, ditampilkan sebagai catatan); T3 tidak ada format laporan tahunan khusus; T4 semua boleh lihat laporan semua PIC; T5 tombol Pulihkan
+  (admin, ketik PULIHKAN); T6 backup Minggu 02.00 simpan 8; T7 laporan tahunan otomatis 1 Januari + notifikasi.
+- T4 juga berisi permintaan baru: "saat diupdate olehnya PIC pindah ke yang update terakhir". **Belum dibangun** (mengubah aturan PIC; perlu konfirmasi aksi
+  mana yang dihitung + mockup).
+- Tes baru `f5` (8) + `f5.ui` (1); tes lama disesuaikan (versi 4.8.0, skema 10, Config 22 baris). Total 165 tes, semua lulus (suite penuh).
+- Panduan uji G1–G35 (link di HANDOFF §2). Script penerima tidak berubah.
+- Belum diverifikasi di akun FF: lama laporan/export/backup nyata, ukuran salinan (DriveApp bisa memberi 0 untuk Google Sheet → tampil "—"),
+  pemicu harian benar-benar jalan Minggu 02.00, pulihkan di Drive asli.

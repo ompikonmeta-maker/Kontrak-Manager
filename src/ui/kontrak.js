@@ -129,7 +129,7 @@ function viewKontrak() {
     ${sel('kfc', 'Jenis customer', [['DIRECT', 'DIRECT'], ['INDIRECT', 'INDIRECT'], ['BELUM', 'BELUM TERDEFINISI']], f.cust)}
     ${sel('kfseg', 'Segment', uniq('Segment'), f.seg)}
    </div>
-   <div class="row" style="margin-top:-4px">${Object.keys(S.kf).some(x => x !== 'st' && S.kf[x]) ? '<button class="btn sm ghost" id="kreset">Hapus semua filter</button>' : ''}<span class="sp"></span><span class="muted tnum" style="font-weight:600" id="kcount">${rows.length.toLocaleString('id-ID')} kontrak</span></div>
+   <div class="row" style="margin-top:-4px">${Object.keys(S.kf).some(x => x !== 'st' && S.kf[x]) ? '<button class="btn sm ghost" id="kreset">Hapus semua filter</button>' : ''}<span class="sp"></span><span class="muted tnum" style="font-weight:600" id="kcount">${rows.length.toLocaleString('id-ID')} kontrak</span>${can('export') ? `<button class="btn sm ton" id="kExport" title="Unduh kontrak ke Excel (hasil filter, semua aktif, atau termasuk arsip)">${ic('dl', 's')}Export xlsx</button>` : ''}</div>
    ${bolehPilih ? `<div class="bulk top ${S.sel.size ? '' : 'idle'}"><b class="tnum">${S.sel.size ? S.sel.size + ' kontrak dipilih' : 'Centang kontrak untuk atur PIC / UIC sekaligus'}</b><span class="sp"></span>
     ${S.sel.size ? `${selArsip().length ? `<button class="btn pri sm" id="bulkRestore">${ic('sync', 's')}Kembalikan ke aktif (${selArsip().length})</button>` : ''}${!selAktif().length ? '' : `${can('pic.atur') ? `<select class="inp" id="bulkPic" aria-label="PIC untuk kontrak terpilih">${opsi(picList().concat([['__none', '— Tanpa PIC —']]), '', 'Pilih PIC…')}</select><button class="btn pri sm" id="bulkGo">Terapkan PIC</button>` : ''}
     ${can('kontrak.update') ? `<select class="inp" id="bulkUic" aria-label="UIC untuk kontrak terpilih">${opsi(aktifRef(D.ref.uic).map(x => x.Kode), '', 'Pilih UIC…')}</select><button class="btn pri sm" id="bulkUicGo">Terapkan UIC</button>` : ''}`}${can('kontrak.arsip') && [...S.sel].some(id => kontrak(id) && !KD.bool(kontrak(id).k.Arsip)) ? '<button class="btn sm" id="bulkArsip">Arsipkan…</button>' : ''}<button class="btn sm" id="bulkClr">Batal</button>` : ''}</div>` : ''}
@@ -170,6 +170,7 @@ let cariT = null;
 function bindKontrak() {
   const $c = s => document.querySelector('#content ' + s), $$c = s => document.querySelectorAll('#content ' + s);
   if (!D.siap) { muatData(false).then(rerenderKontrak).catch(gagal); return; }
+  if ($c('#kExport')) $c('#kExport').onclick = bukaExportModal;
   const q = $c('#kq');
   q.oninput = () => { S.kf.q = q.value; S.batas = 200; clearTimeout(cariT); cariT = setTimeout(() => { rerenderKontrak(); cariArsip(); }, 160); };
   $$c('[data-kst]').forEach(b => b.onclick = () => { S.kf.st = b.dataset.kst; S.batas = 200; rerenderKontrak(); });

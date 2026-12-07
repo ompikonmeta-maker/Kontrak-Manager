@@ -435,6 +435,25 @@ var Repo = (function () {
     return out;
   }
   /** Keluarkan kontrak dari arsip ke SKM_DB (reopen). Baris di arsip dihapus, Indeks → AKTIF. */
+  /** F5 · semua baris satu tab di file arsip tahunan (untuk laporan & export). */
+  function arsipSemua(th, tab) {
+    var f = bukaFile('ARSIP_' + th, false), sh = f && f.getSheetByName(tab);
+    if (!sh || sh.getLastRow() < 2) return [];
+    return bacaSemua(sh).rows.map(function (o) { var x = {}; KOL_DATA[tab].forEach(function (c) { x[c] = o[c] === undefined ? '' : o[c]; }); return x; });
+  }
+  /** Tahun-tahun yang punya file arsip / log (dari _Meta FILE_ARSIP_<th>, FILE_LOG_<th>). */
+  function tahunFile(jenis) {
+    var out = [];
+    semua('_Meta').forEach(function (m) { var x = new RegExp('^FILE_' + jenis + '_(\\d{4})$').exec(m.Key); if (x && m.Nilai) out.push(x[1]); });
+    return out.sort();
+  }
+  /** F5 · pulihkan: database aktif diganti file lain. Semua memo & cache tab dibuang. */
+  function gantiDatabase(id) {
+    props().setProperty('DB_ID', id);
+    _ss = null; _memo = {}; _hdr = {}; _max = {}; _idx = {}; _file = {};
+    Object.keys(SKEMA_TAB).concat(Object.keys(BESAR)).forEach(function (t) { cache().removeAll(['hdr:' + t, 'tab:' + t, 'idx:' + t, 'n:' + t]); });
+    cache().removeAll(['snap', 'infoTabs', 'bulanLog']);
+  }
   function arsipKeluarkan(kid, lokasi) {
     var f = bukaFile(lokasi, false);
     if (!f) throw galat('TIDAK_ADA', 'File arsip ' + lokasi + ' tidak ditemukan.');
@@ -592,6 +611,8 @@ var Repo = (function () {
     if (!meta('F4B_DATA')) { if (typeof migrasiF4b_ === 'function') migrasiF4b_(catatan); setMeta('F4B_DATA', sekarang()); }
     if (!meta('F4B2_DATA')) { if (typeof migrasiF4b2_ === 'function') migrasiF4b2_(catatan, oleh); setMeta('F4B2_DATA', sekarang()); }
     if (!meta('F4B3_DATA')) { if (typeof migrasiF4b3_ === 'function') migrasiF4b3_(catatan, oleh); setMeta('F4B3_DATA', sekarang()); }
+    // F5 · pemicu harian (backup mingguan, backup tahunan, laporan tahunan otomatis)
+    if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup mingguan, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);
@@ -650,7 +671,7 @@ var Repo = (function () {
     besarBaca: besarBaca, besarSheet: besarSheet, besarBarisKe: besarBarisKe, besarCari: besarCari, besarTulis: besarTulis, besarTambah: besarTambah, besarGantiSemua: besarGantiSemua, besarTulisKolom: besarTulisKolom, lupakan: lupakan,
     bukaFile: bukaFile, tambahKeFile: tambahKeFile,
     tulisLog: tulisLog, flushLog: flushLog, logBulan: logBulan, logEntitas: logEntitas, daftarBulanLog: daftarBulanLog,
-    arsipPindah: arsipPindah, aturLokasi: aturLokasi, arsipAmbil: arsipAmbil, arsipKeluarkan: arsipKeluarkan, idFile: idFile,
+    arsipPindah: arsipPindah, arsipSemua: arsipSemua, idDb: dbId, tahunFile: tahunFile, gantiDatabase: gantiDatabase, aturLokasi: aturLokasi, arsipAmbil: arsipAmbil, arsipKeluarkan: arsipKeluarkan, idFile: idFile,
     seq: seq, dataSeq: dataSeq, feedTambah: feedTambah, feedAmbil: feedAmbil, snapshot: snapshot, cacheGet: cacheGet, cachePut: cachePut,
     kunci: kunci, nomorBaru: nomorBaru, config: config, semuaConfig: semuaConfig, meta: meta, setMeta: setMeta,
     migrasi: migrasi, pastikanMigrasi: pastikanMigrasi, buatDatabase: buatDatabase, infoDatabase: infoDatabase,

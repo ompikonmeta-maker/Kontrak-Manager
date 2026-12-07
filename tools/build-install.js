@@ -253,6 +253,46 @@ PHASES.f4b = {
       <div><i></i><span>Halaman menulis <b>"Izin Google untuk aplikasi belum lengkap"</b> → jalankan <span class="mono">mintaIzin</span> → <b>Select all</b> → <b>Allow</b>, lalu muat ulang.</span></div>
       <div><i></i><span>Ada error merah saat <b>Run</b> atau halaman tidak tampil → kirim screenshot-nya di chat.</span></div></div></div>`
 };
+PHASES.f5 = {
+  dir: 'dist', judul: 'Instalasi SKM F5', h1: 'Pasang F5: laporan, export Excel & backup',
+  versi: code => (code.match(/VERSI: '([^']+)'/) || [])[1],
+  intro: 'F5 menambah menu <b>Laporan</b> (tahunan, triwulan, bulanan, pilih bulan; selesai = Sertim AR), tombol <b>Export xlsx</b> di Kontrak dan Log audit, dan <b>Backup</b> database (otomatis tiap minggu, manual, pulihkan) di halaman Sistem. Laporan tahunan dibuat otomatis tiap 1 Januari. Data F4b tetap dipakai. Butuh sekitar 10 menit. <b>Script penerima di sheet unit tidak perlu diganti.</b>',
+  pre: `<div class="card warn"><h2>Sebelum mulai</h2><p class="muted" style="margin-top:8px">Pakai <b>akun Gmail khusus FF</b> dan project <b>Status Kontrak Manager</b> yang sudah berjalan (v4.7.x). Migrasi skema ke <b>v10</b> berjalan otomatis dan <b>hanya menambah</b> (Config BACKUP_HARI, BACKUP_JAM, BACKUP_SIMPAN; pemicu harian <span class="mono">tugasHarian</span>). Izin Google yang dipakai sama dengan sebelumnya (Drive, Sheet, pemicu). Bila Google tetap meminta izin saat Run, ikuti langkahnya (Select all → Allow).</p></div>
+    <div class="card"><h2>Yang harus diganti</h2><div class="checks one">
+      <div><i></i><span><b>Code.gs</b>: <b>ya</b> → tempel, jalankan <span class="mono">setup()</span> (memasang pemicu harian backup/laporan), New version.</span></div>
+      <div><i></i><span><b>appsscript.json</b>: tidak berubah (boleh ditempel ulang, isinya sama).</span></div>
+      <div><i></i><span><b>Script penerima di sheet unit</b>: <b>tidak</b> (tetap v4).</span></div>
+      <div><i></i><span><b>Database</b>: migrasi otomatis ke skema 10 (hanya menambah 3 baris Config + catatan di _Meta). Folder Drive <span class="mono">SKM_Backup</span> dan <span class="mono">SKM_Laporan</span> dibuat otomatis saat pertama dipakai.</span></div></div></div>
+    <div class="card"><h2>Yang baru di F5 (v4.8.0)</h2><div class="checks">
+      <div><i></i><span>Menu <b>Laporan</b>: periode Tahunan / Triwulan / Bulanan / Pilih bulan, filter PIC / Segment / Populasi / Customer</span></div>
+      <div><i></i><span>Angka utama, grafik masuk vs selesai, rata-rata hari per tahap, kendala per jenis, per PIC, per kelompok, daftar kontrak (klik → detail)</span></div>
+      <div><i></i><span><b>Selesai = Sertim AR</b>. CLOSE tanpa tanggal Sertim AR tidak dihitung selesai (ditandai)</span></div>
+      <div><i></i><span>Unduh laporan <b>xlsx</b> (13 tab) dan <b>Cetak / PDF</b></span></div>
+      <div><i></i><span>Kontrak › <b>Export xlsx</b>: hasil filter / semua aktif / termasuk arsip; tab BAST, SO/MI, Kendala, Riwayat tahap</span></div>
+      <div><i></i><span>Log audit › <b>Export xlsx</b> sesuai filter</span></div>
+      <div><i></i><span>Sistem › <b>Backup</b>: otomatis Minggu ±02.00, simpan 8 salinan, Backup sekarang, jadwal, <b>Pulihkan</b> (ketik PULIHKAN), gagal → notif + coba lagi 1 jam</span></div>
+      <div><i></i><span>Tiap 1 Januari: <b>laporan tahunan otomatis</b> ke Drive (SKM_Laporan) + notif; file arsip &amp; log tahun lalu dibackup sekali</span></div></div></div>`,
+  steps: {
+    'Update project yang sudah ada': [
+      ['Buka project yang sama', 'Login dengan <b>akun Gmail khusus FF</b>, buka <b>script.google.com</b> → project <b>Status Kontrak Manager</b>.'],
+      ['Ganti isi Code.gs', 'Klik <span class="mono">Code.gs</span> → <kbd>Ctrl</kbd>+<kbd>A</kbd> → hapus → tempel hasil <b>Salin Code.gs</b>. Simpan dengan <kbd>Ctrl</kbd>+<kbd>S</kbd>. (<span class="mono">appsscript.json</span> tidak berubah; boleh ditempel ulang dari <b>Salin appsscript.json</b>.) <b>Jangan digabung dalam satu file.</b>'],
+      ['Jalankan setup()', 'Pilih fungsi <span class="mono">setup</span> → <b>Run</b>. Log menulis migrasi skema ke <span class="mono">v10</span>: <span class="mono">Isi awal Config: BACKUP_HARI=MINGGU, BACKUP_JAM=2, BACKUP_SIMPAN=8</span>, <span class="mono">Pemicu harian dipasang (backup mingguan, laporan tahunan)</span>, lalu <span class="mono">Selesai (aplikasi v4.8.0, skema v10)</span>. ' + 'Bila diminta izin: <b>Review permissions</b> → akun FF → <b>Advanced</b> → <b>Go to Status Kontrak Manager (unsafe)</b> → <b>Select all</b> → <b>Allow</b>. Tidak ada error merah.'],
+      ['Perbarui deployment', '<b>Deploy › Manage deployments</b> → deployment yang ada → ikon pensil (<b>Edit</b>) → Version: <b>New version</b> → Description <span class="mono">F5</span> → <b>Deploy</b>. URL web app tetap sama.'],
+      ['Buka aplikasi', 'Buka Web app URL dan login sebagai admin. Menu kiri punya <b>Laporan</b>. Kiri bawah tertulis <b>Versi {{VERSI}} · F5</b>. Bila masih versi lama: deployment belum diperbarui, lalu muat ulang dengan <kbd>Ctrl</kbd>+<kbd>F5</kbd>.'],
+      ['Cek pemicu', 'Di editor Apps Script buka ikon jam (<b>Triggers</b>): ada <span class="mono">tugasHarian</span> · Time-based · Day timer ±02.00, <span class="mono">sinkronOtomatis</span> (15 menit), dan <span class="mono">pindahArsipTerjadwal</span> (bulanan). Masing-masing satu saja; bila dobel, hapus satu.']],
+    'Akun ini belum punya project SKM': [S_BARU, S_MANIFEST, S_TEMPEL, S_IZIN_F2, S_SETUP, S_CATAT,
+      ['Deploy sebagai Web app', '<b>Deploy › New deployment</b> → ikon roda gigi → <b>Web app</b>. Execute as: <b>Me</b> · Who has access: <b>Anyone with Google account</b> → <b>Deploy</b> → salin <b>Web app URL</b>.'],
+      ['Login pertama', 'Buka Web app URL → masuk dengan <span class="mono">admin</span> + password sementara → buat password baru.']]
+  },
+  fileDesc: ['Pengaturan project: zona Asia/Jakarta dan mode Web app. Tidak berubah sejak F4b.', 'Seluruh aplikasi (server + tampilan + teks script penerima) dalam satu file.'],
+  post: `<div class="card"><h2>Kalau ada masalah</h2><div class="checks one">
+      <div><i></i><span>Kartu Backup menulis <b>"Pemicu harian belum terpasang"</b> → klik <b>Pasang pemicu</b>, atau jalankan <span class="mono">setup()</span> sekali lagi.</span></div>
+      <div><i></i><span><b>Unduh xlsx</b> / <b>Export</b> gagal dengan pesan izin → jalankan <span class="mono">mintaIzin</span> → <b>Select all</b> → <b>Allow</b>, lalu muat ulang.</span></div>
+      <div><i></i><span>Laporan lambat (&gt; 30 detik) → wajar untuk periode yang membaca banyak arsip; hasil disimpan 6 jam, buka ulang langsung muncul. Catat lamanya di laporan uji.</span></div>
+      <div><i></i><span>Setelah <b>Pulihkan</b>: semua orang login ulang. Di halaman Google Sheet jalankan <b>Cek saja</b> dulu sebelum Update.</span></div>
+      <div><i></i><span>Laporan tahunan bisa dibuat manual dari editor: pilih fungsi <span class="mono">buatLaporanTahunan</span> → Run (tahun lalu).</span></div>
+      <div><i></i><span>Ada error merah saat <b>Run</b> atau halaman tidak tampil → kirim screenshot-nya di chat.</span></div></div></div>`
+};
 const P = PHASES[phase];
 if (!P) { console.error('Fase tidak dikenal: ' + phase); process.exit(1); }
 const src = path.join(root, P.dir);
