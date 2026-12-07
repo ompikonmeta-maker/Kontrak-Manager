@@ -46,6 +46,19 @@ test('UI v4.7.0: CANCEL, Ikuti sheet → pindah unit, cari nomor diabaikan di An
     assert.equal(k1.UIC, 'COMM-ENS'); assert.equal(k1.UpdateDetil, 'customer batal'); assert.match(k1.AlasanArsip, /CANCEL/);
     await page.waitForSelector('.drawer #dunarsip'); assert.match(await page.textContent('#dunarsip'), /Buka lagi/);
     await page.keyboard.press('Escape');
+    // 1b · v4.7.1: Pengaturan › Kendala: tanda dipakai, peringatan saat dinonaktifkan, lompat ke Kontrak tersaring
+    await page.evaluate(() => { go('pengaturan'); S.set.tab = 'kendala'; S.set.draft = null; rerenderSet(); });
+    await page.waitForSelector('[data-kpakai="CANCEL"]');
+    assert.match(await page.textContent('[data-kpakai="CANCEL"]'), /Masih dipakai · 1/);
+    assert.match(await page.textContent('#content thead'), /Dipakai kontrak/);
+    const iC = await page.evaluate(() => S.set.draft.findIndex(x => x.Kode === 'CANCEL'));
+    await page.click(`[data-aktif="${iC}"]`); await page.waitForSelector('.modal:has-text("masih dipakai")');
+    assert.match(await page.textContent('.modal'), /KL\.0001\/TSAT\/2026/);
+    if (OUT) { await page.waitForTimeout(300); await page.screenshot({ path: OUT + 'f4b3-nonaktif.png' }); }
+    await page.click('.modal .btn:has-text("Lihat di menu Kontrak")');
+    await page.waitForSelector('tr[data-k="K-000001"]');
+    assert.equal(await page.inputValue('#kfkend'), 'CANCEL'); assert.equal(await page.$$eval('tr[data-k]', r => r.length), 1);
+    await page.click('#kreset'); await page.waitForFunction(() => !S.kf.kend);
     // 2 · Ikuti sheet dari lonceng → pindah unit (diarsipkan, bisa dibuka lagi)
     await page.click('#bellBtn'); await page.waitForSelector('[data-nact$="|IKUTI"]'); await page.click('[data-nact$="|IKUTI"]');
     await page.waitForSelector('.modal #niU'); assert.match(await page.textContent('.modal'), /Pindah unit/);

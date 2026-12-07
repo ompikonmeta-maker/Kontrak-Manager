@@ -2,7 +2,7 @@
 import os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 s = open(R + 'install/uji-f4a.html', encoding='utf-8').read()
-VERSI = '4.7.0'
+VERSI = '4.7.1'
 INSTALL = 'https://claude.ai/artifact/3SkCoG5pArFxRKX4vTzxRM'
 MOCK = 'https://claude.ai/artifact/LTJywkMrU7fWsNFBzYH4Wy'
 UJI_F4A = 'https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ'
@@ -104,13 +104,14 @@ langkah = r"""var F4=[
  ['v4.7.0: cari nomor diabaikan','Abaikan satu nomor di Antrian. Lalu di Kontrak ketik nomor itu di kotak cari (min. 3 huruf); juga coba Ctrl+K.','Di bawah hasil muncul kotak <b>Di Antrian · diabaikan / bukan FF</b> (nomor, status, alasan, oleh siapa, sheet · tab · baris) dengan tombol <b>Kembalikan ke Antrian</b>. Ctrl+K: baris "Antrian · diabaikan". Kembalikan → nomor kembali di Menunggu diproses (Log <span class="mono">BUKA_ANTRIAN</span>).'],
  ['v4.7.0: kembalikan dari daftar Antrian','Antrian → kotak Sudah diproses → nomor berstatus DIABAIKAN / BUKAN FF.','Ada tombol <b>Kembalikan ke Antrian</b>. Nomor BUKAN FF yang barisnya masih milik unit lain ditutup lagi otomatis pada Cek berikutnya (wajar).'],
  ['v4.7.0: estimasi durasi Cek / Update','Google Sheet → klik <b>Cek</b> satu sheet. Sambil berjalan pindah ke menu Kontrak. Ulangi Cek sheet yang sama.','Di bawah tombol: "±N dtk lagi · selesai ±jam:menit". Di halaman lain muncul kotak kecil kanan bawah "Cek Mansol · ±N dtk lagi · lihat" (klik → kembali ke Google Sheet); hilang setelah selesai. Cek kedua memakai durasi Cek pertama (lebih tepat). Perkiraan disimpan di browser ini saja.'],
- ['v4.7.0: estimasi Update semua','Klik <b>Update semua</b> (atau Cek semua), lalu pindah halaman.','Baris judul: "· perkiraan ±N mnt lagi (selesai ±jam:menit)"; sheet yang antre menampilkan ±durasinya; catatan "Boleh pindah ke halaman lain…". Kotak kanan bawah "Update semua · 2/5 · ±N lagi". Jangan tutup/muat ulang tab SKM selama proses.']
+ ['v4.7.0: estimasi Update semua','Klik <b>Update semua</b> (atau Cek semua), lalu pindah halaman.','Baris judul: "· perkiraan ±N mnt lagi (selesai ±jam:menit)"; sheet yang antre menampilkan ±durasinya; catatan "Boleh pindah ke halaman lain…". Kotak kanan bawah "Update semua · 2/5 · ±N lagi". Jangan tutup/muat ulang tab SKM selama proses.'],
+ ['v4.7.1: kendala masih dipakai','Pengaturan › Kendala. Lihat kolom <b>Dipakai kontrak</b>. Klik tanda kuning pada satu kendala. Lalu kembali, matikan saklar <b>Aktif</b> kendala yang masih dipakai.','Kolom berisi <b>● Masih dipakai · N ›</b> (kuning) atau <b>Tidak dipakai</b> (abu). Klik tanda kuning → menu Kontrak tersaring <b>Kendala aktif</b> = kendala itu (termasuk kontrak yang diarsipkan karena kendala). Mematikan Aktif → peringatan "masih dipakai N kontrak" + daftar kontrak (nomor, customer, PIC, sejak) dengan tombol Batal / Lihat di menu Kontrak / Tetap nonaktifkan. Kendala yang tidak dipakai langsung mati tanpa peringatan.']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4a';", "var KEY='skm-uji-f4b';")
 i = s.index("sec('secF4a'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2) · F51–F57: v4.6.1 · F58–F66: v4.7.0','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
+s = s[:i] + "sec('secF4b','F','Uji F4b: sinkron otomatis, notifikasi, tab Sheet unit · F30–F38: v4.5.0 (F4b.1) · F39–F40: v4.5.1 · F41–F50: v4.6.0 (F4b.2) · F51–F57: v4.6.1 · F58–F66: v4.7.0 · F67: v4.7.1','Pakai SALINAN sheet unit. \"Jalankan putaran sekarang\" = satu putaran sinkron otomatis tanpa menunggu 15 menit. Lonceng PIC dicek di akun kedua (Incognito).',F4);" + s[j:]
 rep("[['E',F4]].forEach(", "[['F',F4]].forEach(")
 i = s.index("var lines=['Laporan uji SKM F4a"); j = s.index("];", i) + 2
 s = s[:i] + f"var lines=['Laporan uji SKM F4b v{VERSI}'];" + s[j:]

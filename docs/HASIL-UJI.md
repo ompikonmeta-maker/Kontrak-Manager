@@ -281,3 +281,5 @@ bagian simpan yang dikunci dipersingkat.
   disesuaikan (versi, jumlah jenis kendala, import kendala tak dikenal → Kendala Sisi Customer, arsip massal hanya CLOSE + Gabungkan). Total 157 tes, semua lulus
   per file (suite penuh: 1 tes UI F1 gagal timing, diulang sendiri lulus). Panduan uji F58–F66; F43 & F45 teksnya diperbarui. Script penerima tidak berubah.
 - Belum diverifikasi di akun FF: kecepatan nyata Cek/Update (perkiraan durasi baru akurat setelah satu kali jalan per sheet di browser itu).
+- v4.7.1 (7 Des): pengguna tidak paham kolom "Aktif di kontrak" (angka = jumlah kontrak dengan kendala itu yang belum selesai). Diganti tanda Masih dipakai /
+  Tidak dipakai (klik → Kontrak tersaring kendala), peringatan + daftar kontrak saat menonaktifkan, filter Kendala aktif di menu Kontrak. Panduan uji F67.

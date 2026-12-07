@@ -1,5 +1,5 @@
 /* ================= F2 · Kontrak: daftar, kontrak lama (arsip), panel detail, form ================= */
-Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '' }, batas: 200, drawer: null, dtab: 'detail', dlist: [],
+Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, batas: 200, drawer: null, dtab: 'detail', dlist: [],
                    lama: null, arsQ: '', arsHasil: null, arsMemuat: false, riw: {}, prog: {}, updDraft: {}, updT: null, abaikanBlur: false });
 
 /* ---------- penyaji kecil ---------- */
@@ -83,7 +83,9 @@ function terfilter() {
   const f = S.kf, q = f.q.trim();
   return semuaKontrak().filter(b => {
     const k = b.k;
-    if (!lolosStatus(b, f.st)) return false;
+    // v4.7.1: saring kendala aktif; status "Semua" juga memuat kontrak yang diarsipkan karena kendala (mis. CANCEL, Kontrak Perpanjangan)
+    if (f.kend && !KD.kendalaAktif(b).some(x => x.Jenis === f.kend)) return false;
+    if (!(f.kend && !f.st) && !lolosStatus(b, f.st)) return false;
     if (f.tahap && k.TahapKontrak !== f.tahap) return false;
     if (f.ku && k.KendalaUmum !== f.ku) return false;
     if (f.pic === '__none' && k.PIC) return false;
@@ -120,6 +122,7 @@ function viewKontrak() {
    <div class="row">${QUICK.map(([k, l, fn]) => `<button class="chipf ${f.quick === k ? 'on' : ''}" data-kq="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('')}</div>
    <div class="filters">
     ${sel('kft', 'Tahap', D.ref.tahap.map(t => [t.Kode, t.Label]), f.tahap)}
+    ${sel('kfkend', 'Kendala aktif', D.ref.kendala.map(x => [x.Kode, x.Label + (x.Aktif ? '' : ' (nonaktif)')]), f.kend)}
     ${sel('kfku', 'UPDATE SI', [...new Set(D.ref.tahap.filter(t => t.Aktif).map(t => t.Label).concat(aktifRef(D.ref.kendala).map(x => x.Label), [KD.LABEL_TANPA_BAST]))], f.ku)}
     <select class="inp" id="kfp" aria-label="PIC">${opsi(picList().concat([['__none', '(Tanpa PIC)']]), f.pic, 'PIC: semua')}</select>
     <select class="inp" id="kfuic" aria-label="UIC">${opsi(aktifRef(D.ref.uic).map(x => [x.Kode, x.Label]).concat([['__none', '(UIC kosong)']]), f.uic, 'UIC: semua')}</select>
@@ -171,9 +174,9 @@ function bindKontrak() {
   q.oninput = () => { S.kf.q = q.value; S.batas = 200; clearTimeout(cariT); cariT = setTimeout(() => { rerenderKontrak(); cariArsip(); }, 160); };
   $$c('[data-kst]').forEach(b => b.onclick = () => { S.kf.st = b.dataset.kst; S.batas = 200; rerenderKontrak(); });
   $$c('[data-kq]').forEach(b => b.onclick = () => { S.kf.quick = S.kf.quick === b.dataset.kq ? '' : b.dataset.kq; rerenderKontrak(); });
-  [['kft', 'tahap'], ['kfku', 'ku'], ['kfp', 'pic'], ['kfuic', 'uic'], ['kfc', 'cust'], ['kfpop', 'pop'], ['kfseg', 'seg']].forEach(([id, key]) => { const el = $c('#' + id); if (el) el.onchange = () => { S.kf[key] = el.value; rerenderKontrak(); }; });
+  [['kft', 'tahap'], ['kfkend', 'kend'], ['kfku', 'ku'], ['kfp', 'pic'], ['kfuic', 'uic'], ['kfc', 'cust'], ['kfpop', 'pop'], ['kfseg', 'seg']].forEach(([id, key]) => { const el = $c('#' + id); if (el) el.onchange = () => { S.kf[key] = el.value; rerenderKontrak(); }; });
   if ($c('#addK')) $c('#addK').onclick = () => openKontrakForm(null);
-  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '' }); S.arsQ = ''; rerenderKontrak(); };
+  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); S.arsQ = ''; rerenderKontrak(); };
   if ($c('#kmore')) $c('#kmore').onclick = () => { S.batas += 200; rerenderKontrak(); };
   $$c('tr[data-k]').forEach(tr => tr.onclick = e => { if (e.target.closest('input')) return; openDrawer(tr.dataset.k, terfilter().map(b => b.k.KontrakID)); });
   $$c('.rowchk').forEach(c => c.onchange = () => { c.checked ? S.sel.add(c.dataset.id) : S.sel.delete(c.dataset.id); rerenderKontrak(); });
