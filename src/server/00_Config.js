@@ -7,7 +7,7 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.8.0',
+  VERSI: '4.8.1',
   FASE: 'F5',
   SKEMA: 10,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',

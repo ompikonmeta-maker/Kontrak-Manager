@@ -97,6 +97,10 @@ test('LAP.hitung: selesai hanya dengan tanggal Sertim AR; OPEN akhir periode ter
   assert.equal(R.ringkas.kendalaBuka, 3); assert.equal(R.ringkas.kendalaSelesai, 1); assert.equal(R.ringkas.kendalaRata, 10);
   const kc = R.kendala.find(x => x.kode === 'KENDALA_CUST'); assert.equal(kc.aktif, 1);
   assert.equal(R.kendala.find(x => x.kode === 'CANCEL').arsip, true);
+  // v4.8.1: kontrak cancel terpisah dari keluar lain; urutan kendala = urutan di Pengaturan
+  assert.equal(R.ringkas.batal, 1); assert.equal(R.ringkas.nilaiBatal, R.daftar.keluar.find(x => x.kid === 'K4').nilai);
+  const urutRef = ref.kendala.map(x => x.Kode), urutLap = R.kendala.map(x => x.kode);
+  assert.deepEqual(J(urutLap), J(urutRef.filter(k => urutLap.includes(k))), 'urutan kendala mengikuti Pengaturan');
   const T = Object.fromEntries(R.tahap.map(x => [x.kode, x]));
   assert.equal(T.KOMPULIR.rata, 5); assert.equal(T.DRAFTING.rata, 12); assert.equal(T.BAST_DONE.rata, 3); assert.match(T.BAST_DONE.label, /→ BAST Sertim AR/);
   assert.equal(T.DRAFTING.lewat, 0);

@@ -44,21 +44,19 @@ function lpHasil() {
   if (p.err) return `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(p.err)}</span></div>`;
   if (!L) return `<div class="card muted" style="text-align:center;padding:36px">Pilih periode, lalu klik <b>Buat laporan</b>.</div>`;
   const R = L.ringkas, fl = [L.filter.pic && 'PIC ' + L.filter.pic, L.filter.segment && 'Segment ' + L.filter.segment, L.filter.populasi && 'Populasi ' + L.filter.populasi, L.filter.customer && 'Customer ' + L.filter.customer].filter(Boolean).join(' · ') || 'semua PIC';
-  const kel = R.keluarPer || [], batal = kel.filter(x => /cancel|batal/i.test(x.jenis)), lain = kel.filter(x => !/cancel|batal/i.test(x.jenis));
   const kpi = (l, v, s) => `<div class="kpi"><div class="l">${l}</div><div class="v tnum">${v}</div><div class="s">${s}</div></div>`;
   return `<div class="lp-doc" style="display:flex;flex-direction:column;gap:20px">
    <div class="row lp-head"><div style="min-width:0;flex:1 1 320px"><h2 style="margin:0;font-size:20px;letter-spacing:-.02em">${esc(L.judul)}</h2>
      <div class="muted" style="font-size:12.5px">${esc(KD.tglTampil(L.dari))} – ${esc(KD.tglTampil(L.akhir))}${L.berjalan ? ' (periode berjalan)' : ''} · ${esc(fl)} · dibuat ${esc(String(L.dibuat).slice(0, 16))}${L.arsipDibaca && L.arsipDibaca.length ? ' · termasuk arsip ' + esc(L.arsipDibaca.join(', ')) : ''}</div></div>
      <button class="btn noprint" id="lpCetak">${ic('doc', 's')}Cetak / PDF</button><button class="btn ton noprint" id="lpUnduh">${ic('dl', 's')}Unduh xlsx</button></div>
    <div class="kpis lp-kpis">
-    ${kpi('Kontrak masuk', nf(R.masuk), 'didaftarkan di periode ini')}
-    ${kpi('Selesai (Sertim AR)', nf(R.selesai), (R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0') + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari masuk' : ''))}
+    ${kpi('Kontrak terdaftar', nf(R.masuk), 'masuk / didaftarkan di periode ini')}
+    ${kpi('Kontrak OPEN', nf(R.open), 'di akhir periode' + (R.openBawaan ? ' · ' + nf(R.openBawaan) + ' dari periode lalu' : '') + ' · ' + rpShort(R.nilaiOpen))}
     ${kpi('BAST Done', nf(R.bastDone), 'BAST yang mencapai BAST Done')}
-    ${kpi('Masih OPEN di akhir periode', nf(R.open), (R.openBawaan ? 'termasuk ' + nf(R.openBawaan) + ' bawaan periode lalu' : 'semua masuk di periode ini') + ' · ' + rpShort(R.nilaiOpen))}
-    ${kpi('Rata-rata lama pengurusan', hr(R.rataLama), 'masuk → Sertim AR · median ' + hr(R.medianLama))}
-    ${kpi('Kendala dibuka / selesai', nf(R.kendalaBuka) + ' / ' + nf(R.kendalaSelesai), 'rata-rata ' + hr(R.kendalaRata) + ' per kendala')}
-    ${kpi('Batal (CANCEL)', nf(batal.reduce((a, x) => a + x.n, 0)), rpShort(batal.reduce((a, x) => a + x.nilai, 0)) + ' · tidak dihitung selesai')}
-    ${kpi('Keluar lainnya', nf(lain.reduce((a, x) => a + x.n, 0)), lain.length ? lain.map(x => esc(x.jenis) + ' ' + x.n).join(' · ') : 'pindah unit, dobel, perpanjangan')}
+    ${kpi('Kontrak CLOSE', nf(R.selesai), 'sudah Sertim AR' + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari terdaftar' : ''))}
+    ${kpi('Kontrak CANCEL', nf(R.batal), (R.batal ? rpShort(R.nilaiBatal) + ' · ' : '') + 'tidak dihitung CLOSE')}
+    ${kpi('Rata-rata pengurusan BAST', hr(R.rataLama), 'masuk → Sertim AR · median ' + hr(R.medianLama))}
+    ${kpi('Nilai kontrak CLOSE', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', R.selesai ? rp(R.nilaiSelesai) : 'belum ada yang Sertim AR')}
    </div>
    ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak CLOSE belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
    <div class="card"><h2>Masuk vs selesai per ${L.seri.per === 'minggu' ? 'minggu' : 'bulan'}<span class="sp"></span><span class="lgd"><span><i style="background:var(--s1)"></i>Masuk</span><span><i style="background:var(--s2)"></i>Selesai</span></span></h2>
@@ -76,11 +74,12 @@ function lpHasil() {
     ${lpTabelKel(L[p.kel] || [], { segment: 'Segment', populasi: 'Populasi', jenisCustomer: 'Jenis customer', customer: 'Customer' }[p.kel], p.kel !== 'customer')}</div>
    ${lpDaftar(L)}
    <div class="card"><h2>Arti angka</h2><dl class="kv" style="font-size:13px">
-    <dt>Masuk</dt><dd>Kontrak didaftarkan di SKM pada periode itu (tanggal paling awal dari: dibuat, mulai tahap BAST, atau riwayat tahap; untuk data import lama dipakai tanggal dari file bila ada).</dd>
-    <dt>Selesai</dt><dd>Kontrak CLOSE <b>dan</b> punya tanggal Sertim AR (serah terima AR). Tanggal selesai = tanggal Sertim AR terakhir. CLOSE tanpa tanggal Sertim AR tidak dihitung selesai.</dd>
+    <dt>Kontrak terdaftar</dt><dd>Kontrak masuk / didaftarkan di SKM pada periode itu (tanggal paling awal dari: dibuat, mulai tahap BAST, atau riwayat tahap; untuk data import lama dipakai tanggal dari file bila ada).</dd>
+    <dt>Kontrak CLOSE</dt><dd>Kontrak CLOSE <b>dan</b> punya tanggal Sertim AR (serah terima AR) di periode itu (= selesai). Tanggal = tanggal Sertim AR terakhir. CLOSE tanpa tanggal Sertim AR tidak dihitung.</dd>
+    <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung CLOSE.</dd>
     <dt>BAST Done</dt><dd>Jumlah BAST dengan tanggal BAST Done di periode itu.</dd>
-    <dt>OPEN akhir periode</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
-    <dt>Lama pengurusan</dt><dd>Hari dari masuk sampai Sertim AR, hanya kontrak yang selesai di periode itu.</dd>
+    <dt>Kontrak OPEN</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
+    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari masuk sampai Sertim AR, hanya kontrak yang selesai di periode itu.</dd>
     <dt>Keluar dari FF</dt><dd>Diarsipkan bukan karena selesai: CANCEL, pindah unit, dobel (digabung), kontrak perpanjangan. Tidak dihitung selesai.</dd></dl></div>
   </div>`;
 }

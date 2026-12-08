@@ -306,3 +306,12 @@ bagian simpan yang dikunci dipersingkat.
 - Panduan uji G1–G35 (link di HANDOFF §2). Script penerima tidak berubah.
 - Belum diverifikasi di akun FF: lama laporan/export/backup nyata, ukuran salinan (DriveApp bisa memberi 0 untuk Google Sheet → tampil "—"),
   pemicu harian benar-benar jalan Minggu 02.00, pulihkan di Drive asli.
+
+### Laporan uji pengguna F5 v4.8.0 (8 Des 2026)
+- **Semua OK: G1–G35** (termasuk G28 backup otomatis Senin, G29–G30 pulihkan & pulihkan balik, G31 laporan tahunan manual; G35 ditandai OK sebelum 1 Jan).
+- Bentuk laporan & isi xlsx: "sementara oke", belum ada komentar karena data asli & kebutuhan belum diketahui.
+- Masukan → **v4.8.1** (8 Des, patch tanpa mockup): kartu jadi 7 (terdaftar, OPEN, BAST Done, CLOSE, CANCEL, rata-rata pengurusan BAST, nilai CLOSE);
+  Kendala per jenis urut sesuai Pengaturan. Tes `f5` + `f5.ui` diperbarui; 165 tes lulus. Panduan uji G36–G37.
+- Asumsi yang perlu dikonfirmasi: "rata-rata pengurusan BAST" = hari dari kontrak masuk sampai Sertim AR (per kontrak), bukan per BAST.
+- Jawaban T4 (PIC pindah ke yang update terakhir): semua perubahan oleh PIC lain (bukan admin) memindahkan PIC kontrak ke dia; admin tidak (pakai Atur PIC);
+  centang banyak tidak memindahkan PIC; tidak perlu notif ke PIC lama. **Belum dibangun** — menunggu jawaban jalur lain (notif, Perlu Perhatian, Antrian, dst.) + "gas" untuk mockup.

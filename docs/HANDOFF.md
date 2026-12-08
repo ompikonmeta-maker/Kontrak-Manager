@@ -1,6 +1,8 @@
-# Serah terima SKM — status per 9 Des 2026
+# Serah terima SKM — status per 8 Des 2026 (v4.8.1)
 
 ## 1. Posisi sekarang
+- **v4.8.1 (8 Des)**: uji F5 v4.8.0 semua OK (G1–G35). Patch: 7 kartu laporan + urutan kendala ikut Pengaturan. Menunggu uji G36–G37.
+- **T4 terbuka (perubahan perilaku, perlu mockup "gas")**: update oleh PIC lain (bukan ADMIN) memindahkan PIC kontrak ke user itu; aksi massal (centang) tidak; tanpa notif ke PIC lama. Ditanyakan ke pengguna: jalur lain (tombol di notif, Perlu Perhatian, Antrian aliaskan, Gabungkan, Update detil saja?), arti "admin" (role ADMIN vs izin pic.atur), user tanpa Alias PIC, kontrak tanpa PIC.
 - **Versi aplikasi 4.8.0 · fase F5 · skema database 10 · script penerima v4 (tidak berubah).** F5 dibangun 9 Des (menunggu uji G1–G35): menu Laporan (`src/shared/lap.js`, `src/ui/laporan.js`), Export xlsx kontrak/laporan/Log, Backup mingguan/manual/pulihkan + backup tahunan arsip & log, laporan tahunan otomatis (`src/server/64_F5.js`, pemicu harian `tugasHarian`). Jawaban T1–T7 di HASIL-UJI. **Terbuka:** permintaan T4 "PIC pindah ke yang update terakhir" belum dibangun (butuh konfirmasi + mockup).
 - Sebelumnya: **Versi aplikasi 4.7.2 (F4b.3 + tanda kendala dipakai + UIC wajib untuk CANCEL tanpa segment, arsip terkunci/Kembalikan ke aktif; kendala bawaan baru, CANCEL, Gabungkan dobel, pindah unit, cari Antrian diabaikan, perkiraan durasi) · fase F4b · skema database 9 · script penerima v4 (tidak berubah).**
 - **v4.7.0 dibangun 7 Des** tanpa mockup (pengguna: "kerjakan, lalu semua yang belum dites akan saya uji"). Panduan uji F58–F66 + semua langkah lama yang belum/catatan. Tes: 157 (baru `f4b3` 6 + `f4b3.ui` 1).

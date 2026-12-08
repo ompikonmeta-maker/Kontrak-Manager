@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f4b.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f4b.html', encoding='utf-8').read()
-VERSI = '4.8.0'
+VERSI = '4.8.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v'
 UJI_F4B = 'https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj'
@@ -74,13 +74,15 @@ langkah = r"""var F4=[
  ['Ctrl+K','Tekan Ctrl+K, ketik "laporan", lalu "export", lalu "backup".','Muncul perintah <b>Laporan pengurusan kontrak</b>, <b>Export kontrak ke Excel</b> (membuka jendela export), dan (admin) <b>Backup database sekarang</b>.'],
  ['Izin','Di akun MASTER: cek menu Sistem dan Log. Di VIEWER: Kontrak (tanpa tombol ubah) + Export.','MASTER/VIEWER tidak melihat Sistem/Backup/Log; Export &amp; Laporan bisa. Admin saja yang bisa Backup &amp; Pulihkan.'],
  ['Ponsel','Buka Laporan di HP, buat laporan tahunan.','Tidak ada geser ke samping di halaman; grafik boleh digeser di dalam kartunya; tabel bisa digeser; tombol Unduh xlsx bisa ditekan.'],
- ['1 Januari (nanti)','Tanggal 1–2 Januari 2027 buka lonceng dan Drive.','Notif <b>Laporan tahunan 2026 siap</b>, file di SKM_Laporan, dan salinan <span class="mono">SKM_LOG_2026</span> di SKM_Backup/Tahunan. (Tandai belum sampai tanggalnya.)']
+ ['1 Januari (nanti)','Tanggal 1–2 Januari 2027 buka lonceng dan Drive.','Notif <b>Laporan tahunan 2026 siap</b>, file di SKM_Laporan, dan salinan <span class="mono">SKM_LOG_2026</span> di SKM_Backup/Tahunan. (Tandai belum sampai tanggalnya.)'],
+ ['v4.8.1: kartu laporan','Pasang v4.8.1 (halaman pasang ①: tempel Code.gs, <span class="mono">setup()</span>, New version). Buka Laporan → Tahunan → Buat laporan.','Kiri bawah <b>Versi 4.8.1</b>. Ada <b>7 kartu</b>, urut: Kontrak terdaftar · Kontrak OPEN · BAST Done · Kontrak CLOSE · Kontrak CANCEL · Rata-rata pengurusan BAST · Nilai kontrak CLOSE. Kartu "Kendala dibuka/selesai" dan "Keluar lainnya" tidak ada lagi (angkanya tetap di tabel Kendala dan daftar Keluar dari FF). Angka CANCEL = jumlah baris CANCEL di daftar <b>Keluar dari FF</b>.'],
+ ['v4.8.1: urutan kendala','Lihat kartu <b>Kendala per jenis</b>, bandingkan dengan Pengaturan › Kendala. Lalu ubah urutan satu kendala di Pengaturan, buat laporan lagi.','Urutan baris sama dengan urutan di Pengaturan (Revisi Kontrak, Revisi Dokumen, Return Customer, Kendala Sisi Customer, AO_SID NOK, CANCEL, Kontrak Perpanjangan), bukan dari yang terbanyak. Setelah urutan diubah, laporan ikut berubah. Tab Kendala di xlsx juga.']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4b';", "var KEY='skm-uji-f5';")
 i = s.index("sec('secF4b'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0)','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
+s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0) · G36–G37: v4.8.1','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
 rep("document.getElementById('secF4b')", "document.getElementById('secF5')")
 rep("[['F',F4]].forEach(", "[['G',F4]].forEach(")
 rep("[['F','F4b',F4]].forEach(", "[['G','F5',F4]].forEach(", 2)

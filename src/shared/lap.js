@@ -119,6 +119,8 @@ var LAP = (function () {
 
     var masuk = fakta.filter(function (o) { return dalam(o.masuk); }), selesai = fakta.filter(function (o) { return dalam(o.selesai); });
     var keluar = fakta.filter(function (o) { return dalam(o.keluar); }), open = fakta.filter(function (o) { return o.openAkhir; });
+    // v4.8.1: kontrak cancel = keluar karena kendala CANCEL (atau arsip lama berjenis Batal)
+    var batal = keluar.filter(function (o) { return o.keluarJenis === 'BATAL' || (o.keluarJenis === 'KENDALA' && o.keluarKendala === 'CANCEL'); });
     var lama = selesai.map(function (o) { return o.lama; }).filter(function (x) { return x !== null; });
     var sum = function (l) { return l.reduce(function (a, o) { return a + o.nilai; }, 0); };
     var kidSet = {}; fakta.forEach(function (o) { kidSet[o.k.KontrakID] = o; });
@@ -127,17 +129,17 @@ var LAP = (function () {
     var kendRows = [];
     fakta.forEach(function (o) { o.x.kend.forEach(function (r) { kendRows.push({ r: r, o: o }); }); });
     var kPer = {};
-    ref.kendala.forEach(function (j) { kPer[j.Kode] = { kode: j.Kode, label: j.Label, arsip: j.Arsipkan, buka: 0, selesai: 0, lama: [], aktif: 0 }; });
+    ref.kendala.forEach(function (j, i) { kPer[j.Kode] = { kode: j.Kode, label: j.Label, arsip: j.Arsipkan, urut: i, buka: 0, selesai: 0, lama: [], aktif: 0 }; });
     var kBuka = 0, kSelesai = 0, kLama = [];
     kendRows.forEach(function (e) {
-      var r = e.r, j = kPer[r.Jenis] || (kPer[r.Jenis] = { kode: s(r.Jenis), label: s(r.Jenis), arsip: false, buka: 0, selesai: 0, lama: [], aktif: 0 });
+      var r = e.r, j = kPer[r.Jenis] || (kPer[r.Jenis] = { kode: s(r.Jenis), label: s(r.Jenis), arsip: false, urut: 9999, buka: 0, selesai: 0, lama: [], aktif: 0 });
       var m = tgl(r.Mulai), z = s(r.Status) === 'SELESAI' ? tgl(r.Selesai) : '';
       if (dalam(m)) { j.buka++; kBuka++; e.o.kendalaBuka = (e.o.kendalaBuka || 0) + 1; }
       if (dalam(z)) { j.selesai++; kSelesai++; if (m) { var d = Math.max(0, selisih(m, z)); j.lama.push(d); kLama.push(d); } }
       if (!j.arsip && m && m <= akhir && (!z || z > akhir) && e.o.openAkhir) j.aktif++;
     });
     var kendala = Object.keys(kPer).map(function (c) { var j = kPer[c]; return { kode: j.kode, label: j.label, arsip: j.arsip, buka: j.buka, selesai: j.selesai, rata: rata(j.lama), aktif: j.arsip ? null : j.aktif }; })
-      .filter(function (j) { return j.buka || j.selesai || j.aktif; }).sort(function (a, b) { return b.buka - a.buka; });
+      .filter(function (j) { return j.buka || j.selesai || j.aktif; }).sort(function (a, b) { return kPer[a.kode].urut - kPer[b.kode].urut || (a.kode < b.kode ? -1 : 1); });   // v4.8.1: urutan = Pengaturan › Kendala
 
     // tahap: lama di tiap tahap dari Riwayat tahap (tahap yang DIMASUKI dalam periode dan sudah ditinggalkan)
     var tPer = {};
@@ -207,6 +209,7 @@ var LAP = (function () {
         open: open.length, openBawaan: open.filter(function (o) { return o.masuk < dari; }).length, nilaiOpen: sum(open),
         rataLama: rata(lama), medianLama: median(lama), kendalaBuka: kBuka, kendalaSelesai: kSelesai, kendalaRata: rata(kLama),
         keluar: keluar.length, nilaiKeluar: sum(keluar), keluarPer: Object.keys(kelPer).map(function (x) { return kelPer[x]; }).sort(function (a, b) { return b.n - a.n; }),
+        batal: batal.length, nilaiBatal: sum(batal),
         closeTanpaSertim: fakta.filter(function (o) { return o.closeTanpa && o.closeTanpa <= akhir; }).length, totalKontrak: fakta.length
       },
       seri: seri, tahap: tahap, kendala: kendala,
@@ -225,6 +228,7 @@ var LAP = (function () {
       ['Kontrak masuk', R.masuk, 'didaftarkan di periode ini'], ['Selesai (Sertim AR)', R.selesai, R.persenSelesai === null ? '' : R.persenSelesai + '% dari masuk'], ['Nilai kontrak selesai (Rp)', rp(R.nilaiSelesai), ''],
       ['BAST Done', R.bastDone, 'BAST yang mencapai BAST Done'], ['Masih OPEN di akhir periode', R.open, R.openBawaan + ' bawaan dari sebelum periode'], ['Nilai kontrak OPEN (Rp)', rp(R.nilaiOpen), ''],
       ['Rata-rata lama pengurusan (hari)', v(R.rataLama), 'masuk → Sertim AR; median ' + v(R.medianLama)], ['Kendala dibuka', R.kendalaBuka, ''], ['Kendala selesai', R.kendalaSelesai, 'rata-rata ' + v(R.kendalaRata) + ' hari'],
+      ['Kontrak cancel', R.batal, 'kendala CANCEL; tidak dihitung selesai'], ['Nilai kontrak cancel (Rp)', rp(R.nilaiBatal), ''],
       ['Keluar dari FF (arsip bukan selesai)', R.keluar, R.keluarPer.map(function (x) { return x.jenis + ' ' + x.n; }).join(', ')], ['CLOSE tanpa tanggal Sertim AR', R.closeTanpaSertim, 'tidak dihitung selesai; lengkapi tanggalnya']];
     var tabs = [{ nama: 'Ringkasan', aoa: ring, lebar: [34, 18, 50] }];
     tabs.push({ nama: L.seri.per === 'bulan' ? 'Per bulan' : 'Per minggu', aoa: [[L.seri.per === 'bulan' ? 'Bulan' : 'Minggu mulai', 'Masuk', 'Selesai']].concat(L.seri.label.map(function (l, i) { return [l, L.seri.masuk[i], L.seri.selesai[i]]; })), lebar: [16, 10, 10] });

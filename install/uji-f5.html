@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status Kontrak Manager · F5 v4.8.0</div><h1>Panduan uji F5</h1>
+ <div><div class="eyebrow">Status Kontrak Manager · F5 v4.8.1</div><h1>Panduan uji F5</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -119,7 +119,9 @@ var F4=[
  ['Ctrl+K','Tekan Ctrl+K, ketik "laporan", lalu "export", lalu "backup".','Muncul perintah <b>Laporan pengurusan kontrak</b>, <b>Export kontrak ke Excel</b> (membuka jendela export), dan (admin) <b>Backup database sekarang</b>.'],
  ['Izin','Di akun MASTER: cek menu Sistem dan Log. Di VIEWER: Kontrak (tanpa tombol ubah) + Export.','MASTER/VIEWER tidak melihat Sistem/Backup/Log; Export &amp; Laporan bisa. Admin saja yang bisa Backup &amp; Pulihkan.'],
  ['Ponsel','Buka Laporan di HP, buat laporan tahunan.','Tidak ada geser ke samping di halaman; grafik boleh digeser di dalam kartunya; tabel bisa digeser; tombol Unduh xlsx bisa ditekan.'],
- ['1 Januari (nanti)','Tanggal 1–2 Januari 2027 buka lonceng dan Drive.','Notif <b>Laporan tahunan 2026 siap</b>, file di SKM_Laporan, dan salinan <span class="mono">SKM_LOG_2026</span> di SKM_Backup/Tahunan. (Tandai belum sampai tanggalnya.)']
+ ['1 Januari (nanti)','Tanggal 1–2 Januari 2027 buka lonceng dan Drive.','Notif <b>Laporan tahunan 2026 siap</b>, file di SKM_Laporan, dan salinan <span class="mono">SKM_LOG_2026</span> di SKM_Backup/Tahunan. (Tandai belum sampai tanggalnya.)'],
+ ['v4.8.1: kartu laporan','Pasang v4.8.1 (halaman pasang ①: tempel Code.gs, <span class="mono">setup()</span>, New version). Buka Laporan → Tahunan → Buat laporan.','Kiri bawah <b>Versi 4.8.1</b>. Ada <b>7 kartu</b>, urut: Kontrak terdaftar · Kontrak OPEN · BAST Done · Kontrak CLOSE · Kontrak CANCEL · Rata-rata pengurusan BAST · Nilai kontrak CLOSE. Kartu "Kendala dibuka/selesai" dan "Keluar lainnya" tidak ada lagi (angkanya tetap di tabel Kendala dan daftar Keluar dari FF). Angka CANCEL = jumlah baris CANCEL di daftar <b>Keluar dari FF</b>.'],
+ ['v4.8.1: urutan kendala','Lihat kartu <b>Kendala per jenis</b>, bandingkan dengan Pengaturan › Kendala. Lalu ubah urutan satu kendala di Pengaturan, buat laporan lagi.','Urutan baris sama dengan urutan di Pengaturan (Revisi Kontrak, Revisi Dokumen, Return Customer, Kendala Sisi Customer, AO_SID NOK, CANCEL, Kontrak Perpanjangan), bukan dari yang terbanyak. Setelah urutan diubah, laporan ikut berubah. Tab Kendala di xlsx juga.']
 ];
 var KEY='skm-uji-f5';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
@@ -143,7 +145,7 @@ function urut(){var sec=document.getElementById('secF5'),steps=[].slice.call(sec
   if(!n&&dv.parentNode)dv.remove(); else if(n&&!dv.parentNode)sec.appendChild(dv);
   if(n){var first=steps.filter(function(x){return kelompok(x.id.slice(3))>0;})[0];sec.insertBefore(dv,first);}
 }
-sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0)','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);
+sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0) · G36–G37: v4.8.1','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);
 function paint(){
   document.querySelectorAll('[data-k]').forEach(function(b){var v=(st[b.dataset.k]||{}).v;b.classList.toggle('on',v===b.dataset.v);});
   document.querySelectorAll('[data-n]').forEach(function(i){if(document.activeElement!==i)i.value=(st[i.dataset.n]||{}).n||'';});
@@ -156,10 +158,10 @@ function report(){
   var ok=[],cek=[];
   [['G','F5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM F5 v4.8.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM F5 v4.8.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM F5 v4.8.0'];
+  var lines=['Laporan uji SKM F5 v4.8.1'];
   [['G','F5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

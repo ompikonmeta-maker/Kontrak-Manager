@@ -42,8 +42,9 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     assert.match(await page.textContent('#lpHasil'), /Buat laporan/);
     await page.click('#lpBuat'); await page.waitForSelector('.lp-kpis');
     const kpi = await page.$$eval('.lp-kpis .kpi', els => els.map(e => e.querySelector('.l').textContent + '=' + e.querySelector('.v').textContent));
-    assert.ok(kpi.includes('Kontrak masuk=3'), kpi.join(' | ')); assert.ok(kpi.includes('Selesai (Sertim AR)=1'), kpi.join(' | '));
-    assert.ok(kpi.includes('Batal (CANCEL)=1'), kpi.join(' | ')); assert.ok(kpi.includes('BAST Done=1'), kpi.join(' | '));
+    assert.ok(kpi.includes('Kontrak terdaftar=3'), kpi.join(' | ')); assert.ok(kpi.includes('Kontrak CLOSE=1'), kpi.join(' | '));
+    assert.ok(kpi.includes('Kontrak CANCEL=1'), kpi.join(' | ')); assert.ok(kpi.includes('BAST Done=1'), kpi.join(' | '));
+    assert.equal(kpi.length, 7, 'v4.8.1: 7 kartu'); assert.ok(kpi.some(x => /^Kontrak OPEN=1$/.test(x)) && kpi.some(x => /^Nilai kontrak CLOSE=Rp 1 jt$/.test(x)) && kpi.some(x => /^Rata-rata pengurusan BAST=/.test(x)), kpi.join(' | '));
     assert.match(await page.textContent('.lp-doc h2'), new RegExp('Laporan Tahunan ' + th));
     assert.equal(await page.$$eval('#lpCh rect.hit', r => r.length), 12, 'grafik tahunan: 12 bulan');
     assert.match(await page.textContent('.lp-doc'), /KL\.0001\/2026/);                       // daftar selesai
