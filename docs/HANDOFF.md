@@ -26,6 +26,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
+| Mockup F5.1 rev 1 (PIC pindah ke yang mengupdate; menunggu T1–T4 + "build") | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
 | **Halaman pasang F5** (dipakai untuk semua update F5.x) | `install/install-f5.html` (dari `npm run build`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
 | **Panduan uji F5 (G1–G35)** | `install/uji-f5.html` (dari `python3 tools/make-uji-f5.py`, dibuat dari uji-f4b.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
 | Mockup F5 rev 1 (disetujui 9 Des, dibangun v4.8.0) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |

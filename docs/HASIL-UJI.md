@@ -315,3 +315,9 @@ bagian simpan yang dikunci dipersingkat.
 - Asumsi yang perlu dikonfirmasi: "rata-rata pengurusan BAST" = hari dari kontrak masuk sampai Sertim AR (per kontrak), bukan per BAST.
 - Jawaban T4 (PIC pindah ke yang update terakhir): semua perubahan oleh PIC lain (bukan admin) memindahkan PIC kontrak ke dia; admin tidak (pakai Atur PIC);
   centang banyak tidak memindahkan PIC; tidak perlu notif ke PIC lama. **Belum dibangun** — menunggu jawaban jalur lain (notif, Perlu Perhatian, Antrian, dst.) + "gas" untuk mockup.
+
+### Laporan uji pengguna v4.8.1 (8 Des 2026)
+- **G36 OK** (7 kartu laporan), **G37 OK** (urutan kendala ikut Pengaturan). **F5 selesai.**
+- Jawaban lanjutan T4: (1) tombol lonceng notif tidak memindahkan PIC; (2)(3)(4) Perlu Perhatian, Antrian, Gabungkan tidak; (5) Update detil saja sudah dihitung;
+  (6) ADMIN tidak pindah; izin Atur PIC bisa dimiliki MASTER, dan MASTER itu tetap ikut aturan pindah; (7) VIEWER tidak bisa mengubah; (8) kontrak tanpa PIC hanya
+  bisa diambil MASTER ber-Atur PIC. → **Mockup F5.1 rev 1** (v4.9.0 rencana), menunggu jawaban T1–T4 mockup + "build".

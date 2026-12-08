@@ -1,0 +1,155 @@
+<style>
+/* Tambahan F5.1: label nomor, kotak detail tiruan, toast. */
+.lbl{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 8px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:12.5px;font-family:var(--mono)}
+.lbl.sm{align-self:flex-start;min-width:26px;height:20px;font-size:11px;border-radius:6px;background:var(--accent-bg);color:var(--accent)}
+.det{background:var(--surface);border:1px solid var(--line2);border-radius:20px;box-shadow:0 18px 50px rgba(12,26,36,.12);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.det h3{font-size:16px;margin:0}
+.fld{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;font-size:13px;align-items:center}
+.fld .k{color:var(--muted);font-weight:600}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;background:var(--surface2)}
+.toastx{display:flex;gap:10px;align-items:center;background:#0c1a24;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;align-self:flex-start;max-width:100%}
+.toastx button{font:inherit;font-size:12.5px;font-weight:700;color:#5eead4;background:none;border:0;cursor:pointer;padding:0 0 0 6px}
+.av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-weight:800;font-size:11px;margin-right:6px;vertical-align:middle}
+.ya{color:var(--ok);font-weight:700}.tdk{color:var(--muted);font-weight:700}
+.strike{text-decoration:line-through;color:var(--muted)}
+td,th{vertical-align:top}
+</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="eyebrow">Status Kontrak Manager · Mockup F5.1 rev 1 · v4.9.0 (rencana)</span>
+    <h1>PIC pindah ke yang mengupdate kontrak</h1>
+    <p class="lead">Dari jawaban T4 (8 Des). Kalau MASTER mengubah kontrak milik PIC lain, PIC kontrak itu otomatis pindah ke dia. Admin tidak. Lima layar, tiap bagian berlabel (mis. <span class="lbl sm">2A</span>). Sebut labelnya bila ada koreksi. Nama hanya contoh.</p>
+    <div class="row"><span class="tag t-new">BARU</span><span class="muted" style="font-size:12.5px">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted" style="font-size:12.5px">berubah</span></div>
+  </header>
+
+  <!-- 1 -->
+  <section class="scr" aria-labelledby="s1">
+    <div class="scrhead"><span class="lbl">1</span><h2 id="s1">Aturan: siapa mengubah → PIC jadi siapa</h2><span class="tag t-new">BARU</span></div>
+    <div class="card">
+      <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Yang mengubah kontrak</th><th>Kontrak milik Edo</th><th>Kontrak tanpa PIC</th></tr></thead><tbody>
+        <tr><td><span class="lbl sm">1A</span></td><td><b>Edo</b> (PIC-nya sendiri)</td><td>tetap Edo</td><td>—</td></tr>
+        <tr><td><span class="lbl sm">1B</span></td><td><b>MASTER lain</b> (Unggul), tanpa izin Atur PIC</td><td><span class="ya">pindah ke Unggul</span></td><td><span class="tdk">tetap tanpa PIC</span></td></tr>
+        <tr><td><span class="lbl sm">1C</span></td><td><b>MASTER dengan izin Atur PIC</b> (Baim)</td><td><span class="ya">pindah ke Baim</span></td><td><span class="ya">jadi milik Baim</span></td></tr>
+        <tr><td><span class="lbl sm">1D</span></td><td><b>ADMIN</b></td><td>tetap Edo (atur PIC lewat Atur PIC / centang)</td><td>tetap tanpa PIC</td></tr>
+        <tr><td><span class="lbl sm">1E</span></td><td>MASTER yang <b>belum punya Alias PIC</b></td><td>tetap Edo (tidak bisa jadi PIC)</td><td>tetap tanpa PIC</td></tr>
+        <tr><td><span class="lbl sm">1F</span></td><td><b>VIEWER</b></td><td colspan="2">tidak bisa mengubah apa pun</td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li>PIC pindah <b>saat perubahan pertama disimpan</b>. Perubahan berikutnya oleh orang yang sama tidak membuat catatan baru.</li>
+        <li>PIC lama <b>tidak</b> dapat notifikasi (jawaban T4 no. 4). Kontrak hilang dari "Milik saya" dan Perlu Perhatian miliknya.</li>
+        <li>Berlaku untuk perubahan <b>sesudah</b> versi ini dipasang. PIC kontrak lama tidak dihitung ulang dari riwayat.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scr" aria-labelledby="s2">
+    <div class="scrhead"><span class="lbl">2</span><h2 id="s2">Perubahan mana yang memindahkan PIC</h2><span class="tag t-new">BARU</span></div>
+    <div class="g2">
+      <div class="card">
+        <div class="row"><span class="lbl sm">2A</span><h3 style="margin:0">Memindahkan PIC <span class="ya">(ya)</span></h3></div>
+        <p class="muted" style="font-size:12.5px;margin:0">Semua perubahan dari <b>detail kontrak</b>:</p>
+        <ul class="chg" style="font-size:13px">
+          <li>Pindah tahap BAST (maju/mundur), tanggal BAST Done, serah terima AR + penerima</li>
+          <li><b>Update detil</b> (mengetik saja sudah dihitung, jawaban no. 5)</li>
+          <li>Kendala (pilih / tutup), UIC</li>
+          <li>Ubah data kontrak, tambah/ubah BAST, SO/MI, nomor lama</li>
+          <li>Buka lagi (reopen), Kembalikan ke aktif dari detail</li>
+          <li>Tab Sheet unit: <b>Salin ke SKM</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="row"><span class="lbl sm">2B</span><h3 style="margin:0">Tidak memindahkan PIC <span class="tdk">(tidak)</span></h3></div>
+        <ul class="chg" style="font-size:13px">
+          <li>Tombol di <b>lonceng notif</b> (Salin ke SKM, Ikuti sheet, Tetap FF, Buka kembali, Tetap CLOSE) — jawaban no. 1</li>
+          <li><b>Perlu Perhatian</b>: salin dari sheet, isi nama penerima AR — jawaban no. 2</li>
+          <li><b>Antrian</b>: daftarkan, jadikan nomor lama — jawaban no. 3</li>
+          <li><b>Gabungkan</b> kontrak dobel — jawaban no. 4</li>
+          <li><b>Centang banyak</b> (Terapkan UIC / PIC, arsip, kembalikan)</li>
+          <li>Sinkron otomatis, Cek saja / Update, Kirim ke sheet sekarang</li>
+          <li>Upload Excel, import data lama</li>
+          <li>Semua perubahan oleh <b>ADMIN</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scr" aria-labelledby="s3">
+    <div class="scrhead"><span class="lbl">3</span><h2 id="s3">Detail kontrak: diberi tahu sebelum mengubah</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="g2">
+      <div class="det" aria-label="Detail kontrak sebelum diubah">
+        <div class="row"><h3>K.TEL.0912/HK.810/2026</h3><span class="sp"></span><span class="lbl sm">3A</span></div>
+        <div class="note warn" style="font-size:12.5px"><span>Kontrak ini milik <b>Edo</b>. Bila Anda mengubahnya, <b>PIC pindah ke Anda (Unggul)</b>.</span></div>
+        <div class="fld"><span class="k">PIC</span><span><span class="av">E</span>Edo</span><span class="k">Tahap</span><span>Sirkulir Dokumen</span><span class="k">UIC</span><span>SO-FF</span></div>
+        <div class="box"><b style="font-size:12px;color:var(--muted)">Update detil</b><br>Menunggu TTD customer</div>
+        <p class="muted" style="font-size:12px;margin:0">Dilihat oleh Unggul (MASTER). Hanya tampil bila yang membuka bukan PIC-nya dan bukan ADMIN. Tanpa jendela konfirmasi (lihat T1).</p>
+      </div>
+      <div class="det" aria-label="Detail kontrak sesudah diubah">
+        <div class="row"><h3>K.TEL.0912/HK.810/2026</h3><span class="sp"></span><span class="lbl sm">3B</span></div>
+        <div class="fld"><span class="k">PIC</span><span><span class="av">U</span><b>Unggul</b> <span class="pill p-acc" style="font-size:11px">baru pindah</span></span><span class="k">Tahap</span><span>Sirkulir Dokumen</span><span class="k">UIC</span><span>SO-FF</span></div>
+        <div class="box"><b style="font-size:12px;color:var(--muted)">Update detil</b><br>TTD customer sudah, menunggu BAST</div>
+        <div class="toastx" role="status"><span>✓ Tersimpan. PIC kontrak ini sekarang <b>Anda</b> (sebelumnya Edo).</span><button type="button" style="white-space:nowrap">Kembalikan ke Edo</button><span class="lbl sm" style="margin-left:6px">3C</span></div>
+        <p class="muted" style="font-size:12px;margin:0"><span class="lbl sm">3C</span> Tombol <b>Kembalikan ke Edo</b> ada beberapa detik (kalau salah buka kontrak). Perubahan isinya tetap tersimpan; hanya PIC yang kembali. Lihat T2.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scr" aria-labelledby="s4">
+    <div class="scrhead"><span class="lbl">4</span><h2 id="s4">Riwayat kontrak &amp; Log</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl sm">4A</span><b>Tab Riwayat kontrak</b></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Oleh</th><th>Perubahan</th></tr></thead><tbody>
+        <tr><td class="mono">08/12/2026 14.32</td><td>Unggul</td><td>Update detil: "Menunggu TTD customer" → "TTD customer sudah, menunggu BAST"</td></tr>
+        <tr><td class="mono">08/12/2026 14.32</td><td>Unggul</td><td><b>PIC: Edo → Unggul</b> <span class="muted">· otomatis, karena Unggul mengubah kontrak</span></td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li><span class="lbl sm">4B</span> Log audit: aksi <span class="mono">PIC_OTOMATIS</span> (kontrak, PIC lama → baru, oleh). Bisa disaring di Log dan ikut Export xlsx.</li>
+        <li><span class="lbl sm">4C</span> Laporan "Per PIC" memakai PIC sekarang, jadi kontrak yang pindah ikut dihitung di PIC baru.</li>
+        <li>Pindah PIC tidak ditulis ke sheet unit (kolom PIC memang tidak dikirim).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scr" aria-labelledby="s5">
+    <div class="scrhead"><span class="lbl">5</span><h2 id="s5">Users: izin Atur PIC bisa diberikan ke MASTER</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="g2">
+      <div class="det" aria-label="Ubah user">
+        <div class="row"><h3>Ubah user · Baim (MASTER)</h3><span class="sp"></span><span class="lbl sm">5A</span></div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted)">Izin tambahan</div>
+        <label class="row" style="font-size:13px"><input type="checkbox" class="chk" checked> Upload Excel &amp; import data lama</label>
+        <label class="row" style="font-size:13px"><input type="checkbox" class="chk"> Jalankan Cek saja / Update</label>
+        <label class="row" style="font-size:13px"><input type="checkbox" class="chk" checked> <b>Atur PIC</b> <span class="tag t-new">BARU</span></label>
+      </div>
+      <div class="card">
+        <ul class="chg" style="font-size:13px">
+          <li><span class="lbl sm">5A</span> Sekarang izin <b>Atur PIC</b> hanya milik ADMIN. Versi ini bisa memberikannya ke MASTER tertentu (jawaban no. 6).</li>
+          <li><span class="lbl sm">5B</span> MASTER dengan Atur PIC: bisa memilih PIC di detail kontrak, bisa <b>Terapkan PIC</b> lewat centang, dan bisa mengambil kontrak <b>tanpa PIC</b> dengan mengubahnya (jawaban no. 8).</li>
+          <li>Dia tetap kena aturan pindah otomatis (<span class="lbl sm">1C</span>): mengubah kontrak orang lain → PIC pindah ke dia.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s6">
+    <h2 id="s6">Pertanyaan untuk omPik</h2>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Pertanyaan</th><th>Usulan Claude</th></tr></thead><tbody>
+      <tr><td><b>T1</b></td><td>Saat MASTER akan mengubah kontrak orang lain: cukup tulisan kuning (<span class="lbl sm">3A</span>), atau perlu jendela "Ambil alih kontrak ini?" dulu?</td><td>Cukup tulisan kuning. Jendela tiap kali akan mengganggu kerja bantu-membantu.</td></tr>
+      <tr><td><b>T2</b></td><td>Perlu tombol <b>Kembalikan ke Edo</b> sesaat setelah pindah (<span class="lbl sm">3C</span>)?</td><td>Ya, sekitar 8 detik. Untuk salah klik. Kalau tidak perlu, bagian ini dibuang.</td></tr>
+      <tr><td><b>T3</b></td><td>MASTER biasa (tanpa Atur PIC) mengubah kontrak <b>tanpa PIC</b>: PIC tetap kosong (<span class="lbl sm">1B</span>)?</td><td>Ya, tetap kosong. Hanya ADMIN / MASTER ber-Atur PIC yang bisa mengisi PIC.</td></tr>
+      <tr><td><b>T4</b></td><td>Kontrak <b>CLOSE</b> atau diarsipkan yang dibuka lagi oleh MASTER lain: PIC ikut pindah?</td><td>Ya, sama seperti perubahan lain dari detail (<span class="lbl sm">2A</span>).</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="s7">
+    <h2 id="s7">Yang perlu diganti saat build (rencana v4.9.0)</h2>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Bagian</th><th>Ganti?</th></tr></thead><tbody>
+      <tr><td>Code.gs</td><td>Ya</td></tr>
+      <tr><td>appsscript.json</td><td>Tidak</td></tr>
+      <tr><td>Script penerima di sheet unit</td><td><b>Tidak</b> (tetap v4)</td></tr>
+      <tr><td>Database</td><td>Tidak ada tab/kolom baru (izin tambahan memakai kolom IzinTambahan yang sudah ada)</td></tr>
+    </tbody></table></div>
+  </section>
+</div>
