@@ -111,6 +111,7 @@ AKSI['export.kontrak'] = { izin: 'export', fn: function (ctx) {
   var butuhArsip = cak === 'semua' || (ids && ids.some(function (id) { var ix = Repo.besarBaca('Indeks', id); return ix && ix.Lokasi && ix.Lokasi !== 'AKTIF'; }));
   var d = dataSemua_(butuhArsip ? 0 : null, perlu), ref = KD.siapkanRef(refRaw_());
   if (cak === 'aktif') d.Kontrak = d.Kontrak.filter(function (k) { return d.lokasi[k.KontrakID] === 'AKTIF'; });
+  d.Kontrak = d.Kontrak.filter(function (k) { return !tersembunyi_(ctx, k); });   // v4.9.1: hanya kontrak yang terlihat
   var x = aoaExport_(d, ids, pilih, ref), nama = 'SKM_Kontrak_' + stamp_() + '.xlsx';
   var b64 = xlsxDari_('export', function (f) { tulisTabXlsx_(f, x.tabs); });
   catat_(ctx, 'EXPORT', 'Kontrak', nama, x.n + ' kontrak · ' + ({ filter: 'hasil filter', aktif: 'semua aktif', semua: 'termasuk arsip' })[cak] + ' · tab ' + x.tabs.map(function (t) { return t.nama; }).join(', '));
@@ -121,10 +122,11 @@ AKSI['export.kontrak'] = { izin: 'export', fn: function (ctx) {
 function laporanHitung_(p, hariIni) {
   var per = LAP.periode(p.periode || {}, hariIni), f = p.filter || {};
   var filter = { pic: KD.t(f.pic), segment: KD.t(f.segment), populasi: KD.t(f.populasi), customer: KD.t(f.customer) };
-  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([per, filter, Repo.dataSeq(), Repo.seq(), hariIni]))).slice(0, 40);
+  var mulaiRata = KD.t(Repo.semuaConfig().RATA_MULAI);   // v4.9.1
+  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([per, filter, Repo.dataSeq(), Repo.seq(), hariIni, mulaiRata]))).slice(0, 40);
   var c = Repo.cacheGet(key); if (c) { c.dariCache = true; return c; }
   var mulai = Date.now(), d = dataSemua_(Number(per.dari.slice(0, 4))), ref = KD.siapkanRef(refRaw_());
-  var L = LAP.hitung(d, ref, { per: per, filter: filter, dibuat: Repo.sekarang() });
+  var L = LAP.hitung(d, ref, { per: per, filter: filter, dibuat: Repo.sekarang(), mulaiRata: mulaiRata });
   L.arsipDibaca = d.arsipDibaca; L.ms = Date.now() - mulai;
   try { Repo.cachePut(key, L, 21600); } catch (e) { /* hasil besar: tidak di-cache */ }
   return L;

@@ -4,8 +4,9 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f4b.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f4b.html', encoding='utf-8').read()
-VERSI = '4.9.0'
+VERSI = '4.9.1'
 MOCK51 = 'https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3'
+MOCK52 = 'https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v'
 UJI_F4B = 'https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj'
@@ -32,9 +33,11 @@ s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
    <a class="lk main" href="{INSTALL}" target="_blank" rel="noopener"><b>① Halaman pasang F5 →</b><span>Update project + tombol Salin Code.gs</span></a>
    <a class="lk" href="{MOCK}" target="_blank" rel="noopener"><b>Mockup F5 →</b><span>Pembanding tampilan (layar 1–6)</span></a>
    <a class="lk" href="{MOCK51}" target="_blank" rel="noopener"><b>Mockup F5.1 →</b><span>PIC pindah ke yang mengupdate (G38–G47)</span></a>
+   <a class="lk" href="{MOCK52}" target="_blank" rel="noopener"><b>Mockup F5.2 →</b><span>Kontrak tanpa PIC disembunyikan (G48–G57)</span></a>
    <a class="lk" href="{UJI_F4B}" target="_blank" rel="noopener"><b>Panduan uji F4b →</b><span>Langkah lama, bila perlu mengulang</span></a>
   </div>
   <p class="muted" style="font-size:12.5px;margin-top:12px"><b>G38–G47 (v4.9.0)</b> butuh 2 akun MASTER ber-Alias PIC (mis. Edo &amp; Unggul; Unggul membuka di jendela Incognito), 1 VIEWER bila ada, dan beberapa kontrak milik Edo + 1 kontrak tanpa PIC. Kontrak yang PIC-nya berpindah saat uji bisa dikembalikan admin lewat dropdown PIC.</p>
+  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>G48–G57 (v4.9.1)</b> butuh: admin, 1 MASTER biasa tanpa izin Atur PIC (mis. Unggul, Incognito), 1 MASTER dengan Atur PIC (mis. Baim), VIEWER bila ada, dan minimal 2 kontrak tanpa PIC. Catat dulu nomor kontrak tanpa PIC (admin: Kontrak → chip <b>Tanpa PIC</b>).</p>
   <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Catat lama proses (detik) di kolom catatan untuk G3, G17, G21, G25: kecepatan di akun FF belum pernah diukur.</p>
  </div>
 
@@ -89,13 +92,23 @@ langkah = r"""var F4=[
  ['v4.9.0: ADMIN tidak memindah','Login admin. Buka kontrak milik Edo, ubah Update detil.','PIC tetap <b>Edo</b>. Log dicatat "bantu (PIC Edo)" seperti sebelumnya. Admin tetap bisa mengganti PIC lewat dropdown PIC / centang Terapkan PIC.'],
  ['v4.9.0: kontrak tanpa PIC','(1) Unggul (tanpa Atur PIC) mengubah Update detil kontrak <b>tanpa PIC</b>. (2) Baim (punya Atur PIC) mengubah kontrak tanpa PIC lain. (3) Baim mengubah kontrak milik Edo.','(1) PIC tetap kosong (T3). (2) PIC jadi <b>Baim</b>. (3) PIC pindah ke Baim. Baim juga bisa memilih PIC di dropdown detail dan memakai <b>Terapkan PIC</b> lewat centang; Unggul tidak.'],
  ['v4.9.0: arsip untuk semua','Sebagai Unggul: Kontrak → tombol <b>Diarsipkan</b>. Buka satu kontrak arsip Selesai (CLOSE) → <b>Kembalikan dari arsip</b>.','Filter Diarsipkan ada untuk MASTER (dulu hanya ADMIN). Kontrak kembali aktif, PIC jadi Unggul (T4). Tombol <b>Arsipkan</b> tetap tidak ada untuk MASTER.'],
- ['v4.9.0: VIEWER','Login VIEWER (bila ada). Kontrak → Diarsipkan, buka satu kontrak aktif dan satu kontrak arsip.','Filter Diarsipkan terlihat. Tidak ada tombol Kembalikan; dropdown PIC/UIC/kendala dan Update detil tidak bisa diubah. Bila tidak ada akun VIEWER, tulis "tidak ada".']
+ ['v4.9.0: VIEWER','Login VIEWER (bila ada). Kontrak → Diarsipkan, buka satu kontrak aktif dan satu kontrak arsip.','Filter Diarsipkan terlihat. Tidak ada tombol Kembalikan; dropdown PIC/UIC/kendala dan Update detil tidak bisa diubah. Bila tidak ada akun VIEWER, tulis "tidak ada".'],
+ ['v4.9.1: pasang','Pasang v4.9.1 (halaman pasang ①: tempel Code.gs, <span class="mono">setup()</span>, New version).','Log setup: <span class="mono">Isi awal Config: RATA_MULAI=2027-01-01</span> lalu <span class="mono">Selesai (aplikasi v4.9.1, skema v11)</span>. Kiri bawah <b>Versi 4.9.1 · F5</b>.'],
+ ['v4.9.1: daftar MASTER biasa','Login <b>Unggul</b> (MASTER tanpa Atur PIC). Buka Kontrak. Cari nomor kontrak tanpa PIC yang dicatat tadi (kotak cari &amp; Ctrl+K).','Kontrak tanpa PIC <b>tidak ada</b>. Tidak ada chip <b>Tanpa PIC</b>; filter PIC tidak punya pilihan <b>(Tanpa PIC)</b>. Kontrak ber-PIC milik siapa pun (bukan hanya Unggul) tetap terlihat.'],
+ ['v4.9.1: Beranda &amp; Perlu Perhatian','Masih sebagai Unggul: lihat Beranda, lalu Perlu Perhatian, lalu lonceng notif.','Angka Beranda = jumlah kontrak ber-PIC (lebih kecil dari angka di akun admin sebanyak kontrak tanpa PIC). Tidak ada kartu/kelompok <b>Kontrak tanpa PIC</b>. Tidak ada kontrak tanpa PIC di daftar mana pun.'],
+ ['v4.9.1: tempat lain','Masih sebagai Unggul: Arsip (filter Diarsipkan, cari), Antrian, halaman Google Sheet, Kontrak → <b>Export xlsx</b>.','Kontrak tanpa PIC tidak muncul di semua tempat itu. File export hanya berisi kontrak yang terlihat. Bila tidak ada contoh (mis. arsip tanpa PIC), tulis "tidak ada".'],
+ ['v4.9.1: PIC ditunjuk → muncul','Admin: buka satu kontrak tanpa PIC → pilih PIC (siapa saja, mis. Edo). Di jendela Unggul tunggu ±30 detik (atau muat ulang).','Kontrak itu <b>muncul</b> di daftar Unggul dan bisa dibuka/diubah. (Bila Unggul mengubahnya dari detail, PIC pindah ke Unggul seperti G40.)'],
+ ['v4.9.1: PIC dikosongkan → hilang','Unggul membuka detail kontrak dari G52 dan membiarkannya terbuka. Admin mengosongkan PIC kontrak itu. Tunggu ±30 detik di jendela Unggul.','Panel detail Unggul <b>tertutup sendiri</b>, pesan bawah: "Kontrak … tidak lagi ber-PIC, jadi tidak ditampilkan lagi." Kontrak hilang dari daftar. Admin lalu mengisi PIC-nya lagi.'],
+ ['v4.9.1: Atur PIC &amp; ADMIN tetap melihat','Login <b>Baim</b> (punya Atur PIC), lalu admin. Kontrak → chip <b>Tanpa PIC</b>.','Keduanya melihat semua kontrak tanpa PIC + catatan "N kontrak belum ber-PIC … Terapkan PIC". Baim bisa memilih PIC; kontrak lalu terlihat untuk semua.'],
+ ['v4.9.1: daftar kontrak baru','Sebagai Unggul (punya Alias PIC): <b>+ Kontrak</b> → isi nomor &amp; judul, PIC dibiarkan → Simpan.','Kontrak baru PIC-nya <b>Unggul</b> dan langsung terlihat. (MASTER tanpa Alias PIC: kontrak baru tanpa PIC → langsung tersembunyi darinya; beri tahu admin.)'],
+ ['v4.9.1: Laporan','Unggul: Laporan → Tahunan 2026 → Buat laporan. Bandingkan angka dengan admin. Di daftar kontrak laporan, klik baris yang PIC-nya kosong.','Angka Unggul = angka admin (semua kontrak dihitung). Baris tanpa PIC tampil tapi <b>tidak bisa diklik</b> (bagi admin/Baim bisa).'],
+ ['v4.9.1: rata-rata mulai 2027','Laporan Tahunan 2026 (admin). Lihat kotak rata-rata pengurusan BAST, tabel Per tahap, Kendala. Lalu Sistem › Config: ubah <span class="mono">RATA_MULAI</span> ke <span class="mono">2026-01-01</span> → Simpan → buat laporan lagi. Kembalikan ke <span class="mono">2027-01-01</span>.','Dengan 2027-01-01: rata-rata tertulis <b>—</b> dengan keterangan "dihitung mulai 01/01/2027"; Per tahap menulis belum dihitung. Dengan 2026-01-01: angka rata-rata muncul. Isi tanggal salah (mis. 2026-13-01) ditolak.']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4b';", "var KEY='skm-uji-f5';")
 i = s.index("sec('secF4b'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0) · G36–G37: v4.8.1 · G38–G47: v4.9.0 (PIC pindah ke yang mengupdate)','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
+s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0) · G36–G37: v4.8.1 · G38–G47: v4.9.0 (PIC pindah ke yang mengupdate) · G48–G57: v4.9.1 (kontrak tanpa PIC disembunyikan)','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
 rep("document.getElementById('secF4b')", "document.getElementById('secF5')")
 rep("[['F',F4]].forEach(", "[['G',F4]].forEach(")
 rep("[['F','F4b',F4]].forEach(", "[['G','F5',F4]].forEach(", 2)

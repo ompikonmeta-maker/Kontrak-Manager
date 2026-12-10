@@ -273,13 +273,44 @@ function isiTemplate_(f) {
 
 // ---------------------------------------------------------------- aksi
 /** Data aktif untuk browser + perubahan sejak snapshot (supaya browser tidak perlu panggilan kedua). */
-function muatDataKlien_() {
-  var snap = Repo.snapshot();
-  return { snap: snap, feed: Repo.feedAmbil(snap.seq), ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), antrianBaru: jumlahAntrian_(), hariIni: hariIni_(), sekarang: Repo.sekarang() };
+// ---------------- v4.9.1 (F5.2): kontrak tanpa PIC hanya terlihat oleh pemilik izin pic.atur (ADMIN, MASTER ber-Atur PIC)
+var PESAN_TANPA_PIC_ = 'Kontrak tidak ditemukan atau belum ber-PIC.';
+function lihatTanpaPic_(ctx) { return ((ctx && ctx.izin) || []).indexOf('pic.atur') >= 0; }
+/** true bila kontrak/baris indeks k tidak boleh dilihat user ini (tanpa PIC & user tanpa pic.atur). */
+function tersembunyi_(ctx, k) { return !!k && !KD.t(k.PIC) && !lihatTanpaPic_(ctx); }
+function cekTerlihat_(ctx, k) { if (tersembunyi_(ctx, k)) throw Repo.galat('TIDAK_ADA', PESAN_TANPA_PIC_); }
+/** Snapshot data aktif tanpa kontrak tersembunyi (salinan; cache bersama tidak diubah). */
+function saringSnap_(snap, ctx) {
+  if (lihatTanpaPic_(ctx)) return snap;
+  var K = snap.tabs.Kontrak, iId = K.c.indexOf('KontrakID'), iPic = K.c.indexOf('PIC'), sembunyi = {}, tabs = {};
+  K.r.forEach(function (r) { if (!KD.t(r[iPic])) sembunyi[r[iId]] = 1; });
+  Object.keys(snap.tabs).forEach(function (n) {
+    var T = snap.tabs[n], i = T.c.indexOf('KontrakID');
+    tabs[n] = i < 0 ? T : { c: T.c, r: T.r.filter(function (r) { return !sembunyi[r[i]]; }) };
+  });
+  return { seq: snap.seq, skema: snap.skema, dibuat: snap.dibuat, tabs: tabs };
 }
-AKSI['data.muat'] = { izin: 'kontrak.lihat', fn: function () { return muatDataKlien_(); } };
+/** Feed perubahan: bundle kontrak tersembunyi diganti tanda hapus (browser membuangnya, mis. PIC dikosongkan). */
+function saringFeed_(feed, ctx) {
+  if (!feed || !feed.entri || lihatTanpaPic_(ctx)) return feed;
+  feed.entri = feed.entri.map(function (e) {
+    if (!e.bundle && !e.bundles) return e;
+    var x = {}; for (var c in e) if (c !== 'bundle' && c !== 'bundles') x[c] = e[c];
+    var semua = e.bundle ? [e.bundle] : e.bundles, tampil = [], hapus = [];
+    semua.forEach(function (b) { if (tersembunyi_(ctx, b.k)) hapus.push(b.k.KontrakID); else tampil.push(b); });
+    if (tampil.length) x.bundles = tampil;
+    if (hapus.length) x.hapus = hapus;
+    return x;
+  });
+  return feed;
+}
+function muatDataKlien_(ctx) {
+  var snap = saringSnap_(Repo.snapshot(), ctx);
+  return { snap: snap, feed: saringFeed_(Repo.feedAmbil(snap.seq), ctx), ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), antrianBaru: jumlahAntrian_(), hariIni: hariIni_(), sekarang: Repo.sekarang() };
+}
+AKSI['data.muat'] = { izin: 'kontrak.lihat', fn: function (ctx) { return muatDataKlien_(ctx); } };
 AKSI['data.ref'] = { izin: 'kontrak.lihat', fn: function () { return { ref: refRaw_(), cfg: cfgKlien_(), users: daftarUserPic_(), targets: daftarTargetKlien_(false), antrianBaru: jumlahAntrian_() }; } };
-AKSI['data.perubahan'] = { izin: 'kontrak.lihat', fn: function (ctx) { var r = Repo.feedAmbil(ctx.payload.sejak); r.hariIni = hariIni_(); r.notifSeq = Notif.seq(); return r; } };
+AKSI['data.perubahan'] = { izin: 'kontrak.lihat', fn: function (ctx) { var r = saringFeed_(Repo.feedAmbil(ctx.payload.sejak), ctx); r.hariIni = hariIni_(); r.notifSeq = Notif.seq(); return r; } };
 
 AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
   var p = ctx.payload, op = String(p.op || ''), c = ctxKD_(ctx), lama = null, hasil;
@@ -294,6 +325,7 @@ AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
       var ix = Repo.besarBaca('Indeks', p.kid);
       throw Repo.galat(ix ? 'DI_ARSIP' : 'TIDAK_ADA', ix ? 'Kontrak ini sudah dipindah ke arsip ' + ix.Lokasi.replace('ARSIP_', '') + '. Cari di bagian Kontrak lama untuk membukanya.' : 'Kontrak tidak ditemukan.');
     }
+    cekTerlihat_(ctx, row);
     if (String(row.Version) !== String(p.versi)) throw Repo.galat('KONFLIK', 'Kontrak ' + p.kid + ' baru saja diubah orang lain. Tampilan dimuat ulang; ulangi perubahan Anda bila masih perlu.');
     var b = p.bundle || {};
     lama = { k: bersih_(row), bast: b.bast || [], order: b.order || [], kend: b.kend || [], alias: b.alias || [] };
@@ -310,6 +342,7 @@ AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
 
 AKSI['kontrak.riwayat'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var kid = String(ctx.payload.kid || ''), lokasi = String(ctx.payload.lokasi || 'AKTIF'), riw;
+  cekTerlihat_(ctx, Repo.besarBaca('Indeks', kid));
   if (lokasi === 'AKTIF') riw = Repo.besarCari('RiwayatTahap', 'KontrakID', kid);
   else riw = Repo.arsipAmbil(kid, lokasi).RiwayatTahap;
   var bulan = [], d = new Date();
@@ -323,7 +356,7 @@ AKSI['kontrak.riwayat'] = { izin: 'kontrak.lihat', fn: function (ctx) {
 AKSI['arsip.cari'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var q = KD.t(ctx.payload.q), ql = q.toLowerCase(), qn = KD.normKey(q);
   if (q.length < 3) return { hasil: [] };
-  var ix = Repo.semua('Indeks').filter(function (r) { return r.Lokasi && r.Lokasi !== 'AKTIF'; }), ids = {};
+  var ix = Repo.semua('Indeks').filter(function (r) { return r.Lokasi && r.Lokasi !== 'AKTIF' && !tersembunyi_(ctx, r); }), ids = {};
   ix.forEach(function (r) { ids[r.KontrakID] = r; });
   var alias = {};
   Repo.semua('KontrakAlias').forEach(function (a) {
@@ -340,6 +373,7 @@ AKSI['arsip.cari'] = { izin: 'kontrak.lihat', fn: function (ctx) {
 AKSI['arsip.buka'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var kid = String(ctx.payload.kid || ''), ix = Repo.besarBaca('Indeks', kid);
   if (!ix) throw Repo.galat('TIDAK_ADA', 'Kontrak tidak ditemukan di indeks.');
+  cekTerlihat_(ctx, ix);
   if (ix.Lokasi === 'AKTIF') return { lokasi: 'AKTIF' };
   var rows = Repo.arsipAmbil(kid, ix.Lokasi);
   rows.KontrakAlias = Repo.besarCari('KontrakAlias', 'KontrakID', kid);
@@ -349,6 +383,7 @@ AKSI['arsip.buka'] = { izin: 'kontrak.lihat', fn: function (ctx) {
 AKSI['arsip.reopen'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
   var p = ctx.payload, kid = String(p.kid || ''), ix = Repo.besarBaca('Indeks', kid);
   if (!ix) throw Repo.galat('TIDAK_ADA', 'Kontrak tidak ditemukan di indeks.');
+  cekTerlihat_(ctx, ix);
   if (ix.Lokasi === 'AKTIF') throw Repo.galat('KONFLIK', 'Kontrak ini sudah berada di data aktif. Muat ulang tampilan.');
   var c = ctxKD_(ctx), rows = Repo.arsipAmbil(kid, ix.Lokasi);
   rows.KontrakAlias = Repo.besarCari('KontrakAlias', 'KontrakID', kid);

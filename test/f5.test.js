@@ -116,6 +116,11 @@ test('LAP.hitung: selesai hanya dengan tanggal Sertim AR; OPEN akhir periode ter
 test('laporan.buat di server (aktif + arsip tahunan), cache, filter, unduh xlsx; izin export', () => {
   const s0 = skenario(), g = s0.g; let t = s0.t;
   const th = Number(tahun(g));
+  // v4.9.1: rata-rata hari mulai Config RATA_MULAI (bawaan 2027-01-01) → di 2026 kosong; dikosongkan = semua kontrak
+  let L0 = ok(g.api(t, 'laporan.buat', { periode: { jenis: 'TAHUN', tahun: th } }));
+  if (th < 2027) { assert.equal(L0.ringkas.rataLama, null); assert.equal(L0.ringkas.mulaiRata, '2027-01-01'); assert.equal(L0.daftar.selesai[0].lama, null); }
+  assert.equal(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '1/1/2027' }).kode, 'VALIDASI');
+  ok(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '' }));
   let L = ok(g.api(t, 'laporan.buat', { periode: { jenis: 'TAHUN', tahun: th } }));
   assert.equal(L.ringkas.masuk, 3); assert.equal(L.ringkas.selesai, 1); assert.equal(L.ringkas.keluar, 1); assert.equal(L.ringkas.open, 1);
   assert.equal(L.ringkas.bastDone, 1); assert.equal(L.ringkas.rataLama, 5); assert.equal(L.daftar.selesai[0].penerima, 'Rina AR');
@@ -259,7 +264,7 @@ test('migrasi skema 10: Config BACKUP_* ditambah, pemicu harian dipasang; config
   const { g, t } = siapkan();
   const cfg = Object.fromEntries(g.tab('Config').map(c => [c.Key, c.Nilai]));
   assert.equal(cfg.BACKUP_HARI, 'MINGGU'); assert.equal(cfg.BACKUP_JAM, '2'); assert.equal(cfg.BACKUP_SIMPAN, '8');
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '10');
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '11');
   assert.equal(g.api(t, 'config.simpan', { key: 'BACKUP_HARI', nilai: 'Libur' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'config.simpan', { key: 'BACKUP_SIMPAN', nilai: '99' }).kode, 'VALIDASI');
   ok(g.api(t, 'config.simpan', { key: 'BACKUP_JAM', nilai: '4' }));

@@ -29,9 +29,8 @@ const kop = (g, t, kid, op, data) => { const k = g.tab('Kontrak').find(x => x.Ko
     kend: g.tab('Kendala').filter(x => x.KontrakID === kid), alias: g.tab('KontrakAlias').filter(a => a.KontrakID === kid) }, data }); };
 const K = (g, kid) => g.tab('Kontrak').find(x => x.KontrakID === kid);
 
-test('izin Atur PIC bisa diberikan per user (IZIN_TAMBAHAN), dan VERSI 4.9.0', () => {
+test('izin Atur PIC bisa diberikan per user (IZIN_TAMBAHAN)', () => {
   const { g, t } = siapkan();
-  assert.equal(g.ctx.APP.VERSI, '4.9.0');
   const d = ok(g.api(t, 'users.list', {}));
   assert.ok(d.izinTambahan.indexOf('pic.atur') >= 0);
   assert.deepEqual(d.users.find(u => u.username === 'baim').izinTambahan, ['pic.atur']);
@@ -79,9 +78,10 @@ test('tidak memindah PIC: tanpa tanda detail (notif/Perlu Perhatian/centang/Antr
   assert.equal(K(g, 'K-000001').PIC, 'Edo');
 });
 
-test('kontrak tanpa PIC: MASTER biasa → tetap kosong; MASTER ber-Atur PIC → jadi miliknya', () => {
+test('kontrak tanpa PIC: MASTER biasa tidak bisa mengubah (v4.9.1: tidak terlihat); MASTER ber-Atur PIC → jadi miliknya', () => {
   const { g, tu, tb } = siapkan();
-  ok(kop(g, tu, 'K-000002', 'kontrak.ubah', { f: { UpdateDetil: 'cek cepat' }, ambil: true }));
+  const r = kop(g, tu, 'K-000002', 'kontrak.ubah', { f: { UpdateDetil: 'cek cepat' }, ambil: true });
+  assert.equal(r.ok, false); assert.equal(r.kode, 'TIDAK_ADA');
   assert.equal(K(g, 'K-000002').PIC, '');
   ok(kop(g, tb, 'K-000002', 'order.daftar', { teks: 'SO 4100012345', ambil: true }));
   assert.equal(K(g, 'K-000002').PIC, 'Baim');

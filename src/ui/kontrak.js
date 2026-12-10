@@ -119,12 +119,13 @@ function viewKontrak() {
     <span class="sp"></span>
     ${can('kontrak.daftar') ? `<button class="btn pri" id="addK">${ic('add', 's')}Tambah kontrak</button>` : ''}${can('kontrak.import') ? `<button class="btn ton" data-go2="upload">${ic('up2', 's')}Upload Excel</button>` : ''}
    </div>
-   <div class="row">${QUICK.map(([k, l, fn]) => `<button class="chipf ${f.quick === k ? 'on' : ''}" data-kq="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('')}</div>
+   <div class="row">${QUICK.filter(x => x[0] !== 'nopic' || can('pic.atur')).map(([k, l, fn]) => `<button class="chipf ${f.quick === k ? 'on' : ''}" data-kq="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('')}</div>
+   ${(f.quick === 'nopic' || f.pic === '__none') && can('pic.atur') ? `<div class="note info" style="font-size:12.5px">${ic('info', 's')}<span class="tx"><b>${base.filter(b => !b.k.PIC).length.toLocaleString('id-ID')} kontrak belum ber-PIC.</b> Tidak terlihat oleh MASTER tanpa izin Atur PIC dan VIEWER. Centang → <b>Terapkan PIC</b> supaya muncul di PIC-nya.</span></div>` : ''}
    <div class="filters">
     ${sel('kft', 'Tahap', D.ref.tahap.map(t => [t.Kode, t.Label]), f.tahap)}
     ${sel('kfkend', 'Kendala aktif', D.ref.kendala.map(x => [x.Kode, x.Label + (x.Aktif ? '' : ' (nonaktif)')]), f.kend)}
     ${sel('kfku', 'UPDATE SI', [...new Set(D.ref.tahap.filter(t => t.Aktif).map(t => t.Label).concat(aktifRef(D.ref.kendala).map(x => x.Label), [KD.LABEL_TANPA_BAST]))], f.ku)}
-    <select class="inp" id="kfp" aria-label="PIC">${opsi(picList().concat([['__none', '(Tanpa PIC)']]), f.pic, 'PIC: semua')}</select>
+    <select class="inp" id="kfp" aria-label="PIC">${opsi(picList().concat(can('pic.atur') ? [['__none', '(Tanpa PIC)']] : []), f.pic, 'PIC: semua')}</select>
     <select class="inp" id="kfuic" aria-label="UIC">${opsi(aktifRef(D.ref.uic).map(x => [x.Kode, x.Label]).concat([['__none', '(UIC kosong)']]), f.uic, 'UIC: semua')}</select>
     ${sel('kfc', 'Jenis customer', [['DIRECT', 'DIRECT'], ['INDIRECT', 'INDIRECT'], ['BELUM', 'BELUM TERDEFINISI']], f.cust)}
     ${sel('kfseg', 'Segment', uniq('Segment'), f.seg)}

@@ -41,14 +41,14 @@ test('setup: membuat database, tab skema v2, isi awal, admin awal; Sheet1 bawaan
   assert.equal(g.triggers.filter(t => t.fn === 'sinkronOtomatis' && t.menit === 15).length, 1, 'F4b: pemicu sinkron otomatis tiap 15 menit');
   assert.match(pwAdmin, /^[A-Za-z0-9]{3}-[A-Za-z0-9]{3}-[A-Za-z0-9]{3}$/);
   assert.deepEqual(g.tab('Ref_Role').map(r => [r.Role, r.Izin.split(',').length]), [['ADMIN', 13], ['STAFF', 5], ['VIEWER', 3]]);
-  assert.equal(g.tab('Config').length, 22);
+  assert.equal(g.tab('Config').length, 23);
   const admin = g.tab('Users')[0];
   assert.equal(admin.Username, 'admin');
   assert.equal(admin.WajibGantiPassword, 'TRUE');
   assert.match(admin.PasswordHash, /^sha256\$500\$[0-9a-f]{64}$/);
   assert.ok(!JSON.stringify(g.tab('Users')).includes(pwAdmin), 'password tersimpan polos');
   assert.deepEqual(g.tab('Log').map(l => l.Aksi), ['MIGRASI_SKEMA', 'SETUP']);
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '10');
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '11');
   assert.ok(g.db().getSheetByName('Users').frozen === 1);
 });
 
@@ -82,7 +82,7 @@ test('migrasi: kolom baru ditambahkan di akhir tanpa menghapus data lama; berjal
   g.baru(); g.ctx.doGet();
   assert.equal(users.data[0][users.data[0].length - 1], 'SesiVersi');
   assert.deepEqual(users.data[1].slice(0, sebelum.length), sebelum);
-  assert.equal(g.props.SKEMA_TERPASANG, '10');
+  assert.equal(g.props.SKEMA_TERPASANG, '11');
   assert.match(g.tab('Log').at(-1).Catatan, /kolom ditambah SesiVersi/);
 });
 
@@ -327,7 +327,7 @@ test('sistem: info & pemeriksaan kesehatan; file database dibagikan ke banyak or
   const { g, pwAdmin } = siapkan();
   const t = adminLogin(g, pwAdmin);
   const info = g.api(t, 'sistem.info').data;
-  assert.equal(info.skemaDb, '10');
+  assert.equal(info.skemaDb, '11');
   assert.equal(info.riwayat.length, 1);
   assert.equal(info.akunFF, 'ff.unit@gmail.com');
   assert.ok(g.api(t, 'sistem.cek').data.hasil.every(h => h.ok));

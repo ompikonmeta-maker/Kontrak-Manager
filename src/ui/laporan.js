@@ -55,7 +55,7 @@ function lpHasil() {
     ${kpi('BAST Done', nf(R.bastDone), 'BAST yang mencapai BAST Done')}
     ${kpi('Kontrak CLOSE', nf(R.selesai), 'sudah Sertim AR' + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari terdaftar' : ''))}
     ${kpi('Kontrak CANCEL', nf(R.batal), (R.batal ? rpShort(R.nilaiBatal) + ' · ' : '') + 'tidak dihitung CLOSE')}
-    ${kpi('Rata-rata pengurusan BAST', hr(R.rataLama), 'masuk → Sertim AR · median ' + hr(R.medianLama))}
+    ${kpi('Rata-rata pengurusan BAST', hr(R.rataLama), R.mulaiRata && !R.nRata ? 'dihitung mulai ' + KD.tglTampil(R.mulaiRata) : 'masuk → Sertim AR · median ' + hr(R.medianLama) + (R.mulaiRata ? ' · dari ' + nf(R.nRata) + ' kontrak masuk ≥ ' + KD.tglTampil(R.mulaiRata) : ''))}
     ${kpi('Nilai kontrak CLOSE', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', R.selesai ? rp(R.nilaiSelesai) : 'belum ada yang Sertim AR')}
    </div>
    ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak CLOSE belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
@@ -79,7 +79,7 @@ function lpHasil() {
     <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung CLOSE.</dd>
     <dt>BAST Done</dt><dd>Jumlah BAST dengan tanggal BAST Done di periode itu.</dd>
     <dt>Kontrak OPEN</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
-    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari masuk sampai Sertim AR, hanya kontrak yang selesai di periode itu.</dd>
+    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari masuk SKM sampai Sertim AR, hanya kontrak yang selesai di periode itu${L.ringkas.mulaiRata ? ' dan masuk SKM mulai ' + esc(KD.tglTampil(L.ringkas.mulaiRata)) + ' (Config RATA_MULAI; data sebelumnya hasil import)' : ''}. Rata-rata per tahap &amp; kendala memakai aturan yang sama.</dd>
     <dt>Keluar dari FF</dt><dd>Diarsipkan bukan karena selesai: CANCEL, pindah unit, dobel (digabung), kontrak perpanjangan. Tidak dihitung selesai.</dd></dl></div>
   </div>`;
 }
@@ -91,7 +91,7 @@ function lpTabelKel(list, judul, denganKendala) {
 }
 function lpTahap(L) {
   const ada = L.tahap.filter(x => x.n), max = Math.max(1, ...ada.map(x => x.rata || 0));
-  if (!ada.length) return '<div class="muted" style="font-size:13px">Belum ada perpindahan tahap di periode ini.</div>';
+  if (!ada.length) return '<div class="muted" style="font-size:13px">' + (L.ringkas.mulaiRata && L.dari < L.ringkas.mulaiRata ? 'Rata-rata hari dihitung untuk kontrak yang masuk SKM mulai ' + esc(KD.tglTampil(L.ringkas.mulaiRata)) + '.' : 'Belum ada perpindahan tahap di periode ini.') + '</div>';
   return `<div class="hb">${ada.map(x => `<span title="${esc(x.label)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.label)}</span><div><div class="bar" style="width:${Math.max(2, (x.rata || 0) / max * 100)}%"></div></div><span class="val">${hr(x.rata)}${x.lewat ? ` <span class="muted" style="font-weight:500;font-size:11.5px" title="lewat batas ${x.batas} hari">· ${x.lewat} lewat</span>` : ''}</span>`).join('')}</div>`;
 }
 const LP_DAFTAR = [['selesai', 'Selesai'], ['masuk', 'Masuk'], ['open', 'OPEN akhir periode'], ['keluar', 'Keluar dari FF']];
@@ -101,7 +101,8 @@ function lpDaftar(L) {
     open: ['Tahap', r => esc(labelTahap(r.tahap)), 'Umur', r => hr(r.umur)], keluar: ['Tanggal', r => esc(KD.tglTampil(r.tgl)), 'Jenis', r => esc(r.jenis)] }[p.daftar];
   return `<div class="card"><h2>Daftar kontrak<span class="sp"></span><span class="seg noprint" role="group" aria-label="Daftar">${LP_DAFTAR.map(([k, l]) => `<button type="button" data-lpd="${k}" class="${p.daftar === k ? 'on' : ''}">${l} <b class="tnum">${nf((L.daftar[k] || []).length)}</b></button>`).join('')}</span></h2>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Kontrak</th><th>PIC</th><th class="num">Nilai</th><th>${kol[0]}</th><th class="num">${kol[2]}</th></tr></thead><tbody>
-   ${tampil.map(r => `<tr class="${klik ? 'click' : ''}" ${klik ? `data-lpk-id="${esc(r.kid)}"` : ''}><td><span class="no mono" style="font-size:12.5px">${esc(r.no)}</span>${r.lokasi && r.lokasi !== 'AKTIF' ? ` <span class="pill p-dim" style="font-size:10.5px">arsip ${esc(String(r.lokasi).replace('ARSIP_', ''))}</span>` : ''}<span class="sub">${esc(r.end || r.cust)} · ${esc(r.judul)}</span>${p.daftar === 'keluar' && r.alasan ? `<span class="sub">${esc(r.alasan)}</span>` : ''}</td><td>${esc(r.pic) || '<span class="dim">—</span>'}</td><td class="num">${rp(r.nilai)}</td><td class="tnum">${kol[1](r)}</td><td class="num">${kol[3](r)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">Tidak ada kontrak.</td></tr>'}
+   ${tampil.map(r => { const bisa = klik && (r.pic || can('pic.atur'));   // v4.9.1: kontrak tanpa PIC tidak bisa dibuka user tanpa Atur PIC
+     return `<tr class="${bisa ? 'click' : ''}" ${bisa ? `data-lpk-id="${esc(r.kid)}"` : `title="${klik ? 'Belum ber-PIC: tidak bisa dibuka' : ''}"`}><td><span class="no mono" style="font-size:12.5px">${esc(r.no)}</span>${r.lokasi && r.lokasi !== 'AKTIF' ? ` <span class="pill p-dim" style="font-size:10.5px">arsip ${esc(String(r.lokasi).replace('ARSIP_', ''))}</span>` : ''}<span class="sub">${esc(r.end || r.cust)} · ${esc(r.judul)}</span>${p.daftar === 'keluar' && r.alasan ? `<span class="sub">${esc(r.alasan)}</span>` : ''}</td><td>${esc(r.pic) || '<span class="dim">—</span>'}</td><td class="num">${rp(r.nilai)}</td><td class="tnum">${kol[1](r)}</td><td class="num">${kol[3](r)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">Tidak ada kontrak.</td></tr>'}
    </tbody></table></div>
    ${list.length > tampil.length ? `<div class="row noprint" style="justify-content:center;margin-top:10px"><button class="btn sm" id="lpSemua">Tampilkan semua (${nf(list.length)})</button></div>` : ''}
    <p class="muted" style="font-size:12px;margin:10px 0 0">${klik ? 'Klik baris untuk membuka detail kontrak (kontrak di arsip juga bisa). ' : ''}Daftar lengkap ada di file xlsx.</p></div>`;

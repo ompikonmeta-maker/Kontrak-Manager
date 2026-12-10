@@ -38,6 +38,8 @@ test('UIC: referensi awal, field kontrak, diubah staff (ATUR_UIC), ikut ke brows
   assert.equal(g.tab('Kontrak')[0].UIC, 'SO-FF');
   const r = ok(g.api(t, 'users.simpan', { baru: true, username: 'edo', nama: 'Edo', alias: 'Edo', role: 'STAFF' }));
   const ts = g.api(null, 'login', { username: 'edo', password: r.passwordAcak }).data.token; ok(g.api(ts, 'gantiPassword', { baru: 'Staf2026x' }));
+  const k0 = g.tab('Kontrak')[0];   // v4.9.1: kontrak tanpa PIC tidak terlihat oleh MASTER biasa → tunjuk PIC dulu
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.pic', kid: k0.KontrakID, versi: k0.Version, bundle: { bast: g.tab('BAST').filter(b => b.KontrakID === k0.KontrakID), order: [], kend: [], alias: [] }, data: { PIC: 'Edo' } }));
   const k = g.tab('Kontrak')[0];
   ok(g.api(ts, 'kontrak.op', { op: 'kontrak.ubah', kid: k.KontrakID, versi: k.Version, bundle: { bast: g.tab('BAST').filter(b => b.KontrakID === k.KontrakID), order: [], kend: [], alias: [] }, data: { f: { UIC: 'COMM-ENS' } } }));
   assert.equal(g.tab('Kontrak')[0].UIC, 'COMM-ENS');

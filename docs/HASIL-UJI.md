@@ -343,3 +343,15 @@ bagian simpan yang dikunci dipersingkat.
   dihitung mulai 2027 saja. Rincian (tanggal mulai, berlaku juga untuk rata-rata per tahap?) masuk mockup berikutnya.
 - P4 = B (disaring di server, data tidak dikirim ke browser); P8 = rata-rata per tahap juga mulai 2027. "gas" → **Mockup F5.2 rev 1** (rencana v4.9.1, skema 11:
   Config RATA_MULAI), pertanyaan lanjutan P9–P12.
+
+## F5.2 v4.9.1 — dibangun 10 Des 2026 (menunggu uji G48–G57)
+- Jawaban mockup F5.2 rev 1 + "build": **P9** rata-rata lama kendala juga mulai 2027; **P10** baris laporan tanpa PIC tampil tapi tidak bisa dibuka;
+  **P11** Beranda MASTER biasa = semua kontrak yang sudah ber-PIC (bukan hanya miliknya); **P12** semua yang berhubungan dengan PIC dikunci untuk MASTER biasa
+  (dropdown PIC sudah terkunci; chip/filter/kartu "Tanpa PIC" disembunyikan; panel detail ditutup bila kontrak yang dibuka kehilangan PIC).
+- Server menyaring kontrak tanpa PIC untuk user tanpa `pic.atur` (muat, perubahan, export, arsip, akses langsung → TIDAK_ADA). Laporan tetap hitung semua.
+- Config baru `RATA_MULAI` = 2027-01-01 (skema 11). Script penerima tidak berubah (v4).
+- Tes baru `f52` (5) + `f52.ui` (1); `f4a1.server` (MASTER biasa mengubah kontrak tanpa PIC → PIC ditunjuk dulu), `f5`, `f51`, `f1.*`, `f2/f3.server` (versi/skema) disesuaikan.
+  Suite penuh 178 tes: 177 lulus + 1 (f4a1, perilaku baru) diperbaiki lalu lulus sendiri.
+- Panduan uji G48–G57 ditambahkan ke panduan uji F5 (URL sama).
+- Catatan: MASTER **tanpa Alias PIC** yang mendaftarkan kontrak → kontrak tanpa PIC → langsung tersembunyi darinya (admin perlu menunjuk PIC).
+- Belum diverifikasi di akun FF: kecepatan tarikan dengan penyaringan, tampilan di akun VIEWER sungguhan.

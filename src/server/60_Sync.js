@@ -478,6 +478,7 @@ AKSI['target.tabBaru'] = { izin: 'target.kelola', ubah: true, fn: function (ctx)
 /** Posisi kontrak di sheet unit (dari jejak sel) dan riwayat push bulan ini — untuk panel detail. */
 AKSI['target.posisi'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var kid = String(ctx.payload.kid || ''), nama = {};
+  cekTerlihat_(ctx, Repo.besarBaca('Indeks', kid));
   Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; });
   var pos = {};
   Repo.semua('JejakSel').forEach(function (j) {
@@ -548,7 +549,7 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
 AKSI['antrian.alias'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
   var a = Repo.cari('Antrian', String(ctx.payload.id || '')), kid = String(ctx.payload.kid || '');
   wajib_(a && (a.Status === 'BARU' || a.Status === 'MIRIP'), 'Nomor ini sudah diproses.');
-  var row = Repo.besarBaca('Kontrak', kid); wajib_(row, 'Kontrak tidak ditemukan.', 'TIDAK_ADA');
+  var row = Repo.besarBaca('Kontrak', kid); wajib_(row, 'Kontrak tidak ditemukan.', 'TIDAK_ADA'); cekTerlihat_(ctx, row);
   var semuaB = bundleSemua_(), lama = semuaB[kid];
   lama.alias = Repo.semua('KontrakAlias').filter(function (x) { return x.KontrakID === kid; }).map(bersih_);
   var hasil = KD.jalankan('alias.tambah', lama, { NoAsli: a.NoKontrak, sumber: 'ANTRIAN', catatan: 'dari Antrian ' + a.AntrianID }, ctxKD_(ctx));

@@ -88,7 +88,7 @@ test('migrasi v2 → v3: kolom IzinTambahan ditambah, kontrak.import diberikan k
   g.ctx.Repo.ubah('_Meta', 'IZIN_IMPORT_F3', { Nilai: '' });
   g.props.SKEMA_TERPASANG = '2';
   g.baru(); g.ctx.doGet();
-  assert.equal(g.props.SKEMA_TERPASANG, '10');
+  assert.equal(g.props.SKEMA_TERPASANG, '11');
   assert.ok(g.db().getSheetByName('Users').data[0].includes('IzinTambahan'));
   const izin = r => g.tab('Ref_Role').find(x => x.Role === r).Izin.split(',');
   assert.ok(izin('ADMIN').includes('kontrak.import'));

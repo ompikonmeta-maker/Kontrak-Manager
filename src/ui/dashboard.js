@@ -92,7 +92,7 @@ function viewDash() {
   const q = id => QUICK.find(x => x[0] === id)[2];
   const kual = [['nopic', 'Tanpa PIC', open.filter(q('nopic')).length, 'var(--warn)'], ['kurang', 'Data belum lengkap', open.filter(q('kurang')).length, 'var(--warn)'],
     ['noupd', 'Belum ada update detil', open.filter(q('noupd')).length, 'var(--info)'], ['lewat', 'BAST lewat batas aging', open.filter(b => bastLewat(b).length).length, 'var(--stale)'],
-    ['kend', 'Ada kendala aktif', open.filter(q('kend')).length, 'var(--crit)']];
+    ['kend', 'Ada kendala aktif', open.filter(q('kend')).length, 'var(--crit)']].filter(x => x[0] !== 'nopic' || can('pic.atur'));   // v4.9.1: tanpa PIC hanya untuk Atur PIC
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
   return `<div class="row"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim FF'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}<span class="sp"></span><span class="muted" style="font-size:12px">Dihitung di browser dari data aktif · ikut berubah saat ada simpan/sinkron</span></div>
@@ -149,7 +149,7 @@ function viewPerhatian() {
   if (!D.siap) return '<div class="loading"><div class="spinner"></div>Memuat data aktif…</div>';
   siapkanLingkup();
   const it = perhatianItems(S.pMine), G = [['aging', 'BAST melewati batas aging tahap', 'var(--stale)'], ['kend', `Kendala aktif lebih dari ${kendBatas()} hari`, 'var(--crit)'], ['pic', 'Kontrak tanpa PIC', 'var(--warn)'],
-    ['verif', 'Data import belum diverifikasi', 'var(--info)'], ['lengkap', 'Data kontrak belum lengkap', 'var(--warn)'], ['ar', 'Nama penerima AR belum diisi', 'var(--info)']];
+    ['verif', 'Data import belum diverifikasi', 'var(--info)'], ['lengkap', 'Data kontrak belum lengkap', 'var(--warn)'], ['ar', 'Nama penerima AR belum diisi', 'var(--info)']].filter(x => x[0] !== 'pic' || can('pic.atur'));
   const tombol = x => x.aksi === 'pic' && can('pic.atur') ? `<select class="inp" data-ppic="${esc(x.b.k.KontrakID)}" aria-label="Atur PIC" style="padding:4px 8px;font-size:12.5px;width:auto">${opsi(picList(), '', 'Atur PIC…')}</select>`
     : x.aksi === 'verif' && can('kontrak.update') ? `<button class="btn sm ton" data-pverif="${esc(x.b.k.KontrakID)}">${ic('check', 's')}Periksa</button>`
     : x.aksi === 'lengkapi' && can('kontrak.update') ? `<button class="btn sm" data-plengkap="${esc(x.b.k.KontrakID)}">${ic('edit', 's')}Lengkapi</button>`

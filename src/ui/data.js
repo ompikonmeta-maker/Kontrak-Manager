@@ -42,10 +42,12 @@ const kontrak = kid => D.view[kid] || D.view[D.petaTemp[kid]] || null;
 
 /** Terapkan entri feed perubahan ke data dasar. Mengembalikan {orangLain[], muatUlang, muatRef}. */
 function terapkanFeed(entri) {
-  const out = { orangLain: [], muatUlang: false, muatRef: false };
+  const out = { orangLain: [], muatUlang: false, muatRef: false, hilang: [] };
   (entri || []).forEach(e => {
     if (e.muatUlang) out.muatUlang = true;
     if (e.muatRef) out.muatRef = true;
+    // v4.9.1: kontrak jadi tanpa PIC → tidak lagi terlihat user tanpa Atur PIC
+    (e.hapus || []).forEach(kid => { if (D.base[kid]) { delete D.base[kid]; out.hilang.push(kid); } if (S.sel) S.sel.delete(kid); });
     (e.bundle ? [e.bundle] : (e.bundles || [])).forEach(b => {
       const kid = b.k.KontrakID, lama = D.base[kid];
       if (lama && Number(lama.k.Version) > Number(b.k.Version)) return;
@@ -96,6 +98,8 @@ async function tarik(diam) {
   if (r.notifSeq !== undefined && r.notifSeq !== S.notifSeq) { S.notifSeq = r.notifSeq; muatNotif(); }
   if (r.muatUlang) { await muatUlangDiam(); return; }
   const hasil = terapkanFeed(r.entri), diubahOrangLain = hasil.orangLain, perluRef = hasil.muatRef, perluMuat = hasil.muatUlang;
+  const hilangBuka = S.drawer && hasil.hilang.indexOf(S.drawer) >= 0 ? S.drawer : '';
+  if (hilangBuka) { closeDrawer(); toast('Kontrak ' + hilangBuka + ' tidak lagi ber-PIC, jadi tidak ditampilkan lagi.', true); }
   D.seq = r.seq;
   if (perluMuat) { await muatUlangDiam(); return; }
   if (perluRef) { try { const x = await call('data.ref'); terimaRef(x.ref, x.cfg, x.users, x.targets, x.antrianBaru); if (S.page === 'beranda' || S.page === 'perhatian') segarkanTampilan(); } catch (e) { /* coba lagi nanti */ } }

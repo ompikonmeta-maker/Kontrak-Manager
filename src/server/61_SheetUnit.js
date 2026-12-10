@@ -161,6 +161,7 @@ function tutupAntrian_() {
 /** Tab "Sheet unit" di detail kontrak: posisi & isi kolom di setiap sheet, data dari sheet, notif terbuka, riwayat tulis. */
 AKSI['sheet.kontrak'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var kid = String(ctx.payload.kid || ''), nama = {}, waktuCek = {};
+  cekTerlihat_(ctx, Repo.besarBaca('Indeks', kid));
   Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; waktuCek[t.TargetID] = t.TerakhirCek; });
   var posisi = Repo.semua('DataUnit').filter(function (d) { return d.KontrakID === kid; }).map(function (d) {
     var o = {}; try { o = JSON.parse(d.Data || '{}'); } catch (e) { o = {}; }

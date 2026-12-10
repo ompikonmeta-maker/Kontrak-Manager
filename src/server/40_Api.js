@@ -125,7 +125,7 @@ var AKSI = {
     if (hasil.user && !hasil.user.wajibGanti) hasil.notif = notifSaya_(hasil.user.username);   // F4b: lonceng ikut di panggilan pertama
     // sekalian data aktif (F2), supaya membuka halaman cukup satu panggilan
     if (hasil.user && ctx.payload && ctx.payload.data && !hasil.user.wajibGanti && hasil.user.izin.indexOf('kontrak.lihat') >= 0) {
-      hasil.data = muatDataKlien_();
+      hasil.data = muatDataKlien_({ izin: hasil.user.izin });
       // ringkasan "update 7 hari" (F3) hanya bila sudah ada di cache; bila belum, browser memintanya di latar
       var d7 = hasil.user.izin.indexOf('dashboard.lihat') >= 0 && CacheService.getScriptCache().get('dash7');
       if (d7) hasil.dash7 = JSON.parse(d7);
@@ -386,6 +386,8 @@ var AKSI = {
     } else if (BATAS[key]) {
       var n = Number(nilai);
       wajib_(/^\d+$/.test(nilai) && n >= BATAS[key][0] && n <= BATAS[key][1], key + ' harus angka ' + BATAS[key][0] + '–' + BATAS[key][1] + '.');
+    } else if (key === 'RATA_MULAI') {   // v4.9.1
+      wajib_(nilai === '' || (/^\d{4}-\d{2}-\d{2}$/.test(nilai) && !isNaN(Date.parse(nilai + 'T00:00:00Z'))), 'RATA_MULAI berupa tanggal yyyy-mm-dd (mis. 2027-01-01), atau kosong = semua kontrak.');
     } else if (key === 'BACKUP_HARI') {
       nilai = nilai.toUpperCase(); wajib_(HARI_.indexOf(nilai) >= 0, 'BACKUP_HARI salah satu: ' + HARI_.join(', ') + '.');
     } else if (key === 'KONFIRMASI_TAB_BARU') {
