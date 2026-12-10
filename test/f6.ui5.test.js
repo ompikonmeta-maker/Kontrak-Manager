@@ -139,39 +139,3 @@ test('UI v5: daftar kontrak 40 baris per halaman; HP memakai menu bawah & kartu'
     }
   } finally { await browser.close(); }
 });
-
-test('UI v5.1.0: login HP — kucing berdiri; kotak isian disentuh → kucing menggantung terbalik; keluar → berdiri lagi; laptop tidak berubah', { skip: !chromium, timeout: 120000 }, async () => {
-  const { g } = siapkan();
-  const browser = await chromium.launch();
-  try {
-    for (const hp of [true, false]) {
-      const ctx = await browser.newContext(hp ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1300, height: 860 } });
-      const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
-      await page.exposeFunction('__gas', async (k, a) => JSON.stringify(g.api(...JSON.parse(a))));
-      await page.route('http://skm.test/**', r => r.fulfill({ body: '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + BRIDGE + g.ctx.UI_HTML, contentType: 'text/html; charset=utf-8' }));
-      await page.goto('http://skm.test/'); await page.waitForSelector('#lu'); await page.waitForTimeout(200);
-      const kb = () => page.evaluate(() => document.querySelector('.lgn').classList.contains('kb'));
-      assert.equal(await page.isVisible('#lcats'), true); assert.equal(await page.isVisible('#lcats2'), false);
-      if (hp) {
-        assert.equal(await page.evaluate(() => document.activeElement.id), '', 'HP: tidak fokus otomatis (keyboard tidak naik sendiri)');
-        assert.equal(await page.isVisible('.lgn-form h1'), false);
-        await page.tap('#lu'); assert.equal(await kb(), true);
-        assert.equal(await page.isVisible('#lcats'), false); assert.equal(await page.isVisible('#lcats2'), true);
-        assert.equal(await page.isVisible('.lgn-mb'), true);
-        assert.equal(await page.$$eval('#lcats2 .cat[data-h]', e => e.length), 4);
-        await page.waitForTimeout(800);   // ayunan selesai → semua kucing terbalik
-        assert.deepEqual(await page.$$eval('#lcats2 .hc', e => e.map(x => Math.round(+x.dataset.a))), [180, 180, 180, 180]);
-        await page.tap('#lp'); await page.tap('#leye'); await page.waitForTimeout(200);
-        assert.equal(await kb(), true, 'pindah kotak / tekan ikon mata: tetap menggantung');
-        await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(700);
-        assert.equal(await kb(), false); assert.equal(await page.isVisible('#lcats'), true);
-      } else {
-        assert.equal(await page.evaluate(() => document.activeElement.id), 'lu');
-        await page.click('#lp'); await page.waitForTimeout(200); assert.equal(await kb(), false);
-        assert.equal(await page.isVisible('#lcats2'), false);
-      }
-      assert.deepEqual(errors, []);
-      await ctx.close();
-    }
-  } finally { await browser.close(); }
-});

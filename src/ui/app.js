@@ -312,47 +312,27 @@ const KUCING = [
   { fill: '#ff8a4c', d: 'M30 340a130 125 0 0 1 260 0z', ears: 'M78 252l10-56 42 32zM190 228l42-32 10 56z', eyes: [[136, 282], [184, 282]], ink: '#13243a', mouth: [160, 303], sk: 4 },
   { fill: '#f6cf22', d: 'M300 340V232a39 39 0 0 1 78 0v108z', ears: 'M304 222l6-44 26 20zM342 198l26-20 6 44z', eyes: [[356, 240]], ink: '#13243a', whisk: [368, 257], sk: 7 }];
 const MULUT = { idle: (x, y) => `M${x - 5} ${y}h10`, sad: (x, y) => `M${x - 7} ${y + 3}q7-7 14 0`, happy: (x, y) => `M${x - 7} ${y - 2}q7 8 14 0`, shy: (x, y) => `M${x - 3} ${y}h6`, peek: (x, y) => `M${x - 4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0` };
-function kucingIsi(c) {
-  const eyes = c.eyes.map(([x, y]) => `<g class="op">${c.white ? `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/><circle class="pp" cx="${x}" cy="${y}" r="4.5" fill="#13243a"/>` : `<circle cx="${x}" cy="${y}" r="5.2" fill="${c.ink}"/>`}</g><path class="ce" d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/><path class="hp" d="M${x - 6} ${y + 2}q6-9 12 0" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/>`).join('');
-  const m = c.mouth ? `<path class="m" data-x="${c.mouth[0]}" data-y="${c.mouth[1]}" d="${MULUT.idle(c.mouth[0], c.mouth[1])}" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '';
-  const w = c.whisk ? `<path d="M${c.whisk[0]} ${c.whisk[1]}h44M${c.whisk[0]} ${c.whisk[1] + 8}l38 5" stroke="#13243a" stroke-width="2.6" stroke-linecap="round"/>` : '';
-  return `<path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g class="ft"><g class="fx">${eyes}${m}${w}</g></g>`;
-}
-function kucingSvg() { return KUCING.map((c, i) => `<g class="cat" data-i="${i}">${kucingIsi(c)}</g>`).join(''); }
-/* v5.1.0 · HP: saat keyboard naik kucing menggantung terbalik dari atas layar. Tiap kucing diputar pada pangkal badannya (y=340):
-   X = posisi di layar, s = skala, fy = tinggi wajah, b = lebar pangkal (badan diperpanjang ke atas, keluar layar), a0 = sudut awal ayunan, t = puncak telinga (titik putar miring tetap di pangkal y=340). */
-const GANTUNG = [{ X: 150, s: .8, fy: 100, b: [128, 238], cx: 183, a0: 95, t: 62 }, { X: 342, s: .82, fy: 86, b: [216, 286], cx: 251, a0: 265, t: 168 },
-  { X: 250, s: .5, fy: 96, b: [30, 290], cx: 160, a0: 260, t: 196 }, { X: 62, s: .8, fy: 84, b: [300, 378], cx: 339, a0: 100, t: 178 }];
-const tfGantung = (i, a) => { const h = GANTUNG[i], c = KUCING[i], dy = h.fy + 8 - h.s * (340 - c.eyes[0][1]); return `translate(${h.X} ${dy.toFixed(1)}) scale(${h.s}) rotate(${a.toFixed(1)}) translate(${-h.cx} -340)`; };
-function kucingGantung() {
-  return [0, 1, 3, 2].map(i => { const c = KUCING[i], h = GANTUNG[i];
-    return `<g class="hc" data-i="${i}" transform="${tfGantung(i, h.a0)}"><g class="cat" data-i="${i}" data-h="1" style="transform-origin:50% ${((340 - h.t) / (759 - h.t) * 100).toFixed(1)}%"><rect x="${h.b[0]}" y="339" width="${h.b[1] - h.b[0]}" height="420" fill="${c.fill}"/>${kucingIsi(c)}</g></g>`; }).join('');
-}
-/** Ayun kucing gantung ke posisi terbalik (on) atau kembali ke sudut awal; selesai → cb. */
-function ayunGantung(on, cb) {
-  const gs = [...document.querySelectorAll('#lcats2 .hc')]; if (!gs.length) { if (cb) cb(); return; }
-  const dur = REDUCED ? 0 : on ? 520 : 300, t0 = performance.now(), dari = gs.map(g => +(g.dataset.a || GANTUNG[+g.dataset.i].a0));
-  const ease = on ? (t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2)) : (t => t * t);
-  const f = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1;
-    gs.forEach((g, k) => { const i = +g.dataset.i, ke = on ? 180 : GANTUNG[i].a0, pk = Math.min(1, Math.max(0, p * 1.25 - k * .08)), a = dari[k] + (ke - dari[k]) * ease(pk);
-      g.dataset.a = a; g.setAttribute('transform', tfGantung(i, a)); });
-    if (p < 1) requestAnimationFrame(f); else if (cb) cb(); };
-  requestAnimationFrame(f);
+function kucingSvg() {
+  return KUCING.map(c => {
+    const eyes = c.eyes.map(([x, y]) => `<g class="op">${c.white ? `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/><circle class="pp" cx="${x}" cy="${y}" r="4.5" fill="#13243a"/>` : `<circle cx="${x}" cy="${y}" r="5.2" fill="${c.ink}"/>`}</g><path class="ce" d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/><path class="hp" d="M${x - 6} ${y + 2}q6-9 12 0" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/>`).join('');
+    const m = c.mouth ? `<path class="m" data-x="${c.mouth[0]}" data-y="${c.mouth[1]}" d="${MULUT.idle(c.mouth[0], c.mouth[1])}" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '';
+    const w = c.whisk ? `<path d="M${c.whisk[0]} ${c.whisk[1]}h44M${c.whisk[0]} ${c.whisk[1] + 8}l38 5" stroke="#13243a" stroke-width="2.6" stroke-linecap="round"/>` : '';
+    return `<g class="cat"><path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g class="ft"><g class="fx">${eyes}${m}${w}</g></g></g>`;
+  }).join('');
 }
 const KC = { mx: innerWidth * .8, my: innerHeight * .45, mood: 'idle', raf: 0, ketik: 0, kt: 0 };
 function aimKucing() {
   KC.raf = 0;
-  const lg = document.querySelector('.lgn'), kb = !!(lg && lg.classList.contains('kb'));
-  const svg = document.getElementById(kb ? 'lcats2' : 'lcats'), pass = $('#lp'), user = $('#lu'); if (!svg || !pass) return;
+  const svg = document.getElementById('lcats'), pass = $('#lp'), user = $('#lu'); if (!svg || !pass) return;
   const f = document.activeElement;
   if (KC.mood !== 'sad' && KC.mood !== 'happy') KC.mood = (f === pass && pass.type === 'password') ? 'shy' : (pass.type === 'text' && pass.value) ? 'peek' : 'idle';
   svg.classList.toggle('sad', KC.mood === 'sad');
   // v5.0.5: lihat ke tulisan username hanya saat mengetik (1,5 dtk); selain itu ikuti kursor
   let tx = KC.mx, ty = KC.my;
-  if (f === user && (kb || Date.now() - KC.ketik < 1500)) { const r = user.getBoundingClientRect(); tx = r.left + Math.min(r.width - 8, user.value.length * 8.6); ty = r.top + r.height / 2; }
+  if (f === user && Date.now() - KC.ketik < 1500) { const r = user.getBoundingClientRect(); tx = r.left + Math.min(r.width - 8, user.value.length * 8.6); ty = r.top + r.height / 2; }
   if (KC.mood === 'peek') { const r = pass.getBoundingClientRect(); tx = r.left + r.width * .4; ty = r.top + r.height / 2; }
-  svg.querySelectorAll('.cat').forEach(g => {
-    const i = +g.dataset.i, c = KUCING[i], hang = !!g.dataset.h, r = g.querySelector('.ft').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  svg.querySelectorAll('.cat').forEach((g, i) => {
+    const c = KUCING[i], r = g.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .25;
     const dx = tx - cx, dy = ty - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 320), pk = i < 2;
     let ux = dx / d * k, uy = dy / d * k, sk = c.sk;
     if (KC.mood === 'shy') { ux = -1; uy = -.35; } if (KC.mood === 'sad') { ux *= .3; uy = .7; }
@@ -361,11 +341,10 @@ function aimKucing() {
     g.querySelectorAll('.op').forEach(e => e.style.display = shut || joy ? 'none' : '');
     g.querySelectorAll('.ce').forEach(e => e.style.display = shut ? '' : 'none');
     g.querySelectorAll('.hp').forEach(e => e.style.display = joy ? '' : 'none');
-    const bx = hang ? -1 : 1;   // kucing terbalik: arah di layar dibalik di dalam gambar
-    g.querySelectorAll('.pp').forEach(p => p.setAttribute('transform', `translate(${bx * ux * 4} ${bx * uy * 4})`));
+    g.querySelectorAll('.pp').forEach(p => p.setAttribute('transform', `translate(${ux * 4} ${uy * 4})`));
     const m = g.querySelector('.m'); if (m) m.setAttribute('d', MULUT[KC.mood === 'peek' && !pk ? 'shy' : KC.mood](+m.dataset.x, +m.dataset.y));
-    g.querySelector('.ft').style.transform = `translate(${bx * ux * 9}px,${bx * uy * 7}px)`;
-    if (!REDUCED) g.style.transform = `skewX(${-bx * ux * sk}deg)`;
+    g.querySelector('.ft').style.transform = `translate(${ux * 9}px,${uy * 7}px)`;
+    if (!REDUCED) g.style.transform = `skewX(${-ux * sk}deg)`;
   });
 }
 const antreKucing = () => { if (!KC.raf) KC.raf = requestAnimationFrame(aimKucing); };
@@ -375,11 +354,10 @@ addEventListener('input', e => { if (!e.target || e.target.id !== 'lu') return; 
 addEventListener('resize', () => { if (document.getElementById('lcats')) antreKucing(); });
 function kucingSedih() { const svg = document.getElementById('lcats'); if (!svg) return; KC.mood = 'sad'; svg.classList.remove('sad'); void svg.getBBox(); antreKucing(); }
 
-const panggung = () => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${kucingSvg()}</svg><svg class="cats hang" id="lcats2" viewBox="28 0 352 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${kucingGantung()}</svg></div>`;
+const panggung = () => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${kucingSvg()}</svg></div>`;
 function viewLogin() {
   const e = S.loginErr, salah = e && e.kind !== 'info' ? (e.field || 'p') : '';
   return `<div class="lgn">${panggung()}<div class="lgn-side"><form class="lgn-form" id="lform" novalidate>
-   <div class="lgn-mb">${logo('var(--card)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div>
    <div class="lglogo">${logo('var(--card)')}</div><h1>Selamat datang</h1><p class="lead">Masuk untuk mengelola status kontrak.</p>
    ${e ? `<div class="note ${e.kind}">${ic(e.kind === 'crit' ? 'lock' : e.kind === 'info' ? 'person' : 'warn', 's')}<span class="tx">${e.msg}</span></div>` : ''}
    <label class="lf ${salah === 'u' ? 'bad' : ''}"><span>Username</span><input class="u" id="lu" value="${esc(e && e.u || '')}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
@@ -396,27 +374,7 @@ function magnet(btn) {
 }
 function bindLogin() {
   KC.mood = S.loginErr && S.loginErr.kind !== 'info' ? 'sad' : 'idle';
-  const hp = () => matchMedia('(max-width:760px)').matches;
-  // HP: fokus otomatis tidak dipakai (keyboard tidak muncul sendiri, kucing tetap berdiri sampai kotak disentuh)
-  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el && !hp()) el.focus(); antreKucing(); }, 50);
-  // v5.1.0 · HP: kotak isian disentuh = keyboard dianggap naik → kucing berayun terbalik; keluar dari kotak isian = turun → berdiri lagi
-  const lg = document.querySelector('.lgn');
-  const kbSet = on => {
-    if (!lg || !lg.isConnected) return; if (on && !hp()) on = false;
-    if (lg.classList.contains('kb') === on && !lg._turun) return;
-    if (on) { lg._turun = false; lg.classList.add('kb'); scrollTo(0, 0); ayunGantung(true); antreKucing(); }
-    else { lg._turun = true; ayunGantung(false, () => { if (lg._turun) { lg._turun = false; lg.classList.remove('kb'); antreKucing(); } }); }
-  };
-  ['#lu', '#lp'].forEach(id => {
-    $(id).addEventListener('focus', () => kbSet(true));
-    $(id).addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (!a || ['lu', 'lp', 'leye'].indexOf(a.id) < 0) kbSet(false); }, 120));
-  });
-  $('#leye').addEventListener('pointerdown', e => { if (lg && lg.classList.contains('kb')) e.preventDefault(); });   // keyboard tetap terbuka saat ikon mata ditekan
-  if (window.visualViewport) {   // bila ukuran layar terlihat bisa dibaca: keyboard ditutup (tombol kembali) → kucing berdiri
-    const vv = visualViewport; let susut = false;
-    vv.addEventListener('resize', () => { if (!lg.isConnected || !lg.classList.contains('kb')) return;
-      if (vv.height < innerHeight * .75) susut = true; else if (susut && vv.height > innerHeight * .9) { susut = false; if (document.activeElement) document.activeElement.blur(); kbSet(false); } });
-  }
+  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el) el.focus(); antreKucing(); }, 50);
   $('#lgTheme').onclick = e => gantiTema(e);
   const pass = $('#lp');
   $('#leye').onclick = () => { const t = pass.type === 'password'; pass.type = t ? 'text' : 'password'; $('#leye').setAttribute('aria-label', t ? 'Sembunyikan password' : 'Tampilkan password'); antreKucing(); };

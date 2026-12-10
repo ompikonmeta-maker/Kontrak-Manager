@@ -3,7 +3,7 @@
 Versi 1.34 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
 
-**v5.1.0** (Mockup UI2 rev 2, 10 Des): login di HP (≤760 px). Belum ada keyboard: kucing berdiri seperti biasa. Kotak Username/Password fokus (= keyboard naik): panggung mengecil (min(44vw, 210 px)), keempat kucing **berayun sampai terbalik** (±0,5 dtk, bergiliran) dan menggantung dari atas layar; badan diperpanjang ke luar layar; mata/mulut tetap mengikuti (melihat kotak saat mengetik, tutup mata saat password, mengintip saat ikon mata). Logo kecil + nama aplikasi tampil di atas kotak. Pindah kotak / tekan ikon mata tidak menurunkan keyboard. Fokus keluar dari kotak (atau tinggi visualViewport kembali ≥90 % setelah sempat <75 %) → berayun balik dan berdiri. HP: tidak fokus otomatis; judul "Selamat datang", lead dan logo besar form disembunyikan. Salah password: berdiri, sedih. Laptop tidak berubah. Hanya Code.gs.
+**v5.1.0 dibatalkan** (10 Des): login HP kucing gantung dicoba lalu ditolak pengguna ("jelek"); aplikasi kembali persis ke v5.0.5.
 
 **v5.0.5** (masukan pengguna, 10 Des): login — kucing mengikuti kursor walau kotak username aktif (fokus otomatis). Melihat ke tulisan username hanya ±1,5 dtk setelah mengetik, lalu kembali ke kursor. Password: tetap menutup mata / mengintip. Hanya Code.gs.
 

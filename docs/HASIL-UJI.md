@@ -427,3 +427,9 @@ bagian simpan yang dikunci dipersingkat.
 - Hanya Code.gs; skema 11, script penerima v4. Tes baru di `f6.ui5` (HP: berdiri → 180° → berdiri; laptop tidak berubah).
   Suite penuh: 182 lulus + 1 (`f4a3.ui` timing, flake lama) lulus 2× saat dijalankan sendiri. Tes baru lulus terpisah.
 - Belum diverifikasi: deteksi keyboard di HP sungguhan di dalam iframe Apps Script (dianggap naik = kotak fokus). Rollback = tempel Code.gs v5.0.5.
+
+### Rollback v5.1.0 → v5.0.5 (10 Des 2026)
+- Pengguna: "jelek. balikin kesemula aja". Kode, tes, halaman pasang & uji dikembalikan **persis** ke v5.0.5 (isi = commit b147f8e).
+  Login HP kembali seperti v5.0.5 (kucing berdiri di atas, judul "Selamat datang" ada, kucing tidak terlihat saat keyboard naik).
+- Versi tetap tertulis v5.0.5. Tidak ada perubahan data/skema; script penerima v4. Ide kucing gantung disimpan hanya di Mockup UI2 rev 2 & riwayat git (commit f0275c7).
+- Suite penuh: 182 lulus + 1 (`f4b2.ui` timing, flake lama) lulus 2× saat dijalankan sendiri.
