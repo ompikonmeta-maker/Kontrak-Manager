@@ -89,7 +89,7 @@ test('migrasi: kolom baru ditambahkan di akhir tanpa menghapus data lama; berjal
 test('doGet: menyajikan UI dengan judul aplikasi dan viewport', () => {
   const { g } = siapkan();
   const out = g.ctx.doGet();
-  assert.equal(out.title, 'Status Kontrak Manager');
+  assert.equal(out.title, 'Status-Kontrak Manager');
   assert.deepEqual(out.meta[0], ['viewport', 'width=device-width, initial-scale=1']);
 });
 

@@ -13,38 +13,31 @@ const kendBatas = () => Number(D.cfg.KENDALA_BATAS_HARI) || 14;
 const bastLewat = b => KD.bastOpen(b, D.ref).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
 const PARSIAL_IMPORT = 'BAST parsial (dari data lama)';
 const parsialImport = b => KD.hidup(b.bast).some(x => String(x.Keterangan).indexOf(PARSIAL_IMPORT) === 0);
-function goKontrak(patch) { Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.batas = 200; go('kontrak'); }
+function goKontrak(patch) { Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
 
 /* ---------------- Dashboard (§10) ---------------- */
-function smoothPath(p) {
-  let d = `M${p[0].x},${p[0].y}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
-    d += ` C${(p1.x + (p2.x - p0.x) / 6).toFixed(1)},${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)},${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x},${p2.y}`;
-  }
-  return d;
-}
-function pipelineSvg(list) {
+/** v5.0.0 · batang per tahap (menggantikan lintasan orbit). Kelas .pnode + data-tahap tetap dipakai (klik → daftar kontrak tahap itu). */
+function tahapBars(list) {
   const st = D.ref.tahap.filter(t => t.Aktif), open = list.filter(b => b.k.StatusKontrak === 'OPEN'), bulan = (D.hariIni || hariIniStr()).slice(0, 7);
-  if (!st.length) return '';
-  const n = st.length, x0 = 95, x1 = 905;
-  const pts = st.map((t, i) => ({ t, x: n === 1 ? 500 : Math.round(x0 + (x1 - x0) * i / (n - 1)), y: i % 2 ? 92 : 132 }));
-  const path = smoothPath([{ x: 10, y: 124 }].concat(pts, [{ x: 990, y: 106 }]));
-  const nodes = pts.map((p, i) => {
-    const t = p.t;
-    const cnt = t.Penutup ? list.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length : open.filter(b => b.k.TahapKontrak === t.Kode).length;
-    const od = open.reduce((a, b) => a + bastLewat(b).filter(x => x.KodeTahap === t.Kode).length, 0);
-    const r = 24 + Math.min(14, cnt * 2), ly = p.y + r + 22, parts = String(t.Label).split(' / ');
-    return `<g class="pnode ${t.Penutup ? 'closer' : ''}" data-tahap="${esc(t.Kode)}" style="--d:${i}" tabindex="0" role="button" aria-label="${esc(t.Label)}: ${cnt} kontrak">
-      <circle class="halo" cx="${p.x}" cy="${p.y}" r="${r + 10}"/>${od ? `<circle class="ring" cx="${p.x}" cy="${p.y}" r="${r + 6}"/>` : ''}
-      <circle class="body" cx="${p.x}" cy="${p.y}" r="${r}"/><text class="cnt" x="${p.x}" y="${p.y + 8}" text-anchor="middle">${cnt}</text>
-      <text class="lbl" x="${p.x}" y="${ly}" text-anchor="middle">${esc(parts[0])}</text>${parts[1] ? `<text class="lbl" x="${p.x}" y="${ly + 16}" text-anchor="middle">/ ${esc(parts[1])}</text>` : ''}
-      <text class="sub ${od ? 'w' : ''}" x="${p.x}" y="${ly + (parts[1] ? 33 : 17)}" text-anchor="middle">${t.Penutup ? 'close bulan ini' : od ? od + ' lewat batas' : 'kontrak'}</text></g>`;
-  }).join('');
-  const bo = open.reduce((a, b) => a + KD.bastOpen(b, D.ref).length, 0), np = Math.max(6, Math.min(16, bo * 2)), dur = 18;
-  const dots = REDUCED ? '' : Array.from({ length: np }, (_, i) => `<circle class="pt" r="${i % 3 ? 2.2 : 3.2}" opacity="${i % 3 ? .55 : .95}"><animateMotion dur="${dur}s" begin="-${(i * dur / np).toFixed(2)}s" repeatCount="indefinite" path="${path}"/></circle>`).join('');
-  return `<svg class="pipe" viewBox="0 0 1000 250" role="img" aria-label="Alur BAST per tahap"><defs><linearGradient id="gTrail" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset=".25" stop-color="var(--accent)" stop-opacity=".55"/><stop offset=".85" stop-color="var(--violet)" stop-opacity=".55"/><stop offset="1" stop-color="var(--ok)" stop-opacity=".2"/></linearGradient></defs>
-   <path class="track" d="${path}"/><path class="trail" d="${path}"/>${dots}${nodes}</svg>`;
+  if (!st.length) return '<div class="muted">Belum ada tahap aktif.</div>';
+  const data = st.map(t => ({ t, cnt: t.Penutup ? list.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length : open.filter(b => b.k.TahapKontrak === t.Kode).length,
+    od: t.Penutup ? 0 : open.reduce((a, b) => a + bastLewat(b).filter(x => x.KodeTahap === t.Kode).length, 0) }));
+  const mxRaw = Math.max(1, ...data.map(x => x.cnt)), step = mxRaw <= 4 ? 1 : mxRaw <= 8 ? 2 : Math.ceil(mxRaw / 4 / 5) * 5, mx = step * 4;
+  let top = 0; data.forEach((x, i) => { if (!x.t.Penutup && x.cnt > data[top].cnt) top = i; });
+  return `<div class="vchart">${[0, 1, 2, 3, 4].map(g => `<div class="gl" style="bottom:${g * 25}%"><span>${(step * g).toLocaleString('id-ID')}</span></div>`).join('')}
+   <div class="vbars" id="vbars">${data.map((x, i) => { const h = (x.cnt / mx * 100).toFixed(1) + '%', parts = String(x.t.Label).split(' / ');
+     return `<button class="vbar pnode ${x.t.Penutup ? 'closer' : ''} ${i === top ? 'on' : ''}" data-def="${i === top ? 1 : 0}" data-tahap="${esc(x.t.Kode)}" style="--d:${i};--h:${h}" aria-label="${esc(x.t.Label)}: ${x.cnt} kontrak">
+      <span class="tt">${x.cnt.toLocaleString('id-ID')} kontrak<small>${x.t.Penutup ? 'close bulan ini' : (x.od ? x.od + ' BAST lewat batas · ' : '') + esc(x.t.Label)}</small></span>${x.od ? `<span class="od" title="${x.od} BAST lewat batas aging">${x.od}</span>` : ''}<i style="height:${h}"></i><em>${esc(parts[0])}${parts[1] ? '<br>/ ' + esc(parts[1]) : ''}</em></button>`; }).join('')}</div></div>`;
+}
+/** Donut umur di tahap (kontrak OPEN), memakai batas AGING_BATAS. */
+function agingDonut(open) {
+  const bt = agingBatas(), K = ['fresh', 'warm', 'stale', 'cold'], c = { fresh: 0, warm: 0, stale: 0, cold: 0 };
+  open.forEach(b => { const h = agingKontrak(b); if (h !== null) c[KD.bucket(h, bt)]++; });
+  const tot = K.reduce((a, k) => a + c[k], 0), C = 2 * Math.PI * 44, gap = tot > 1 ? 3 : 0; let acc = 0;
+  const lbl = { fresh: `0–${bt[0]} hari`, warm: `${bt[0] + 1}–${bt[1]} hari`, stale: `${bt[1] + 1}–${bt[2]} hari`, cold: `Lebih ${bt[2]} hari` };
+  const arcs = tot ? K.map(k => { const f = c[k] / tot, len = Math.max(0, f * C - (c[k] ? gap : 0)), o = -acc * C; acc += f; return c[k] ? `<circle cx="60" cy="60" r="44" stroke="var(--${k})" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${REDUCED ? o.toFixed(2) : C.toFixed(2)}" data-o="${o.toFixed(2)}"/>` : ''; }).join('') : '';
+  return `<div class="dn"><div class="dw"><svg viewBox="0 0 120 120" id="donut"><circle cx="60" cy="60" r="44" stroke="var(--barc)"/>${arcs}</svg><div class="dc"><b>${tot.toLocaleString('id-ID')}</b><small>kontrak OPEN</small></div></div>
+   <div class="lgd2">${K.map(k => `<div style="display:flex;align-items:center;gap:8px;white-space:nowrap"><i style="background:var(--${k})"></i>${lbl[k]}<b>${c[k].toLocaleString('id-ID')}</b></div>`).join('')}</div></div>`;
 }
 function muatDash7(segarkan) {
   if (S.dash7Memuat || !can('dashboard.lihat')) return;
@@ -65,10 +58,10 @@ function timTabel() {
   const noPic = S.dMine ? 0 : open.filter(b => !b.k.PIC).length;
   const upd = t => !r7 ? '<span class="bspin" style="width:12px;height:12px;color:var(--accent)"></span>' : !t.u ? '<span class="dim">0</span>'
     : `<div class="row" style="flex-wrap:nowrap;gap:10px"><span class="spark" title="Perubahan per hari, 7 hari terakhir">${t.u.n.map(v => `<i style="height:${4 + Math.min(18, v * 2)}px"></i>`).join('')}</span><b class="tnum">${t.u.n.reduce((a, b) => a + b, 0)}</b>${t.u.bantu ? `<span class="muted" style="font-size:12px;white-space:nowrap">· ${t.u.bantu} bantu</span>` : ''}</div>`;
-  return `<div id="timTbl"><div class="tbl-wrap"><table class="t"><thead><tr><th>PIC</th><th class="num">Open</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Aging</th><th>Update 7 hari</th></tr></thead><tbody>
+  return `<div id="timTbl"><div class="tbl-wrap"><table class="t"><thead><tr><th>PIC</th><th class="num">OPEN</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Aging</th><th>Update 7 hari</th></tr></thead><tbody>
     ${team.map(t => `<tr class="click" data-dpic="${esc(t.p)}"><td><div class="row" style="flex-wrap:nowrap">${avatarPic(t.p, 1)}<b>${esc(t.p)}</b></div></td><td class="num"><b>${t.open}</b></td>
       <td class="num">${t.kend ? `<span class="pill p-crit">${t.kend}</span>` : '<span class="dim">0</span>'}</td><td class="num">${t.lewat ? `<span class="pill p-warn">${t.lewat}</span>` : '<span class="dim">0</span>'}</td>
-      <td><div class="agebar" title="≤${agingBatas()[0]}: ${t.ag.fresh} · ≤${agingBatas()[1]}: ${t.ag.warm} · ≤${agingBatas()[2]}: ${t.ag.stale} · lebih: ${t.ag.cold}">${['fresh', 'warm', 'stale', 'cold'].map(k => t.ag[k] ? `<i style="flex:${t.ag[k]};background:var(--${k})"></i>` : '').join('')}</div></td>
+      <td><div class="agebar" title="0–${agingBatas()[0]} hari: ${t.ag.fresh} · sampai ${agingBatas()[1]}: ${t.ag.warm} · sampai ${agingBatas()[2]}: ${t.ag.stale} · lebih: ${t.ag.cold}">${['fresh', 'warm', 'stale', 'cold'].map(k => t.ag[k] ? `<i style="flex:${t.ag[k]};background:var(--${k})"></i>` : '').join('')}</div></td>
       <td>${upd(t)}</td></tr>`).join('') || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">${S.dMine ? 'Akun Anda tidak punya Alias PIC, jadi tidak ada kontrak milik Anda.' : 'Belum ada user dengan Alias PIC.'}</td></tr>`}
     ${noPic ? `<tr class="click" data-dpic="__none"><td><div class="row" style="flex-wrap:nowrap">${avatarPic('', 1)}<b style="color:var(--warn)">Tanpa PIC</b></div></td><td class="num"><b>${noPic}</b></td><td></td><td></td><td></td><td class="muted" style="font-size:12px">Perlu ditugaskan</td></tr>` : ''}
    </tbody></table></div>
@@ -86,36 +79,37 @@ function viewDash() {
   const closeN = AK.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length;
   const ku = {}; open.forEach(b => { if (b.k.KendalaUmum) ku[b.k.KendalaUmum] = (ku[b.k.KendalaUmum] || 0) + 1; });
   const kuArr = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), maxK = Math.max(1, ...kuArr.map(x => ku[x]));
-  const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === KD.LABEL_TANPA_BAST ? 'var(--dim)' : 'var(--info)';
+  const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === KD.LABEL_TANPA_BAST ? 'var(--dim)' : 'var(--navy)';
   const belum = open.filter(b => !KD.hidup(b.bast).length).length, sisa = open.filter(b => KD.statusKontrak(b, D.ref).menunggu).length;
-  const kpi = (l, v, s, g, col) => `<div class="kpi"><svg class="glyph" viewBox="0 0 24 24"><path d="${IC[g] || IC.doc}"/></svg><div class="l">${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
+  const kpi = (l, v, s, g, col) => `<div class="kpi"><div class="t"><span class="ic">${ic(g, 's')}</span>${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
   const q = id => QUICK.find(x => x[0] === id)[2];
-  const kual = [['nopic', 'Tanpa PIC', open.filter(q('nopic')).length, 'var(--warn)'], ['kurang', 'Data belum lengkap', open.filter(q('kurang')).length, 'var(--warn)'],
-    ['noupd', 'Belum ada update detil', open.filter(q('noupd')).length, 'var(--info)'], ['lewat', 'BAST lewat batas aging', open.filter(b => bastLewat(b).length).length, 'var(--stale)'],
-    ['kend', 'Ada kendala aktif', open.filter(q('kend')).length, 'var(--crit)']].filter(x => x[0] !== 'nopic' || can('pic.atur'));   // v4.9.1: tanpa PIC hanya untuk Atur PIC
+  const kual = [['nopic', 'person', 'Tanpa PIC', 'Perlu ditugaskan oleh pemegang Atur PIC', open.filter(q('nopic')).length, 'crit'], ['kurang', 'doc', 'Data belum lengkap', 'Field wajib belum terisi', open.filter(q('kurang')).length, 'warn'],
+    ['noupd', 'edit', 'Belum ada update detil', 'Kolom UPDATE SI / update detil masih kosong', open.filter(q('noupd')).length, 'info'], ['lewat', 'hourglass', 'BAST lewat batas aging', 'Lebih dari batas hari tahapnya', open.filter(b => bastLewat(b).length).length, 'crit'],
+    ['kend', 'alert', 'Ada kendala aktif', 'Kendala belum ditutup', open.filter(q('kend')).length, 'warn']].filter(x => x[0] !== 'nopic' || can('pic.atur'));   // v4.9.1: tanpa PIC hanya untuk Atur PIC
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
-  return `<div class="row"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim FF'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}<span class="sp"></span><span class="muted" style="font-size:12px">Dihitung di browser dari data aktif · ikut berubah saat ada simpan/sinkron</span></div>
+  return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim FF'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div><small>Dihitung dari data aktif · ikut berubah saat ada simpan/sinkron</small></div>
   <div class="kpis">
    ${kpi('Kontrak OPEN', open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc')}
    ${kpi('BAST OPEN', bastOpen.toLocaleString('id-ID'), 'termasuk BAST/BAA parsial', 'flag')}
-   ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'dash')}
-   ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'warn', kend ? 'var(--crit)' : '')}
-   ${kpi('Close bulan ini', closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }), 'check', 'var(--ok)')}
+   ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart')}
+   ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'alert', kend ? 'var(--crit)' : '')}
+   ${kpi('Close bulan ini', closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }), 'check', closeN ? 'var(--ok)' : '')}
   </div>
-  <div class="card hero"><div class="row" style="position:relative"><div><div class="eyebrow">Alur BAST</div><h2 style="margin:4px 0 0">Kontrak OPEN per tahap</h2></div><span class="sp"></span>
-   <span class="legend"><span><i style="background:var(--accent)"></i>klik tahap untuk melihat kontraknya</span><span><i style="background:transparent;border:2px dashed var(--warn);width:12px;height:12px;border-radius:50%"></i>ada BAST lewat batas</span></span></div>
-   <div class="pipe-wrap">${pipelineSvg(AK)}</div>
-   <div class="row" style="position:relative"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button><span class="sp"></span><span class="muted" style="font-size:12px">Tahap kontrak = tahap BAST OPEN paling awal</span></div>
+  <div class="g2v">
+   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap</h3><p>Klik batang untuk membuka daftar kontrak tahap itu · tahap kontrak = tahap BAST OPEN paling awal</p></div>
+     <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
+    ${tahapBars(AK)}</div>
+   <div class="card"><div class="ch"><div><h3>Umur di tahap</h3><p>Kontrak OPEN menurut lama di tahap sekarang</p></div><button class="lnk" data-dq="lewat">Lewat batas</button></div>${agingDonut(open)}</div>
   </div>
-  <div class="grid g64">
-   <div class="card"><h2>Tim <small>kontrak OPEN per PIC</small><span class="sp"></span><span class="legend"><span><i style="background:var(--fresh)"></i>≤${agingBatas()[0]}</span><span><i style="background:var(--warm)"></i>≤${agingBatas()[1]}</span><span><i style="background:var(--stale)"></i>≤${agingBatas()[2]}</span><span><i style="background:var(--cold)"></i>&gt;${agingBatas()[2]} hari</span></span></h2>${timTabel()}</div>
-   <div class="card"><h2>UPDATE SI <small>kendala atau tahap yang tampil di sheet unit · kontrak OPEN</small></h2>
-    <div class="hbars">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="Lihat kontrak dengan nilai ini" role="button" tabindex="0"><span class="lbl mono" style="font-size:11px;font-weight:600">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div></div>
+  <div class="g2w">
+   <div class="card"><div class="ch" style="margin-bottom:6px"><div><h3>Tim per PIC</h3><p>Kontrak OPEN yang dipegang tiap PIC · klik baris untuk melihat kontraknya</p></div></div>${timTabel()}</div>
+   <div class="card"><div class="ch"><div><h3>Kualitas data</h3><p>Klik untuk membuka daftar terfilter</p></div><button class="lnk" data-go2="perhatian">Perlu Perhatian</button></div>
+    <ul class="ql">${kual.map(([qk, icn, l, sub, n, c]) => `<li data-dq="${qk}" role="button" tabindex="0"><span class="qi" style="background:var(--${n ? c : 'ok'}bg);color:var(--${n ? c : 'ok'})">${ic(n ? icn : 'check')}</span><div><b>${l}</b><small>${sub}</small></div><span class="qn tnum">${n.toLocaleString('id-ID')}</span></li>`).join('')}</ul></div>
   </div>
-  <div class="grid g2">
-   <div class="card"><h2>Kualitas data <small>klik untuk membuka daftar terfilter</small><span class="sp"></span><button class="btn sm" data-go2="perhatian">Perlu Perhatian ${ic('chevR', 's')}</button></h2>
-    <div class="utiles">${kual.map(([qk, l, n, c]) => `<button class="utile" data-dq="${qk}"><b class="tnum" style="color:${n ? c : 'var(--ok)'}">${n.toLocaleString('id-ID')}</b><span>${l}</span></button>`).join('')}</div></div>
+  <div class="g2w">
+   <div class="card"><div class="ch" style="margin-bottom:12px"><div><h3>UPDATE SI</h3><p>Kendala atau tahap yang tampil di sheet unit · kontrak OPEN</p></div></div>
+    <div class="hbars">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="Lihat kontrak dengan nilai ini" role="button" tabindex="0"><span class="lbl" style="font-size:12px;font-weight:500">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div></div>
    ${syncKartu()}
   </div>`;
 }
@@ -126,7 +120,15 @@ function bindDash() {
   $$c('[data-dq]').forEach(b => b.onclick = () => goKontrak({ quick: b.dataset.dq, pic: pic(), st: b.dataset.dq === 'verif' ? '' : 'OPEN' }));
   $$c('[data-dku]').forEach(b => { const fn = () => goKontrak({ ku: b.dataset.dku, pic: pic() }); b.onclick = fn; b.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
   $$c('[data-dpic]').forEach(tr => tr.onclick = () => goKontrak({ pic: tr.dataset.dpic }));
-  $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; g.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
+  $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; });
+  $$c('.ql li').forEach(li => li.onkeydown = e => { if (e.key === 'Enter') li.click(); });
+  const vb = document.getElementById('vbars');
+  if (vb) {
+    const pilih = b => { if (b) vb.querySelectorAll('.vbar').forEach(x => x.classList.toggle('on', x === b)); };
+    vb.onpointerover = e => pilih(e.target.closest('.vbar')); vb.onfocusin = e => pilih(e.target.closest('.vbar'));
+    vb.onpointerleave = () => pilih(vb.querySelector('[data-def="1"]'));
+  }
+  if (!REDUCED) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#donut circle[data-o]').forEach(c => { c.style.strokeDashoffset = c.dataset.o; })));
   const sg = document.getElementById('d7seg'); if (sg) sg.onclick = () => { const el = document.getElementById('timTbl'); S.dash7 = null; if (el) { el.outerHTML = timTabel(); } muatDash7(true); };
 }
 

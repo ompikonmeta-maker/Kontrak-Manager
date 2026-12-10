@@ -19,8 +19,15 @@ function buildUi() {
   const read = f => fs.readFileSync(path.join(ui, f), 'utf8');
   let html = read('index.html');
   for (const [ph, file] of [['/*STYLES*/', 'styles.css'], ['/*ICONS*/', 'icons.js'], ['/*APP*/', 'app.js']]) {
-    if (html.includes(ph)) html = html.split(ph).join(read(file));
+    if (html.includes(ph)) html = html.split(ph).join(file === 'styles.css' ? read(file) + '\n' + read('ui5.css') : read(file));
   }
+  // v5.0.0 · font Poppins (latin 400/500/600/700, OFL) ditanam sebagai base64: tampil sama di semua perangkat, tanpa Google Fonts
+  const b64 = f => fs.readFileSync(path.join(ui, 'fonts', f)).toString('base64');
+  const fonts = [400, 500, 600, 700].map(w => `@font-face{font-family:Poppins;font-style:normal;font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64('poppins-' + w + '.woff2')}) format("woff2")}`)
+    // simbol (panah, centang) & teks kode: potongan DejaVu, diganti nama (lisensi di src/ui/fonts)
+    .concat([`@font-face{font-family:"SKM Simbol";font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${b64('skm-simbol.woff2')}) format("woff2")}`,
+      `@font-face{font-family:"SKM Mono";font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${b64('skm-mono.woff2')}) format("woff2")}`]).join('\n');
+  html = html.split('/*FONTS*/').join(fonts);
   html = html.split('/*SHARED*/').join(sharedCode);
   html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'upload.js', 'pengaturan.js', 'dashboard.js', 'import.js', 'sync.js', 'notif.js', 'laporan.js'].map(read).join('\n'));
   return html;

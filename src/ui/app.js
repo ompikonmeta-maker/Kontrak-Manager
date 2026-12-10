@@ -1,4 +1,4 @@
-/* ================= Status Kontrak Manager · UI (F1 fondasi + F2 kontrak + F3 dashboard & import) ================= */
+/* ================= Status-Kontrak Manager · UI (F1 fondasi + F2 kontrak + F3 dashboard & import) ================= */
 'use strict';
 
 const S = {
@@ -11,11 +11,23 @@ const store = {
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* abaikan */ } }
 };
 S.token = store.get('skm-token');
-S.theme = store.get('skm-theme') || 'system';
-// menu samping ringkas (hanya ikon): disimpan per browser; bawaan ringkas bila layar < 1200px
-S.mini = store.get('skm-side-mini') === null ? window.innerWidth < 1200 : store.get('skm-side-mini') === '1';
-function applyTheme() { const r = document.documentElement; S.theme === 'system' ? r.removeAttribute('data-theme') : r.setAttribute('data-theme', S.theme); }
+// v5.0.0: tema terang/gelap & menu dikunci disimpan per akun di server (ui.pref); browser hanya menyimpan salinan untuk tampilan awal.
+S.theme = store.get('skm-theme') === 'dark' ? 'dark' : 'light';
+S.lock = store.get('skm-side-lock') === '1';
+function applyTheme() { document.documentElement.setAttribute('data-theme', S.theme); }
 applyTheme();
+let prefT = null;
+function simpanPref() {
+  store.set('skm-theme', S.theme); store.set('skm-side-lock', S.lock ? '1' : '0');
+  if (!S.me) return;
+  clearTimeout(prefT); prefT = setTimeout(() => call('ui.pref', { tema: S.theme, kunci: S.lock }).catch(() => {}), 500);
+}
+/** Pilihan tampilan milik akun (dari boot/login). Akun yang belum pernah memilih: terang, menu tidak dikunci. */
+function pakaiPref(p) {
+  if (!p) return;
+  S.theme = p.tema === 'dark' ? 'dark' : 'light'; S.lock = !!p.kunci;
+  store.set('skm-theme', S.theme); store.set('skm-side-lock', S.lock ? '1' : '0'); applyTheme();
+}
 
 const can = p => !!(S.me && S.me.izin && S.me.izin.indexOf(p) >= 0);
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -68,18 +80,23 @@ function mulaiData() { if (S.me && !S.me.wajibGanti && can('kontrak.lihat') && !
 
 /* ---------------- boot & navigasi ---------------- */
 async function boot() {
+  // v5.0.0: layar logo hanya saat memuat data setelah masuk (token tersimpan); tanpa token langsung ke halaman login
+  const ld = S.token ? layarLogo('Memuat data kontrak') : null;
   try {
     const b = await call('boot', { data: true });   // satu panggilan: status + profil (bila token masih sah) + katalog + data aktif
     S.app = b.app; S.katalog = b.katalog;
-    if (!b.siap) { renderBelumSetup(); return; }
+    if (!b.siap) { if (ld) ld.batal(); renderBelumSetup(); return; }
     S.me = b.user || null;
     if (!S.me && S.token) { S.token = null; store.set('skm-token', null); }
+    if (S.me) pakaiPref(b.pref);
+    if (ld) ld.langkah(2);
     if (b.data) muatData(false, b.data);
     if (b.notif) { S.notif = b.notif; S.notifSeq = b.notif.seq; }
     if (b.dash7) S.dash7 = b.dash7;
     go(S.me ? (S.me.wajibGanti ? 'ganti' : 'beranda') : 'login');
+    if (ld) { if (S.me && !D.siap && !S.me.wajibGanti && can('kontrak.lihat')) ld.batal(); else if (S.me) ld.selesai(); else ld.batal(); }
     mulaiData();
-  } catch (e) { renderFatal(e.pesan || String(e)); }
+  } catch (e) { if (ld) ld.batal(); renderFatal(e.pesan || String(e)); }
 }
 function go(page) { S.page = page; closeMenu(); closeDrawer(true); render(); window.scrollTo(0, 0); }
 /** Profil terbaru dari jawaban server. Bila izin user.kelola hilang, pindah ke beranda. */
@@ -93,7 +110,8 @@ function pakaiMe(me) {
   if (!side || !meBtn) return;
   const t = document.createElement('div'); t.innerHTML = shell('', '');
   side.replaceWith(t.querySelector('#side')); meBtn.replaceWith(t.querySelector('#meBtn'));
-  bindShell();
+  const bn = $('#bnav'); if (bn) bn.replaceWith(t.querySelector('#bnav'));
+  bindShell(); sideState();
 }
 
 const PAGES = {
@@ -171,105 +189,209 @@ async function loadPage(page) {
 /* ---------------- layar khusus ---------------- */
 function renderBelumSetup() {
   document.getElementById('root').innerHTML = `<div class="boot"><div class="card" style="max-width:520px;text-align:left;display:flex;flex-direction:column;gap:12px">
-    <div class="brand" style="padding:0">${LOGO}<div><b>${esc(S.app ? S.app.nama : 'Status Kontrak Manager')}</b><span>Belum siap dipakai</span></div></div>
+    <div class="brand" style="padding:0">${logo('var(--card)')}<div><b>${esc(S.app ? S.app.nama : 'Status-Kontrak Manager')}</b><span>Belum siap dipakai</span></div></div>
     <div class="note warn">${ic('db', 's')}<span class="tx">Database belum dibuat. Buka editor Apps Script, pilih fungsi <span class="mono">setup</span>, lalu klik <b>Run</b>. Setelah selesai, muat ulang halaman ini.</span></div></div></div>`;
 }
 function renderFatal(msg) {
   document.getElementById('root').innerHTML = `<div class="boot"><div class="card" style="max-width:520px;text-align:left"><h2>Aplikasi tidak bisa dimuat</h2><div class="note crit">${ic('warn', 's')}<span class="tx">${esc(msg)}</span></div><button class="btn" onclick="location.reload()" style="margin-top:12px">Coba lagi</button></div></div>`;
 }
 
-/* ---------------- shell ---------------- */
+/* ---------------- shell (v5: menu pil kiri, ikon ↔ panjang, bisa dikunci; HP: menu bawah) ---------------- */
+const SUBJUDUL = 'Fulfillment-Service Integration';
 const avatarOf = u => `<span class="av">${esc(String(u.nama || u.username || '?')[0].toUpperCase())}</span>`;
+function menuList() {
+  const L = [['beranda', 'Dashboard', 'dash']];
+  if (can('kontrak.lihat')) L.push(['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn', 1], ['antrian', 'Antrian', 'inbox', 1]);
+  if (can('export')) L.push(['laporan', 'Laporan', 'chart']);
+  if (can('sinkron.jalankan')) L.push(['gsheet', 'Google Sheet', 'sync']);
+  if (can('user.kelola') || can('pengaturan.kelola')) {
+    L.push('Pengaturan');
+    if (can('pengaturan.kelola')) L.push(['pengaturan', 'Tahap & aturan', 'gear']);
+    if (can('user.kelola')) L.push(['users', 'Users', 'users'], ['role', 'Role & izin', 'shield'], ['sistem', 'Sistem', 'db']);
+  }
+  return L;
+}
+const temaIc = () => ic(S.theme === 'dark' ? 'moon' : 'sun');
+const temaJudul = () => S.theme === 'dark' ? 'Mode gelap (klik untuk terang)' : 'Mode terang (klik untuk gelap)';
 function shell(title, crumb) {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
-  const a = (h, l, i, cnt) => `<a href="#" data-go="${h}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span>${l}</span>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
-  const soon = ([h, l, i, f]) => `<a class="soon" aria-disabled="true" title="Dibangun di ${f}">${ic(i)}<span>${l}</span><span class="cnt">${f}</span></a>`;
-  return `<div class="app ${S.mini ? 'mini' : ''}">
-   <aside class="side" id="side">
-    <div class="brand">${LOGO}<div><b>Status Kontrak<br>Manager</b><span>Unit Fulfillment</span></div></div>
-    <nav class="nav">${a('beranda', 'Dashboard', 'dash')}${can('kontrak.lihat') ? a('kontrak', 'Kontrak', 'doc') + a('perhatian', 'Perlu Perhatian', 'warn', 1) : ''}${can('kontrak.lihat') ? a('antrian', 'Antrian', 'inbox', 1) : ''}${can('export') ? a('laporan', 'Laporan', 'chart') : ''}${can('sinkron.jalankan') ? a('gsheet', 'Google Sheet', 'sync') : ''}
-     ${can('user.kelola') || can('pengaturan.kelola') ? `<div class="eyebrow" style="padding:16px 12px 6px;font-size:10.5px">Pengaturan</div>${can('pengaturan.kelola') ? a('pengaturan', 'Tahap & aturan', 'gear') : ''}${can('user.kelola') ? a('users', 'Users', 'users') + a('role', 'Role & izin', 'shield') + a('sistem', 'Sistem', 'db') : ''}` : ''}
-     ${SOON.length ? `<div class="eyebrow" style="padding:16px 12px 6px;font-size:10.5px">Fase berikutnya</div>${SOON.map(soon).join('')}` : ''}</nav>
-    <div class="side-foot"><span class="live"><span class="pulse"></span>Versi ${esc(S.app.versi)} · ${esc(S.app.fase)}</span><span>Skema database v${S.app.skema}</span><span class="dim">Menu redup dibangun di fase berikutnya</span></div>
-   </aside>
+  const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
+  const bn = [['beranda', 'Dashboard', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
+  return `<div class="app"><div class="shell">
+   <aside class="side ${S.lock ? 'locked open' : ''}" id="side"><div class="rail" id="rail">
+    <div class="brand">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></div>
+    <nav class="nav">${menuList().map(m => typeof m === 'string' ? `<div class="sec"><span>${m}</span></div>` : a(m)).join('')}</nav>
+    <div class="rfoot">
+     <button class="nb lock ${S.lock ? 'on' : ''}" id="lockBtn" title="${S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka'}">${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span></button>
+     <button class="nb" id="outBtn" title="Keluar">${ic('out')}<span class="lbl">Keluar</span></button>
+     <div class="ver">v${esc(S.app.versi)} · skema ${S.app.skema}</div>
+    </div>
+   </div></aside>
    <div class="main">
     <header class="top">
-     <button class="iconbtn burger" id="burger" aria-label="Buka/ringkas menu samping" title="Buka/ringkas menu samping">${ic('menu')}</button>
-     <div style="min-width:0"><h1>${esc(title)}</h1><div class="crumb">${esc(crumb)}</div></div>
-     <div class="sp"></div>
-     ${can('kontrak.lihat') ? `<button class="cmdk" id="palBtn" aria-label="Cari (Ctrl+K)">${ic('search', 's')}<span>Cari kontrak, perintah…</span><kbd>Ctrl K</kbd></button>` : ''}
-     <button class="syncchip" id="syncChip" hidden aria-live="polite" title="Cara data tersimpan"></button>
-     <button class="iconbtn bellbtn" id="bellBtn" aria-label="Notifikasi" title="Notifikasi">${ic('bell')}<span class="bcnt" hidden></span></button>
-     <button class="iconbtn" id="themeBtn" aria-label="Ganti tema" title="Ganti tema">${ic({ system: 'auto', light: 'sun', dark: 'moon' }[S.theme])}</button>
-     <button class="me" id="meBtn">${avatarOf(S.me)}<span class="nm">${esc(roleLabel(S.me.role))} · ${esc(S.me.nama)}</span></button>
+     <div class="ttl"><h1>${esc(title)}</h1><div class="crumb">${esc(crumb)}</div></div>
+     <div class="tr">
+      ${can('kontrak.lihat') ? `<button class="cmdk" id="palBtn" aria-label="Cari (Ctrl+K)"><span>Cari kontrak, perintah…</span><kbd>Ctrl K</kbd><i class="sgo">${ic('search')}</i></button>` : ''}
+      <button class="syncchip" id="syncChip" hidden aria-live="polite" title="Cara data tersimpan"></button>
+      <button class="iconbtn bellbtn" id="bellBtn" aria-label="Notifikasi" title="Notifikasi">${ic('bell')}<span class="bcnt" hidden></span></button>
+      <button class="iconbtn" id="themeBtn" aria-label="Ganti tema" title="${temaJudul()}">${temaIc()}</button>
+      <button class="me" id="meBtn">${avatarOf(S.me)}<span class="nm">${esc(roleLabel(S.me.role))} · ${esc(S.me.nama)}</span></button>
+     </div>
     </header>
     <main class="content" id="content"></main>
-   </div></div>`;
+   </div></div>
+   <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="dot" data-dot="perhatian" hidden></span>' : ''}</button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}</button></nav>
+  </div>`;
+}
+let railT = null;
+function sideState() {
+  const side = $('#side'); if (!side) return;
+  side.classList.toggle('locked', S.lock); side.classList.toggle('open', S.lock || !!side._hov);
 }
 function bindShell() {
-  $('#burger').onclick = e => {
-    e.stopPropagation();
-    if (window.innerWidth <= 900) { $('#side').classList.toggle('open'); return; }
-    S.mini = !S.mini; store.set('skm-side-mini', S.mini ? '1' : '0');
-    const app = document.querySelector('.app'); if (app) app.classList.toggle('mini', S.mini);
+  const side = $('#side'), rail = $('#rail');
+  rail.onmouseenter = () => { clearTimeout(railT); railT = setTimeout(() => { side._hov = true; sideState(); }, 110); };
+  rail.onmouseleave = () => { clearTimeout(railT); side._hov = false; sideState(); };
+  rail.addEventListener('focusin', () => { side._hov = true; sideState(); });
+  rail.addEventListener('focusout', e => { if (!rail.contains(e.relatedTarget)) { side._hov = false; sideState(); } });
+  $('#lockBtn').onclick = () => {
+    S.lock = !S.lock; simpanPref();
+    const b = $('#lockBtn'); b.classList.toggle('on', S.lock); b.title = S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka';
+    b.innerHTML = `${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span>`;
+    sideState(); toast(S.lock ? 'Menu dikunci terbuka: ikon + nama selalu tampil.' : 'Kunci dilepas: menu jadi ikon, membesar saat disentuh kursor.');
   };
-  $('#themeBtn').onclick = e => cycleTheme(e);
+  $('#outBtn').onclick = () => keluar();
+  $('#themeBtn').onclick = e => gantiTema(e);
   $('#bellBtn').onclick = bukaTutupNotif; if (!S.notif) muatNotif(); else perbaruiBell();
   $('#syncChip').onclick = infoSync; syncChip();
   if ($('#palBtn')) $('#palBtn').onclick = e => { e.stopPropagation(); openPalette(); };
   perbaruiBadge();
   $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+  $$('[data-bgo]').forEach(b => b.onclick = () => b.dataset.bgo === 'lain' ? menuLain() : go(b.dataset.bgo));
   $('#meBtn').onclick = () => modal(esc(roleLabel(S.me.role)) + ' · ' + esc(S.me.nama),
-    `<dl class="kv"><dt>Username</dt><dd class="mono">${esc(S.me.username)}</dd><dt>Alias PIC</dt><dd>${esc(S.me.alias) || '—'}</dd><dt>Sesi</dt><dd>berakhir setelah ${S.app.sesiJam} jam tanpa aktivitas</dd></dl>`,
+    `<dl class="kv"><dt>Username</dt><dd class="mono">${esc(S.me.username)}</dd><dt>Alias PIC</dt><dd>${esc(S.me.alias) || '—'}</dd><dt>Sesi</dt><dd>berakhir setelah ${S.app.sesiJam} jam tanpa aktivitas</dd><dt>Tampilan</dt><dd>${S.theme === 'dark' ? 'Gelap' : 'Terang'} · menu ${S.lock ? 'dikunci' : 'ikon'} (tersimpan di akun ini)</dd></dl>`,
     [{ l: 'Ganti password', fn: () => { S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = ''; go('ganti'); } },
      { l: 'Keluar', pri: true, fn: () => keluar() }]);
 }
-function cycleTheme(e) {
-  const order = ['system', 'light', 'dark'], next = order[(order.indexOf(S.theme) + 1) % 3];
-  const apply = () => { S.theme = next; applyTheme(); store.set('skm-theme', next); const b = $('#themeBtn'); if (b) b.innerHTML = ic({ system: 'auto', light: 'sun', dark: 'moon' }[next]); };
+/** HP: semua menu + tema + keluar dalam lembar bawah. */
+function menuLain() {
+  const d = document.createElement('div'); d.className = 'msheet';
+  const navOn = (PAGES[S.page] || {}).nav || S.page;
+  d.innerHTML = `<div class="bk"></div><div class="bd" role="dialog" aria-label="Menu"><span class="grab"></span>
+   <div class="brand" style="display:flex;gap:12px;align-items:center;padding:4px 8px 10px">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL} · v${esc(S.app.versi)}</small></div></div>
+   ${menuList().map(m => typeof m === 'string' ? `<div class="sec" style="padding:0 17px"><span style="opacity:1">${m}</span></div>` : `<button class="nb ${navOn === m[0] ? 'on' : ''}" data-mgo="${m[0]}" style="${navOn === m[0] ? 'background:var(--btn);color:var(--btnink)' : ''}">${ic(m[2])}<span class="lbl" style="opacity:1">${m[1]}</span></button>`).join('')}
+   <div class="rfoot"><button class="nb" data-mtema>${temaIc()}<span class="lbl" style="opacity:1">${S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}</span></button><button class="nb" data-mout>${ic('out')}<span class="lbl" style="opacity:1">Keluar</span></button></div></div>`;
+  document.getElementById('overlay-root').appendChild(d);
+  const tutup = () => d.remove();
+  d.querySelector('.bk').onclick = tutup;
+  d.querySelectorAll('[data-mgo]').forEach(b => b.onclick = () => { tutup(); go(b.dataset.mgo); });
+  d.querySelector('[data-mtema]').onclick = e => { tutup(); gantiTema(e); };
+  d.querySelector('[data-mout]').onclick = () => { tutup(); keluar(); };
+}
+function gantiTema(e) {
+  const apply = () => {
+    S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); simpanPref();
+    ['#themeBtn', '#lgTheme'].forEach(id => { const b = $(id); if (b) { b.innerHTML = temaIc(); b.title = temaJudul(); } });
+  };
   if (!document.startViewTransition || REDUCED) { apply(); return; }
-  const x = e.clientX, y = e.clientY, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const x = e && e.clientX || innerWidth - 60, y = e && e.clientY || 60, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   document.startViewTransition(apply).ready.then(() => document.documentElement.animate(
     { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
     { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
 }
+const cycleTheme = gantiTema;
 
-/* ---------------- login & ganti password ---------------- */
-function orbit() {
-  const ts = ['Kompulir', 'Drafting', 'Review', 'Sirkulir', 'BAST Done', 'Takeout'], cx = 310, cy = 300, rx = 250, ry = 96;
-  const ep = `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${2 * rx},0 a${rx},${ry} 0 1,0 ${-2 * rx},0`;
-  return `<svg class="orb" viewBox="0 0 620 600" aria-hidden="true"><defs><radialGradient id="pl" cx=".35" cy=".3"><stop offset="0" stop-color="var(--accent-hi)"/><stop offset=".6" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--violet)"/></radialGradient></defs><g transform="rotate(-12 ${cx} ${cy})"><ellipse class="ring" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><ellipse class="ring d" cx="${cx}" cy="${cy}" rx="${rx * .66}" ry="${ry * .62}"/><circle cx="${cx}" cy="${cy}" r="52" fill="url(#pl)" style="filter:drop-shadow(0 0 40px var(--glow))"/>${ts.map((t, i) => { const a = Math.PI * (1 + i * 1.9 / 5), x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); return `<circle class="nd ${i === 5 ? 'ok' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7"/><text x="${x.toFixed(1)}" y="${(y + (Math.sin(a) > 0.05 ? 26 : -16)).toFixed(1)}" text-anchor="middle">${t}</text>`; }).join('')}${REDUCED ? '' : `<circle class="sat" r="4.5"><animateMotion dur="16s" repeatCount="indefinite" path="${ep}"/></circle>`}</g></svg>`;
+/* ---------------- login (v5: empat kucing mengikuti kursor) & ganti password ---------------- */
+const KUCING = [
+  { fill: '#0F2A4A', d: 'M128 340V62l24 26h62l24-26v278z', eyes: [[163, 124], [197, 124]], ink: '#ffffff', mouth: [180, 146], sk: 13 },
+  { fill: '#22C3B5', d: 'M216 340V168l15 18h40l15-18v172z', eyes: [[238, 216], [264, 216]], white: 1, ink: '#0F2A4A', mouth: [251, 238], sk: 8 },
+  { fill: '#ff8a4c', d: 'M30 340a130 125 0 0 1 260 0z', ears: 'M78 252l10-56 42 32zM190 228l42-32 10 56z', eyes: [[136, 282], [184, 282]], ink: '#13243a', mouth: [160, 303], sk: 4 },
+  { fill: '#f6cf22', d: 'M300 340V232a39 39 0 0 1 78 0v108z', ears: 'M304 222l6-44 26 20zM342 198l26-20 6 44z', eyes: [[356, 240]], ink: '#13243a', whisk: [368, 257], sk: 7 }];
+const MULUT = { idle: (x, y) => `M${x - 5} ${y}h10`, sad: (x, y) => `M${x - 7} ${y + 3}q7-7 14 0`, happy: (x, y) => `M${x - 7} ${y - 2}q7 8 14 0`, shy: (x, y) => `M${x - 3} ${y}h6`, peek: (x, y) => `M${x - 4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0` };
+function kucingSvg() {
+  return KUCING.map(c => {
+    const eyes = c.eyes.map(([x, y]) => `<g class="op">${c.white ? `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/><circle class="pp" cx="${x}" cy="${y}" r="4.5" fill="#13243a"/>` : `<circle cx="${x}" cy="${y}" r="5.2" fill="${c.ink}"/>`}</g><path class="ce" d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/><path class="hp" d="M${x - 6} ${y + 2}q6-9 12 0" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/>`).join('');
+    const m = c.mouth ? `<path class="m" data-x="${c.mouth[0]}" data-y="${c.mouth[1]}" d="${MULUT.idle(c.mouth[0], c.mouth[1])}" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '';
+    const w = c.whisk ? `<path d="M${c.whisk[0]} ${c.whisk[1]}h44M${c.whisk[0]} ${c.whisk[1] + 8}l38 5" stroke="#13243a" stroke-width="2.6" stroke-linecap="round"/>` : '';
+    return `<g class="cat"><path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g class="ft"><g class="fx">${eyes}${m}${w}</g></g></g>`;
+  }).join('');
 }
-const art = () => `<div class="login-art"><div class="brand" style="padding:0;position:relative">${LOGO}<div><b>${esc(S.app.nama)}</b><span>Unit Fulfillment</span></div></div>${orbit()}<h2>Status BAST di satu tempat. <em>Semua sheet unit ikut seragam.</em></h2></div>`;
+const KC = { mx: innerWidth * .8, my: innerHeight * .45, mood: 'idle', raf: 0 };
+function aimKucing() {
+  KC.raf = 0;
+  const svg = document.getElementById('lcats'), pass = $('#lp'), user = $('#lu'); if (!svg || !pass) return;
+  const f = document.activeElement;
+  if (KC.mood !== 'sad' && KC.mood !== 'happy') KC.mood = (f === pass && pass.type === 'password') ? 'shy' : (pass.type === 'text' && pass.value) ? 'peek' : 'idle';
+  svg.classList.toggle('sad', KC.mood === 'sad');
+  let tx = KC.mx, ty = KC.my;
+  if (f === user) { const r = user.getBoundingClientRect(); tx = r.left + Math.min(r.width - 8, user.value.length * 8.6); ty = r.top + r.height / 2; }
+  if (KC.mood === 'peek') { const r = pass.getBoundingClientRect(); tx = r.left + r.width * .4; ty = r.top + r.height / 2; }
+  svg.querySelectorAll('.cat').forEach((g, i) => {
+    const c = KUCING[i], r = g.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .25;
+    const dx = tx - cx, dy = ty - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 320), pk = i < 2;
+    let ux = dx / d * k, uy = dy / d * k, sk = c.sk;
+    if (KC.mood === 'shy') { ux = -1; uy = -.35; } if (KC.mood === 'sad') { ux *= .3; uy = .7; }
+    if (KC.mood === 'peek' && pk) { ux = 1; uy = .15; sk *= 1.4; } if (KC.mood === 'peek' && !pk) { ux = -.8; uy = -.2; }
+    const shut = KC.mood === 'shy' || (KC.mood === 'peek' && !pk), joy = KC.mood === 'happy';
+    g.querySelectorAll('.op').forEach(e => e.style.display = shut || joy ? 'none' : '');
+    g.querySelectorAll('.ce').forEach(e => e.style.display = shut ? '' : 'none');
+    g.querySelectorAll('.hp').forEach(e => e.style.display = joy ? '' : 'none');
+    g.querySelectorAll('.pp').forEach(p => p.setAttribute('transform', `translate(${ux * 4} ${uy * 4})`));
+    const m = g.querySelector('.m'); if (m) m.setAttribute('d', MULUT[KC.mood === 'peek' && !pk ? 'shy' : KC.mood](+m.dataset.x, +m.dataset.y));
+    g.querySelector('.ft').style.transform = `translate(${ux * 9}px,${uy * 7}px)`;
+    if (!REDUCED) g.style.transform = `skewX(${-ux * sk}deg)`;
+  });
+}
+const antreKucing = () => { if (!KC.raf) KC.raf = requestAnimationFrame(aimKucing); };
+addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; if (document.getElementById('lcats')) antreKucing(); });
+['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => { if (document.getElementById('lcats')) antreKucing(); }));
+addEventListener('resize', () => { if (document.getElementById('lcats')) antreKucing(); });
+function kucingSedih() { const svg = document.getElementById('lcats'); if (!svg) return; KC.mood = 'sad'; svg.classList.remove('sad'); void svg.getBBox(); antreKucing(); }
 
+const panggung = () => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${kucingSvg()}</svg></div>`;
 function viewLogin() {
-  const e = S.loginErr;
-  return `<div class="login">${art()}<div class="login-form"><form class="box" id="lform" novalidate>
-   <div><div class="eyebrow">Masuk</div><h3>Selamat datang</h3></div>
+  const e = S.loginErr, salah = e && e.kind !== 'info' ? (e.field || 'p') : '';
+  return `<div class="lgn">${panggung()}<div class="lgn-side"><form class="lgn-form" id="lform" novalidate>
+   <div class="lglogo">${logo('var(--card)')}</div><h1>Selamat datang</h1><p class="lead">Masuk untuk mengelola status kontrak.</p>
    ${e ? `<div class="note ${e.kind}">${ic(e.kind === 'crit' ? 'lock' : e.kind === 'info' ? 'person' : 'warn', 's')}<span class="tx">${e.msg}</span></div>` : ''}
-   <label class="of"><span>Username</span><input class="inp" id="lu" value="${esc(e && e.u || '')}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-   <label class="of"><span>Password</span><input class="inp" id="lp" type="password" autocomplete="current-password"><small>Lupa password? Minta admin FF untuk mereset.</small></label>
-   <button class="btn pri" type="submit" id="lbtn" style="justify-content:center;padding:12px">Masuk</button>
-   <div class="row" style="justify-content:space-between"><span class="dim" style="font-size:12px">v${esc(S.app.versi)}</span><button type="button" class="iconbtn" id="lgTheme" aria-label="Ganti tema">${ic({ system: 'auto', light: 'sun', dark: 'moon' }[S.theme])}</button></div>
+   <label class="lf ${salah === 'u' ? 'bad' : ''}"><span>Username</span><input class="u" id="lu" value="${esc(e && e.u || '')}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+   <div class="lf ${salah === 'p' ? 'bad' : ''}"><label for="lp">Password</label><div class="lpw"><input class="u" id="lp" type="password" autocomplete="current-password"><button type="button" class="leye" id="leye" aria-label="Tampilkan password">${ic('eye')}</button></div><small>Lupa password? Minta admin FF untuk mereset.</small></div>
+   <span class="magw"><button class="btn pri lbtn" type="submit" id="lbtn">Masuk</button></span>
+   <div class="lfoot"><span>v${esc(S.app.versi)}</span><button type="button" class="iconbtn" id="lgTheme" aria-label="Ganti tema" title="${temaJudul()}">${temaIc()}</button></div>
   </form></div></div>`;
 }
+function magnet(btn) {
+  if (REDUCED || !matchMedia('(hover: hover)').matches || !btn) return;
+  const w = btn.parentElement;
+  w.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(); btn.style.transform = `translate(${Math.max(-12, Math.min(12, (e.clientX - r.left - r.width / 2) * .08))}px,${Math.max(-7, Math.min(7, (e.clientY - r.top - r.height / 2) * .35))}px)`; });
+  w.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+}
 function bindLogin() {
-  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el) el.focus(); }, 50);
-  $('#lgTheme').onclick = e => { cycleTheme(e); setTimeout(() => { const b = $('#lgTheme'); if (b) b.innerHTML = ic({ system: 'auto', light: 'sun', dark: 'moon' }[S.theme]); }, 30); };
+  KC.mood = S.loginErr && S.loginErr.kind !== 'info' ? 'sad' : 'idle';
+  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el) el.focus(); antreKucing(); }, 50);
+  $('#lgTheme').onclick = e => gantiTema(e);
+  const pass = $('#lp');
+  $('#leye').onclick = () => { const t = pass.type === 'password'; pass.type = t ? 'text' : 'password'; $('#leye').setAttribute('aria-label', t ? 'Sembunyikan password' : 'Tampilkan password'); antreKucing(); };
+  ['#lu', '#lp'].forEach(id => $(id).addEventListener('input', () => { if (KC.mood === 'sad') KC.mood = 'idle'; antreKucing(); }));
+  magnet($('#lbtn'));
   $('#lform').onsubmit = async ev => {
     ev.preventDefault();
     const u = $('#lu').value.trim(), p = $('#lp').value, btn = $('#lbtn');
-    if (!u || !p) { S.loginErr = { msg: 'Isi username dan password.', kind: 'warn', u }; render(); return; }
+    if (!u || !p) { S.loginErr = { msg: 'Isi username dan password.', kind: 'warn', u, field: !u ? 'u' : 'p' }; render(); return; }
     busy(btn, true, 'Masuk…');
     try {
       const r = await call('login', { username: u, password: p });
       S.token = r.token; store.set('skm-token', r.token); S.me = r.user; S.app = r.app; S.katalog = r.katalog; S.loginErr = null;
       S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = '';
+      pakaiPref(r.pref);
+      const svg = document.getElementById('lcats');
+      if (svg && !REDUCED) { KC.mood = 'happy'; svg.classList.add('happy'); antreKucing(); await new Promise(res => setTimeout(res, 550)); }
+      KC.mood = 'idle';
       go(r.user.wajibGanti ? 'ganti' : 'beranda');
       mulaiData();
     } catch (e) {
-      S.loginErr = { msg: esc(e.pesan || String(e)), kind: e.kode === 'TERKUNCI' || e.kode === 'AKUN_NONAKTIF' ? 'crit' : 'warn', u };
-      render();
+      S.loginErr = { msg: esc(e.pesan || String(e)), kind: e.kode === 'TERKUNCI' || e.kode === 'AKUN_NONAKTIF' ? 'crit' : 'warn', u, field: 'p' };
+      render(); kucingSedih();
     }
   };
 }
@@ -280,19 +402,19 @@ function pwRules() {
   if (!S.me.wajibGanti) r.splice(2, 0, [!!a && a !== S.pwLama, 'Berbeda dari password lama']);
   return r;
 }
-function rulesHtml() { return pwRules().map(([y, t]) => `<span class="${y ? 'ok' : ''}"><i>${y ? '✓' : ''}</i>${t}</span>`).join(''); }
+function rulesHtml() { return pwRules().map(([y, t]) => `<span class="${y ? 'ok' : ''}"><i>${y ? ic('check') : ''}</i>${t}</span>`).join(''); }
 function viewGanti() {
   const wajib = S.me.wajibGanti, ok = pwRules().every(x => x[0]);
-  return `<div class="login">${art()}<div class="login-form"><form class="box" id="gform" novalidate>
-   <div><div class="eyebrow">${wajib ? 'Login pertama' : 'Ganti password'}</div><h3>Buat password baru</h3></div>
+  return `<div class="lgn">${panggung()}<div class="lgn-side"><form class="lgn-form" id="gform" novalidate>
+   <div class="lglogo">${logo('var(--card)')}</div><h1>Buat password baru</h1><p class="lead">${wajib ? 'Login pertama: ganti password sementara.' : 'Ganti password akun Anda.'}</p>
    ${wajib ? `<div class="note info">${ic('key', 's')}<span class="tx">Halo <b>${esc(S.me.nama)}</b>, password sementara harus diganti sebelum masuk ke aplikasi.</span></div>` : ''}
    ${S.gantiErr ? `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(S.gantiErr)}</span></div>` : ''}
-   ${wajib ? '' : `<label class="of"><span>Password lama</span><input class="inp" type="password" id="pw0" value="${esc(S.pwLama)}" autocomplete="current-password"></label>`}
-   <label class="of"><span>Password baru</span><input class="inp" type="password" id="pw1" value="${esc(S.pw1)}" autocomplete="new-password"></label>
-   <label class="of"><span>Ulangi password baru</span><input class="inp" type="password" id="pw2" value="${esc(S.pw2)}" autocomplete="new-password"></label>
+   ${wajib ? '' : `<label class="lf"><span>Password lama</span><input class="u" type="password" id="pw0" value="${esc(S.pwLama)}" autocomplete="current-password"></label>`}
+   <label class="lf"><span>Password baru</span><input class="u" type="password" id="pw1" value="${esc(S.pw1)}" autocomplete="new-password"></label>
+   <label class="lf"><span>Ulangi password baru</span><input class="u" type="password" id="pw2" value="${esc(S.pw2)}" autocomplete="new-password"></label>
    <div class="rules" id="rules">${rulesHtml()}</div>
-   <button class="btn pri" type="submit" id="gsave" style="justify-content:center;padding:12px" ${ok ? '' : 'disabled'}>${wajib ? 'Simpan &amp; masuk' : 'Simpan password'}</button>
-   ${wajib ? `<button type="button" class="btn ghost sm" id="gout" style="align-self:flex-start">Keluar</button>` : `<button type="button" class="btn ghost sm" id="gback" style="align-self:flex-start">Batal</button>`}
+   <button class="btn pri lbtn" type="submit" id="gsave" ${ok ? '' : 'disabled'}>${wajib ? 'Simpan &amp; masuk' : 'Simpan password'}</button>
+   <div class="lfoot">${wajib ? `<button type="button" class="btn ghost sm" id="gout">Keluar</button>` : `<button type="button" class="btn ghost sm" id="gback">Batal</button>`}<span>v${esc(S.app.versi)}</span></div>
   </form></div></div>`;
 }
 function bindGanti() {

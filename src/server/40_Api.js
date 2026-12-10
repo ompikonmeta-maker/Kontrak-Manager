@@ -89,8 +89,17 @@ function catat_(ctx, aksi, entitas, id, catatan, hasil, field, lama, baru) {
 }
 function cfgNum_(key, bawaan) { return Domain.num(Repo.config(key, String(bawaan)), bawaan); }
 function infoApp_() {
-  return { nama: Repo.config('APP_NAMA', APP.NAMA), versi: APP.VERSI, fase: APP.FASE, skema: APP.SKEMA,
+  var nama = Repo.config('APP_NAMA', APP.NAMA);
+  if (nama === APP.NAMA_LAMA) nama = APP.NAMA;   // v5.0.0: nama bawaan lama ikut berganti
+  return { nama: nama, versi: APP.VERSI, fase: APP.FASE, skema: APP.SKEMA,
            passwordMin: cfgNum_('PASSWORD_MIN', 8), sesiJam: cfgNum_('SESI_JAM', 6) };
+}
+/** v5.0.0 · tampilan per akun (tema, menu dikunci). Disimpan di Script Properties, bukan di database. */
+function prefUi_(username) {
+  var x = null;
+  try { x = JSON.parse(PropertiesService.getScriptProperties().getProperty('UIPREF_' + username) || 'null'); } catch (e) { x = null; }
+  x = x || {};
+  return { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined };
 }
 function wajib_(kondisi, pesan, kode) { if (!kondisi) throw Repo.galat(kode || 'VALIDASI', pesan); }
 /** Data terbaru setelah perubahan, supaya layar tidak perlu memanggil server lagi. */
@@ -122,6 +131,7 @@ var AKSI = {
     var hasil = { siap: Repo.siap(), app: infoApp_(), user: null, katalog: IZIN };
     if (!hasil.siap || !ctx.token) return hasil;
     try { hasil.user = Auth.profil(userSesi_(ctx.token), petaKini_()); } catch (e) { if (e.kode !== 'SESI_HABIS') throw e; }
+    if (hasil.user) hasil.pref = prefUi_(hasil.user.username);
     if (hasil.user && !hasil.user.wajibGanti) hasil.notif = notifSaya_(hasil.user.username);   // F4b: lonceng ikut di panggilan pertama
     // sekalian data aktif (F2), supaya membuka halaman cukup satu panggilan
     if (hasil.user && ctx.payload && ctx.payload.data && !hasil.user.wajibGanti && hasil.user.izin.indexOf('kontrak.lihat') >= 0) {
@@ -156,11 +166,19 @@ var AKSI = {
       var u2 = Repo.ubah('Users', u.Username, { GagalLogin: '0', TerkunciSampai: '', LoginTerakhir: Repo.sekarang(), PunyaAktivitas: 'TRUE' });
       log('', 'BERHASIL');
       var peta = Domain.petaRole(Repo.semua('Ref_Role'));
-      return { token: Auth.buatSesi(u2), user: Auth.profil(u2, peta), app: infoApp_(), katalog: IZIN };
+      return { token: Auth.buatSesi(u2), user: Auth.profil(u2, peta), app: infoApp_(), katalog: IZIN, pref: prefUi_(u2.Username) };
     });
   } },
 
   me: { saatWajibGanti: true, fn: function (ctx) { return { user: Auth.profil(ctx.user, ctx.peta), app: infoApp_(), katalog: IZIN }; } },
+
+  /** v5.0.0 · simpan tema (light/dark) dan menu dikunci untuk akun ini; tidak dicatat di Log. */
+  'ui.pref': { saatWajibGanti: true, fn: function (ctx) {
+    var p = ctx.payload || {}, lama = prefUi_(ctx.user.Username);
+    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci };
+    PropertiesService.getScriptProperties().setProperty('UIPREF_' + ctx.user.Username, JSON.stringify(baru));
+    return { pref: { tema: baru.tema, kunci: baru.kunci, ada: true } };
+  } },
 
   logout: { saatWajibGanti: true, fn: function (ctx) {
     Auth.hapusSesi(ctx.token); catat_(ctx, 'LOGOUT', 'Users', ctx.user.Username, ''); return {};

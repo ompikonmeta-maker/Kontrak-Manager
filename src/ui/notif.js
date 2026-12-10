@@ -4,9 +4,9 @@ Object.assign(S, { notif: null, notifSeq: -1, notifBuka: false, notifF: 'semua',
 const copyNo = no => no ? ` <button type="button" class="iconbtn" data-copyno="${esc(no)}" aria-label="Salin nomor ${esc(no)}" title="Salin nomor" style="width:22px;height:22px;display:inline-grid;vertical-align:middle">${ic('copy', 's')}</button>` : '';
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-copyno]'); if (!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.copyno, 'Nomor disalin: ' + b.dataset.copyno); }, true);
 const roleLabel = r => r === 'STAFF' ? 'MASTER' : r;
-const NOTIF_IC = { DIUBAH_LUAR: ['warn', '✎'], PINDAH_UIC: ['warn', '⇢'], KEMBALI_FF: ['warn', '↺'], DATA_BERUBAH: ['info', '⇄'], PERLU_PERHATIAN: ['warn', '⏱'], PERLU_LENGKAP: ['info', '✚'],
-  PIC_DITUGASKAN: ['acc', '👤'], ANTRIAN_BARU: ['info', '＋'], SINKRON_ERROR: ['crit', '!'], TAB_BERGANTI: ['warn', '▦'], MODE_CEK: ['info', '◐'], RINGKASAN: ['acc', '☰'],
-  BACKUP_GAGAL: ['crit', '⛁'], LAPORAN_SIAP: ['acc', '◔'] };
+const NOTIF_IC = { DIUBAH_LUAR: ['warn', 'edit'], PINDAH_UIC: ['warn', 'arrow'], KEMBALI_FF: ['warn', 'sync'], DATA_BERUBAH: ['info', 'sync'], PERLU_PERHATIAN: ['warn', 'clock'], PERLU_LENGKAP: ['info', 'doc'],
+  PIC_DITUGASKAN: ['acc', 'person'], ANTRIAN_BARU: ['info', 'inbox'], SINKRON_ERROR: ['crit', 'alert'], TAB_BERGANTI: ['warn', 'dash'], MODE_CEK: ['info', 'eye'], RINGKASAN: ['acc', 'chart'],
+  BACKUP_GAGAL: ['crit', 'db'], LAPORAN_SIAP: ['acc', 'chart'] };   // v5.0.0: ikon garis (bukan karakter simbol)
 const FIELD_SKM = { PELANGGAN: 'NamaPelanggan', END_CUSTOMER: 'EndCustomer', JUDUL: 'JudulKontrak', NILAI: 'NilaiKontrak', TAHUN: 'TahunProject', SEGMENT: 'Segment', NO_ORDER: 'OrderInternal' };
 const LABEL_SHEET = { PELANGGAN: 'Customer', END_CUSTOMER: 'End customer', JUDUL: 'Judul', NILAI: 'Nilai kontrak', TAHUN: 'Tahun', SEGMENT: 'Segment', NO_ORDER: 'SO/MI', KET_UPDATE: 'Keterangan update terakhir', UIC: 'UIC', UPDATE_SI: 'UPDATE SI' };
 const WAJIB_KE_SHEET = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', TahunProject: 'TAHUN', NilaiKontrak: 'NILAI', Segment: 'SEGMENT', OrderInternal: 'NO_ORDER', JudulKontrak: 'JUDUL' };
@@ -43,10 +43,10 @@ function renderNotif() {
 function jalanBusy(b, fn) { if (b.classList.contains('busy')) return; const r = fn(); if (r && typeof r.then === 'function') { busy(b, true, 'Memproses…'); r.finally(() => { if (b.isConnected) busy(b, false); }); } }
 const cariNotif = id => (S.notif && S.notif.list || []).find(n => n.NotifID === id);
 function notifItem(n) {
-  const m = NOTIF_IC[n.Jenis] || ['dim', '•'], d = n.Data || {};
+  const m = NOTIF_IC[n.Jenis] || ['dim', 'bell'], d = n.Data || {};
   const tombol = aksiNotifHtml(n);
   return `<div class="notif-i ${n.Dibaca ? 'read' : 'new'}" data-nid="${esc(n.NotifID)}" tabindex="0" role="button" style="${n.Dibaca ? '' : 'background:var(--accent-bg)'}">
-    <span class="nic ${m[0]}">${m[1]}</span><div style="min-width:0;flex:1"><b>${esc(n.Judul)}</b><div style="overflow-wrap:anywhere">${esc(n.Pesan)}</div>
+    <span class="nic ${m[0]}">${ic(m[1], 's')}</span><div style="min-width:0;flex:1"><b>${esc(n.Judul)}</b><div style="overflow-wrap:anywhere">${esc(n.Pesan)}</div>
     <div class="w">${esc(waktuPendek(n.Waktu))}${d.kids && d.kids.length > 1 ? ' · ' + d.kids.length + ' kontrak' : ''}</div>${tombol ? `<div class="row" style="margin-top:8px;gap:6px">${tombol}</div>` : ''}</div></div>`;
 }
 function aksiNotifHtml(n) {

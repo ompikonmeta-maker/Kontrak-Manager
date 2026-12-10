@@ -40,7 +40,7 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
   const { browser, page, errors } = await buka(g);
   try {
     await masuk(page, 'admin', 'Rahasia2026');
-    assert.match(await page.textContent('.kpis ~ .grid.g2'), /Belum ada sheet unit yang terhubung/);
+    assert.match(await page.textContent('#content'), /Belum ada sheet unit yang terhubung/);
     await page.click('[data-go="gsheet"]'); await page.waitForSelector('#gsAdd');
     assert.match(await page.textContent('#content'), /Belum ada sheet unit/);
     // --- wizard 1: koneksi

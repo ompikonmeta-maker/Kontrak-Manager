@@ -369,3 +369,13 @@ bagian simpan yang dikunci dipersingkat.
   **R6** default terang, tombol ganti, ingat pilihan terakhir. Syarat tambahan: tidak boleh ganti-ganti font / tidak kompatibel di perangkat lain
   → Poppins ditanam di file (base64), satu font, tanpa fitur CSS baru yang rawan (light-dark, container query).
 - "gas" → Mockup UI rev 1: https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW
+
+## Rombak UI v5.0.0 — dibangun 10 Des 2026 (menunggu uji H1–H20)
+- Koreksi mockup UI rev 1 + "build": menu kiri saat terbuka **mendorong konten** (tidak menimpa); nama **Status-Kontrak Manager**; subjudul
+  **Fulfillment-Service Integration**; layar logo dipakai **setelah login** (memuat data), bukan sebelum halaman login; **R7** tema & kunci menu **per akun**.
+- Server: `ui.pref` (Script Properties `UIPREF_<username>`), `pref` di boot/login, nama baru (Config `APP_NAMA` lama → baru saat migrasi). Skema tetap 11, script penerima v4.
+- Tes baru `f6.ui5` (5). Disesuaikan: `f1.server` (judul), `f1.perf`/`f52` (versi), `f3.ui` (menu burger → menu pil hover/kunci + pref per akun),
+  `f2.ui` (Beranda `.ql`; HP: daftar kartu), `f4a.ui` (selektor Beranda). Perbaikan saat uji: tombol periode Laporan melebar di HP (`.seg` bisa digeser).
+  Suite penuh **183 tes lulus**.
+- Panduan uji baru `install/uji-ui5.html` (H1–H20), URL panduan uji sama. Halaman pasang `install/install-ui5.html`, URL halaman pasang sama.
+- Belum diverifikasi: tampilan di perangkat/browser lain sungguhan (H17), kecepatan buka di akun FF dengan Code.gs ±1,1 MB (H20), batas ukuran file Apps Script.

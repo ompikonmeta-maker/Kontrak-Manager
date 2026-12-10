@@ -1,0 +1,159 @@
+<title>Panduan Uji v5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: satu kolom; atas = persiapan & tautan, lalu dua bagian uji (F0, F1) berisi kartu langkah bernomor dengan hasil yang diharapkan + OK/Gagal + catatan; bawah = laporan yang bisa disalin. */
+:root{--bg:#edf2f5;--surface:#fff;--surface2:#f3f7f9;--line:#d9e3e9;--line2:#c3d1d9;--fg:#0c1a24;--muted:#4d606d;--dim:#7b8d99;--accent:#07857b;--on-accent:#fff;--accent-bg:rgba(7,133,123,.10);--ok:#14905a;--ok-bg:rgba(20,144,90,.11);--crit:#cc3b3b;--crit-bg:rgba(204,59,59,.10);--warn:#9c6205;--warn-bg:rgba(214,150,30,.15);
+  --font:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060b14;--surface:#0d1522;--surface2:#121d2e;--line:#1b293d;--line2:#2a3c57;--fg:#e4edf6;--muted:#93a6bb;--dim:#617490;--accent:#37e2cb;--on-accent:#022320;--accent-bg:rgba(55,226,203,.12);--ok:#4fd897;--ok-bg:rgba(79,216,151,.12);--crit:#ff7c78;--crit-bg:rgba(255,124,120,.12);--warn:#f4c552;--warn-bg:rgba(244,197,82,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#060b14;--surface:#0d1522;--surface2:#121d2e;--line:#1b293d;--line2:#2a3c57;--fg:#e4edf6;--muted:#93a6bb;--dim:#617490;--accent:#37e2cb;--on-accent:#022320;--accent-bg:rgba(55,226,203,.12);--ok:#4fd897;--ok-bg:rgba(79,216,151,.12);--crit:#ff7c78;--crit-bg:rgba(255,124,120,.12);--warn:#f4c552;--warn-bg:rgba(244,197,82,.12);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.55;font-size:14px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+h1{font-size:clamp(26px,4vw,38px);margin:4px 0 8px;font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+h2{font-size:20px;margin:0;font-weight:800;letter-spacing:-.02em}
+h3{font-size:15px;margin:0;font-weight:700}
+p{margin:0;max-width:70ch}
+a{color:var(--accent);font-weight:600}
+.muted{color:var(--muted)} .mono{font-family:var(--mono);font-size:.92em;font-variant-ligatures:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.lk{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.lk:hover{border-color:var(--accent)}
+.lk b{font-size:14px} .lk span{font-size:12.5px;color:var(--muted);font-weight:400}
+.lk.main{background:var(--accent-bg);border-color:transparent}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.files a{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);text-decoration:none}
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.prep div{padding:12px 14px;border-radius:14px;background:var(--surface2);font-size:13px}
+.prep b{display:block}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sechead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sechead .sp{flex:1}
+.prog{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;transition:border-color .2s,background .2s}
+.step.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent)} .step.fail{border-color:color-mix(in srgb,var(--crit) 55%,transparent);background:var(--crit-bg)}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--surface2);border:1.5px solid var(--line2);color:var(--muted)}
+.step.ok .num{background:var(--ok);border-color:var(--ok);color:var(--on-accent)} .step.fail .num{background:var(--crit);border-color:var(--crit);color:#fff}
+.body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.do{font-size:13.5px}
+.exp{font-size:13px;padding:9px 12px;border-radius:10px;background:var(--surface2);border-left:3px solid var(--accent)}
+.exp b{color:var(--accent)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl button{font:inherit;font-weight:700;font-size:12.5px;border:1.5px solid var(--line2);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 14px;cursor:pointer}
+.ctl button.on.okb{background:var(--ok);border-color:var(--ok);color:var(--on-accent)}
+.ctl button.on.failb{background:var(--crit);border-color:var(--crit);color:#fff}
+.ctl input{flex:1 1 220px;min-width:0;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--surface);color:var(--fg)}
+.divider{margin:22px 0 4px;padding-top:14px;border-top:2px dashed var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.divider h2{font-size:18px;margin:0}
+.opt{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surface2)}
+pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatures:none;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);max-height:320px;overflow:auto}
+.btn{font:inherit;font-weight:700;font-size:13.5px;border:0;border-radius:999px;padding:10px 18px;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line2)}
+.note{padding:12px 14px;border-radius:14px;font-size:13px;background:var(--warn-bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:700px){.links,.prep{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="wrap">
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.0.0</div><h1>Panduan uji v5 (tampilan baru)</h1>
+  <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
+
+ <div class="card"><h2>Persiapan</h2>
+  <div class="prep">
+   <div><b>Akun Gmail khusus FF</b>Project yang sudah v4.9.1 (lulus F5) dengan data sungguhan. v5 hanya mengganti tampilan; data tidak diubah.</div>
+   <div><b>2 akun + 2 perangkat</b>Admin dan satu MASTER (Incognito). Satu laptop/PC dan satu HP. Bila ada, satu perangkat lain (laptop teman / PC kantor lain) untuk H17.</div>
+   <div><b>±40 menit</b>Pasang ±5 menit, uji ±35 menit. Centang tersimpan di browser ini.</div>
+  </div>
+  <div class="links">
+   <a class="lk main" href="https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph" target="_blank" rel="noopener"><b>① Halaman pasang v5 →</b><span>Update project + tombol Salin Code.gs</span></a>
+   <a class="lk" href="https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW" target="_blank" rel="noopener"><b>Mockup UI rev 1 →</b><span>Pembanding tampilan</span></a>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Database tidak berubah skema (tetap 11). Bila ada yang tampil aneh, kirim screenshot + nomor langkah (mis. "H5 GAGAL").</p>
+ </div>
+
+ <section class="sec" id="secUI5"></section>
+
+ <div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Laporan</h2>
+  <p class="muted">Laporan: langkah yang sudah OK di atas; yang gagal, punya catatan, atau belum diuji dikumpulkan di bawah (sama dengan urutan di halaman). Tempel di chat; kalau ada langkah gagal, sertakan screenshot.</p>
+  <pre id="rep"></pre>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">Salin laporan</button><button class="btn ghost" id="urutBtn">Urutkan ulang</button><button class="btn ghost" id="reset">Kosongkan semua centang</button><span id="msg" class="muted" style="align-self:center;font-size:13px"></span></div>
+ </div>
+</div>
+
+<script>
+var F4=[
+ ['Pasang v5.0.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.0.0, skema v11)</span>. Tidak ada error merah.'],
+ ['Halaman login','Buka Web app URL (belum login). Gerakkan kursor di sekitar halaman. Klik kotak password.','Tidak ada layar logo sebelum login (langsung halaman login). Kiri: logo, nama <b>Status-Kontrak Manager</b>, subjudul <b>Fulfillment-Service Integration</b>, kucing yang matanya mengikuti kursor. Saat mengetik password kucing menutup mata. Ikon mata untuk melihat password.'],
+ ['Login salah','Masukkan password salah → Masuk.','Pesan merah di bawah kotak; kucing sedih. Batas login gagal tetap berlaku seperti dulu.'],
+ ['Layar logo setelah login','Login dengan password benar.','Kucing melompat senang sebentar, lalu <b>layar logo</b> (logo terisi seperti air + tulisan "Memuat data kontrak" + garis kemajuan), lalu Beranda muncul pelan. Catat lamanya (detik).'],
+ ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.0.0 · skema 11</b>.'],
+ ['Menu kiri: hover','Arahkan kursor ke menu kiri, lalu keluarkan.','Menu terbuka (ikon + nama menu + angka), <b>konten di kanan ikut bergeser</b> (tidak tertimpa). Kursor keluar → menu menutup, konten kembali.'],
+ ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
+ ['Tema gelap','Klik ikon bulan/matahari di kanan atas. Muat ulang.','Seluruh aplikasi berganti gelap (dan kembali terang bila diklik lagi). Setelah muat ulang pilihan tetap. Bawaan akun baru: terang.'],
+ ['Pilihan per akun','Di akun admin: tema gelap + menu dikunci. Buka jendela Incognito, login MASTER. Lalu di Incognito login lagi sebagai admin.','MASTER memakai pilihannya sendiri (bawaan: terang, tidak dikunci). Admin di Incognito (browser lain) langsung gelap + terkunci setelah login: pilihan ikut akun, bukan browser.'],
+ ['Beranda','Lihat Beranda. Arahkan kursor ke batang tahap; klik satu batang.','5 kartu angka atas. Batang per tahap (tahap penutup warna lain, tanda merah bila ada yang lewat batas), kotak angka saat kursor di atas. Klik batang → daftar Kontrak tahap itu. Donut umur kontrak OPEN (0–7, 8–14, 15–30, lebih 30 hari; hanya tampilan, tidak bisa diklik); jumlahnya = kontrak OPEN.'],
+ ['Beranda: tim &amp; kualitas','Lihat tabel Tim per PIC, kartu Kualitas data, kartu Update SI. Klik satu baris kualitas data.','Angka sama dengan Beranda versi lama (bandingkan dengan ingatan / laporan). Klik → Kontrak/Perlu Perhatian tersaring.'],
+ ['Kontrak: tab &amp; filter','Kontrak → klik tab status (OPEN, CLOSE …). Klik <b>Filter</b>, pilih satu PIC + satu UIC. Hapus satu chip filter; lalu <b>Reset filter</b>.','Angka di tab benar. Panel Filter terbuka di bawah tombol; tombol Filter menampilkan jumlah filter aktif. Chip filter aktif muncul di atas tabel dengan ✕. Esc / klik di luar menutup panel.'],
+ ['Kontrak: 40 per halaman','Kosongkan filter. Lihat bawah tabel. Klik halaman 2, lalu ketik nomor halaman di kotak <b>ke</b>.','Tulisan "1–40 dari N kontrak". Tombol halaman berfungsi; tabel naik ke atas. Pencarian / ganti filter kembali ke halaman 1. Centang semua hanya mencentang halaman yang tampil.'],
+ ['Detail kontrak','Klik satu kontrak. Ubah tahap, simpan Update detil, tutup.','Panel detail kanan (sudut membulat). Semua fungsi lama tetap jalan (tahap, kendala, BAST, SO/MI, riwayat). Tidak ada perubahan perilaku.'],
+ ['Halaman lain','Buka satu per satu: Perlu Perhatian, Antrian, Laporan (buat laporan tahunan), Google Sheet, Pengaturan, Users, Sistem, lonceng notif, Ctrl+K.','Semua tampil dengan gaya baru, tidak ada kotak/teks yang terpotong atau bertumpuk. Ikon notif berupa gambar garis (bukan kotak kosong). Fungsi sama seperti v4.9.1.'],
+ ['HP','Buka di HP: login, Beranda, Kontrak, buka satu kontrak, Laporan. Tekan <b>Lainnya</b> di menu bawah.','Menu bawah mengambang (Beranda, Kontrak, Perhatian, Laporan, Lainnya). Kontrak tampil sebagai <b>kartu</b>, bisa diklik. Tidak ada geser ke samping di halaman. Lainnya → lembar menu (menu lain, tema, keluar).'],
+ ['Perangkat lain','Buka di perangkat/browser lain (mis. PC kantor, Edge/Firefox, HP lain).','Huruf sama (Poppins), panah ← → ↑ ↓, centang ✓ dan ≤ tampil (bukan kotak kosong). Tampilan sama dengan laptop utama.'],
+ ['VIEWER / MASTER','Login MASTER (dan VIEWER bila ada).','Menu sesuai izin seperti dulu (tanpa Sistem/Users untuk MASTER). Tombol tema &amp; kunci ada untuk semua.'],
+ ['Cetak','Laporan → Cetak / PDF.','Tanpa menu kiri/atas/bawah, latar putih (juga bila tema gelap aktif).'],
+ ['Kecepatan','Bandingkan rasa kecepatan buka aplikasi &amp; pindah halaman dengan v4.9.1.','Tidak terasa lebih lambat. Tulis catatan bila terasa lambat (Code.gs kini ±1,1 MB karena huruf tertanam; belum diukur di akun FF).'],
+];
+var KEY='skm-uji-ui5';
+var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function sec(id,kode,judul,intro,list){
+  var el=document.getElementById(id);
+  el.innerHTML='<div class="sechead"><div><div class="eyebrow">Bagian '+kode+'</div><h2>'+judul+'</h2><p class="muted" style="margin-top:4px">'+intro+'</p></div><span class="sp"></span><span class="prog" id="prog'+kode+'"></span></div>'+
+   list.map(function(s,i){var k=kode+'-'+(i+1);return '<div class="step" id="st-'+k+'"><div class="num">'+kode+(i+1)+'</div><div class="body"><h3>'+s[0]+(s[3]?'<span class="opt">opsional</span>':'')+'</h3><div class="do">'+s[1]+'</div><div class="exp"><b>Harusnya:</b> '+s[2]+'</div>'+
+    '<div class="ctl"><button type="button" class="okb" data-k="'+k+'" data-v="OK">OK</button><button type="button" class="failb" data-k="'+k+'" data-v="GAGAL">Gagal</button><input type="text" data-n="'+k+'" placeholder="Catatan (opsional)" aria-label="Catatan '+k+'"></div></div></div>';}).join('');
+}
+function perluCek(k){var e=st[k]||{};return e.v!=='OK'||!!(e.n&&e.n.trim());}
+function kelompok(k){var e=st[k]||{};return e.v==='GAGAL'?1:(e.v==='OK'&&e.n&&e.n.trim())?2:e.v==='OK'?0:3;}
+/** urutan tampil: yang sudah OK tanpa catatan di atas; GAGAL, ada catatan, belum diuji di bawah (dalam urutan nomor) */
+function urut(){var sec=document.getElementById('secUI5'),steps=[].slice.call(sec.querySelectorAll('.step')),dv=document.getElementById('divCek');
+  if(!dv){dv=document.createElement('div');dv.id='divCek';dv.className='divider';}
+  steps.sort(function(a,b){var ka=kelompok(a.id.slice(3)),kb=kelompok(b.id.slice(3));if((ka>0)!==(kb>0))return ka>0?1:-1;if(ka!==kb)return ka-kb;return (+a.id.split('-')[2])-(+b.id.split('-')[2]);});
+  var n=steps.filter(function(x){return kelompok(x.id.slice(3))>0;}).length;
+  dv.innerHTML='<h2>Perlu dicek · '+n+' langkah</h2><span class="muted" style="font-size:13px">gagal → ada catatan → belum diuji. Klik <b>Urutkan ulang</b> setelah menandai.</span>';
+  steps.forEach(function(x){if(kelompok(x.id.slice(3))>0&&!dv.parentNode)sec.appendChild(dv);sec.appendChild(x);});
+  if(!n&&dv.parentNode)dv.remove(); else if(n&&!dv.parentNode)sec.appendChild(dv);
+  if(n){var first=steps.filter(function(x){return kelompok(x.id.slice(3))>0;})[0];sec.insertBefore(dv,first);}
+}
+sec('secUI5','H','Uji v5.0.0: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);
+function paint(){
+  document.querySelectorAll('[data-k]').forEach(function(b){var v=(st[b.dataset.k]||{}).v;b.classList.toggle('on',v===b.dataset.v);});
+  document.querySelectorAll('[data-n]').forEach(function(i){if(document.activeElement!==i)i.value=(st[i.dataset.n]||{}).n||'';});
+  document.querySelectorAll('.step').forEach(function(s){var k=s.id.slice(3),v=(st[k]||{}).v;s.classList.toggle('ok',v==='OK');s.classList.toggle('fail',v==='GAGAL');});
+  [['H',F4]].forEach(function(x){var n=x[1].length,ok=0,f=0;for(var i=1;i<=n;i++){var v=(st[x[0]+'-'+i]||{}).v;if(v==='OK')ok++;if(v==='GAGAL')f++;}
+    document.getElementById('prog'+x[0]).textContent=ok+' OK · '+f+' gagal · '+(n-ok-f)+' belum';});
+  document.getElementById('rep').textContent=report();
+}
+function report(){
+  var ok=[],cek=[];
+  [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
+  cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  return ['Laporan uji SKM v5.0.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+}
+function reportLama(){
+  var lines=['Laporan uji SKM v5.0.0'];
+  [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0]+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
+  return lines.join('\n');
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k;st[k]=st[k]||{};st[k].v=st[k].v===b.dataset.v?'':b.dataset.v;save();paint();});
+document.addEventListener('input',function(e){var i=e.target.closest('[data-n]');if(!i)return;st[i.dataset.n]=st[i.dataset.n]||{};st[i.dataset.n].n=i.value;save();document.getElementById('rep').textContent=report();});
+document.getElementById('copy').onclick=function(){var t=report(),m=document.getElementById('msg');
+  var pilih=function(){var r=document.createRange();r.selectNodeContents(document.getElementById('rep'));getSelection().removeAllRanges();getSelection().addRange(r);m.textContent='Teks dipilih, tekan Ctrl+C.';};
+  try{navigator.clipboard.writeText(t).then(function(){m.textContent='Laporan tersalin. Tempel di chat.';},pilih);}catch(err){pilih();}};
+var resetArmed=false;document.getElementById('reset').onclick=function(){var b=this,m=document.getElementById('msg');if(!resetArmed){resetArmed=true;b.textContent='Klik lagi untuk mengosongkan';m.textContent='';setTimeout(function(){resetArmed=false;b.textContent='Kosongkan semua centang';},4000);return;}
+  st={};save();paint();resetArmed=false;b.textContent='Kosongkan semua centang';m.textContent='Semua centang dikosongkan.';};
+document.getElementById('urutBtn').onclick=function(){urut();var d=document.getElementById('divCek');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};
+paint();urut();
+</script>

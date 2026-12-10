@@ -1,0 +1,72 @@
+"""Panduan uji v5.0.0 tampilan baru (install/uji-ui5.html), dibuat dari panduan uji F5.
+Jalankan: python3 tools/make-uji-ui5.py"""
+import os, subprocess
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
+subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
+s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
+VERSI = '5.0.0'
+INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
+MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
+
+
+def rep(a, b, n=1):
+    global s
+    assert s.count(a) == n, (a[:70], s.count(a))
+    s = s.replace(a, b)
+
+
+rep('<title>Panduan Uji F5</title>', '<title>Panduan Uji v5</title>')
+i = s.index('<div class="eyebrow">Status Kontrak Manager'); j = s.index('</h1>', i) + 5
+s = s[:i] + f'<div class="eyebrow">Status-Kontrak Manager · tampilan baru v{VERSI}</div><h1>Panduan uji v5 (tampilan baru)</h1>' + s[j:]
+i = s.index(' <div class="card"><h2>Persiapan</h2>')
+j = s.index(' <section class="sec" id="secF5"></section>')
+s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
+  <div class="prep">
+   <div><b>Akun Gmail khusus FF</b>Project yang sudah v4.9.1 (lulus F5) dengan data sungguhan. v5 hanya mengganti tampilan; data tidak diubah.</div>
+   <div><b>2 akun + 2 perangkat</b>Admin dan satu MASTER (Incognito). Satu laptop/PC dan satu HP. Bila ada, satu perangkat lain (laptop teman / PC kantor lain) untuk H17.</div>
+   <div><b>±40 menit</b>Pasang ±5 menit, uji ±35 menit. Centang tersimpan di browser ini.</div>
+  </div>
+  <div class="links">
+   <a class="lk main" href="{INSTALL}" target="_blank" rel="noopener"><b>① Halaman pasang v5 →</b><span>Update project + tombol Salin Code.gs</span></a>
+   <a class="lk" href="{MOCK}" target="_blank" rel="noopener"><b>Mockup UI rev 1 →</b><span>Pembanding tampilan</span></a>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Database tidak berubah skema (tetap 11). Bila ada yang tampil aneh, kirim screenshot + nomor langkah (mis. "H5 GAGAL").</p>
+ </div>
+
+''' + s[j:]
+rep(' <section class="sec" id="secF5"></section>', ' <section class="sec" id="secUI5"></section>')
+i = s.index('var F4=[')
+j = s.index("var KEY='skm-uji-f5';")
+langkah = r"""var F4=[
+ ['Pasang v5.0.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.0.0, skema v11)</span>. Tidak ada error merah.'],
+ ['Halaman login','Buka Web app URL (belum login). Gerakkan kursor di sekitar halaman. Klik kotak password.','Tidak ada layar logo sebelum login (langsung halaman login). Kiri: logo, nama <b>Status-Kontrak Manager</b>, subjudul <b>Fulfillment-Service Integration</b>, kucing yang matanya mengikuti kursor. Saat mengetik password kucing menutup mata. Ikon mata untuk melihat password.'],
+ ['Login salah','Masukkan password salah → Masuk.','Pesan merah di bawah kotak; kucing sedih. Batas login gagal tetap berlaku seperti dulu.'],
+ ['Layar logo setelah login','Login dengan password benar.','Kucing melompat senang sebentar, lalu <b>layar logo</b> (logo terisi seperti air + tulisan "Memuat data kontrak" + garis kemajuan), lalu Beranda muncul pelan. Catat lamanya (detik).'],
+ ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.0.0 · skema 11</b>.'],
+ ['Menu kiri: hover','Arahkan kursor ke menu kiri, lalu keluarkan.','Menu terbuka (ikon + nama menu + angka), <b>konten di kanan ikut bergeser</b> (tidak tertimpa). Kursor keluar → menu menutup, konten kembali.'],
+ ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
+ ['Tema gelap','Klik ikon bulan/matahari di kanan atas. Muat ulang.','Seluruh aplikasi berganti gelap (dan kembali terang bila diklik lagi). Setelah muat ulang pilihan tetap. Bawaan akun baru: terang.'],
+ ['Pilihan per akun','Di akun admin: tema gelap + menu dikunci. Buka jendela Incognito, login MASTER. Lalu di Incognito login lagi sebagai admin.','MASTER memakai pilihannya sendiri (bawaan: terang, tidak dikunci). Admin di Incognito (browser lain) langsung gelap + terkunci setelah login: pilihan ikut akun, bukan browser.'],
+ ['Beranda','Lihat Beranda. Arahkan kursor ke batang tahap; klik satu batang.','5 kartu angka atas. Batang per tahap (tahap penutup warna lain, tanda merah bila ada yang lewat batas), kotak angka saat kursor di atas. Klik batang → daftar Kontrak tahap itu. Donut umur kontrak OPEN (0–7, 8–14, 15–30, lebih 30 hari; hanya tampilan, tidak bisa diklik); jumlahnya = kontrak OPEN.'],
+ ['Beranda: tim &amp; kualitas','Lihat tabel Tim per PIC, kartu Kualitas data, kartu Update SI. Klik satu baris kualitas data.','Angka sama dengan Beranda versi lama (bandingkan dengan ingatan / laporan). Klik → Kontrak/Perlu Perhatian tersaring.'],
+ ['Kontrak: tab &amp; filter','Kontrak → klik tab status (OPEN, CLOSE …). Klik <b>Filter</b>, pilih satu PIC + satu UIC. Hapus satu chip filter; lalu <b>Reset filter</b>.','Angka di tab benar. Panel Filter terbuka di bawah tombol; tombol Filter menampilkan jumlah filter aktif. Chip filter aktif muncul di atas tabel dengan ✕. Esc / klik di luar menutup panel.'],
+ ['Kontrak: 40 per halaman','Kosongkan filter. Lihat bawah tabel. Klik halaman 2, lalu ketik nomor halaman di kotak <b>ke</b>.','Tulisan "1–40 dari N kontrak". Tombol halaman berfungsi; tabel naik ke atas. Pencarian / ganti filter kembali ke halaman 1. Centang semua hanya mencentang halaman yang tampil.'],
+ ['Detail kontrak','Klik satu kontrak. Ubah tahap, simpan Update detil, tutup.','Panel detail kanan (sudut membulat). Semua fungsi lama tetap jalan (tahap, kendala, BAST, SO/MI, riwayat). Tidak ada perubahan perilaku.'],
+ ['Halaman lain','Buka satu per satu: Perlu Perhatian, Antrian, Laporan (buat laporan tahunan), Google Sheet, Pengaturan, Users, Sistem, lonceng notif, Ctrl+K.','Semua tampil dengan gaya baru, tidak ada kotak/teks yang terpotong atau bertumpuk. Ikon notif berupa gambar garis (bukan kotak kosong). Fungsi sama seperti v4.9.1.'],
+ ['HP','Buka di HP: login, Beranda, Kontrak, buka satu kontrak, Laporan. Tekan <b>Lainnya</b> di menu bawah.','Menu bawah mengambang (Beranda, Kontrak, Perhatian, Laporan, Lainnya). Kontrak tampil sebagai <b>kartu</b>, bisa diklik. Tidak ada geser ke samping di halaman. Lainnya → lembar menu (menu lain, tema, keluar).'],
+ ['Perangkat lain','Buka di perangkat/browser lain (mis. PC kantor, Edge/Firefox, HP lain).','Huruf sama (Poppins), panah ← → ↑ ↓, centang ✓ dan ≤ tampil (bukan kotak kosong). Tampilan sama dengan laptop utama.'],
+ ['VIEWER / MASTER','Login MASTER (dan VIEWER bila ada).','Menu sesuai izin seperti dulu (tanpa Sistem/Users untuk MASTER). Tombol tema &amp; kunci ada untuk semua.'],
+ ['Cetak','Laporan → Cetak / PDF.','Tanpa menu kiri/atas/bawah, latar putih (juga bila tema gelap aktif).'],
+ ['Kecepatan','Bandingkan rasa kecepatan buka aplikasi &amp; pindah halaman dengan v4.9.1.','Tidak terasa lebih lambat. Tulis catatan bila terasa lambat (Code.gs kini ±1,1 MB karena huruf tertanam; belum diukur di akun FF).'],
+];
+"""
+s = s[:i] + langkah + s[j:]
+rep("var KEY='skm-uji-f5';", "var KEY='skm-uji-ui5';")
+i = s.index("sec('secF5'"); j = s.index('\n', i)
+s = s[:i] + "sec('secUI5','H','Uji v5.0.0: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);" + s[j:]
+rep("document.getElementById('secF5')", "document.getElementById('secUI5')")
+rep("[['G',F4]].forEach(", "[['H',F4]].forEach(")
+rep("[['G','F5',F4]].forEach(", "[['H','UI5',F4]].forEach(", 2)
+rep("Laporan uji SKM F5 v4.9.1", "Laporan uji SKM v" + VERSI, 2)
+open(R + 'install/uji-ui5.html', 'w', encoding='utf-8').write(s)
+print('ok')

@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 10 Des 2026 (v4.9.1)
+# Serah terima SKM — status per 10 Des 2026 (v5.0.0)
 
 ## 1. Posisi sekarang
+- **v5.0.0 · UI5 (10 Des, dibangun, menunggu uji H1–H20)**: tampilan baru (lihat SPEC catatan v5.0.0). Koreksi rev 1: menu terbuka mendorong konten, nama "Status-Kontrak Manager", subjudul "Fulfillment-Service Integration", layar logo setelah login, tema/kunci per akun (`ui.pref`, Script Properties `UIPREF_<username>`). Gaya baru di `src/ui/ui5.css` (lapisan di atas `styles.css`); font tertanam (`src/ui/fonts/`: Poppins + SKM Simbol/SKM Mono subset DejaVu). Skema 11, script penerima v4. 183 tes lulus. Halaman pasang & panduan uji v5 di URL yang sama (§2).
 - **Rombak UI (rencana v5.0.0) — mockup UI rev 1 (10 Des)**: gaya dari `docs/UI-REFERENSI-HANDOFF.md` (demo pengguna) + logo "isi" (`src/ui/logo-isi.svg`, navy #0F2A4A + teal #22C3B5). Jawaban R1–R6: warna disesuaikan logo; login kucing, loading logo; tabel padat 40 baris + halaman lompat; menu samping ikon, membesar saat hover, tombol kunci (ikon+nama tetap) yang diingat; mode terang default + tombol ganti yang diingat. Font **Poppins ditanam base64** (`src/ui/fonts/`, OFL) — tidak ada Google Fonts, tanpa `light-dark()`. Fungsi tidak berubah. Menunggu koreksi / "build".
 - **v4.9.1 · F5.2 (10 Des, dibangun)**: kontrak tanpa PIC disembunyikan di server dari MASTER tanpa `pic.atur` & VIEWER (`lihatTanpaPic_`, `saringSnap_`, `saringFeed_` → `hapus`, `cekTerlihat_` → TIDAK_ADA; di `src/server/41_Kontrak.js`). Laporan tetap hitung semua; baris tanpa PIC tak bisa dibuka. Rata-rata hari Laporan mulai Config `RATA_MULAI` (2027-01-01; `src/shared/lap.js`). Skema 11, script penerima v4. **Uji G1–G57 semua OK (10 Des) → F5 selesai.** Tidak ada temuan terbuka; fase berikutnya belum ditentukan pengguna.
 - **Uji v4.9.0: G1–G44, G46, G47 OK; G45 → mockup F5.2 rev 1** (kontrak tanpa PIC tidak terlihat oleh MASTER tanpa `pic.atur` & VIEWER, disaring di server; Laporan tetap hitung semua; rata-rata hari Laporan mulai Config `RATA_MULAI` 2027-01-01). Menunggu P9–P12 + "build".
@@ -20,7 +21,7 @@
 - **F5 mockup rev 1 dibuat 7 Des** (link di §2). Langkah berikutnya: koreksi/jawaban T1–T7 → "build" (v4.8.0, skema 10). Rencana fase (disepakati 2 Des): **F5** = export xlsx + backup mingguan/manual + **laporan pengurusan kontrak (annual report)** tahunan / bulanan / triwulan / pilih bulan (semua kontrak tetap disimpan di SKM, tidak pernah dihapus). **F6** = desain ulang seluruh tampilan (pengguna menilai desain sekarang kurang oke; kumpulkan masukan desain di sini sampai F6 dimulai). Tiap fase mockup dulu (pengguna menulis "gas").
 - **Masukan desain untuk F6:** (belum ada — catat di sini)
 - **Belum diukur:** lama satu putaran otomatis di akun FF (langkah uji F28). Permintaan kecepatan E38 masih terbuka (angka rincian "di SKM" belum dikirim).
-- Panduan uji: langkah yang **gagal, punya catatan, atau belum diuji dikumpulkan di paling bawah** (halaman & teks laporan; permintaan 4 Des). Generator fase berikutnya meniru `tools/make-uji-f5.py` (dibangun dari uji-f4b.html).
+- Panduan uji: langkah yang **gagal, punya catatan, atau belum diuji dikumpulkan di paling bawah** (halaman & teks laporan; permintaan 4 Des). Generator fase berikutnya meniru `tools/make-uji-ui5.py` (dibangun dari uji-f5.html).
 - Perintah pengguna: **"gas"** = buat mockup, **"build"** = mulai build. Mockup: setiap layar/bagian diberi label nomor terlihat (1, 2, 6A…).
 
 ## 2. Link halaman (artifact claude.ai, perbarui ke URL yang SAMA)
@@ -30,11 +31,11 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| **Mockup UI rev 1** (rombak tampilan; menunggu koreksi / "build") | `mockup/ui1.html` (dari `python3 tools/mockup/make_ui1.py` + `tools/mockup/ui1_body.html`) | https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW |
+| **Mockup UI rev 1** (rombak tampilan; disetujui + koreksi, dibangun v5.0.0) | `mockup/ui1.html` (dari `python3 tools/mockup/make_ui1.py` + `tools/mockup/ui1_body.html`) | https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW |
 | Mockup F5.2 rev 1 (kontrak tanpa PIC disembunyikan + rata-rata mulai 2027; disetujui + P9–P12, dibangun v4.9.1 skema 11) | `mockup/f52.html` (dari `python3 tools/mockup/make_f52.py` + `tools/mockup/f52_body.html`) | https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP |
 | Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
-| **Halaman pasang F5** (dipakai untuk semua update F5.x) | `install/install-f5.html` (dari `npm run build`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
-| **Panduan uji F5 (G1–G57; G38–G47 = v4.9.0; G48–G57 = v4.9.1)** | `install/uji-f5.html` (dari `python3 tools/make-uji-f5.py`, dibuat dari uji-f4b.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
+| **Halaman pasang** (v5.0.0; sebelumnya F5.x) | `install/install-ui5.html` (dari `npm run build`; F5: `node tools/build-install.js f5`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
+| **Panduan uji v5 (H1–H20)**; sebelumnya F5 G1–G57 | `install/uji-ui5.html` (dari `python3 tools/make-uji-ui5.py`, dibuat dari uji-f5.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
 | Mockup F5 rev 1 (disetujui 9 Des, dibangun v4.8.0) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |
 | Mockup F4b.2 rev 1 (disetujui, dibangun v4.6.0) | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
 | Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |
@@ -83,7 +84,8 @@ Akun Claude ini juga pernah membuat salinan panduan uji F4a di https://claude.ai
 - `src/ui/kontrak.js` (daftar, detail, form), `src/ui/sync.js` (Google Sheet, wizard, Antrian), `src/ui/dashboard.js`, `src/ui/pengaturan.js`, `src/ui/import.js`.
 - Tes per fase: `test/f*.test.js`; contoh sheet unit tiruan di `test/f4a*.test.js`.
 - `src/server/64_F5.js` — export xlsx, laporan (`laporan.buat/unduh`), backup (`backup.*`), `tugasHarian`, laporan tahunan; `src/shared/lap.js` — hitung laporan (dipakai server); `src/ui/laporan.js` — halaman Laporan, jendela Export, kartu Backup, Export Log.
-- Generator: `tools/build-install.js` (halaman pasang per fase; `npm run build` → install-f5.html), `tools/make-uji-f5.py` (panduan uji F5), `tools/mockup/*` (mockup).
+- Generator: `tools/build-install.js` (halaman pasang per fase; `npm run build` → install-ui5.html), `tools/make-uji-ui5.py` (panduan uji v5, dibuat dari uji F5), `tools/mockup/*` (mockup).
+- UI v5: `src/ui/ui5.css` (gaya baru), `src/ui/app.js` (kerangka menu pil, tema/kunci per akun, login kucing), `src/ui/data.js` (`layarLogo`), `src/ui/icons.js` (`logo()`, ikon garis `IS`), `src/ui/fonts/` (font tertanam, disisipkan `tools/build.js` di `/*FONTS*/`).
 
 ## 7. Bila pindah ke akun Claude lain
 - Kode, dokumen, mockup, halaman pasang & uji semuanya ada di repo GitHub `ompikonmeta-maker/Kontrak-Manager` branch `claude/peaceful-keller-42cnp7` — itu satu-satunya sumber yang perlu dibawa.

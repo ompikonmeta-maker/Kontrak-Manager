@@ -143,7 +143,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
 
     // muat ulang halaman: satu panggilan saja (boot membawa data aktif)
     g.panggilan = [];
-    await page.reload(); await page.waitForSelector('.utiles');
+    await page.reload(); await page.waitForSelector('.ql');
     // satu panggilan yang ditunggu (boot); ringkasan "update 7 hari" boleh menyusul di latar bila cache 1 jam sudah habis
     assert.deepEqual(g.panggilan.filter(x => x !== 'dashboard.ringkas'), ['boot']);
     assert.deepEqual(errors, []);
@@ -158,12 +158,12 @@ test('UI F2: STAFF & VIEWER — tombol sesuai izin; layar ponsel tidak melebar',
   try {
     await page.waitForSelector('#lform');
     await page.fill('#lu', 'lihat01'); await page.fill('#lp', 'Viewer2026x'); await page.click('#lbtn');
-    await page.waitForSelector('.utiles', { timeout: 15000 });
-    await page.evaluate(() => go('kontrak')); await page.waitForSelector('tr[data-k]');
+    await page.waitForSelector('.ql', { timeout: 15000 });
+    await page.evaluate(() => go('kontrak')); await page.waitForSelector('.kc[data-kc]'); // ponsel: daftar kartu (v5)
     assert.equal(await page.$$eval('#addK', e => e.length), 0, 'viewer tidak bisa menambah');
     assert.equal(await page.$$eval('.rowchk', e => e.length), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 400);
-    await page.click('tr[data-k] td'); await page.waitForSelector('.drawer');
+    await page.click('.kc[data-kc]'); await page.waitForSelector('.drawer');
     assert.equal(await page.$$eval('#addBast,#addKend', e => e.length), 0);
     assert.equal(await page.$eval('.ost', e => e.disabled), true);
     assert.equal(await page.$$eval('[data-go="pengaturan"]', e => e.length), 0);

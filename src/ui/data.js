@@ -69,7 +69,7 @@ function pasangData(r) {
 function muatData(tampil, pre) {
   if (D.memuat) return D.memuat;
   if (pre) { const ulang = pasangData(pre); jadwalTarik(); syncChip(); return ulang ? muatUlangDiam() : Promise.resolve(); }
-  const ov = tampil ? layarProgres('Memuat data aktif', ['Menghubungi server', 'Kontrak aktif', 'BAST, SO/MI, kendala', 'Siap: daftar, filter, cari & detail kini instan']) : null;
+  const ov = tampil ? layarLogo('Memuat data kontrak') : null;   // v5.0.0: layar logo "isi" setelah masuk
   if (ov) ov.langkah(0);
   D.memuat = call('data.muat').then(r => {
     if (ov) ov.langkah(1, 'Kontrak aktif · ' + r.snap.tabs.Kontrak.r.length.toLocaleString('id-ID') + ' kontrak');
@@ -215,6 +215,30 @@ function layarProgres(judul, langkah) {
     el: ov,
     langkah(i, teks) { li.forEach((x, j) => { x.className = j < i ? 'done' : j === i ? 'on' : ''; }); if (teks && li[i]) li[i].textContent = teks; },
     selesai() { li.forEach(x => { x.className = 'done'; }); ov.classList.add('out'); setTimeout(() => ov.remove(), REDUCED ? 0 : 450); }
+  };
+}
+
+/** v5.0.0 · layar memuat setelah masuk: logo "isi" terisi air + bilah tipis. Tampil minimal ±1,4 dtk supaya tidak berkedip. */
+function layarLogo(teks) {
+  const ov = document.createElement('div'); ov.className = 'loadov lgo'; ov.setAttribute('role', 'status'); ov.setAttribute('aria-live', 'polite');
+  ov.innerHTML = `<div class="lgv isi">${logo('var(--bg)', true)}</div><p>${esc(teks)}</p><div class="lbar"><i></i></div>`;
+  document.body.appendChild(ov);
+  const t0 = Date.now(), bar = ov.querySelector('.lbar i'), p = ov.querySelector('p');
+  let n = 0, habis = false;
+  const maju = v => { n = Math.max(n, v); bar.style.width = n + '%'; };
+  requestAnimationFrame(() => maju(18));
+  return {
+    el: ov,
+    langkah(i, t) { maju([18, 55, 80, 95][i] || 60); if (t) p.textContent = t; },
+    selesai() {
+      if (habis) return; habis = true; maju(100);
+      setTimeout(() => {
+        ov.classList.add('out'); setTimeout(() => ov.remove(), REDUCED ? 0 : 420);
+        const a = document.querySelector('.app');
+        if (a && !REDUCED) { a.classList.remove('reveal'); void a.offsetWidth; a.classList.add('reveal'); setTimeout(() => a.classList.remove('reveal'), 950); }
+      }, Math.max(0, (REDUCED ? 0 : 1400) - (Date.now() - t0)) + (REDUCED ? 0 : 200));
+    },
+    batal() { habis = true; ov.remove(); }
   };
 }
 

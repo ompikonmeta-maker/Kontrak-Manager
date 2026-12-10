@@ -1,44 +1,35 @@
-/* Gaya bersama (sumber: mockup "Orbit"). */
-/* Layout: "Orbit" — rail kaca di kiri, langit berbintang tipis di belakang, kartu melayang. Alur BAST digambar sebagai lintasan orbit
-   (subjek: layanan satelit/VSAT). Detail kontrak = panel geser dari kanan, jadi daftar tetap terlihat. Tema terang + gelap. */
-:root{
-  --bg:#edf2f5; --surface:#ffffff; --surface2:#f3f7f9; --surface3:#e5edf1; --glass:rgba(255,255,255,.74);
-  --line:#d9e3e9; --line2:#c3d1d9; --fg:#0c1a24; --muted:#4d606d; --dim:#7b8d99;
-  --accent:#07857b; --accent-hi:#05a394; --on-accent:#ffffff; --accent-bg:rgba(7,133,123,.10); --glow:rgba(7,133,123,.28);
-  --violet:#5559e8; --violet-bg:rgba(85,89,232,.10);
-  --ok:#14905a; --ok-bg:rgba(20,144,90,.11); --warn:#9c6205; --warn-bg:rgba(214,150,30,.15);
-  --crit:#cc3b3b; --crit-bg:rgba(204,59,59,.10); --info:#3a58d6; --info-bg:rgba(58,88,214,.10);
-  --fresh:#0ea494; --warm:#c59c00; --stale:#df6f1f; --cold:#d23f3f;
-  --halo1:rgba(5,163,148,.16); --halo2:rgba(85,89,232,.11); --star:rgba(12,26,36,.08);
-  --shadow:0 1px 2px rgba(12,26,36,.05),0 10px 30px rgba(12,26,36,.06); --shadow-lg:0 30px 80px rgba(12,26,36,.22);
-  --scrim:rgba(10,22,32,.32);
-  --font:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-  --mono:"JetBrains Mono",Consolas,"Cascadia Mono",Menlo,monospace;
-  --r:18px; --r-sm:11px; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.45,.64,1);
+/* Gaya bersama. v5.0.0: palet logo "isi" (navy #0F2A4A + teal #22C3B5), font Poppins tertanam, terang bawaan.
+   Mode gelap hanya lewat tombol (data-theme="dark"); pengaturan HP/OS tidak mengubah tema. */
+:root{color-scheme:light;
+  --out:#e2e6ea; --bg:#eef1f4; --card:#ffffff; --soft:#f1f4f7; --panel:#e7ecf0;
+  --surface:#ffffff; --surface2:#f1f4f7; --surface3:#e7ecf0; --glass:rgba(255,255,255,.92);
+  --line:#e2e7ec; --line2:#cfd8e1; --fg:#13243a; --ink:#13243a; --muted:#66768a; --mute:#66768a; --dim:#8a97a8;
+  --navy:#0F2A4A; --navy2:#2a4b74; --teal:#22C3B5; --tealink:#0b8579; --tealbg:#dcf4f1; --btn:#0F2A4A; --btnink:#ffffff; --barc:#e2e8ee; --logo:#0F2A4A;
+  --accent:#0b8579; --accent-hi:#22C3B5; --on-accent:#ffffff; --accent-bg:#dcf4f1; --glow:rgba(34,195,181,.28);
+  --violet:#2a4b74; --violet-bg:#e3e9f1;
+  --ok:#1d7f52; --ok-bg:#ddf2e5; --okbg:#ddf2e5; --warn:#8a5d00; --warn-bg:#fbedcc; --warnbg:#fbedcc;
+  --crit:#c0392b; --crit-bg:#fbe1dd; --critbg:#fbe1dd; --info:#2c5aa8; --info-bg:#e2eaf9; --infobg:#e2eaf9;
+  --fresh:#22C3B5; --warm:#8fbde3; --stale:#f1c66e; --cold:#ee7b6b;
+  --halo1:transparent; --halo2:transparent; --star:transparent;
+  --shadow:0 1px 2px rgba(15,42,74,.05); --sh:0 1px 2px rgba(15,42,74,.05); --shadow-lg:0 22px 60px rgba(15,42,74,.2); --sh2:0 22px 60px rgba(15,42,74,.2);
+  --scrim:rgba(9,22,38,.38);
+  --font:Poppins,"SKM Simbol","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:Poppins,"SKM Simbol","Segoe UI",Roboto,Arial,sans-serif;
+  --code:"SKM Mono","SKM Simbol",Consolas,Menlo,monospace;
+  --R:28px; --P:14px; --r:16px; --r-sm:12px; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.45,.64,1);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#060b14; --surface:#0d1522; --surface2:#121d2e; --surface3:#1a283e; --glass:rgba(12,20,33,.72);
-  --line:#1b293d; --line2:#2a3c57; --fg:#e4edf6; --muted:#93a6bb; --dim:#617490;
-  --accent:#37e2cb; --accent-hi:#86f2e2; --on-accent:#022320; --accent-bg:rgba(55,226,203,.12); --glow:rgba(55,226,203,.42);
-  --violet:#9ca2ff; --violet-bg:rgba(156,162,255,.13);
-  --ok:#4fd897; --ok-bg:rgba(79,216,151,.12); --warn:#f4c552; --warn-bg:rgba(244,197,82,.12);
-  --crit:#ff7c78; --crit-bg:rgba(255,124,120,.12); --info:#92a8ff; --info-bg:rgba(146,168,255,.12);
-  --fresh:#37e2cb; --warm:#f4d250; --stale:#ff9e4e; --cold:#ff7c78;
-  --halo1:rgba(55,226,203,.10); --halo2:rgba(120,110,255,.12); --star:rgba(220,235,255,.13);
-  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 34px rgba(0,0,0,.38); --shadow-lg:0 30px 90px rgba(0,0,0,.65);
-  --scrim:rgba(2,6,12,.58); color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#060b14; --surface:#0d1522; --surface2:#121d2e; --surface3:#1a283e; --glass:rgba(12,20,33,.72);
-  --line:#1b293d; --line2:#2a3c57; --fg:#e4edf6; --muted:#93a6bb; --dim:#617490;
-  --accent:#37e2cb; --accent-hi:#86f2e2; --on-accent:#022320; --accent-bg:rgba(55,226,203,.12); --glow:rgba(55,226,203,.42);
-  --violet:#9ca2ff; --violet-bg:rgba(156,162,255,.13);
-  --ok:#4fd897; --ok-bg:rgba(79,216,151,.12); --warn:#f4c552; --warn-bg:rgba(244,197,82,.12);
-  --crit:#ff7c78; --crit-bg:rgba(255,124,120,.12); --info:#92a8ff; --info-bg:rgba(146,168,255,.12);
-  --fresh:#37e2cb; --warm:#f4d250; --stale:#ff9e4e; --cold:#ff7c78;
-  --halo1:rgba(55,226,203,.10); --halo2:rgba(120,110,255,.12); --star:rgba(220,235,255,.13);
-  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 34px rgba(0,0,0,.38); --shadow-lg:0 30px 90px rgba(0,0,0,.65);
-  --scrim:rgba(2,6,12,.58); color-scheme:dark;
+:root[data-theme="dark"]{color-scheme:dark;
+  --out:#060b11; --bg:#0c141e; --card:#131d2a; --soft:#1a2636; --panel:#0f1925;
+  --surface:#131d2a; --surface2:#1a2636; --surface3:#223043; --glass:rgba(19,29,42,.94);
+  --line:#233244; --line2:#2f4157; --fg:#e6ecf3; --ink:#e6ecf3; --muted:#8e9cae; --mute:#8e9cae; --dim:#6f7e91;
+  --navy:#22C3B5; --navy2:#169a8e; --tealink:#4fd8cb; --tealbg:#11383a; --btn:#22C3B5; --btnink:#062320; --barc:#1f2c3d; --logo:#e6ecf3;
+  --accent:#4fd8cb; --accent-hi:#22C3B5; --on-accent:#062320; --accent-bg:#11383a; --glow:rgba(34,195,181,.35);
+  --violet:#9ab6f2; --violet-bg:#18264a;
+  --ok:#5fd394; --ok-bg:#14301f; --okbg:#14301f; --warn:#f0c45f; --warn-bg:#382c10; --warnbg:#382c10;
+  --crit:#ff8d81; --crit-bg:#3d1c19; --critbg:#3d1c19; --info:#9ab6f2; --info-bg:#18264a; --infobg:#18264a;
+  --fresh:#22C3B5; --warm:#6f9fcf; --stale:#d9a93e; --cold:#e0675a;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset; --sh:0 1px 0 rgba(255,255,255,.03) inset; --shadow-lg:0 22px 60px rgba(0,0,0,.55); --sh2:0 22px 60px rgba(0,0,0,.55);
+  --scrim:rgba(0,0,0,.55);
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -536,9 +527,8 @@ tr.flash td{animation:flashrow 2.6s ease}@keyframes flashrow{0%,40%{background:c
 .bgjob .bspin{color:var(--accent)}
 @media (max-width:640px){.bgjob{bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
 /* F5 · Laporan (grafik, KPI), Export, Backup. Warna seri divalidasi untuk terang & gelap. */
-:root{--s1:#008a7b;--s2:#5559e8;--grid:#d9e3e9}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#11a893;--s2:#8a90f5;--grid:#1b293d}}
-:root[data-theme="dark"]{--s1:#11a893;--s2:#8a90f5;--grid:#1b293d}
+:root{--s1:#0F2A4A;--s2:#22C3B5;--grid:#e2e7ec}
+:root[data-theme="dark"]{--s1:#22C3B5;--s2:#9ab6f2;--grid:#233244}
 .lp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1180px){.lp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lp-kpis .v{font-size:26px}
@@ -563,7 +553,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent
 @media (max-width:900px){.lp-g2{grid-template-columns:minmax(0,1fr)}}
 /* Cetak laporan: tanpa menu & tombol; warna terang */
 @media print{
-  :root{--bg:#fff;--surface:#fff;--surface2:#f5f5f5;--surface3:#eee;--fg:#000;--muted:#333;--dim:#555;--line:#ccc;--line2:#bbb;--s1:#008a7b;--s2:#5559e8;--grid:#ddd;color-scheme:light}
+  :root{--bg:#fff;--surface:#fff;--surface2:#f5f5f5;--surface3:#eee;--fg:#000;--muted:#333;--dim:#555;--line:#ccc;--line2:#bbb;--s1:#0F2A4A;--s2:#22C3B5;--grid:#ddd;color-scheme:light}
   body{background:#fff!important}
   .side,.top,.lp-atur,.noprint,.toast,.bgjob,#overlay-root,#sheet-root,.notif{display:none!important}
   .app,.main{display:block!important;margin:0!important;padding:0!important}

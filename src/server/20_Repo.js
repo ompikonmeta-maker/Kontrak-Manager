@@ -593,6 +593,8 @@ var Repo = (function () {
       if (adaConfig.indexOf(c[0]) < 0) { tambah('Config', { Key: c[0], Nilai: c[1], Keterangan: c[2], UpdatedBy: oleh }); cfgBaru.push(c[0] + '=' + c[1]); }
     });
     if (cfgBaru.length) catatan.push('Isi awal Config: ' + cfgBaru.join(', '));
+    var cfgNama = semua('Config').filter(function (r) { return r.Key === 'APP_NAMA' && r.Nilai === APP.NAMA_LAMA; })[0];
+    if (cfgNama) { ubah('Config', 'APP_NAMA', { Nilai: APP.NAMA }, oleh); catatan.push('Config APP_NAMA diganti jadi ' + APP.NAMA); }
 
     // F1 menyimpan Log di SKM_DB; sejak F2 Log per bulan di SKM_LOG_<tahun>. Salin sekali; tab lama dibiarkan sebagai cadangan.
     var lama = ss().getSheetByName('Log');

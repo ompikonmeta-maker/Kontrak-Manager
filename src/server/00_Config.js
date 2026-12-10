@@ -6,9 +6,10 @@
 
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
-  NAMA: 'Status Kontrak Manager',
-  VERSI: '4.9.1',
-  FASE: 'F5',
+  NAMA: 'Status-Kontrak Manager',
+  NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
+  VERSI: '5.0.0',
+  FASE: 'UI5',
   SKEMA: 11,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB'
@@ -42,7 +43,7 @@ var ROLE_AWAL = {
 };
 
 var CONFIG_AWAL = [
-  ['APP_NAMA', 'Status Kontrak Manager', 'Nama aplikasi'],
+  ['APP_NAMA', 'Status-Kontrak Manager', 'Nama aplikasi'],
   ['SESI_JAM', '6', 'Sesi berakhir bila tidak ada aktivitas selama ini (jam, maks 6)'],
   ['LOGIN_GAGAL_MAKS', '5', 'Batas salah password sebelum akun dikunci'],
   ['KUNCI_MENIT', '15', 'Lama akun terkunci (menit)'],

@@ -165,12 +165,23 @@ test('UI F3: STAFF tanpa izin tambahan tidak melihat Upload/Import; Ctrl+K tanpa
   const { browser, page, errors } = await buka(g, { width: 1400, height: 900 });
   try {
     await masuk(page, 'baim', 'Staf2026x');
-    // menu samping bisa diringkas (hanya ikon) dan diingat
-    assert.equal(await page.evaluate(() => document.querySelector('.app').classList.contains('mini')), false);
-    await page.click('#burger'); await page.waitForTimeout(450);
-    assert.ok(await page.evaluate(() => document.querySelector('.app').classList.contains('mini') && document.querySelector('#side').getBoundingClientRect().width < 100));
-    assert.equal(await page.evaluate(() => localStorage.getItem('skm-side-mini')), '1');
-    await page.click('#burger');
+    // v5.0.0: menu samping ikon; membesar saat disentuh kursor (isi ikut bergeser); bisa dikunci; pilihan disimpan per akun
+    await page.mouse.move(900, 500); await page.waitForTimeout(400);
+    const lebar = () => page.evaluate(() => document.querySelector('#side').getBoundingClientRect().width);
+    const kiriIsi = () => page.evaluate(() => document.querySelector('.main').getBoundingClientRect().left);
+    assert.ok(await lebar() < 100);
+    const x0 = await kiriIsi();
+    await page.hover('[data-go="kontrak"]'); await page.waitForTimeout(500);
+    assert.ok(await lebar() > 200, 'membesar saat disentuh kursor');
+    assert.ok(await kiriIsi() > x0 + 100, 'isi ikut bergeser, tidak tertimpa');
+    await page.mouse.move(900, 500); await page.waitForTimeout(500);
+    assert.ok(await lebar() < 100, 'kembali jadi ikon');
+    await page.click('#lockBtn'); await page.mouse.move(900, 500); await page.waitForTimeout(500);
+    assert.ok(await lebar() > 200, 'dikunci: tetap panjang');
+    await page.waitForTimeout(900);
+    assert.deepEqual(JSON.parse(g.ctx.PropertiesService.getScriptProperties().getProperty('UIPREF_baim')), { tema: 'light', kunci: true });
+    await page.click('#lockBtn'); await page.mouse.move(900, 500); await page.waitForTimeout(500);
+    assert.ok(await lebar() < 100);
     // kontrak diarsipkan manual: muncul di Ctrl+K dan di pencarian Kontrak
     await page.keyboard.press('Control+k'); await page.waitForSelector('#palq');
     await page.fill('#palq', 'KL.0004'); await tunggu(page, () => /diarsipkan/.test(document.querySelector('#palr').textContent));

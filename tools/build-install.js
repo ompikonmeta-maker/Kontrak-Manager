@@ -306,6 +306,33 @@ PHASES.f5 = {
       <div><i></i><span>Laporan tahunan bisa dibuat manual dari editor: pilih fungsi <span class="mono">buatLaporanTahunan</span> → Run (tahun lalu).</span></div>
       <div><i></i><span>Ada error merah saat <b>Run</b> atau halaman tidak tampil → kirim screenshot-nya di chat.</span></div></div></div>`
 };
+PHASES.ui5 = Object.assign({}, PHASES.f5, {
+  judul: 'Instalasi SKM v5', h1: 'Pasang v5.0.0: tampilan baru',
+  intro: '<b>v5.0.0</b>: <b>tampilan baru</b> seluruh aplikasi (warna mengikuti logo, menu kiri berbentuk pil yang bisa dikunci, halaman login baru dengan kucing, layar logo saat memuat data, mode terang/gelap). Nama aplikasi jadi <b>Status-Kontrak Manager</b> dengan subjudul <b>Fulfillment-Service Integration</b>. Pilihan tema dan kunci menu disimpan <b>per akun</b>. Huruf (Poppins + simbol) <b>tertanam di dalam aplikasi</b>, tidak mengambil dari Google Fonts, jadi tampilan sama di semua perangkat. Fitur dan data tidak berubah. Butuh sekitar 5 menit. <b>Hanya Code.gs yang diganti. Script penerima di sheet unit tidak perlu diganti.</b>',
+  pre: `<div class="card warn"><h2>Sebelum mulai</h2><p class="muted" style="margin-top:8px">Pakai <b>akun Gmail khusus FF</b> dan project yang sudah berjalan (v4.9.1). <b>Tidak ada migrasi skema</b> (tetap v11). Izin Google sama dengan sebelumnya. Ukuran Code.gs naik ke ±1,1 MB karena huruf ikut tertanam: menempel di editor bisa butuh beberapa detik.</p></div>
+    <div class="card"><h2>Yang harus diganti</h2><div class="checks one">
+      <div><i></i><span><b>Code.gs</b>: <b>ya</b> → tempel, jalankan <span class="mono">setup()</span>, New version.</span></div>
+      <div><i></i><span><b>appsscript.json</b>: tidak berubah (boleh ditempel ulang, isinya sama).</span></div>
+      <div><i></i><span><b>Script penerima di sheet unit</b>: <b>tidak</b> (tetap v4).</span></div>
+      <div><i></i><span><b>Database</b>: <b>tidak ada perubahan skema</b> (tetap 11). Satu-satunya isi yang berubah: baris Config <span class="mono">APP_NAMA</span> bila masih nama lama "Status Kontrak Manager" diganti jadi "Status-Kontrak Manager" (bila Anda pernah mengganti nama sendiri, tidak disentuh). Pilihan tema &amp; kunci menu tiap akun disimpan di Script Properties (<span class="mono">UIPREF_username</span>), bukan di database.</span></div></div></div>
+    <div class="card"><h2>Yang baru di v5.0.0</h2><div class="checks">
+      <div><i></i><span>Menu kiri pil: tertutup = ikon saja; arahkan kursor → terbuka dan <b>konten ikut bergeser</b> (tidak tertimpa); tombol <b>Kunci</b> → tetap terbuka</span></div>
+      <div><i></i><span>Login baru (kucing mengikuti kursor) · layar logo terisi saat memuat data <b>setelah login</b></span></div>
+      <div><i></i><span>Tema terang (bawaan) / gelap, tombol di kanan atas; tema &amp; kunci menu diingat <b>per akun</b></span></div>
+      <div><i></i><span>Beranda: batang per tahap, donut umur kontrak OPEN, tabel tim per PIC, kualitas data</span></div>
+      <div><i></i><span>Kontrak: tab status, panel <b>Filter</b>, chip filter aktif, <b>40 kontrak per halaman</b> dengan nomor halaman; di HP tampil sebagai kartu</span></div>
+      <div><i></i><span>HP: menu bawah (Beranda, Kontrak, Perhatian, Laporan, Lainnya)</span></div>
+      <div><i></i><span>Huruf &amp; ikon tertanam (tanpa Google Fonts), simbol panah/centang selalu tampil</span></div></div></div>`,
+  steps: Object.assign({}, PHASES.f5.steps, {
+    'Update project yang sudah ada': [
+      ['Buka project yang sama', 'Login dengan <b>akun Gmail khusus FF</b>, buka <b>script.google.com</b> → project <b>Status Kontrak Manager</b>.'],
+      ['Ganti isi Code.gs', 'Klik <span class="mono">Code.gs</span> → <kbd>Ctrl</kbd>+<kbd>A</kbd> → hapus → tempel hasil <b>Salin Code.gs</b> (±1,1 MB, tunggu sampai selesai). Simpan dengan <kbd>Ctrl</kbd>+<kbd>S</kbd>. <span class="mono">appsscript.json</span> tidak berubah.'],
+      ['Jalankan setup()', 'Pilih fungsi <span class="mono">setup</span> → <b>Run</b>. Log menulis <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama) lalu <span class="mono">Selesai (aplikasi v{{VERSI}}, skema v11)</span>. Tidak ada error merah.'],
+      ['Perbarui deployment', '<b>Deploy › Manage deployments</b> → deployment yang ada → ikon pensil (<b>Edit</b>) → Version: <b>New version</b> → Description <span class="mono">v5 UI</span> → <b>Deploy</b>. URL web app tetap sama.'],
+      ['Buka aplikasi', 'Buka Web app URL. Muncul halaman login baru (kucing). Masuk sebagai admin → layar logo terisi → Beranda. Di bawah menu kiri tertulis <b>v{{VERSI}} · skema 11</b>. Bila masih tampilan lama: deployment belum diperbarui, lalu muat ulang dengan <kbd>Ctrl</kbd>+<kbd>F5</kbd>.']]
+  }),
+  fileDesc: ['Pengaturan project: zona Asia/Jakarta dan mode Web app. Tidak berubah sejak F4b.', 'Seluruh aplikasi (server + tampilan + huruf tertanam + teks script penerima) dalam satu file.']
+});
 const P = PHASES[phase];
 if (!P) { console.error('Fase tidak dikenal: ' + phase); process.exit(1); }
 const src = path.join(root, P.dir);

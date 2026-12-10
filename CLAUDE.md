@@ -10,7 +10,7 @@ Baca dulu: `docs/HANDOFF.md` (status terakhir, arsitektur, keputusan, link halam
 ## Alur kerja per fase (wajib)
 1. **Mockup** dulu (HTML artifact; pengguna memberi perintah dengan menulis **"gas"**). Setiap layar dan bagian di dalamnya diberi **label nomor yang terlihat** (mis. 1, 2, 6A, 6B) + nomor revisi mockup, supaya pengguna mudah menyebutnya → pengguna menyetujui/memberi koreksi.
 2. **Build hanya setelah pengguna menulis "build"**. Perbaikan bug/masukan kecil dari hasil uji boleh langsung (naik versi patch), tetapi fitur/perubahan perilaku baru → mockup dulu.
-3. Setelah build: `npm test` (semua harus lulus) → `npm run build` → buat ulang halaman uji (`python3 tools/make-uji-f5.py`; generator fase berikutnya dibuat meniru itu) → update `SPEC.md` (catatan versi) & `docs/HASIL-UJI.md` → commit + push → publish ulang halaman pasang & panduan uji ke URL artifact yang SAMA → laporkan ke pengguna.
+3. Setelah build: `npm test` (semua harus lulus) → `npm run build` → buat ulang halaman uji (`python3 tools/make-uji-ui5.py`; generator fase berikutnya dibuat meniru itu) → update `SPEC.md` (catatan versi) & `docs/HASIL-UJI.md` → commit + push → publish ulang halaman pasang & panduan uji ke URL artifact yang SAMA → laporkan ke pengguna.
 4. Pengguna menguji di akun Gmail FF dan mengirim laporan "E1 … OK/GAGAL"; catat di `docs/HASIL-UJI.md`.
 
 ## Git
@@ -20,6 +20,6 @@ Baca dulu: `docs/HANDOFF.md` (status terakhir, arsitektur, keputusan, link halam
 
 ## Teknis singkat
 - `npm test` = build + semua tes (node --test; Apps Script ditiru di `test/helpers/fakegas.js`, sheet unit + script penerima asli dijalankan di `test/helpers/fakeunit.js`; tes UI pakai Playwright/Chromium terpasang).
-- `npm run build` = `dist/Code.gs` + `install/install-f5.html`. `dist/` jangan diedit langsung.
+- `npm run build` = `dist/Code.gs` + `install/install-ui5.html`. `dist/` jangan diedit langsung.
 - Tes UI F2 kadang gagal hanya saat seluruh suite berjalan bersamaan (timing); ulangi sendiri untuk memastikan.
 - Kode rahasia target hanya di Script Properties (`RAHASIA_<id>`), tidak pernah di DB/Log. Data pengguna (email, nama) jangan dikirim ke layanan luar.
