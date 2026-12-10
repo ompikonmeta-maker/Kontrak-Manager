@@ -438,3 +438,6 @@ bagian simpan yang dikunci dipersingkat.
 - Masukan: "saat mereka terbalik muka mereka berdesakan sampai tidak ada gap antar kucing … yg bisa membedakan kucing 1 dengan yg lain hanya
   perbedaan warnanya. kayak kucing yang penasaran pengen liat kita ngapain" → rev 3 (URL sama): saat keyboard naik hanya **kepala** besar,
   terbalik (telinga di bawah), saling tumpang memenuhi seluruh lebar atas layar; masuk dengan berayun turun; bergoyang saling dorong. Menunggu koreksi / "build".
+- Koreksi rev 3: "lebih berdesakan, muka mereka sampai saling tindih … proporsional sesuai dengan besar badan mereka di awal … yg ada kumis
+  ya tetep konsisten kumisnya ada … animasi natural dan konsisten dengan karakter" → **rev 4** (URL sama): bentuk asli tiap kucing, satu skala
+  (sebanding), dibalik atas-bawah (kumis kuning tetap di kanan); navy satu mata tertutup oranye, kuning menekan pipi oranye, teal mengintip dari bawah.

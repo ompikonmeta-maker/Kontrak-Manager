@@ -57,14 +57,14 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 </style>
 
 <div class="band">
- <span class="rev">Mockup UI2 · rev 3</span>
- <h1>Login di HP: kucing berdesakan terbalik, penasaran mengintip</h1>
- <p class="lead">Hanya untuk layar HP (≤760 px). Laptop tetap seperti sekarang. Keyboard belum naik: kucing berdiri seperti biasa di atas form. Keyboard naik: form naik ke atas, kepala kucing berayun masuk sampai <b>terbalik</b> dan <b>berdesakan memenuhi atas layar</b>: tidak ada celah antar kucing, batasnya hanya beda warna. Telinga di bawah, mata melihat ke form, seperti kucing penasaran ingin tahu kita sedang apa. Keyboard turun: kucing kembali berdiri. Judul "Selamat datang" dibuang (R2).</p>
+ <span class="rev">Mockup UI2 · rev 4</span>
+ <h1>Login di HP: kucing berdesakan terbalik, wajah saling tindih</h1>
+ <p class="lead">Hanya untuk layar HP (≤760 px). Laptop tetap seperti sekarang. Keyboard belum naik: kucing berdiri seperti biasa di atas form. Keyboard naik: form naik ke atas, kucing berayun masuk sampai <b>terbalik</b> dan <b>berdesakan memenuhi atas layar</b>, wajah saling tindih. Bentuk &amp; besar tiap kucing <b>sama seperti saat berdiri</b> (oranye paling besar, teal paling kecil), kumis kuning tetap ada. Telinga boleh terpotong karena tempatnya sempit. Mata melihat ke form, seperti kucing penasaran ingin tahu kita sedang apa. Keyboard turun: kucing kembali berdiri. Judul "Selamat datang" dibuang (R2).</p>
  <p class="lead" style="font-size:13px">Gambar ponsel = contoh tampilan, bukan aplikasi sungguhan. Ukuran keyboard kira-kira.</p>
  <div class="grid" id="grid"></div>
  <div class="notes">
   <div class="note"><h2>Gerak</h2><ul>
-   <li><b>Beda dari rev 2</b>: kucing tidak lagi menggantung satu-satu dengan badan panjang dan celah di antaranya. Yang tampil hanya <b>kepala</b>, besar, saling tumpang memenuhi seluruh lebar atas layar. Batas antar kucing = beda warna.</li>
+   <li><b>Beda dari rev 3</b>: bentuk kucing kembali asli dan <b>sebanding</b> (rev 3 semua kepala dibuat sama besar dan kuning kehilangan kumis). Wajah saling tindih: navy hanya terlihat satu setengah mata, pipi oranye tertekan kuning, teal mengintip dari bawah. Telinga boleh tidak terlihat.</li>
    <li><b>1 → 2 → 3</b>: saat kotak isian disentuh dan keyboard naik, kepala berayun turun ±0,5 detik sampai terbalik (bingkai 2 = tengah gerakan).</li>
    <li>Keyboard turun (tutup / tekan Masuk): kepala naik keluar layar, kucing kembali berdiri.</li>
    <li>Diam: kepala bergoyang naik-turun kecil bergantian (saling dorong) dan sesekali melirik, karena HP tidak punya kursor.</li>
@@ -95,7 +95,7 @@ K.forEach((c, i) => { c.z = [0, 1, 3, 2][i]; });   // urutan gambar saat berdiri
 const MUL = { idle: (x, y) => `M${x - 5} ${y}h10`, sad: (x, y) => `M${x - 7} ${y + 3}q7-7 14 0`, happy: (x, y) => `M${x - 7} ${y - 2}q7 8 14 0`, shy: (x, y) => `M${x - 3} ${y}h6` };
 // lihat: arah pandang di layar (x kanan, y bawah). Karena kucing terbalik, geseran wajah dibalik.
 function wajah(c, st, i, balik) {
-  const [lx, ly] = st.look[i] || st.look[0], ox = balik ? -lx : lx, oy = balik ? -ly : ly;
+  const [lx, ly] = st.look[i] || st.look[0], ox = balik && balik !== 'v' ? -lx : lx, oy = balik ? -ly : ly;
   const tutup = st.mood === 'shy' || (st.mood === 'peek' && i > 1), senang = st.mood === 'happy', mood = st.mood === 'peek' ? (i > 1 ? 'shy' : 'idle') : st.mood;
   const eyes = c.eyes.map(([x, y]) => tutup ? `<path d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round"/>`
     : senang ? `<path d="M${x - 6} ${y + 2}q6-9 12 0" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none"/>`
@@ -112,36 +112,22 @@ function berdiri(st) {
     const hop = st.mood === 'happy' ? ` transform="translate(0 ${-14 - i * 4})"` : st.mood === 'sad' ? ` transform="translate(0 6)"` : '';
     return `<g${hop}>${badan(c)}${wajah(c, st, i, false)}</g>`; }).join('');
 }
-// rev 3 · terbalik berdesakan: 4 kepala menempel dari tepi atas, saling tumpang (tanpa celah), telinga di bawah.
-// Digambar tegak (y=0 = ujung telinga, badan ke bawah) lalu dibalik: translate(x, d) scale(1,-1). d = kedalaman ujung telinga di layar.
-const KP = [
- { k: 2, x: -8, w: 106, d: 178, r: -2, ear: 'bulat', ey: 70 },   // kuning
- { k: 0, x: 82, w: 110, d: 200, r: 1.5, ear: 'lancip', ey: 66 }, // navy
- { k: 1, x: 272, w: 98, d: 174, r: 2, ear: 'kecil', ey: 54 },    // teal
- { k: 3, x: 176, w: 118, d: 192, r: -1, ear: 'bulat', ey: 84 }]; // oranye (paling depan)
-function kepala(h) {
-  const w = h.w;
-  if (h.ear === 'lancip') return `M0 420V0l26 30h${w - 52}l26-30v420z`;
-  if (h.ear === 'kecil') return `M0 420V0l18 22h${w - 36}l18-22v420z`;
-  const top = h.ey - 46;
-  return `M0 420V${top + 40}a${w / 2} 40 0 0 1 ${w} 0V420z M8 ${top + 44}L14 0l38 ${top + 14}z M${w - 8} ${top + 44}L${w - 14} 0l-38 ${top + 14}z`;
-}
-function mukaGantung(c, h, st, n) {
-  const [lx, ly] = st.look[n] || st.look[0], ox = lx, oy = -ly;   // dibalik: bawah di layar = atas di gambar
-  const tutup = st.mood === 'shy' || (st.mood === 'peek' && (h.k === 1 || h.k === 2)), x1 = h.w * .32, x2 = h.w * .68, y = h.ey;
-  const mata = [x1, x2].map(x => tutup ? `<path d="M${x - 7} ${y}h14" stroke="${c.ink}" stroke-width="3.2" stroke-linecap="round"/>`
-    : c.white ? `<circle cx="${x}" cy="${y}" r="10.5" fill="#fff"/><circle cx="${x + ox * 4.5}" cy="${y + oy * 4.5}" r="5" fill="#13243a"/>`
-    : `<circle cx="${x + ox * 4}" cy="${y + oy * 3.5}" r="6" fill="${c.ink}"/>`).join('');
-  const mx = h.w / 2 + ox * 3, my = y + 22;
-  const mulut = st.mood === 'peek' && !tutup ? `<path d="M${mx - 5} ${my + 1}q5 6 10 0" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
-    : `<path d="M${mx - 8} ${my}q4 4 8 0q4 4 8 0" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
-  return mata + mulut;
-}
+// rev 4 · terbalik berdesakan: bentuk asli tiap kucing, skala SAMA (sebanding besar badan saat berdiri), dibalik atas-bawah
+// (kiri-kanan tetap, kumis kuning tetap di kanan). Badan diperpanjang ke atas keluar layar. Wajah saling tindih; telinga boleh terpotong.
+// Urutan K: 0 navy, 1 teal, 2 kuning, 3 oranye. X,Y = titik tengah mata di layar; z = urutan gambar (besar = depan); sx = pipi terdesak.
+const SK = .9;
+const PG = [
+ { X: 56, Y: 120, z: 1, r: 3 },            // navy: kiri, mata kanan tertutup pipi oranye
+ { X: 342, Y: 170, z: 0 },             // teal: badan kecil, mengintip dari bawah kuning di tepi kanan
+ { X: 305, Y: 104, z: 3, r: -4 },           // kuning: kanan, menekan pipi oranye, kumis tetap ada
+ { X: 152, Y: 114, z: 2, sx: .94, r: -1 }];   // oranye: tengah, pipi tertekan kuning
+const tengahMata = c => [c.eyes.reduce((a, e) => a + e[0], 0) / c.eyes.length, c.eyes[0][1]];
 function gantung(st) {
-  const masuk = st.masuk;   // bingkai 2: kepala baru setengah masuk sambil berayun
-  return KP.map((h, n) => { const c = K[h.k], d = masuk ? h.d * .55 : h.d, r = masuk ? [-28, 22, 30, -18][n] : h.r;
-    const sw = st.swing ? ` class="jostle" style="animation-delay:${n * -.4}s"` : '';
-    return `<g transform="rotate(${r} ${h.x + h.w / 2} 0)"><g${sw}><g transform="translate(${h.x} ${d}) scale(1 -1)"><path d="${kepala(h)}" fill="${c.fill}" fill-rule="nonzero"/>${mukaGantung(c, h, st, n)}</g></g></g>`;
+  return K.map((c, i) => ({ c, i, p: PG[i] })).sort((a, b) => a.p.z - b.p.z).map(({ c, i, p }, n) => {
+    const [ex, ey] = tengahMata(c), Y = st.masuk ? p.Y * .5 : p.Y, r = st.masuk ? [-24, 30, 20, -14][i] : (p.r || 0);
+    const sw = st.swing ? ` class="jostle" style="animation-delay:${i * -.45}s"` : '';
+    return `<g transform="rotate(${r} ${p.X} -40)"><g${sw}><g transform="translate(${p.X} ${Y}) scale(${(SK * (p.sx || 1)).toFixed(3)} ${-SK}) translate(${-ex} ${-ey})">`
+      + `<rect x="${c.base[0]}" y="339" width="${c.base[1] - c.base[0]}" height="500" fill="${c.fill}"/>${badan(c)}${wajah(c, st, i, 'v')}</g></g></g>`;
   }).join('');
 }
 const f = (lbl, isi, on, eye) => `<div class="f ${on ? 'on' : ''}"><label>${lbl}</label><div><span class="${on ? 'cur' : ''}">${isi || ''}</span>${eye ? `<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${eye === 'x' ? '<path d="M4 4l16 16"/>' : ''}</svg>` : ''}</div></div>`;
@@ -149,9 +135,9 @@ const kb = `<div class="kb">${[10, 9, 9, 5].map((n, r) => `<div style="grid-temp
 const L = [
  { no: '1', t: 'Normal (keyboard belum naik)', p: 'Kucing berdiri di atas form seperti sekarang. Belum ada yang disentuh.', pose: 'berdiri', mood: 'idle', look: [[.2, .6]] },
  { no: '2', t: 'Keyboard naik: kepala masuk', p: 'Kotak username disentuh. Form naik, kepala kucing berayun turun dari atas (±0,5 dtk) sampai terbalik dan saling dorong. Ini tengah gerakan.', pose: 'gantung', masuk: 1, mood: 'idle', look: [[0, 1]], on: 'u', kb: 1 },
- { no: '3', t: 'Mengetik username', p: 'Empat kepala terbalik berdesakan penuh di atas, tanpa celah. Semua mata ke tulisan yang diketik, kepala sedikit bergoyang saling dorong.', pose: 'gantung', mood: 'idle', look: [[.5, 1], [.2, 1], [-.9, .6], [-.5, 1]], swing: 1, u: 'omp', on: 'u', kb: 1 },
+ { no: '3', t: 'Mengetik username', p: 'Berdesakan tanpa celah. Navy di kiri: satu mata tertutup pipi oranye. Kuning menekan pipi oranye (kumis tetap). Teal yang kecil mengintip dari bawah kuning. Semua melirik tulisan, sedikit bergoyang saling dorong.', pose: 'gantung', mood: 'idle', look: [[.5, 1], [.2, 1], [-.9, .6], [-.5, 1]], swing: 1, u: 'omp', on: 'u', kb: 1 },
  { no: '4', t: 'Kotak password', p: 'Masih berdesakan. Semua kucing tutup mata selama kotak password aktif.', pose: 'gantung', mood: 'shy', look: [[0, 0]], u: 'ompik', pw: '••••••', on: 'p', kb: 1 },
- { no: '5', t: 'Password ditampilkan', p: 'Ikon mata ditekan: navy & oranye mengintip (mulut "o"), kuning & teal tetap tutup mata.', pose: 'gantung', mood: 'peek', look: [[.6, 1], [.6, 1], [.6, 1], [.2, 1]], u: 'ompik', pw: 'Rahasia26', on: 'p', eye: 'x', kb: 1 },
+ { no: '5', t: 'Password ditampilkan', p: 'Ikon mata ditekan: navy &amp; teal mengintip ke password, oranye &amp; kuning tetap tutup mata.', pose: 'gantung', mood: 'peek', look: [[.6, 1], [.6, 1], [.6, 1], [.2, 1]], u: 'ompik', pw: 'Rahasia26', on: 'p', eye: 'x', kb: 1 },
  { no: '6', t: 'Login salah', p: 'Keyboard turun, kepala naik keluar layar, kucing kembali berdiri, lalu sedih (alis turun, mulut cemberut). Pesan merah di atas tombol.', pose: 'berdiri', mood: 'sad', look: [[0, .6]], u: 'ompik', pw: '••••••', err: 1 },
  { no: '7', t: 'Berhasil', p: 'Kucing melompat senang, lalu layar logo memuat data.', pose: 'berdiri', mood: 'happy', look: [[0, 1]], u: 'ompik', pw: '••••••' }];
 document.getElementById('grid').innerHTML = L.map(s => { const g = s.pose === 'gantung', h = g ? 150 : 205;
