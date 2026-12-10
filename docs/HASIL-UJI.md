@@ -361,3 +361,11 @@ bagian simpan yang dikunci dipersingkat.
   PIC ditunjuk → muncul, PIC dikosongkan → hilang + panel ditutup, Atur PIC/ADMIN tetap melihat, kontrak baru → PIC pendaftar, Laporan hitung semua,
   rata-rata mulai RATA_MULAI 2027-01-01).
 - **F5 (v4.8.0–v4.9.1) lulus uji.** Tidak ada temuan terbuka.
+
+## Rombak UI — mockup UI rev 1 (10 Des 2026)
+- Pengguna: UI lama "jelek dan bentuknya AI banget" → rombak total. Referensi: handoff UI + demo milik pengguna (`docs/UI-REFERENSI-HANDOFF.md`), logo & loader "isi".
+- Jawaban: **R1** warna disesuaikan (navy/teal logo); **R2** login kucing, loading logo; **R3** loader logo dicoba dulu; **R4** tabel padat + halaman;
+  **R5** menu bisa diperkecil (ikon), kunci agar ikon+nama tetap tampil, bisa dilepas; tanpa kunci membesar saat hover, kembali ikon saat kursor pergi;
+  **R6** default terang, tombol ganti, ingat pilihan terakhir. Syarat tambahan: tidak boleh ganti-ganti font / tidak kompatibel di perangkat lain
+  → Poppins ditanam di file (base64), satu font, tanpa fitur CSS baru yang rawan (light-dark, container query).
+- "gas" → Mockup UI rev 1: https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW
