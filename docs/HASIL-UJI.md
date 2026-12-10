@@ -321,3 +321,13 @@ bagian simpan yang dikunci dipersingkat.
 - Jawaban lanjutan T4: (1) tombol lonceng notif tidak memindahkan PIC; (2)(3)(4) Perlu Perhatian, Antrian, Gabungkan tidak; (5) Update detil saja sudah dihitung;
   (6) ADMIN tidak pindah; izin Atur PIC bisa dimiliki MASTER, dan MASTER itu tetap ikut aturan pindah; (7) VIEWER tidak bisa mengubah; (8) kontrak tanpa PIC hanya
   bisa diambil MASTER ber-Atur PIC. → **Mockup F5.1 rev 1** (v4.9.0 rencana), menunggu jawaban T1–T4 mockup + "build".
+
+## F5.1 v4.9.0 — dibangun 10 Des 2026 (menunggu uji G38–G47)
+- Jawaban mockup F5.1 rev 1 + "build": **T1** tidak perlu tulisan "milik siapa" (tanpa banner 3A); alur kerja: kontrak hasil import/sheet unit di-update cepat
+  oleh semua MASTER, PIC khusus ditunjuk saat pengerjaan tahap BAST, PIC itu penanggung jawab. **T2** tombol "Kembalikan ke …" tidak perlu.
+  **T3** "setelah PIC didefinisikan baru MASTER tanpa Atur PIC bisa …" → dibaca: MASTER tanpa Atur PIC yang mengubah kontrak tanpa PIC tidak mengambilnya
+  (PIC tetap kosong sampai ditunjuk ADMIN / MASTER ber-Atur PIC). Kontrak tanpa PIC **tetap terlihat** semua MASTER (tidak disembunyikan) — perlu dikonfirmasi.
+  **T4** semua orang bisa melihat arsip dan reopen arsip → filter Diarsipkan untuk semua; Kembalikan dari arsip untuk semua MASTER; reopen dari detail memindah PIC.
+- Tes baru `f51` (6) + `f51.ui` (1); `f3.server` (daftar izin tambahan) & `f1.perf` (versi) disesuaikan. Total 172 tes, semua lulus (suite penuh).
+- Panduan uji G38–G47 ditambahkan ke panduan uji F5 (URL sama). Script penerima tidak berubah. Database tidak berubah (skema 10).
+- Belum diverifikasi di akun FF: alur dua akun MASTER sungguhan (Incognito), tampilan pesan "PIC kontrak ini sekarang Anda".

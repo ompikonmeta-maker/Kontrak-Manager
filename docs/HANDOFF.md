@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 8 Des 2026 (v4.8.1)
+# Serah terima SKM — status per 10 Des 2026 (v4.9.0)
 
 ## 1. Posisi sekarang
+- **v4.9.0 · F5.1 (10 Des)**: PIC pindah ke MASTER yang mengubah kontrak dari detail kontrak (`KD.picAmbil`, `data.ambil`, log `PIC_OTOMATIS`); ADMIN tidak; jalur notif/Perlu Perhatian/Antrian/Gabungkan/centang/sinkron/upload tidak; kontrak tanpa PIC hanya diambil pemilik `pic.atur` (kini izin tambahan per user). Filter Diarsipkan untuk semua; Kembalikan dari arsip untuk semua MASTER. Tanpa banner & tombol Kembalikan (T1, T2). Menunggu uji **G38–G47** (panduan uji F5, URL sama). Skema 10, script penerima v4 (tidak berubah). **Perlu konfirmasi:** arti T3 (kontrak tanpa PIC disembunyikan dari MASTER tanpa Atur PIC? saat ini tidak) dan definisi "rata-rata pengurusan BAST".
 - **v4.8.1 (8 Des)**: uji F5 v4.8.0 semua OK (G1–G35). Patch: 7 kartu laporan + urutan kendala ikut Pengaturan. Menunggu uji G36–G37.
 - **T4 terbuka (perubahan perilaku, perlu mockup "gas")**: update oleh PIC lain (bukan ADMIN) memindahkan PIC kontrak ke user itu; aksi massal (centang) tidak; tanpa notif ke PIC lama. Ditanyakan ke pengguna: jalur lain (tombol di notif, Perlu Perhatian, Antrian aliaskan, Gabungkan, Update detil saja?), arti "admin" (role ADMIN vs izin pic.atur), user tanpa Alias PIC, kontrak tanpa PIC.
 - **Versi aplikasi 4.8.0 · fase F5 · skema database 10 · script penerima v4 (tidak berubah).** F5 dibangun 9 Des (menunggu uji G1–G35): menu Laporan (`src/shared/lap.js`, `src/ui/laporan.js`), Export xlsx kontrak/laporan/Log, Backup mingguan/manual/pulihkan + backup tahunan arsip & log, laporan tahunan otomatis (`src/server/64_F5.js`, pemicu harian `tugasHarian`). Jawaban T1–T7 di HASIL-UJI. **Terbuka:** permintaan T4 "PIC pindah ke yang update terakhir" belum dibangun (butuh konfirmasi + mockup).
@@ -26,9 +27,9 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| Mockup F5.1 rev 1 (PIC pindah ke yang mengupdate; menunggu T1–T4 + "build") | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
+| Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
 | **Halaman pasang F5** (dipakai untuk semua update F5.x) | `install/install-f5.html` (dari `npm run build`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
-| **Panduan uji F5 (G1–G35)** | `install/uji-f5.html` (dari `python3 tools/make-uji-f5.py`, dibuat dari uji-f4b.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
+| **Panduan uji F5 (G1–G47; G38–G47 = v4.9.0)** | `install/uji-f5.html` (dari `python3 tools/make-uji-f5.py`, dibuat dari uji-f4b.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
 | Mockup F5 rev 1 (disetujui 9 Des, dibangun v4.8.0) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |
 | Mockup F4b.2 rev 1 (disetujui, dibangun v4.6.0) | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
 | Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |

@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.25 · 8 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.26 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v4.9.0 · F5.1** (mockup F5.1 rev 1 + jawaban T1–T4, 10 Des): **PIC pindah ke yang mengupdate kontrak.** Operasi dari **detail kontrak** (`data.ambil = true`; `kontrak.ubah` termasuk Update detil/UIC/data, `order.*`, `kendala.pilih/buka/tutup`, `bast.tambah/ubah/tahap`, `alias.tambah`, `kontrak.unarsip`; Salin ke SKM di tab Sheet unit; `arsip.reopen`) yang benar-benar mengubah sesuatu → `KD.picAmbil(k, ctx)`: PIC = Alias PIC pengubah bila pengubah bukan role ADMIN, punya Alias PIC, bukan PIC sekarang; kontrak **tanpa PIC** hanya diambil pemilik izin `pic.atur`. Dicatat log `PIC_OTOMATIS` (PIC lama → baru, "otomatis: <nama> mengubah kontrak"); log op itu tidak diberi catatan "bantu"; tanpa notif ke PIC lama (pengubah = PIC baru, jadi juga tanpa notif PIC_DITUGASKAN). Tidak memindah: `kontrak.pic` (atur PIC), form dengan PIC diubah manual (`out.picManual`), arsip, buat, verifikasi, dan jalur tanpa tanda detail: tombol lonceng notif (Salin, Ikuti sheet/pindah unit, Buka kembali → modal dengan `luar`), Perlu Perhatian (salin dari sheet, penerima AR, Lengkapi), Antrian, Gabungkan, centang banyak, sinkron, upload/import. Tanpa banner "milik siapa" (T1) dan tanpa tombol Kembalikan (T2); pesan bawah ditambah "PIC kontrak ini sekarang Anda". T3: MASTER tanpa `pic.atur` yang mengubah kontrak tanpa PIC → PIC tetap kosong (penugasan PIC awal oleh ADMIN / MASTER ber-Atur PIC). `IZIN_TAMBAHAN` + `pic.atur` (Users › izin tambahan "Atur PIC"). T4: filter **Diarsipkan** untuk semua user; `kontrak.unarsip` cukup `kontrak.update` (semua MASTER boleh mengembalikan arsip Selesai/Dobel/Batal); Arsipkan tetap `kontrak.arsip`. ctx KD membawa `role`. Database tidak berubah (skema 10). Script penerima tetap v4.
 
 **v4.8.1** (hasil uji F5, 8 Des): kartu Laporan jadi 7, urut: Kontrak terdaftar (= masuk) · Kontrak OPEN (akhir periode) · BAST Done · Kontrak CLOSE (= selesai, Sertim AR) · Kontrak CANCEL (`ringkas.batal`/`nilaiBatal`: keluar karena kendala CANCEL atau arsip lama berjenis Batal) · Rata-rata pengurusan BAST (= masuk → Sertim AR, sama dengan rataLama) · Nilai kontrak CLOSE. Kartu kendala & keluar lainnya dihapus (data tetap di tabel/daftar/xlsx). Tabel Kendala per jenis (layar + xlsx) urut sesuai Pengaturan › Kendala (Urutan), jenis tak dikenal di akhir. xlsx Ringkasan menambah baris Kontrak cancel + nilainya.
 
@@ -380,7 +382,7 @@ Isi awal (**sudah disetujui FF**). Teks, urutan, dan jumlah aturan tetap bisa di
 ## 6. User dan hak akses (draft, didiskusikan lagi, D2)
 
 - **Semua staff boleh meng-update kontrak mana pun**, karena tim saling membantu. Tidak ada mekanisme request edit.
-- **PIC** berfungsi sebagai penanggung jawab untuk delegasi dan pemantauan, bukan pembatas edit. Log mencatat siapa yang benar-benar meng-update. Dashboard menampilkan berapa update yang dilakukan seseorang pada kontrak di luar PIC-nya, dengan label "bantu".
+- **PIC** berfungsi sebagai penanggung jawab untuk delegasi dan pemantauan, bukan pembatas edit. **v4.9.0:** MASTER (bukan ADMIN) yang mengubah kontrak milik PIC lain dari detail kontrak otomatis menjadi PIC-nya (log `PIC_OTOMATIS`); kontrak tanpa PIC hanya diambil pemilik `pic.atur`. Log mencatat siapa yang benar-benar meng-update. Dashboard menampilkan berapa update yang dilakukan seseorang pada kontrak di luar PIC-nya, dengan label "bantu".
 - Hak akses berupa **data**: tab `Ref_Role` memetakan role ke daftar izin, dan admin bisa mengubahnya tanpa ubah kode.
 
 Daftar izin: `dashboard.lihat`, `kontrak.lihat`, `kontrak.update`, `kontrak.daftar` (buat kontrak satu per satu, proses antrian), `kontrak.import` (Upload Excel dan Import data lama), `kontrak.arsip`, `pic.atur`, `sinkron.jalankan`, `target.kelola`, `pengaturan.kelola` (tahap, kendala, nilai push, referensi, config), `user.kelola`, `log.semua`, `export`.
@@ -392,7 +394,7 @@ Daftar izin: `dashboard.lihat`, `kontrak.lihat`, `kontrak.update`, `kontrak.daft
 | kontrak.import, kontrak.arsip, pic.atur, sinkron.jalankan, target.kelola, pengaturan.kelola, user.kelola, log.semua | ✓ | | |
 
 - Sistem menolak perubahan yang membuat tidak ada lagi admin dengan `user.kelola`.
-- **Izin tambahan per user** (D19): izin efektif user = izin role-nya + `Users.IzinTambahan`. Di panel user ada bagian "Izin tambahan (di luar role)" berisi centang; saat ini hanya `kontrak.import` yang bisa diberikan per user. Izin yang sudah ada di role tampil tercentang dan terkunci. Perubahan dicatat di Log (`UBAH_USER`, field IzinTambahan) dan berlaku saat user itu memuat ulang atau pada sinkron berikutnya.
+- **Izin tambahan per user** (D19): izin efektif user = izin role-nya + `Users.IzinTambahan`. Di panel user ada bagian "Izin tambahan (di luar role)" berisi centang; yang bisa diberikan per user: `kontrak.import`, `sinkron.jalankan`, `pic.atur` (v4.9.0). Izin yang sudah ada di role tampil tercentang dan terkunci. Perubahan dicatat di Log (`UBAH_USER`, field IzinTambahan) dan berlaku saat user itu memuat ulang atau pada sinkron berikutnya.
 
 ### 6.1 Akun (pola mirip BAA.flow)
 - Akun milik aplikasi, bukan akun Google. **Username bebas**: NIK, nama, atau apa pun; 3–32 karakter (huruf, angka, titik, garis bawah, strip), disimpan huruf kecil, dan menjadi ID tetap yang tidak bisa diganti.

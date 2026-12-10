@@ -60,7 +60,7 @@ test('izin tambahan per user: diberikan, dipakai di server, tercatat di Log; izi
   assert.equal(g.api(ts, 'upload.cekNomor', { nomor: [] }).kode, 'IZIN_DITOLAK');
   const r = ok(g.api(t, 'users.simpan', { username: 'edo', nama: 'Edo', alias: 'Edo', role: 'STAFF', izinTambahan: ['kontrak.import'] }));
   assert.deepEqual(r.daftar.users.find(u => u.username === 'edo').izinTambahan, ['kontrak.import']);
-  assert.deepEqual(r.daftar.izinTambahan, ['kontrak.import', 'sinkron.jalankan']);
+  assert.deepEqual(r.daftar.izinTambahan, ['kontrak.import', 'sinkron.jalankan', 'pic.atur']);   // v4.9.0: + Atur PIC
   assert.equal(g.tab('Users').find(u => u.Username === 'edo').IzinTambahan, 'kontrak.import');
   assert.ok(g.tab('Log').some(l => l.Aksi === 'UBAH_USER' && /izin tambahan — → kontrak.import/.test(l.Catatan)));
   // sesi tidak diakhiri, izin langsung berlaku di permintaan berikutnya

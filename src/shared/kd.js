@@ -246,6 +246,16 @@ var KD = (function () {
     return b;
   }
   function cariBaris(list, kunci, nilai, nama) { var r = (list || []).filter(function (x) { return x[kunci] === nilai; })[0]; wajib(r, nama + ' tidak ditemukan. Muat ulang data.', 'TIDAK_ADA'); return r; }
+  /** v4.9.0 (F5.1): operasi dari detail kontrak yang memindahkan PIC ke pengubah. Bukan: atur PIC, arsip, buat, verifikasi. */
+  var OP_AMBIL = { 'kontrak.ubah': 1, 'kontrak.unarsip': 1, 'alias.tambah': 1, 'order.simpan': 1, 'order.daftar': 1, 'order.hapus': 1, 'kendala.pilih': 1,
+                   'kendala.buka': 1, 'kendala.tutup': 1, 'bast.tambah': 1, 'bast.ubah': 1, 'bast.tahap': 1 };
+  /** PIC tujuan bila pengubah mengambil alih kontrak ini, atau '' (tetap). ADMIN tidak; tanpa Alias PIC tidak; kontrak tanpa PIC hanya oleh pemilik izin pic.atur. */
+  function picAmbil(k, ctx) {
+    var al = t(ctx.alias), pic = t(k && k.PIC);
+    if (!al || s(ctx.role).toUpperCase() === 'ADMIN' || pic === al) return '';
+    if (!pic && !punya(ctx, 'pic.atur')) return '';
+    return al;
+  }
   function catatBantu(bundle, ctx) { var pic = t(bundle.k.PIC); return pic && ctx.alias !== pic ? 'bantu (PIC ' + pic + ')' : ''; }
 
   /**
@@ -258,8 +268,9 @@ var KD = (function () {
     var b = bundleLama ? salin(bundleLama) : { k: null, bast: [], order: [], kend: [], alias: [] };
     ['bast', 'order', 'kend', 'alias'].forEach(function (x) { b[x] = b[x] || []; });
     var out = { bundle: b, log: [], riwayat: [], alias: [] }, k = b.k;
+    var akanAmbil = !!(data.ambil && OP_AMBIL[op] && k && picAmbil(k, ctx));   // v4.9.0: PIC akan pindah → tidak dicatat "bantu"
     var lg = function (aksi, entitas, id, field, lama, baru, cat) {
-      out.log.push({ aksi: aksi, entitas: entitas, id: id, field: field || '', lama: s(lama), baru: s(baru), catatan: [cat || '', catatBantu(b, ctx)].filter(Boolean).join(' · ') });
+      out.log.push({ aksi: aksi, entitas: entitas, id: id, field: field || '', lama: s(lama), baru: s(baru), catatan: [cat || '', akanAmbil ? '' : catatBantu(b, ctx)].filter(Boolean).join(' · ') });
     };
     if (op !== 'kontrak.buat') { wajib(k, 'Kontrak tidak ditemukan.', 'TIDAK_ADA'); wajib(!bool(k.Arsip) || op === 'kontrak.unarsip', 'Kontrak ini diarsipkan. Kembalikan dari arsip dulu untuk mengubahnya.', 'DIARSIPKAN'); }
 
@@ -298,7 +309,7 @@ var KD = (function () {
     } else if (op === 'kontrak.ubah') {
       cekIzin(ctx, 'kontrak.update');
       var p = rapikanKontrak(data.f || {});
-      if ('PIC' in p && p.PIC !== s(k.PIC)) cekIzin(ctx, 'pic.atur');
+      if ('PIC' in p && p.PIC !== s(k.PIC)) { cekIzin(ctx, 'pic.atur'); out.picManual = true; }
       var ubah = Object.keys(p).filter(function (c) { return s(p[c]) !== s(k[c]); });
       if ('NoKontrak' in p && normKey(p.NoKontrak) !== s(k.NoKontrakNorm) && ubah.indexOf('NoKontrak') >= 0) {
         var lama = k.NoKontrak;
@@ -336,7 +347,7 @@ var KD = (function () {
     } else if (op === 'kontrak.unarsip') {
       // diarsipkan karena kendala (mis. Kontrak Perpanjangan) / pindah unit: PIC boleh membuka lagi → kendala selesai, UIC SO-FF, Update detil kosong
       var olehKendala = arsipBukaPic(k);
-      cekIzin(ctx, olehKendala ? 'kontrak.update' : 'kontrak.arsip');
+      cekIzin(ctx, 'kontrak.update');   // v4.9.0: semua MASTER boleh mengembalikan arsip (sebelumnya arsip Selesai/Dobel/Batal hanya ADMIN)
       if (olehKendala) {
         kendalaAktif(b).forEach(function (x) { var jx = ctx.ref.KD[x.Jenis]; if (!jx || !jx.Arsipkan) return; x.Status = 'SELESAI'; x.Selesai = ctx.now; x.DiselesaikanOleh = ctx.user; x.CatatanSelesai = 'kontrak dibuka lagi'; x.Version = s(num(x.Version) + 1);
           lg('TUTUP_KENDALA', 'Kendala', x.KendalaID, 'Status', 'AKTIF', 'SELESAI', 'kontrak dibuka lagi'); });
@@ -512,6 +523,12 @@ var KD = (function () {
       throw galat('AKSI_TIDAK_DIKENAL', 'Operasi "' + op + '" tidak dikenal.');
     }
 
+    // v4.9.0 (F5.1): perubahan dari detail kontrak (data.ambil) oleh MASTER lain → PIC pindah ke dia (tanpa notif ke PIC lama)
+    if (data.ambil && OP_AMBIL[op] && !out.kosong && !out.picManual) {
+      var picB = picAmbil(b.k, ctx);
+      if (picB) { out.log.push({ aksi: 'PIC_OTOMATIS', entitas: 'Kontrak', id: b.k.KontrakID, field: 'PIC', lama: s(b.k.PIC), baru: picB, catatan: 'otomatis: ' + (t(ctx.nama) || ctx.user) + ' mengubah kontrak' });
+                  out.picLama = s(b.k.PIC); out.picBaru = picB; b.k.PIC = picB; }
+    }
     var stLama = op === 'kontrak.buat' ? '' : s(bundleLama && bundleLama.k && bundleLama.k.StatusKontrak);
     terapkanTurunan(b, ctx.ref, ctx.now);
     // F4a.2: kontrak CLOSE → UIC AR; dibuka lagi (reopen) → kembali SO-FF
@@ -782,7 +799,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, beda: beda, KUNCI_TAB: KUNCI_TAB, TAB_BUNDLE: TAB_BUNDLE,
     KOL_UPLOAD: KOL_UPLOAD, KOL_SO: KOL_SO, pecahNomor: pecahNomor, petaKolom: petaKolom, barisDariAoa: barisDariAoa, periksaUpload: periksaUpload, perubahanUpload: perubahanUpload, periksaSO: periksaSO

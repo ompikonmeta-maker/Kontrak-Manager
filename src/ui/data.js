@@ -24,7 +24,7 @@ function bundleDariSnapshot(tabs) {
   return m;
 }
 function ctxKlien(a) {
-  return { user: S.me.username, nama: S.me.nama, alias: S.me.alias || '', now: (a && a.now) || sekarangStr(), ref: D.ref, cfg: D.cfg, izin: S.me.izin || [],
+  return { user: S.me.username, nama: S.me.nama, alias: S.me.alias || '', role: S.me.role || '', now: (a && a.now) || sekarangStr(), ref: D.ref, cfg: D.cfg, izin: S.me.izin || [],
            idKontrak: () => (a && a.kid) || ('K-BARU-' + (++D.tempN)) };
 }
 function hitungView(kid) {
@@ -119,13 +119,18 @@ async function muatUlangDiam() {
 function namaUser(u) { const x = D.users.find(z => z.username === u); return x ? (x.alias || x.nama || u) : u; }
 
 /* ---------- antrean simpan (optimis) ---------- */
+/** v4.9.0 (F5.1): tandai operasi dari detail kontrak → bila diubah MASTER lain, PIC pindah ke dia (aturan KD.picAmbil). */
+function dariDetail(d) { return Object.assign(d || {}, { ambil: true }); }
 /** Jalankan operasi: tampilan langsung berubah, server menyusul di latar. Mengembalikan false bila ditolak aturan. */
 function jalankanOp(op, kid, data, opt) {
   opt = opt || {};
   const a = { id: Math.random().toString(36).slice(2), op, kid, data: KD.salin(data || {}), now: sekarangStr() };
   if (op === 'kontrak.buat') { a.kid = 'K-BARU-' + (++D.tempN); a.data.KontrakID = a.kid; a.tempKid = a.kid; }
-  try { KD.jalankan(op, op === 'kontrak.buat' ? null : kontrak(a.kid), a.data, ctxKlien(a)); }
+  let h;
+  try { h = KD.jalankan(op, op === 'kontrak.buat' ? null : kontrak(a.kid), a.data, ctxKlien(a)); }
   catch (e) { if (opt.lempar) throw e; modalGagal({ kode: e.kode, pesan: e.message }); return false; }
+  // v4.9.0: PIC pindah ke pengubah → ditambahkan ke pesan berikutnya (atau tampil sendiri)
+  if (h && h.picBaru) { D.picPesan = 'PIC kontrak ini sekarang Anda'; setTimeout(() => { if (D.picPesan) toast(D.picPesan + '.'); }, 0); }
   D.antre.push(a);
   hitungView(a.kid);
   syncChip(); segarkanTampilan();

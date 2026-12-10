@@ -12,7 +12,7 @@ function refRaw_() {
   return o;
 }
 function ctxKD_(ctx) {
-  return { user: ctx.user.Username, nama: ctx.user.Nama, alias: ctx.user.AliasPIC || '', now: Repo.sekarang(), ref: KD.siapkanRef(refRaw_()),
+  return { user: ctx.user.Username, nama: ctx.user.Nama, alias: ctx.user.AliasPIC || '', role: ctx.user.Role || '', now: Repo.sekarang(), ref: KD.siapkanRef(refRaw_()),
            cfg: Repo.semuaConfig(), izin: ctx.izin,
            idKontrak: function () { var n = String(Repo.nomorBaru('KONTRAK')); while (n.length < 6) n = '0' + n; return 'K-' + n; } };
 }
@@ -353,7 +353,7 @@ AKSI['arsip.reopen'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) 
   var c = ctxKD_(ctx), rows = Repo.arsipAmbil(kid, ix.Lokasi);
   rows.KontrakAlias = Repo.besarCari('KontrakAlias', 'KontrakID', kid);
   var b = bundleDariBaris_(rows), bast = p.bastId || (b.bast.filter(function (x) { return !KD.bool(x.Dihapus); }).slice(-1)[0] || {}).BASTID;
-  var data = { bastId: bast, Jenis: p.Jenis, Keterangan: p.Keterangan, tahapReopen: p.tahapReopen, dariArsip: ix.Lokasi.replace('ARSIP_', '') };
+  var data = { bastId: bast, Jenis: p.Jenis, Keterangan: p.Keterangan, tahapReopen: p.tahapReopen, dariArsip: ix.Lokasi.replace('ARSIP_', ''), ambil: true };   // v4.9.0: reopen = ambil alih PIC
   var hasil = KD.jalankan('kendala.buka', b, data, c);      // validasi dulu sebelum memindah apa pun
   Repo.arsipKeluarkan(kid, ix.Lokasi);
   var seq = terapkanHasil_(b, hasil, ctx, { indeksPenuh: true });

@@ -4,7 +4,8 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f4b.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f4b.html', encoding='utf-8').read()
-VERSI = '4.8.1'
+VERSI = '4.9.0'
+MOCK51 = 'https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v'
 UJI_F4B = 'https://claude.ai/artifact/MYg2n3ohzxKdezhFBLi3kj'
@@ -30,8 +31,10 @@ s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
   <div class="links">
    <a class="lk main" href="{INSTALL}" target="_blank" rel="noopener"><b>① Halaman pasang F5 →</b><span>Update project + tombol Salin Code.gs</span></a>
    <a class="lk" href="{MOCK}" target="_blank" rel="noopener"><b>Mockup F5 →</b><span>Pembanding tampilan (layar 1–6)</span></a>
+   <a class="lk" href="{MOCK51}" target="_blank" rel="noopener"><b>Mockup F5.1 →</b><span>PIC pindah ke yang mengupdate (G38–G47)</span></a>
    <a class="lk" href="{UJI_F4B}" target="_blank" rel="noopener"><b>Panduan uji F4b →</b><span>Langkah lama, bila perlu mengulang</span></a>
   </div>
+  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>G38–G47 (v4.9.0)</b> butuh 2 akun MASTER ber-Alias PIC (mis. Edo &amp; Unggul; Unggul membuka di jendela Incognito), 1 VIEWER bila ada, dan beberapa kontrak milik Edo + 1 kontrak tanpa PIC. Kontrak yang PIC-nya berpindah saat uji bisa dikembalikan admin lewat dropdown PIC.</p>
   <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Catat lama proses (detik) di kolom catatan untuk G3, G17, G21, G25: kecepatan di akun FF belum pernah diukur.</p>
  </div>
 
@@ -76,13 +79,23 @@ langkah = r"""var F4=[
  ['Ponsel','Buka Laporan di HP, buat laporan tahunan.','Tidak ada geser ke samping di halaman; grafik boleh digeser di dalam kartunya; tabel bisa digeser; tombol Unduh xlsx bisa ditekan.'],
  ['1 Januari (nanti)','Tanggal 1–2 Januari 2027 buka lonceng dan Drive.','Notif <b>Laporan tahunan 2026 siap</b>, file di SKM_Laporan, dan salinan <span class="mono">SKM_LOG_2026</span> di SKM_Backup/Tahunan. (Tandai belum sampai tanggalnya.)'],
  ['v4.8.1: kartu laporan','Pasang v4.8.1 (halaman pasang ①: tempel Code.gs, <span class="mono">setup()</span>, New version). Buka Laporan → Tahunan → Buat laporan.','Kiri bawah <b>Versi 4.8.1</b>. Ada <b>7 kartu</b>, urut: Kontrak terdaftar · Kontrak OPEN · BAST Done · Kontrak CLOSE · Kontrak CANCEL · Rata-rata pengurusan BAST · Nilai kontrak CLOSE. Kartu "Kendala dibuka/selesai" dan "Keluar lainnya" tidak ada lagi (angkanya tetap di tabel Kendala dan daftar Keluar dari FF). Angka CANCEL = jumlah baris CANCEL di daftar <b>Keluar dari FF</b>.'],
- ['v4.8.1: urutan kendala','Lihat kartu <b>Kendala per jenis</b>, bandingkan dengan Pengaturan › Kendala. Lalu ubah urutan satu kendala di Pengaturan, buat laporan lagi.','Urutan baris sama dengan urutan di Pengaturan (Revisi Kontrak, Revisi Dokumen, Return Customer, Kendala Sisi Customer, AO_SID NOK, CANCEL, Kontrak Perpanjangan), bukan dari yang terbanyak. Setelah urutan diubah, laporan ikut berubah. Tab Kendala di xlsx juga.']
+ ['v4.8.1: urutan kendala','Lihat kartu <b>Kendala per jenis</b>, bandingkan dengan Pengaturan › Kendala. Lalu ubah urutan satu kendala di Pengaturan, buat laporan lagi.','Urutan baris sama dengan urutan di Pengaturan (Revisi Kontrak, Revisi Dokumen, Return Customer, Kendala Sisi Customer, AO_SID NOK, CANCEL, Kontrak Perpanjangan), bukan dari yang terbanyak. Setelah urutan diubah, laporan ikut berubah. Tab Kendala di xlsx juga.'],
+ ['v4.9.0: pasang','Pasang v4.9.0 (halaman pasang ①: tempel Code.gs, <span class="mono">setup()</span>, New version).','Log setup <span class="mono">Selesai (aplikasi v4.9.0, skema v10)</span>, tanpa migrasi baru. Kiri bawah <b>Versi 4.9.0 · F5</b>.'],
+ ['v4.9.0: izin Atur PIC','Admin: Users → ubah satu MASTER (mis. Baim) → bagian Izin tambahan.','Ada pilihan <b>Atur PIC</b> (<span class="mono">pic.atur</span>). Centang → Simpan → di daftar user muncul <span class="mono">+ Atur PIC</span> di bawah role. Log: perubahan izin tambahan tercatat.'],
+ ['v4.9.0: ambil alih dari detail','Login sebagai <b>Unggul</b> (MASTER, Incognito). Buka satu kontrak milik <b>Edo</b>. Ketik di <b>Update detil</b> → Simpan.','Tidak ada tulisan "milik Edo" (T1). Pesan bawah: "Update detil disimpan · <b>PIC kontrak ini sekarang Anda</b>." Tanpa tombol Kembalikan (T2). PIC di detail jadi <b>Unggul</b>. Di daftar kontrak, filter PIC Edo tidak lagi memuat kontrak ini.'],
+ ['v4.9.0: riwayat &amp; log','Kontrak yang sama → tab <b>Riwayat</b> → Log perubahan. Admin: Sistem › Log audit, saring aksi <span class="mono">PIC_OTOMATIS</span>.','Ada baris <span class="mono">PIC_OTOMATIS</span> · PIC Edo → Unggul · "otomatis: Unggul mengubah kontrak". Baris Update detil-nya <b>tidak</b> diberi catatan "bantu". Edo <b>tidak</b> mendapat notifikasi apa pun.'],
+ ['v4.9.0: perubahan lain dari detail','Sebagai Unggul, di kontrak lain milik Edo: pindah tahap (atau pilih kendala / ganti UIC / Ubah data / tambah SO/MI / ubah BAST). Ulangi satu jenis lain di kontrak Edo yang lain lagi.','Setiap kali: PIC jadi Unggul, pesan menyebut "PIC kontrak ini sekarang Anda". Pindah tahap tidak lagi menulis "(dicatat bantu)". Perubahan kedua oleh Unggul di kontrak yang sama tidak membuat baris PIC_OTOMATIS baru.'],
+ ['v4.9.0: yang tidak memindah PIC','Sebagai Unggul pada kontrak milik Edo, coba yang ada: (a) Perlu Perhatian → Salin dari sheet / isi penerima AR / Lengkapi; (b) tombol di lonceng notif; (c) centang beberapa kontrak → Terapkan UIC; (d) Antrian → jadikan nomor lama; (e) Gabungkan dobel.','PIC tetap <b>Edo</b> di semua kasus. Yang tidak bisa dicoba (tidak ada contoh) tulis "tidak ada" di catatan, bukan gagal.'],
+ ['v4.9.0: ADMIN tidak memindah','Login admin. Buka kontrak milik Edo, ubah Update detil.','PIC tetap <b>Edo</b>. Log dicatat "bantu (PIC Edo)" seperti sebelumnya. Admin tetap bisa mengganti PIC lewat dropdown PIC / centang Terapkan PIC.'],
+ ['v4.9.0: kontrak tanpa PIC','(1) Unggul (tanpa Atur PIC) mengubah Update detil kontrak <b>tanpa PIC</b>. (2) Baim (punya Atur PIC) mengubah kontrak tanpa PIC lain. (3) Baim mengubah kontrak milik Edo.','(1) PIC tetap kosong (T3). (2) PIC jadi <b>Baim</b>. (3) PIC pindah ke Baim. Baim juga bisa memilih PIC di dropdown detail dan memakai <b>Terapkan PIC</b> lewat centang; Unggul tidak.'],
+ ['v4.9.0: arsip untuk semua','Sebagai Unggul: Kontrak → tombol <b>Diarsipkan</b>. Buka satu kontrak arsip Selesai (CLOSE) → <b>Kembalikan dari arsip</b>.','Filter Diarsipkan ada untuk MASTER (dulu hanya ADMIN). Kontrak kembali aktif, PIC jadi Unggul (T4). Tombol <b>Arsipkan</b> tetap tidak ada untuk MASTER.'],
+ ['v4.9.0: VIEWER','Login VIEWER (bila ada). Kontrak → Diarsipkan, buka satu kontrak aktif dan satu kontrak arsip.','Filter Diarsipkan terlihat. Tidak ada tombol Kembalikan; dropdown PIC/UIC/kendala dan Update detil tidak bisa diubah. Bila tidak ada akun VIEWER, tulis "tidak ada".']
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f4b';", "var KEY='skm-uji-f5';")
 i = s.index("sec('secF4b'"); j = s.index('\n', i)
-s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0) · G36–G37: v4.8.1','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
+s = s[:i] + "sec('secF5','G','Uji F5: laporan pengurusan kontrak, export xlsx, backup & pulihkan, laporan tahunan otomatis (v4.8.0) · G36–G37: v4.8.1 · G38–G47: v4.9.0 (PIC pindah ke yang mengupdate)','Pakai data sungguhan. G29–G30 mengganti database sementara lalu mengembalikannya: lakukan di luar jam sibuk.',F4);" + s[j:]
 rep("document.getElementById('secF4b')", "document.getElementById('secF5')")
 rep("[['F',F4]].forEach(", "[['G',F4]].forEach(")
 rep("[['F','F4b',F4]].forEach(", "[['G','F5',F4]].forEach(", 2)

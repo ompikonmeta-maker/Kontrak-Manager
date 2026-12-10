@@ -7,7 +7,7 @@
 // Konstanta kode (bukan nilai bisnis). Nilai bisnis disimpan di database (§3).
 var APP = {
   NAMA: 'Status Kontrak Manager',
-  VERSI: '4.8.1',
+  VERSI: '4.9.0',
   FASE: 'F5',
   SKEMA: 10,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
@@ -32,7 +32,7 @@ var IZIN = [
 ];
 
 // Izin yang boleh diberikan per user di luar role-nya (Users.IzinTambahan, §6).
-var IZIN_TAMBAHAN = ['kontrak.import', 'sinkron.jalankan'];
+var IZIN_TAMBAHAN = ['kontrak.import', 'sinkron.jalankan', 'pic.atur'];   // v4.9.0: pic.atur bisa diberikan ke MASTER
 
 // Isi awal (hanya dipakai saat tab masih kosong; setelah itu diatur dari aplikasi).
 var ROLE_AWAL = {

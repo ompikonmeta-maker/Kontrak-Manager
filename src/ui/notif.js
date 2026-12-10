@@ -79,13 +79,14 @@ async function putusNotif(n, pilih, catatan) {   // mengembalikan true bila berh
   catch (e) { modalGagal(e); return false; }
 }
 /** Nilai dari sheet → kontrak di SKM (lewat operasi biasa: tampil langsung, tersimpan di latar, tercatat di Riwayat). */
-function salinKeSkm(kid, f, v) {
+function salinKeSkm(kid, f, v, detail) {   // detail = dari tab Sheet unit di detail kontrak (PIC bisa pindah)
+  const am = d => detail ? dariDetail(d) : d;
   if (!kontrak(kid)) { toast('Kontrak tidak ada di data aktif.', true); return false; }
-  if (f === 'NO_ORDER') return !!jalankanOp('order.daftar', kid, { teks: v });
+  if (f === 'NO_ORDER') return !!jalankanOp('order.daftar', kid, am({ teks: v }));
   let x = String(v).trim();
   if (f === 'NILAI') { const r = KD.bacaRupiah(x); if (r.v === null || r.v === undefined || r.v === '') { toast('Nilai "' + v + '" tidak bisa dibaca sebagai rupiah.', true); return false; } x = String(r.v); }
   if (f === 'TAHUN') { const m = x.match(/(19|20)\d\d/); if (!m) { toast('Tahun "' + v + '" tidak dikenali.', true); return false; } x = m[0]; }
-  return !!jalankanOp('kontrak.ubah', kid, { f: { [FIELD_SKM[f]]: x } });
+  return !!jalankanOp('kontrak.ubah', kid, am({ f: { [FIELD_SKM[f]]: x } }));
 }
 function aksiNotif(n, a) {
   if (!n) return;
@@ -122,8 +123,8 @@ function aksiNotif(n, a) {
   if (a === 'BUKA') {
     S.notifBuka = false; renderNotif(); tandaiBaca(n);
     const b = kontrak(kid);
-    if (b && KD.bool(b.k.Arsip)) { openDrawer(kid); bukaArsipModal(b); return; }
-    if (b) { openDrawer(kid); kendalaModal(b); toast('Pilih kendala pemicu reopen dan isi keterangan hasil konfirmasi.'); }
+    if (b && KD.bool(b.k.Arsip)) { openDrawer(kid); bukaArsipModal(b, true); return; }
+    if (b) { openDrawer(kid); kendalaModal(b, true); toast('Pilih kendala pemicu reopen dan isi keterangan hasil konfirmasi.'); }
     else { bukaLama(kid); toast('Kontrak dari arsip: klik "Buka kembali (reopen)" lalu isi keterangan hasil konfirmasi.'); }
   }
 }
@@ -189,7 +190,7 @@ function bindSheetTab(b) {
   const root = document.getElementById('sheet-root'), kid = b.k.KontrakID, x = S.su[kid] || { notif: [] }, q = s => root.querySelectorAll(s);
   const m = root.querySelector('#sMuat'); if (m) m.onclick = () => { delete S.su[kid]; segarkanSheet(kid); muatSheetKontrak(kid, true); };
   q('[data-ssalin]').forEach(bt => bt.onclick = () => { const [f, nid] = bt.dataset.ssalin.split('|'), tr = bt.closest('tr'), v = tr.dataset.svv;
-    if (!salinKeSkm(kid, f, v)) return; toast(LABEL_SHEET[f] + ' disalin dari sheet: ' + v);
+    if (!salinKeSkm(kid, f, v, true)) return; toast(LABEL_SHEET[f] + ' disalin dari sheet: ' + v);
     const n = nid && x.notif.find(z => z.NotifID === nid); if (n) putusNotif(n, 'SALIN'); else segarkanSheet(kid); });
   q('[data-stidak]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const n = x.notif.find(z => z.NotifID === bt.dataset.stidak); if (n) return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap.')); }));
   q('[data-snact]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const [id, a] = bt.dataset.snact.split('|'); return aksiNotif(x.notif.find(z => z.NotifID === id) || cariNotif(id), a); }));
