@@ -415,3 +415,5 @@ bagian simpan yang dikunci dipersingkat.
   **kucing berdesakan di atas layar, kepala terbalik**, melihat / tutup mata / sedih. R1 "oke" (kepala saja vs sampai bahu — belum jelas, mockup
   menampilkan 1A dan 1B), **R2: judul "Selamat datang" dibuang**.
 - Mockup UI2 rev 1: https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k
+- Koreksi rev 1: "saat belum ada keyboard, si kucing tetap posisi normal, tapi pas keyboard naik, kepala kucing2 ini bergerak mengikuti sampai
+  kepalanya jadi kebalik" → **Mockup UI2 rev 2** (URL sama): 1 berdiri, 2 berputar, 3–5 terbalik (ketik/password/intip), 6 salah & 7 berhasil berdiri.
