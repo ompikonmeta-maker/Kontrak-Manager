@@ -336,3 +336,8 @@ bagian simpan yang dikunci dipersingkat.
 - **OK: G1–G44, G46, G47** (G38–G44 & G46–G47 = v4.9.0 PIC pindah, izin Atur PIC, arsip untuk semua, VIEWER).
 - **G45 belum**: pengguna menegaskan T3 — kontrak **tanpa PIC jangan muncul** untuk MASTER yang tidak punya izin Atur PIC. Perubahan perilaku (menyembunyikan
   kontrak) → perlu jawaban cakupan (daftar, cari, Beranda, Perlu Perhatian, Laporan, Export, VIEWER, server) + mockup ("gas") sebelum build (rencana v4.9.1/v4.10.0).
+- Jawaban cakupan G45 (10 Des): P1 disembunyikan di semua tempat (daftar, cari/Ctrl+K, Diarsipkan, Beranda, Perlu Perhatian); P2 Laporan tetap hitung semua,
+  Export hanya kontrak yang terlihat; P3 VIEWER juga tidak melihat (tanpa PIC = belum diupdate); P4 ditanyakan artinya; P5 kontrak import/sheet terlihat setelah
+  PIC ditunjuk; P6 MASTER yang mendaftarkan sendiri = PIC-nya; P7 PIC dikosongkan → hilang dari MASTER biasa.
+- Rata-rata pengurusan BAST = dari pertama masuk SKM sampai Sertim AR (per kontrak). Data 2026 akan diimpor via Excel (banyak sudah Sertim) → rata-rata
+  dihitung mulai 2027 saja. Rincian (tanggal mulai, berlaku juga untuk rata-rata per tahap?) masuk mockup berikutnya.
