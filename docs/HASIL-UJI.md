@@ -404,3 +404,8 @@ bagian simpan yang dikunci dipersingkat.
   tidak konsisten/tidak rapi saat menu kiri terbuka vs tertutup, teks boleh dipersingkat → ditata ulang.
 - Hanya Code.gs; skema 11, script penerima v4. Tes `f3.ui` disesuaikan (cek tombol "Milik saya" aktif, bukan teks keterangan).
   Suite penuh: 181 lulus + 2 (`f3.ui` diperbaiki; `f4a3.ui` timing) lulus saat dijalankan sendiri.
+
+### v5.0.5 — patch 10 Des 2026
+- Masukan: "kucingnya ga ngikutin arah kursor?" → penyebab: kotak username fokus otomatis, kucing selalu menatap tulisan username. Sekarang ikut kursor;
+  menatap tulisan hanya ±1,5 dtk setelah mengetik. Hanya Code.gs; skema 11, script penerima v4.
+- Suite penuh: 182 lulus + 1 (`f2.ui`, waitForFunction timeout — flake lama) lulus saat diulang (5 dari 6 kali lulus; versi sebelum perubahan 3/3).

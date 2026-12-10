@@ -320,15 +320,16 @@ function kucingSvg() {
     return `<g class="cat"><path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g class="ft"><g class="fx">${eyes}${m}${w}</g></g></g>`;
   }).join('');
 }
-const KC = { mx: innerWidth * .8, my: innerHeight * .45, mood: 'idle', raf: 0 };
+const KC = { mx: innerWidth * .8, my: innerHeight * .45, mood: 'idle', raf: 0, ketik: 0, kt: 0 };
 function aimKucing() {
   KC.raf = 0;
   const svg = document.getElementById('lcats'), pass = $('#lp'), user = $('#lu'); if (!svg || !pass) return;
   const f = document.activeElement;
   if (KC.mood !== 'sad' && KC.mood !== 'happy') KC.mood = (f === pass && pass.type === 'password') ? 'shy' : (pass.type === 'text' && pass.value) ? 'peek' : 'idle';
   svg.classList.toggle('sad', KC.mood === 'sad');
+  // v5.0.5: lihat ke tulisan username hanya saat mengetik (1,5 dtk); selain itu ikuti kursor
   let tx = KC.mx, ty = KC.my;
-  if (f === user) { const r = user.getBoundingClientRect(); tx = r.left + Math.min(r.width - 8, user.value.length * 8.6); ty = r.top + r.height / 2; }
+  if (f === user && Date.now() - KC.ketik < 1500) { const r = user.getBoundingClientRect(); tx = r.left + Math.min(r.width - 8, user.value.length * 8.6); ty = r.top + r.height / 2; }
   if (KC.mood === 'peek') { const r = pass.getBoundingClientRect(); tx = r.left + r.width * .4; ty = r.top + r.height / 2; }
   svg.querySelectorAll('.cat').forEach((g, i) => {
     const c = KUCING[i], r = g.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .25;
@@ -348,6 +349,7 @@ function aimKucing() {
 }
 const antreKucing = () => { if (!KC.raf) KC.raf = requestAnimationFrame(aimKucing); };
 addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; if (document.getElementById('lcats')) antreKucing(); });
+addEventListener('input', e => { if (!e.target || e.target.id !== 'lu') return; KC.ketik = Date.now(); antreKucing(); clearTimeout(KC.kt); KC.kt = setTimeout(antreKucing, 1550); });
 ['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => { if (document.getElementById('lcats')) antreKucing(); }));
 addEventListener('resize', () => { if (document.getElementById('lcats')) antreKucing(); });
 function kucingSedih() { const svg = document.getElementById('lcats'); if (!svg) return; KC.mood = 'sad'; svg.classList.remove('sad'); void svg.getBBox(); antreKucing(); }
