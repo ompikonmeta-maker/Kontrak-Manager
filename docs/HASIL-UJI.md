@@ -441,3 +441,6 @@ bagian simpan yang dikunci dipersingkat.
 - Koreksi rev 3: "lebih berdesakan, muka mereka sampai saling tindih … proporsional sesuai dengan besar badan mereka di awal … yg ada kumis
   ya tetep konsisten kumisnya ada … animasi natural dan konsisten dengan karakter" → **rev 4** (URL sama): bentuk asli tiap kucing, satu skala
   (sebanding), dibalik atas-bawah (kumis kuning tetap di kanan); navy satu mata tertutup oranye, kuning menekan pipi oranye, teal mengintip dari bawah.
+- Koreksi rev 4: "penuhin aja sampai batas garis yg ditunjuk garis merah [batas form]. dan kucing kuning kenapa jadi overlap aneh" → **rev 5**:
+  kucing turun sampai batas form (tanpa abu-abu di bawah), skala 1; kuning tegak di tepi kanan, kumis keluar ke tepi layar (tidak menimpa teal);
+  teal mengintip di celah bawah antara navy & oranye (satu mata tertutup oranye).

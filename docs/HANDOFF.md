@@ -37,7 +37,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| **Mockup UI2 rev 4** (rev 4: kucing asli sebanding, terbalik berdesakan, wajah saling tindih saat keyboard naik; menunggu "build". rev 2 dibangun v5.1.0 lalu dibatalkan) | `mockup/ui2.html` (ditulis langsung) | https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k |
+| **Mockup UI2 rev 5** (rev 5: kucing asli sebanding, terbalik berdesakan penuh sampai batas form saat keyboard naik; menunggu "build". rev 2 dibangun v5.1.0 lalu dibatalkan) | `mockup/ui2.html` (ditulis langsung) | https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k |
 | **Mockup UI rev 1** (rombak tampilan; disetujui + koreksi, dibangun v5.0.0) | `mockup/ui1.html` (dari `python3 tools/mockup/make_ui1.py` + `tools/mockup/ui1_body.html`) | https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW |
 | Mockup F5.2 rev 1 (kontrak tanpa PIC disembunyikan + rata-rata mulai 2027; disetujui + P9–P12, dibangun v4.9.1 skema 11) | `mockup/f52.html` (dari `python3 tools/mockup/make_f52.py` + `tools/mockup/f52_body.html`) | https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP |
 | Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
