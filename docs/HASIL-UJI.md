@@ -398,3 +398,9 @@ bagian simpan yang dikunci dipersingkat.
 
 ### v5.0.3 — patch 10 Des 2026
 - Permintaan: tombol Beranda "Tim FF" → "Tim SI" (+ keterangan "ringkasan tim SI"). Hanya Code.gs; skema 11, script penerima v4. 183 tes lulus.
+
+### v5.0.4 — patch 10 Des 2026
+- Masukan (4 screenshot): hapus "ringkasan tim FF" di bawah salam; angka Beranda bergerak menghitung saat pindah ke Beranda; kartu Sinkron otomatis
+  tidak konsisten/tidak rapi saat menu kiri terbuka vs tertutup, teks boleh dipersingkat → ditata ulang.
+- Hanya Code.gs; skema 11, script penerima v4. Tes `f3.ui` disesuaikan (cek tombol "Milik saya" aktif, bukan teks keterangan).
+  Suite penuh: 181 lulus + 2 (`f3.ui` diperbaiki; `f4a3.ui` timing) lulus saat dijalankan sendiri.

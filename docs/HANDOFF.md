@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 10 Des 2026 (v5.0.3)
+# Serah terima SKM — status per 10 Des 2026 (v5.0.4)
 
 ## 1. Posisi sekarang
+- **v5.0.4 (10 Des, patch)**: keterangan lingkup Beranda dihapus, angka kartu naik (`hitungNaik` di `src/ui/dashboard.js`), kartu Sinkron otomatis ditata ulang (`otomatisKartu` di `src/ui/notif.js`, CSS `.oto*` di `ui5.css`). Belum diuji pengguna.
 - **v5.0.3 (10 Des, patch)**: label Beranda "Tim FF" → "Tim SI". Belum diuji pengguna (perubahan teks saja).
 - **v5.0.2 (10 Des, patch)**: tooltip batang hanya saat hover, menu kiri tetap terbuka saat pindah menu (`railHov` di `src/ui/app.js`), `.spinner` = logo (CSS di akhir `src/ui/ui5.css`), menu terbuka 272 px. **Uji H1–H20 semua OK (10 Des) → rombak UI v5 selesai.** Tidak ada temuan terbuka; fase berikutnya belum ditentukan pengguna.
 - **v5.0.1 (10 Des, patch)**: layar logo → logo terbang ke kiri atas (logo menu kiri) → halaman terbuka dari situ (`layarLogo().selesai` di `src/ui/data.js`, kelas `.lgo.fly`, `revealIn` memakai `--rx/--ry`). Menunggu uji H1–H20.

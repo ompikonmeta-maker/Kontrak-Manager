@@ -420,3 +420,15 @@ div.spinner::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 @keyframes spWave{to{background-position-x:19px}}
 @keyframes spBob{from{background-position-y:3px}to{background-position-y:-4px}}
 @media (prefers-reduced-motion:reduce){div.spinner::after{animation:none}}
+/* v5.0.4: kartu Sinkron otomatis */
+.oto{display:flex;flex-direction:column;gap:14px}
+.oto-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.oto-h h2{margin:0}
+.oto-st{display:flex;gap:10px;flex-wrap:wrap}
+.oto-st>span{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:14px;padding:8px 14px;min-width:0}
+.oto-st small{font-size:11px;color:var(--mute)}.oto-st b{font-size:13px;font-weight:600}
+.oto-st .oto-rk{flex:1 1 260px}.oto-st .oto-rk b{font-weight:500}
+.oto-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.oto .otob{background:var(--soft);border-radius:16px;padding:14px 16px;gap:8px}
+.oto .otob>small{color:var(--ink)}
+.oto-sel{display:flex;gap:8px;flex-wrap:wrap}.oto-sel .inp{width:auto;flex:1 1 130px;min-width:0}
+@media (max-width:1100px){.oto-g{grid-template-columns:minmax(0,1fr)}}

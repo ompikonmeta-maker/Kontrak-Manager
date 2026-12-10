@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.31 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.32 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.0.4** (masukan pengguna, 10 Des): keterangan lingkup di bawah salam Beranda dihapus (hanya tanggal). Angka 5 kartu Beranda **naik dari 0** (±0,9 dtk, format asli dipertahankan) saat Beranda dibuka lewat menu dan saat layar logo selesai; tidak saat data diperbarui diam-diam; mati bila prefers-reduced-motion. Kartu Google Sheet › **Sinkron otomatis** ditata ulang: kepala (judul, saklar, tombol "Jalankan sekarang"), 3 kotak status (Berikutnya, Terakhir, Hasil terakhir), 3 kolom sama lebar (Jam aktif, Kapan diproses, Dijalankan oleh) dengan teks lebih pendek; satu kolom di ≤1100 px. Hanya Code.gs.
 
 **v5.0.3** (10 Des): label lingkup Beranda "Tim FF" → **"Tim SI"** (dan keterangan "ringkasan tim SI"). Teks lain (mis. Users "Akun tim FF", petunjuk script penerima) tidak diubah. Hanya Code.gs.
 

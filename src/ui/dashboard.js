@@ -113,6 +113,23 @@ function viewDash() {
    ${syncKartu()}
   </div>`;
 }
+/** v5.0.4: angka kartu Beranda naik dari 0 saat halaman dibuka (bukan saat data diperbarui diam-diam). Format asli dipertahankan (mis. "Rp 40,8 M"). */
+function hitungNaik() {
+  if (REDUCED) return;
+  document.querySelectorAll('#content .kpi .v').forEach(el => {
+    const asli = el.textContent, m = asli.match(/\d[\d.]*(,\d+)?/); if (!m) return;
+    const str = m[0], des = m[1] ? m[1].length - 1 : 0, nil = Number(str.replace(/\./g, '').replace(',', '.'));
+    if (!nil) return;
+    const t0 = performance.now(), dur = 900;
+    const f = now => {
+      if (!el.isConnected) return;
+      const p = Math.min(1, (now - t0) / dur), v = nil * (1 - Math.pow(1 - p, 3));
+      el.textContent = p < 1 ? asli.replace(str, v.toLocaleString('id-ID', { minimumFractionDigits: des, maximumFractionDigits: des })) : asli;
+      if (p < 1) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+}
 function bindDash() {
   const $$c = s => document.querySelectorAll('#content ' + s);
   const pic = () => (S.dMine ? S.me.alias || '' : '');

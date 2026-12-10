@@ -143,7 +143,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     await page.evaluate(() => keluar()); await page.waitForSelector('#lform');
     await masuk(page, 'edo01', 'Staf2026x');
     assert.equal(await page.$eval('[data-dmine].on', b => b.dataset.dmine), 'true');
-    assert.match(await page.textContent('.top .crumb'), /kontrak milik Anda/);
+    assert.equal(await page.textContent('[data-dmine].on'), 'Milik saya'); // v5.0.4: keterangan lingkup di bawah salam dihapus
     assert.equal(await page.$$eval('#timTbl [data-dpic]', e => e.map(x => x.dataset.dpic).join()), 'Edo');
     await page.click('[data-go="perhatian"]'); await page.waitForSelector('[data-pmine].on');
     assert.equal(await page.$eval('[data-pmine].on', b => b.dataset.pmine), 'true');

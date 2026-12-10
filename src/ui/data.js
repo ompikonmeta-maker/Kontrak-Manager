@@ -236,6 +236,7 @@ function layarLogo(teks) {
         const a = document.querySelector('.app');
         const buka = (x, y) => {   // halaman terbuka dari titik logo
           ov.classList.add('out'); setTimeout(() => ov.remove(), REDUCED ? 0 : 420);
+          if (S.page === 'beranda' && typeof hitungNaik === 'function') hitungNaik();   // v5.0.4: angka naik saat halaman terbuka
           if (a && !REDUCED) { a.style.setProperty('--rx', x); a.style.setProperty('--ry', y); a.classList.remove('reveal'); void a.offsetWidth; a.classList.add('reveal'); setTimeout(() => a.classList.remove('reveal'), 950); }
         };
         // v5.0.1: logo terbang dari tengah ke kiri atas (logo menu kiri; di HP pojok kiri atas), lalu halaman dibuka
