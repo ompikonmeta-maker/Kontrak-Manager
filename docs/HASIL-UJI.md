@@ -355,3 +355,9 @@ bagian simpan yang dikunci dipersingkat.
 - Panduan uji G48–G57 ditambahkan ke panduan uji F5 (URL sama).
 - Catatan: MASTER **tanpa Alias PIC** yang mendaftarkan kontrak → kontrak tanpa PIC → langsung tersembunyi darinya (admin perlu menunjuk PIC).
 - Belum diverifikasi di akun FF: kecepatan tarikan dengan penyaringan, tampilan di akun VIEWER sungguhan.
+
+### Laporan uji pengguna F5 v4.9.1 (10 Des 2026)
+- **OK semua: G1–G57.** Termasuk G45 (kontrak tanpa PIC, kini disembunyikan) dan G48–G57 (v4.9.1: penyaringan kontrak tanpa PIC di server,
+  PIC ditunjuk → muncul, PIC dikosongkan → hilang + panel ditutup, Atur PIC/ADMIN tetap melihat, kontrak baru → PIC pendaftar, Laporan hitung semua,
+  rata-rata mulai RATA_MULAI 2027-01-01).
+- **F5 (v4.8.0–v4.9.1) lulus uji.** Tidak ada temuan terbuka.
