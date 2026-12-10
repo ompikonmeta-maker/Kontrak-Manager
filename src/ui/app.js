@@ -218,7 +218,7 @@ function shell(title, crumb) {
   const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
   const bn = [['beranda', 'Dashboard', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
   return `<div class="app"><div class="shell">
-   <aside class="side ${S.lock ? 'locked open' : ''}" id="side"><div class="rail" id="rail">
+   <aside class="side ${S.lock ? 'locked open' : railHov ? 'open' : ''}" id="side"><div class="rail" id="rail">
     <div class="brand">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></div>
     <nav class="nav">${menuList().map(m => typeof m === 'string' ? `<div class="sec"><span>${m}</span></div>` : a(m)).join('')}</nav>
     <div class="rfoot">
@@ -243,17 +243,21 @@ function shell(title, crumb) {
    <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="dot" data-dot="perhatian" hidden></span>' : ''}</button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}</button></nav>
   </div>`;
 }
-let railT = null;
+let railT = null, railHov = false;   // v5.0.2: status hover disimpan di luar elemen, jadi tetap terbuka saat pindah menu (shell digambar ulang)
 function sideState() {
   const side = $('#side'); if (!side) return;
-  side.classList.toggle('locked', S.lock); side.classList.toggle('open', S.lock || !!side._hov);
+  side.classList.toggle('locked', S.lock); side.classList.toggle('open', S.lock || railHov);
 }
+document.addEventListener('pointermove', e => {   // kursor sudah di luar menu (mis. setelah halaman digambar ulang) → tutup
+  if (!railHov || e.pointerType === 'touch') return; const r = $('#rail');
+  if (!r || !r.contains(e.target)) { railHov = false; sideState(); }
+});
 function bindShell() {
-  const side = $('#side'), rail = $('#rail');
-  rail.onmouseenter = () => { clearTimeout(railT); railT = setTimeout(() => { side._hov = true; sideState(); }, 110); };
-  rail.onmouseleave = () => { clearTimeout(railT); side._hov = false; sideState(); };
-  rail.addEventListener('focusin', () => { side._hov = true; sideState(); });
-  rail.addEventListener('focusout', e => { if (!rail.contains(e.relatedTarget)) { side._hov = false; sideState(); } });
+  const rail = $('#rail');
+  rail.onmouseenter = () => { clearTimeout(railT); if (railHov) return; railT = setTimeout(() => { railHov = true; sideState(); }, 110); };
+  rail.onmouseleave = () => { clearTimeout(railT); railHov = false; sideState(); };
+  rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { railHov = true; sideState(); } });
+  rail.addEventListener('focusout', e => { if (rail.isConnected && !rail.contains(e.relatedTarget) && !rail.matches(':hover')) { railHov = false; sideState(); } });
   $('#lockBtn').onclick = () => {
     S.lock = !S.lock; simpanPref();
     const b = $('#lockBtn'); b.classList.toggle('on', S.lock); b.title = S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka';
@@ -765,6 +769,6 @@ document.addEventListener('keydown', e => {
   if (S.drawer) { closeDrawer(); return; }
   closeSheet();
 });
-document.addEventListener('click', () => { closeMenu(); const s = $('#side'); if (s) s.classList.remove('open'); });
+document.addEventListener('click', () => closeMenu());   // v5.0.2: menu kiri tidak ditutup oleh klik; hanya oleh kursor keluar
 window.addEventListener('resize', closeMenu);
 

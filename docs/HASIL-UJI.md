@@ -384,3 +384,8 @@ bagian simpan yang dikunci dipersingkat.
 - Masukan: "saat loading di tengah, dan saat selesai logo ke kiri atas dan baru membuka pagenya" → layar logo di tengah; selesai → logo terbang ke logo menu
   kiri (HP: pojok kiri atas lalu hilang), lalu halaman terbuka melingkar dari titik itu. Hanya Code.gs; skema 11, script penerima v4.
 - Suite penuh 183 tes: 182 lulus + 1 (`f4b2.ui`, timing saat suite penuh) lulus 3× saat dijalankan sendiri. Panduan uji H4 diperbarui.
+
+### v5.0.2 — patch 10 Des 2026
+- Masukan (4 screenshot): kotak angka di atas batang tidak hilang & menutupi judul → hanya saat kursor; menu kiri (tidak dikunci) langsung mengecil
+  saat pindah menu → tetap terbuka selama kursor di menu; "Memuat…" pakai logo; tulisan samping logo menu terlalu mepet → menu terbuka 272 px.
+- Hanya Code.gs; skema 11, script penerima v4. Suite penuh 183 tes lulus. Panduan uji H6, H10, H15 diperbarui.
