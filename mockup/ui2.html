@@ -1,0 +1,129 @@
+<title>Mockup Login HP Kucing</title>
+<meta name="claude:search" content="Mockup tampilan login versi HP untuk aplikasi Status-Kontrak Manager. Empat kucing menggantung terbalik dari atas layar dan bereaksi: melirik ke tulisan, tutup mata, mengintip, sedih, dan berayun senang. Berisi beberapa bingkai ponsel berlabel nomor untuk tiap keadaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: mockup untuk disetujui pengguna, tenang dan jelas
+   IDEA deretan layar ponsel seperti papan storyboard: satu keadaan per bingkai
+   PICTURE bingkai ponsel 1A–6 dengan kucing terbalik di atas, form di bawah, keyboard bila naik
+   COLOUR alas abu #eef1f4, kartu putih, navy #0F2A4A, teal #22C3B5 (warna logo)
+   TYPE Poppins untuk semua
+   LAYOUT laptop: judul + catatan di atas, bingkai berjajar 3–4 per baris; HP: satu bingkai per baris */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0c141e);--card:light-dark(#fff,#131d2a);--ink:light-dark(#0f2a4a,#e6edf5);--mute:light-dark(#5b6b7e,#9aabbd);--line:light-dark(#dfe5eb,#243246);--teal:#22C3B5;--navy:#0F2A4A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+.lead{color:var(--mute);margin:0 0 6px;max-width:70ch}
+.rev{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:28px 22px;margin-top:26px}
+.shot{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{width:100%;max-width:280px}
+.cap b{display:flex;align-items:center;gap:8px;font-size:15px}
+.cap p{margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+.no{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--teal);color:#06302c;font-weight:700;font-size:13.5px}
+.phone{position:relative;width:280px;height:570px;border-radius:34px;background:#0b1520;padding:8px;box-shadow:0 1px 0 var(--line)}
+.scr{position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;background:#fff;color:#0f2a4a;display:flex;flex-direction:column}
+.bar{height:22px;flex:none;background:#e7ecf0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:9.5px;font-weight:600;color:#33475d}
+.stage{flex:none;background:#e7ecf0;position:relative;overflow:hidden}
+.stage svg{display:block;width:100%;height:100%}
+.form{padding:12px 20px 0;display:flex;flex-direction:column;gap:9px}
+.brand{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;line-height:1.2}
+.brand small{display:block;font-weight:400;font-size:8.5px;color:#5b6b7e}
+.brand svg{width:22px;height:22px;flex:none}
+.f label{display:block;font-size:9.5px;color:#5b6b7e;margin-bottom:2px}
+.f div{border-bottom:1.5px solid #cfd8e1;height:24px;font-size:11.5px;display:flex;align-items:center;justify-content:space-between}
+.f.on div{border-color:#0f2a4a}
+.f .cur::after{content:"";display:inline-block;width:1.5px;height:13px;background:#0f2a4a;margin-left:1px;vertical-align:-2px}
+.eye{width:14px;height:14px;color:#5b6b7e}
+.btn{height:34px;border-radius:99px;background:#0f2a4a;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600;margin-top:4px}
+.err{background:#fde8e6;color:#a3271b;border-radius:9px;padding:6px 9px;font-size:9.5px}
+.kb{margin-top:auto;height:178px;background:#2c333b;display:grid;grid-template-rows:repeat(4,1fr);gap:5px;padding:8px 5px 10px;flex:none}
+.kb div{display:grid;gap:4px}
+.kb i{background:#4a535d;border-radius:5px}
+.tag{position:absolute;left:10px;bottom:10px;background:rgba(15,42,74,.86);color:#fff;font-size:9px;border-radius:99px;padding:2px 8px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:34px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.note h2{font-size:16px;margin:0 0 6px}
+.note ul{margin:0;padding-left:18px;color:var(--mute);font-size:13.5px}
+.note li{margin:3px 0}
+.note b{color:var(--ink)}
+.swing{animation:swing 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes swing{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){.swing{animation:none}}
+</style>
+
+<div class="band">
+ <span class="rev">Mockup UI2 · rev 1</span>
+ <h1>Login di HP: kucing menggantung terbalik</h1>
+ <p class="lead">Hanya untuk layar HP (≤760 px). Laptop tetap seperti sekarang. Kucing berdesakan di atas layar, kepala terbalik. Form langsung di bawahnya, tanpa judul "Selamat datang" (R2). Keyboard naik tidak menutupi kucing karena kucing dan form ada di separuh atas.</p>
+ <p class="lead" style="font-size:13px">Gambar ponsel = contoh tampilan, bukan aplikasi sungguhan. Ukuran keyboard kira-kira.</p>
+ <div class="grid" id="grid"></div>
+ <div class="notes">
+  <div class="note"><h2>Pilih untuk R1</h2><ul>
+   <li><b>1A kepala saja</b>: lebih ringkas, form lebih tinggi di layar.</li>
+   <li><b>1B kepala sampai bahu</b>: lebih lucu, makan ±50 px lebih banyak.</li>
+   <li>Bingkai 2–6 memakai <b>1B</b>. Bila memilih 1A, semua ikut lebih pendek.</li></ul></div>
+  <div class="note"><h2>Gerak</h2><ul>
+   <li>Diam: kucing berayun pelan bergantian dan sesekali menoleh (HP tidak punya kursor).</li>
+   <li>Ketuk layar di mana saja: kucing melirik ke titik itu sebentar.</li>
+   <li>Berhasil: berayun senang lalu ditarik naik keluar layar, lalu layar logo memuat data.</li>
+   <li>"Kurangi gerakan" di HP aktif: kucing diam, hanya ekspresi berubah.</li></ul></div>
+  <div class="note"><h2>Yang perlu dicoba di HP Anda</h2><ul>
+   <li>Saat keyboard naik, sebagian HP menggeser layar ke atas. Kotak isian ditaruh dekat atas supaya kucing tetap terlihat.</li>
+   <li>Hasil pastinya baru diketahui setelah dipasang (uji H).</li>
+   <li>Tidak ada perubahan Code.gs server, database, atau script penerima, hanya tampilan.</li></ul></div>
+ </div>
+</div>
+
+<script>
+{
+const LOGO = '<svg viewBox="0 0 100 100"><defs><clipPath id="LC"><path d="M16 44 C16 24 46 24 50 42 C54 24 84 24 84 44 V76 Q84 86 74 86 H26 Q16 86 16 76 Z"/></clipPath></defs><g clip-path="url(#LC)"><path d="M-40 56 C-30 50 -20 50 -10 56 C0 62 10 62 20 56 C30 50 40 50 50 56 C60 62 70 62 80 56 C90 50 100 50 110 56 V120 H-40 Z" fill="#22C3B5"/></g><path d="M16 44 C16 24 46 24 50 42 C54 24 84 24 84 44 V76 Q84 86 74 86 H26 Q16 86 16 76 Z" fill="none" stroke="#0F2A4A" stroke-width="8" stroke-linejoin="round"/><polygon points="100,50 80,61 100,72" fill="#fff"/></svg>';
+// bentuk sama dengan kucing aplikasi (KUCING di app.js). Tiap kucing diputar 180° pada pangkal badannya (y=340),
+// diberi badan tambahan ke atas (keluar layar), lalu ditaruh berjajar: X = posisi di layar, s = skala, fy = tinggi wajah.
+const K = [
+ { fill: '#0F2A4A', d: 'M128 340V62l24 26h62l24-26v278z', base: [128, 238], cx: 183, eyes: [[163, 124], [197, 124]], ink: '#fff', mouth: [180, 146], X: 150, s: .8, fy: 100 },
+ { fill: '#22C3B5', d: 'M216 340V168l15 18h40l15-18v172z', base: [216, 286], cx: 251, eyes: [[238, 216], [264, 216]], white: 1, ink: '#0F2A4A', mouth: [251, 238], X: 342, s: .82, fy: 86 },
+ { fill: '#f6cf22', d: 'M300 340V232a39 39 0 0 1 78 0v108z', base: [300, 378], cx: 339, ears: 'M304 222l6-44 26 20zM342 198l26-20 6 44z', eyes: [[356, 240]], ink: '#13243a', whisk: [368, 257], X: 62, s: .8, fy: 84 },
+ { fill: '#ff8a4c', d: 'M30 340a130 125 0 0 1 260 0z', base: [30, 290], cx: 160, ears: 'M78 252l10-56 42 32zM190 228l42-32 10 56z', eyes: [[136, 282], [184, 282]], ink: '#13243a', mouth: [160, 303], X: 250, s: .5, fy: 96 }];
+const FACE = c => 340 - c.eyes[0][1];
+const MUL = { idle: (x, y) => `M${x - 5} ${y}h10`, sad: (x, y) => `M${x - 7} ${y + 3}q7-7 14 0`, happy: (x, y) => `M${x - 7} ${y - 2}q7 8 14 0`, shy: (x, y) => `M${x - 3} ${y}h6` };
+// lihat: arah pandang di layar (x kanan, y bawah). Karena kucing terbalik, geseran wajah dibalik.
+function kucing(st) {
+  return K.map((c, i) => {
+    const [lx, ly] = st.look[i] || st.look[0], ox = -lx, oy = -ly;
+    const tutup = st.mood === 'shy' || (st.mood === 'peek' && i > 1), senang = st.mood === 'happy', mood = st.mood === 'peek' ? (i > 1 ? 'shy' : 'idle') : st.mood;
+    const eyes = c.eyes.map(([x, y]) => tutup ? `<path d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round"/>`
+      : senang ? `<path d="M${x - 6} ${y + 2}q6-9 12 0" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none"/>`
+      : c.white ? `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/><circle cx="${x + ox * 4}" cy="${y + oy * 4}" r="4.5" fill="#13243a"/>` : `<circle cx="${x}" cy="${y}" r="5.2" fill="${c.ink}"/>`).join('');
+    const sedihAlis = st.mood === 'sad' ? c.eyes.map(([x, y]) => `<path d="M${x - 7} ${y - 11}l12 ${x < (c.mouth || c.whisk)[0] ? 4 : -4}" stroke="${c.ink}" stroke-width="2.4" stroke-linecap="round"/>`).join('') : '';
+    const m = c.mouth ? `<path d="${MUL[mood](c.mouth[0], c.mouth[1])}" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '';
+    const w = c.whisk ? `<path d="M${c.whisk[0]} ${c.whisk[1]}h44M${c.whisk[0]} ${c.whisk[1] + 8}l38 5" stroke="#13243a" stroke-width="2.6" stroke-linecap="round"/>` : '';
+    const ft = tutup || senang ? '' : `transform="translate(${ox * 8} ${oy * 6})"`;
+    const sw = st.swing ? ` class="swing" style="animation-delay:${i * -.55}s"` : '';
+    const dy = c.fy + (st.geser || 0) - c.s * FACE(c) - (st.up ? 70 + i * 22 : 0);
+    return `<g transform="translate(${c.X} ${dy.toFixed(1)}) scale(${c.s}) rotate(180) translate(${-c.cx} -340)"><g${sw}><rect x="${c.base[0]}" y="339" width="${c.base[1] - c.base[0]}" height="420" fill="${c.fill}"/><path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g ${ft}>${eyes}${sedihAlis}${m}${w}</g></g></g>`;
+  }).join('');
+}
+const f = (lbl, isi, on, eye) => `<div class="f ${on ? 'on' : ''}"><label>${lbl}</label><div><span class="${on ? 'cur' : ''}">${isi || ''}</span>${eye ? `<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${eye === 'x' ? '<path d="M4 4l16 16"/>' : ''}</svg>` : ''}</div></div>`;
+const kb = `<div class="kb">${[10, 9, 9, 5].map((n, r) => `<div style="grid-template-columns:repeat(${n},1fr);padding:0 ${r === 1 ? 10 : 0}px">${'<i></i>'.repeat(n)}</div>`).join('')}</div>`;
+const L = [
+ { no: '1A', t: 'Normal · kepala saja', p: 'Keyboard belum naik. Hanya kepala yang terlihat; kucing berayun pelan.', h: 96, geser: -28, mood: 'idle', look: [[0, 1]], swing: 1, u: '', pw: '', kb: 0 },
+ { no: '1B', geser: 40, t: 'Normal · kepala sampai bahu', p: 'Sama dengan 1A, tetapi lebih banyak badan terlihat. Dipakai di bingkai 2–6.', h: 150, mood: 'idle', look: [[.3, 1]], swing: 1, u: '', pw: '', kb: 0 },
+ { no: '2', geser: 40, t: 'Mengetik username', p: 'Keyboard naik. Semua kucing melirik ke bawah, ke tulisan yang diketik.', h: 150, mood: 'idle', look: [[-.5, 1], [-.8, .7], [-.2, 1], [-.9, .6]], u: 'omp', on: 'u', kb: 1 },
+ { no: '3', geser: 40, t: 'Kotak password', p: 'Semua kucing tutup mata selama kotak password aktif.', h: 150, mood: 'shy', look: [[0, 0]], u: 'ompik', pw: '••••••', on: 'p', kb: 1 },
+ { no: '4', geser: 40, t: 'Password ditampilkan', p: 'Ikon mata ditekan: dua kucing mengintip ke password, dua lainnya tetap tutup mata.', h: 150, mood: 'peek', look: [[.6, 1], [.4, 1]], u: 'ompik', pw: 'Rahasia26', on: 'p', eye: 'x', kb: 1 },
+ { no: '5', geser: 40, t: 'Login salah', p: 'Kucing sedih (alis turun, mulut cemberut), sedikit bergoyang. Pesan merah di atas tombol.', h: 150, mood: 'sad', look: [[0, 1]], u: 'ompik', pw: '••••••', err: 1, kb: 0 },
+ { no: '6', geser: 40, t: 'Berhasil', p: 'Kucing tersenyum, berayun senang, lalu ditarik naik keluar layar. Setelah itu layar logo memuat data.', h: 150, mood: 'happy', look: [[0, 1]], up: 1, u: 'ompik', pw: '••••••', kb: 0 }];
+document.getElementById('grid').innerHTML = L.map(s => `<div class="shot">
+  <div class="phone"><div class="scr"><div class="bar"><span>09.41</span><span>script.google.com</span></div>
+   <div class="stage" style="height:${s.h}px"><svg viewBox="28 0 352 ${Math.round(s.h * 352 / 264)}" preserveAspectRatio="xMidYMin slice">${kucing(s)}</svg>${s.no === '6' ? '<span class="tag">naik keluar layar ↑</span>' : ''}</div>
+   <div class="form"><div class="brand">${LOGO}<div>Status-Kontrak Manager<small>Fulfillment-Service Integration</small></div></div>
+    ${f('Username', s.u, s.on === 'u')}${f('Password', s.pw, s.on === 'p', s.eye || 'o')}
+    ${s.err ? '<div class="err">Username atau password salah. Sisa 4 kali sebelum dikunci.</div>' : ''}
+    <div class="btn">${s.no === '6' ? 'Masuk…' : 'Masuk'}</div></div>
+   ${s.kb ? kb : ''}</div></div>
+  <div class="cap"><b><span class="no">${s.no}</span>${s.t}</b><p>${s.p}</p></div></div>`).join('');
+}
+</script>

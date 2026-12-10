@@ -1,6 +1,7 @@
 # Serah terima SKM — status per 10 Des 2026 (v5.0.5)
 
 ## 1. Posisi sekarang
+- **Mockup UI2 rev 1 (10 Des)**: login HP — kucing menggantung terbalik di atas layar (form langsung di bawah, judul "Selamat datang" dibuang = R2). Keadaan 1A/1B (kepala saja / sampai bahu, R1 belum jelas), 2 ketik, 3 password, 4 intip, 5 salah, 6 berhasil. Menunggu pilihan 1A/1B + "build". https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k (`mockup/ui2.html`).
 - **v5.0.5 (10 Des, patch)**: kucing login ikut kursor (`aimKucing`, `KC.ketik` di `src/ui/app.js`). Belum diuji pengguna (v5.0.3–v5.0.5).
 - **v5.0.4 (10 Des, patch)**: keterangan lingkup Beranda dihapus, angka kartu naik (`hitungNaik` di `src/ui/dashboard.js`), kartu Sinkron otomatis ditata ulang (`otomatisKartu` di `src/ui/notif.js`, CSS `.oto*` di `ui5.css`). Belum diuji pengguna.
 - **v5.0.3 (10 Des, patch)**: label Beranda "Tim FF" → "Tim SI". Belum diuji pengguna (perubahan teks saja).
@@ -36,6 +37,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
+| **Mockup UI2 rev 1** (login HP: kucing menggantung terbalik; menunggu 1A/1B + "build") | `mockup/ui2.html` (ditulis langsung) | https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k |
 | **Mockup UI rev 1** (rombak tampilan; disetujui + koreksi, dibangun v5.0.0) | `mockup/ui1.html` (dari `python3 tools/mockup/make_ui1.py` + `tools/mockup/ui1_body.html`) | https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW |
 | Mockup F5.2 rev 1 (kontrak tanpa PIC disembunyikan + rata-rata mulai 2027; disetujui + P9–P12, dibangun v4.9.1 skema 11) | `mockup/f52.html` (dari `python3 tools/mockup/make_f52.py` + `tools/mockup/f52_body.html`) | https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP |
 | Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |

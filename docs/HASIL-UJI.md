@@ -409,3 +409,9 @@ bagian simpan yang dikunci dipersingkat.
 - Masukan: "kucingnya ga ngikutin arah kursor?" → penyebab: kotak username fokus otomatis, kucing selalu menatap tulisan username. Sekarang ikut kursor;
   menatap tulisan hanya ±1,5 dtk setelah mengetik. Hanya Code.gs; skema 11, script penerima v4.
 - Suite penuh: 182 lulus + 1 (`f2.ui`, waitForFunction timeout — flake lama) lulus saat diulang (5 dari 6 kali lulus; versi sebelum perubahan 3/3).
+
+## Login HP — mockup UI2 rev 1 (10 Des 2026)
+- Masukan: di HP kucing tidak terlihat saat keyboard naik. Usul pertama (kucing di bawah, mengintip dari balik keyboard) diganti pengguna:
+  **kucing berdesakan di atas layar, kepala terbalik**, melihat / tutup mata / sedih. R1 "oke" (kepala saja vs sampai bahu — belum jelas, mockup
+  menampilkan 1A dan 1B), **R2: judul "Selamat datang" dibuang**.
+- Mockup UI2 rev 1: https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k
