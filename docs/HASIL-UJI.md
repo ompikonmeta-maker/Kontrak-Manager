@@ -341,3 +341,5 @@ bagian simpan yang dikunci dipersingkat.
   PIC ditunjuk; P6 MASTER yang mendaftarkan sendiri = PIC-nya; P7 PIC dikosongkan → hilang dari MASTER biasa.
 - Rata-rata pengurusan BAST = dari pertama masuk SKM sampai Sertim AR (per kontrak). Data 2026 akan diimpor via Excel (banyak sudah Sertim) → rata-rata
   dihitung mulai 2027 saja. Rincian (tanggal mulai, berlaku juga untuk rata-rata per tahap?) masuk mockup berikutnya.
+- P4 = B (disaring di server, data tidak dikirim ke browser); P8 = rata-rata per tahap juga mulai 2027. "gas" → **Mockup F5.2 rev 1** (rencana v4.9.1, skema 11:
+  Config RATA_MULAI), pertanyaan lanjutan P9–P12.

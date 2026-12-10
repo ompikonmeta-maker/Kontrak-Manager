@@ -1,0 +1,147 @@
+<style>
+/* Tambahan F5.2: label nomor, kotak tiruan, chip, kartu angka. */
+.lbl{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 8px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:12.5px;font-family:var(--mono)}
+.lbl.sm{align-self:flex-start;min-width:26px;height:20px;font-size:11px;border-radius:6px;background:var(--accent-bg);color:var(--accent)}
+.det{background:var(--surface);border:1px solid var(--line2);border-radius:20px;box-shadow:0 18px 50px rgba(12,26,36,.12);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.det h3{font-size:16px;margin:0}
+.who{font-size:12px;font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipx{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.chipx b{font-family:var(--mono)}
+.chipx.hi{border-color:var(--warn);background:var(--warn-bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface2)}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600}.kpi .v{font-size:22px;font-weight:800;margin:4px 0 2px}.kpi .s{font-size:11.5px;color:var(--muted)}
+.ya{color:var(--ok);font-weight:700}.tdk{color:var(--crit);font-weight:700}
+.toastx{display:flex;gap:10px;align-items:center;background:#0c1a24;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;align-self:flex-start;max-width:100%}
+.gone{opacity:.45;text-decoration:line-through}
+td,th{vertical-align:top}
+</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="eyebrow">Status Kontrak Manager · Mockup F5.2 rev 1 · v4.9.1 (rencana)</span>
+    <h1>Kontrak tanpa PIC disembunyikan + rata-rata mulai 2027</h1>
+    <p class="lead">Dari hasil uji G45 dan jawaban P1–P8 (10 Des). Kontrak <b>tanpa PIC</b> hanya terlihat oleh ADMIN dan MASTER ber-izin <b>Atur PIC</b>. Rata-rata hari di Laporan dihitung untuk kontrak yang masuk SKM mulai <b>1 Jan 2027</b>. Tiap bagian berlabel (mis. <span class="lbl sm">2A</span>). Nama dan angka hanya contoh.</p>
+    <div class="row"><span class="tag t-new">BARU</span><span class="muted" style="font-size:12.5px">fitur baru</span><span class="tag t-ubah">UBAH</span><span class="muted" style="font-size:12.5px">berubah</span></div>
+  </header>
+
+  <!-- 1 -->
+  <section class="scr" aria-labelledby="s1">
+    <div class="scrhead"><span class="lbl">1</span><h2 id="s1">Siapa melihat kontrak tanpa PIC</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="card">
+      <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>User</th><th>Kontrak ber-PIC</th><th>Kontrak tanpa PIC</th></tr></thead><tbody>
+        <tr><td><span class="lbl sm">1A</span></td><td><b>ADMIN</b></td><td class="ya">lihat &amp; ubah</td><td class="ya">lihat, ubah, tunjuk PIC</td></tr>
+        <tr><td><span class="lbl sm">1B</span></td><td><b>MASTER dengan izin Atur PIC</b> (Baim)</td><td class="ya">lihat &amp; ubah</td><td class="ya">lihat, tunjuk PIC; mengubahnya = jadi milik Baim</td></tr>
+        <tr><td><span class="lbl sm">1C</span></td><td><b>MASTER biasa</b> (Edo, Unggul)</td><td class="ya">lihat &amp; ubah (PIC pindah, v4.9.0)</td><td class="tdk">tidak terlihat</td></tr>
+        <tr><td><span class="lbl sm">1D</span></td><td><b>VIEWER</b></td><td class="ya">lihat saja</td><td class="tdk">tidak terlihat (P3)</td></tr>
+      </tbody></table></div>
+      <ul class="chg" style="font-size:13px">
+        <li>Disembunyikan <b>di server</b> (P4 = B): data kontrak tanpa PIC <b>tidak dikirim</b> ke browser 1C/1D. Tidak bisa diintip lewat F12.</li>
+        <li>Berlaku juga untuk kontrak tanpa PIC yang <b>diarsipkan</b> dan yang ada di <b>arsip tahunan</b> (Kontrak lama).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scr" aria-labelledby="s2">
+    <div class="scrhead"><span class="lbl">2</span><h2 id="s2">Di mana disembunyikan (untuk 1C &amp; 1D)</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="card">
+      <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Tempat</th><th>Untuk MASTER biasa &amp; VIEWER</th></tr></thead><tbody>
+        <tr><td><span class="lbl sm">2A</span></td><td>Daftar <b>Kontrak</b></td><td>Kontrak tanpa PIC tidak ada. Chip cepat <span class="gone">Tanpa PIC</span> dan pilihan <span class="gone">(Tanpa PIC)</span> di filter PIC <b>dihapus</b>. Jumlah "N kontrak" ikut berkurang.</td></tr>
+        <tr><td><span class="lbl sm">2B</span></td><td><b>Cari</b> &amp; <b>Ctrl+K</b></td><td>Tidak ditemukan, termasuk cari lewat SO/MI dan nomor lama.</td></tr>
+        <tr><td><span class="lbl sm">2C</span></td><td>Filter <b>Diarsipkan</b> &amp; <b>Kontrak lama</b> (arsip tahunan)</td><td>Tidak tampil.</td></tr>
+        <tr><td><span class="lbl sm">2D</span></td><td><b>Beranda</b></td><td>Semua angka hanya dari kontrak yang terlihat (P1). Angka Beranda Edo bisa beda dengan angka ADMIN.</td></tr>
+        <tr><td><span class="lbl sm">2E</span></td><td><b>Perlu Perhatian</b></td><td>Kartu "Tanpa PIC" tidak ada; kontrak tanpa PIC tidak masuk kartu lain.</td></tr>
+        <tr><td><span class="lbl sm">2F</span></td><td><b>Export xlsx</b> (Kontrak)</td><td>Hanya kontrak yang terlihat (P2).</td></tr>
+        <tr><td><span class="lbl sm">2G</span></td><td><b>Laporan</b></td><td><b>Angka tetap menghitung semua kontrak</b> (P2, total tim). Di daftar kontrak laporan, baris tanpa PIC tetap tampil tapi <b>tidak bisa dibuka</b> (lihat P10).</td></tr>
+        <tr><td><span class="lbl sm">2H</span></td><td>Link / notif lama / Antrian</td><td>Buka kontrak tanpa PIC → "Kontrak tidak ditemukan atau belum ber-PIC." Antrian "jadikan nomor lama" tidak menawarkan kontrak tanpa PIC.</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Tidak berubah: sinkron ke sheet unit (tetap menulis semua kontrak FF), halaman Google Sheet (hanya untuk pemilik izin Cek/Update), Log audit.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scr" aria-labelledby="s3">
+    <div class="scrhead"><span class="lbl">3</span><h2 id="s3">Alur: import → tunjuk PIC → terlihat</h2><span class="tag t-new">BARU</span></div>
+    <div class="g2">
+      <div class="det" aria-label="Daftar kontrak dilihat ADMIN atau Baim">
+        <div class="row"><span class="who">Dilihat ADMIN / Baim (Atur PIC)</span><span class="sp"></span><span class="lbl sm">3A</span></div>
+        <div class="chips"><span class="chipx">Lewat batas <b>12</b></span><span class="chipx">Kendala <b>7</b></span><span class="chipx hi">Tanpa PIC <b>128</b></span></div>
+        <div class="note info" style="font-size:12.5px"><span><b>128 kontrak belum ber-PIC.</b> Tidak terlihat oleh MASTER tanpa Atur PIC dan VIEWER. Centang → <b>Terapkan PIC</b> supaya muncul di PIC-nya.</span></div>
+        <div class="row" style="gap:8px;font-size:13px"><input type="checkbox" class="chk" checked> 20 dipilih <span class="sp"></span><select class="inp" style="max-width:150px"><option>Edo</option></select><button class="btn pri" type="button">Terapkan PIC</button></div>
+        <p class="muted" style="font-size:12px;margin:0">Kontrak hasil <b>import / upload / sheet unit</b> tanpa kolom PIC masuk ke sini dulu (P5).</p>
+      </div>
+      <div class="det" aria-label="Daftar kontrak dilihat Edo">
+        <div class="row"><span class="who">Dilihat Edo (MASTER biasa)</span><span class="sp"></span><span class="lbl sm">3B</span></div>
+        <div class="chips"><span class="chipx">Lewat batas <b>9</b></span><span class="chipx">Kendala <b>5</b></span><span class="chipx">Milik saya <b>20</b></span></div>
+        <div class="toastx" role="status"><span>🔔 Anda jadi PIC 20 kontrak · diatur oleh Baim</span></div>
+        <ul class="chg" style="font-size:13px">
+          <li>Setelah PIC ditunjuk, 20 kontrak itu <b>muncul otomatis</b> di browser Edo dalam ±30 detik (tarikan data berikutnya) + notif yang sudah ada.</li>
+          <li>Kontrak yang Edo daftarkan sendiri (Tambah kontrak / Antrian) langsung miliknya, jadi langsung terlihat (P6).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span class="lbl sm">3C</span><b>PIC dikosongkan</b> (ADMIN / Baim memilih "— Tanpa PIC —")</div>
+      <ul class="chg" style="font-size:13px">
+        <li>Kontrak hilang dari Edo, Unggul, dan VIEWER pada tarikan berikutnya (P7).</li>
+        <li>Bila Edo sedang membuka detail kontrak itu: panel ditutup + pesan "Kontrak ini tidak lagi ber-PIC". Perubahan Edo yang belum tersimpan ditolak dengan pesan yang sama (P12).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scr" aria-labelledby="s4">
+    <div class="scrhead"><span class="lbl">4</span><h2 id="s4">Laporan: rata-rata hari dihitung mulai 2027</h2><span class="tag t-ubah">UBAH</span></div>
+    <div class="g2">
+      <div class="det" aria-label="Laporan tahunan 2026">
+        <div class="row"><h3>Laporan Tahunan 2026</h3><span class="sp"></span><span class="lbl sm">4A</span></div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Kontrak CLOSE</div><div class="v">312</div><div class="s">sudah Sertim AR</div></div>
+          <div class="kpi"><div class="l">Rata-rata pengurusan BAST</div><div class="v">—</div><div class="s">dihitung mulai 01/01/2027</div></div>
+        </div>
+        <div class="tbl-wrap"><table class="t" style="font-size:12.5px"><thead><tr><th>Tahap</th><th class="num">Rata-rata hari</th></tr></thead><tbody>
+          <tr><td>Kompulir Eviden</td><td class="num">—</td></tr><tr><td>Drafting Dokumen</td><td class="num">—</td></tr></tbody></table></div>
+        <p class="muted" style="font-size:12px;margin:0"><span class="lbl sm">4B</span> Tabel "Rata-rata hari di tiap tahap" juga "—" (P8). Kolom <b>Rata lama</b> di Per PIC / per kelompok dan kolom <b>Lama (hari)</b> di daftar Selesai juga "—" untuk kontrak masuk sebelum 2027.</p>
+      </div>
+      <div class="det" aria-label="Laporan tahunan 2027">
+        <div class="row"><h3>Laporan Tahunan 2027</h3><span class="sp"></span><span class="lbl sm">4C</span></div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Kontrak CLOSE</div><div class="v">280</div><div class="s">sudah Sertim AR</div></div>
+          <div class="kpi"><div class="l">Rata-rata pengurusan BAST</div><div class="v">46 hr</div><div class="s">masuk → Sertim AR · median 38 hr · dari 190 kontrak masuk ≥ 01/01/2027</div></div>
+        </div>
+        <ul class="chg" style="font-size:13px">
+          <li>Angka jumlah (masuk, CLOSE, CANCEL, nilai) <b>tidak berubah</b>: tetap menghitung semua kontrak.</li>
+          <li>Hanya angka <b>rata-rata / median hari</b> yang memakai kontrak masuk SKM ≥ tanggal mulai. Kontrak 2026 yang baru CLOSE di 2027 ikut dihitung di CLOSE, tapi tidak di rata-rata.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span class="lbl sm">4D</span><b>Pengaturan › Config</b> baris baru</div>
+      <div class="tbl-wrap"><table class="t" style="font-size:12.5px"><thead><tr><th>Kunci</th><th>Nilai</th><th>Keterangan</th></tr></thead><tbody>
+        <tr><td class="mono">RATA_MULAI</td><td class="mono">2027-01-01</td><td>Rata-rata hari di Laporan hanya untuk kontrak yang masuk SKM mulai tanggal ini (data sebelum itu hasil import)</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Bisa diganti admin tanpa ubah kode. Xlsx laporan ikut aturan yang sama ("—" di tab Ringkasan, Per tahap, Per PIC, Kontrak selesai).</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s6">
+    <h2 id="s6">Pertanyaan untuk omPik (lanjutan P1–P8)</h2>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th></th><th>Pertanyaan</th><th>Usulan Claude</th></tr></thead><tbody>
+      <tr><td><b>P9</b></td><td>Kolom <b>rata-rata hari kendala</b> (Kendala per jenis) juga mulai 2027?</td><td>Ya, semua angka "rata-rata hari" di Laporan pakai aturan yang sama (<span class="lbl sm">4D</span>).</td></tr>
+      <tr><td><b>P10</b></td><td>Daftar kontrak di Laporan untuk MASTER biasa: baris tanpa PIC tetap tampil tapi tidak bisa dibuka (<span class="lbl sm">2G</span>)?</td><td>Ya, supaya jumlah baris cocok dengan angka di kartu.</td></tr>
+      <tr><td><b>P11</b></td><td>Beranda MASTER biasa hanya menghitung kontrak yang terlihat, jadi angkanya beda dengan ADMIN (<span class="lbl sm">2D</span>)?</td><td>Ya (sesuai P1).</td></tr>
+      <tr><td><b>P12</b></td><td>Kontrak yang PIC-nya dikosongkan saat sedang dibuka MASTER biasa: panel ditutup + pesan (<span class="lbl sm">3C</span>)?</td><td>Ya.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="s7">
+    <h2 id="s7">Yang perlu diganti saat build (rencana v4.9.1)</h2>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Bagian</th><th>Ganti?</th></tr></thead><tbody>
+      <tr><td>Code.gs</td><td>Ya (tempel, <span class="mono">setup()</span>, New version)</td></tr>
+      <tr><td>appsscript.json</td><td>Tidak</td></tr>
+      <tr><td>Script penerima di sheet unit</td><td><b>Tidak</b> (tetap v4)</td></tr>
+      <tr><td>Database</td><td>Skema 10 → <b>11</b>: hanya menambah 1 baris Config <span class="mono">RATA_MULAI = 2027-01-01</span> (otomatis saat <span class="mono">setup()</span>). Tidak ada tab/kolom baru.</td></tr>
+    </tbody></table></div>
+  </section>
+</div>

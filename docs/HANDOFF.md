@@ -1,6 +1,7 @@
 # Serah terima SKM — status per 10 Des 2026 (v4.9.0)
 
 ## 1. Posisi sekarang
+- **Uji v4.9.0: G1–G44, G46, G47 OK; G45 → mockup F5.2 rev 1** (kontrak tanpa PIC tidak terlihat oleh MASTER tanpa `pic.atur` & VIEWER, disaring di server; Laporan tetap hitung semua; rata-rata hari Laporan mulai Config `RATA_MULAI` 2027-01-01). Menunggu P9–P12 + "build".
 - **v4.9.0 · F5.1 (10 Des)**: PIC pindah ke MASTER yang mengubah kontrak dari detail kontrak (`KD.picAmbil`, `data.ambil`, log `PIC_OTOMATIS`); ADMIN tidak; jalur notif/Perlu Perhatian/Antrian/Gabungkan/centang/sinkron/upload tidak; kontrak tanpa PIC hanya diambil pemilik `pic.atur` (kini izin tambahan per user). Filter Diarsipkan untuk semua; Kembalikan dari arsip untuk semua MASTER. Tanpa banner & tombol Kembalikan (T1, T2). Menunggu uji **G38–G47** (panduan uji F5, URL sama). Skema 10, script penerima v4 (tidak berubah). **Perlu konfirmasi:** arti T3 (kontrak tanpa PIC disembunyikan dari MASTER tanpa Atur PIC? saat ini tidak) dan definisi "rata-rata pengurusan BAST".
 - **v4.8.1 (8 Des)**: uji F5 v4.8.0 semua OK (G1–G35). Patch: 7 kartu laporan + urutan kendala ikut Pengaturan. Menunggu uji G36–G37.
 - **T4 terbuka (perubahan perilaku, perlu mockup "gas")**: update oleh PIC lain (bukan ADMIN) memindahkan PIC kontrak ke user itu; aksi massal (centang) tidak; tanpa notif ke PIC lama. Ditanyakan ke pengguna: jalur lain (tombol di notif, Perlu Perhatian, Antrian aliaskan, Gabungkan, Update detil saja?), arti "admin" (role ADMIN vs izin pic.atur), user tanpa Alias PIC, kontrak tanpa PIC.
@@ -27,6 +28,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
+| Mockup F5.2 rev 1 (kontrak tanpa PIC disembunyikan + rata-rata mulai 2027; menunggu P9–P12 + "build", rencana v4.9.1 skema 11) | `mockup/f52.html` (dari `python3 tools/mockup/make_f52.py` + `tools/mockup/f52_body.html`) | https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP |
 | Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
 | **Halaman pasang F5** (dipakai untuk semua update F5.x) | `install/install-f5.html` (dari `npm run build`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
 | **Panduan uji F5 (G1–G47; G38–G47 = v4.9.0)** | `install/uji-f5.html` (dari `python3 tools/make-uji-f5.py`, dibuat dari uji-f4b.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
