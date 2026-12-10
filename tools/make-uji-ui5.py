@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.0.5'
+VERSI = '5.1.0'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -23,12 +23,13 @@ j = s.index(' <section class="sec" id="secF5"></section>')
 s = s[:i] + f''' <div class="card"><h2>Persiapan</h2>
   <div class="prep">
    <div><b>Akun Gmail khusus FF</b>Project yang sudah v4.9.1 (lulus F5) dengan data sungguhan. v5 hanya mengganti tampilan; data tidak diubah.</div>
-   <div><b>2 akun + 2 perangkat</b>Admin dan satu MASTER (Incognito). Satu laptop/PC dan satu HP. Bila ada, satu perangkat lain (laptop teman / PC kantor lain) untuk H17.</div>
-   <div><b>±40 menit</b>Pasang ±5 menit, uji ±35 menit. Centang tersimpan di browser ini.</div>
+   <div><b>2 akun + 2 perangkat</b>Admin dan satu MASTER (Incognito). Satu laptop/PC dan satu HP. Bila ada, satu perangkat lain (laptop teman / PC kantor lain) untuk H18.</div>
+   <div><b>±45 menit</b>Pasang ±5 menit, uji ±40 menit. Centang tersimpan di browser ini.</div>
   </div>
   <div class="links">
    <a class="lk main" href="{INSTALL}" target="_blank" rel="noopener"><b>① Halaman pasang v5 →</b><span>Update project + tombol Salin Code.gs</span></a>
    <a class="lk" href="{MOCK}" target="_blank" rel="noopener"><b>Mockup UI rev 1 →</b><span>Pembanding tampilan</span></a>
+   <a class="lk" href="https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k" target="_blank" rel="noopener"><b>Mockup UI2 rev 2 →</b><span>Login HP (kucing gantung)</span></a>
   </div>
   <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Database tidak berubah skema (tetap 11). Bila ada yang tampil aneh, kirim screenshot + nomor langkah (mis. "H5 GAGAL").</p>
  </div>
@@ -38,11 +39,11 @@ rep(' <section class="sec" id="secF5"></section>', ' <section class="sec" id="se
 i = s.index('var F4=[')
 j = s.index("var KEY='skm-uji-f5';")
 langkah = r"""var F4=[
- ['Pasang v5.0.5','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.0.5, skema v11)</span>. Tidak ada error merah.'],
+ ['Pasang v5.1.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.1.0, skema v11)</span>. Tidak ada error merah.'],
  ['Halaman login','Buka Web app URL (belum login). Gerakkan kursor di sekitar halaman. Klik kotak password.','Tidak ada layar logo sebelum login (langsung halaman login). Kiri: logo, nama <b>Status-Kontrak Manager</b>, subjudul <b>Fulfillment-Service Integration</b>, kucing yang <b>condong &amp; melirik mengikuti kursor</b> walau kotak username aktif (v5.0.5); saat mengetik username kucing melihat ke tulisan, ±1,5 dtk kemudian kembali ke kursor. Saat mengetik password kucing menutup mata. Ikon mata untuk melihat password.'],
  ['Login salah','Masukkan password salah → Masuk.','Pesan merah di bawah kotak; kucing sedih. Batas login gagal tetap berlaku seperti dulu.'],
  ['Layar logo setelah login','Login dengan password benar.','Kucing melompat senang sebentar, lalu <b>layar logo di tengah</b> (logo terisi seperti air + tulisan "Memuat data kontrak" + garis kemajuan). Setelah selesai: tulisan &amp; garis hilang, <b>logo terbang ke kiri atas</b> (tepat ke logo menu kiri), lalu halaman terbuka melingkar dari logo itu (v5.0.1). Di HP logo terbang ke pojok kiri atas lalu hilang. Catat lamanya (detik).'],
- ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.0.5 · skema 11</b>.'],
+ ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.1.0 · skema 11</b>.'],
  ['Menu kiri: hover','Arahkan kursor ke menu kiri. Selagi kursor di menu, klik Kontrak, lalu Laporan. Lalu keluarkan kursor.','Menu terbuka (ikon + nama menu + angka), <b>konten di kanan ikut bergeser</b> (tidak tertimpa). Tulisan nama aplikasi tidak mepet ke tepi kanan menu. Pindah menu selagi kursor di menu → menu <b>tetap terbuka</b> (v5.0.2). Kursor keluar → menu menutup, konten kembali.'],
  ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
  ['Tema gelap','Klik ikon bulan/matahari di kanan atas. Muat ulang.','Seluruh aplikasi berganti gelap (dan kembali terang bila diklik lagi). Setelah muat ulang pilihan tetap. Bawaan akun baru: terang.'],
@@ -54,6 +55,7 @@ langkah = r"""var F4=[
  ['Detail kontrak','Klik satu kontrak. Ubah tahap, simpan Update detil, tutup.','Panel detail kanan (sudut membulat). Semua fungsi lama tetap jalan (tahap, kendala, BAST, SO/MI, riwayat). Tidak ada perubahan perilaku.'],
  ['Halaman lain','Buka satu per satu: Perlu Perhatian, Antrian, Laporan (buat laporan tahunan), Google Sheet, Pengaturan, Users, Sistem, lonceng notif, Ctrl+K.','Semua tampil dengan gaya baru, tanda memuat berupa <b>logo kecil bergelombang</b> (bukan lingkaran berputar; v5.0.2), kartu <b>Sinkron otomatis</b> di Google Sheet rapi: judul + saklar + tombol Jalankan sekarang, 3 kotak status, 3 kolom sama lebar, sama saat menu kiri terbuka/tertutup (v5.0.4), tidak ada kotak/teks yang terpotong atau bertumpuk. Ikon notif berupa gambar garis (bukan kotak kosong). Fungsi sama seperti v4.9.1.'],
  ['HP','Buka di HP: login, Beranda, Kontrak, buka satu kontrak, Laporan. Tekan <b>Lainnya</b> di menu bawah.','Menu bawah mengambang (Beranda, Kontrak, Perhatian, Laporan, Lainnya). Kontrak tampil sebagai <b>kartu</b>, bisa diklik. Tidak ada geser ke samping di halaman. Lainnya → lembar menu (menu lain, tema, keluar).'],
+ ['Login di HP (kucing gantung)','Di HP, buka Web app URL (belum login). Lihat dulu tanpa menyentuh apa pun. Sentuh kotak <b>Username</b>, ketik. Sentuh kotak <b>Password</b>, ketik. Tekan ikon mata. Tutup keyboard (tombol kembali / sentuh area kosong). Coba juga password salah.','Belum disentuh: kucing <b>berdiri biasa</b> di atas, tanpa tulisan "Selamat datang", keyboard tidak naik sendiri. Keyboard naik: kucing <b>berayun sampai terbalik</b>, menggantung dari atas layar, logo kecil + nama aplikasi pindah ke atas kotak Username; kotak isian tetap terlihat (tidak tertutup keyboard). Ketik username: kucing melihat ke kotak. Password: kucing tutup mata; ikon mata: kucing mengintip, keyboard tetap terbuka. Keyboard ditutup: kucing kembali berdiri. Password salah: pesan merah, kucing berdiri sedih (v5.1.0). <b>Bila keyboard ditutup tapi kucing tetap terbalik, atau terasa jelek, tulis apa adanya</b> (bisa dikembalikan ke v5.0.5).'],
  ['Perangkat lain','Buka di perangkat/browser lain (mis. PC kantor, Edge/Firefox, HP lain).','Huruf sama (Poppins), panah ← → ↑ ↓, centang ✓ dan ≤ tampil (bukan kotak kosong). Tampilan sama dengan laptop utama.'],
  ['VIEWER / MASTER','Login MASTER (dan VIEWER bila ada).','Menu sesuai izin seperti dulu (tanpa Sistem/Users untuk MASTER). Tombol tema &amp; kunci ada untuk semua.'],
  ['Cetak','Laporan → Cetak / PDF.','Tanpa menu kiri/atas/bawah, latar putih (juga bila tema gelap aktif).'],
@@ -63,7 +65,7 @@ langkah = r"""var F4=[
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f5';", "var KEY='skm-uji-ui5';")
 i = s.index("sec('secF5'"); j = s.index('\n', i)
-s = s[:i] + "sec('secUI5','H','Uji v5.0.0: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);" + s[j:]
+s = s[:i] + "sec('secUI5','H','Uji v5: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP, login HP v5.1.0)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);" + s[j:]
 rep("document.getElementById('secF5')", "document.getElementById('secUI5')")
 rep("[['G',F4]].forEach(", "[['H',F4]].forEach(")
 rep("[['G','F5',F4]].forEach(", "[['H','UI5',F4]].forEach(", 2)

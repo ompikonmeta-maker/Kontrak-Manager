@@ -417,3 +417,13 @@ bagian simpan yang dikunci dipersingkat.
 - Mockup UI2 rev 1: https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k
 - Koreksi rev 1: "saat belum ada keyboard, si kucing tetap posisi normal, tapi pas keyboard naik, kepala kucing2 ini bergerak mengikuti sampai
   kepalanya jadi kebalik" → **Mockup UI2 rev 2** (URL sama): 1 berdiri, 2 berputar, 3–5 terbalik (ketik/password/intip), 6 salah & 7 berhasil berdiri.
+- Pengguna: "coba dulu aja, klo jelek kita rollback aja. build" → v5.1.0.
+
+### v5.1.0 — login HP (10 Des 2026)
+- Sesuai Mockup UI2 rev 2. HP (≤760 px): kucing berdiri; kotak Username/Password disentuh (= keyboard dianggap naik) → kucing berayun ±0,5 dtk
+  sampai terbalik, menggantung dari atas layar (svg `#lcats2`); pindah kotak / ikon mata tetap menggantung; keluar dari kotak (atau
+  visualViewport kembali penuh setelah menyusut) → kembali berdiri. HP tanpa fokus otomatis; judul "Selamat datang", lead & logo besar
+  di form disembunyikan; logo kecil + nama di atas kotak saat menggantung. Laptop tidak berubah.
+- Hanya Code.gs; skema 11, script penerima v4. Tes baru di `f6.ui5` (HP: berdiri → 180° → berdiri; laptop tidak berubah).
+  Suite penuh: 182 lulus + 1 (`f4a3.ui` timing, flake lama) lulus 2× saat dijalankan sendiri. Tes baru lulus terpisah.
+- Belum diverifikasi: deteksi keyboard di HP sungguhan di dalam iframe Apps Script (dianggap naik = kotak fokus). Rollback = tempel Code.gs v5.0.5.
