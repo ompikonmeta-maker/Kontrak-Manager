@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.0.2'
+VERSI = '5.0.3'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -38,11 +38,11 @@ rep(' <section class="sec" id="secF5"></section>', ' <section class="sec" id="se
 i = s.index('var F4=[')
 j = s.index("var KEY='skm-uji-f5';")
 langkah = r"""var F4=[
- ['Pasang v5.0.2','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.0.2, skema v11)</span>. Tidak ada error merah.'],
+ ['Pasang v5.0.3','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.0.3, skema v11)</span>. Tidak ada error merah.'],
  ['Halaman login','Buka Web app URL (belum login). Gerakkan kursor di sekitar halaman. Klik kotak password.','Tidak ada layar logo sebelum login (langsung halaman login). Kiri: logo, nama <b>Status-Kontrak Manager</b>, subjudul <b>Fulfillment-Service Integration</b>, kucing yang matanya mengikuti kursor. Saat mengetik password kucing menutup mata. Ikon mata untuk melihat password.'],
  ['Login salah','Masukkan password salah → Masuk.','Pesan merah di bawah kotak; kucing sedih. Batas login gagal tetap berlaku seperti dulu.'],
  ['Layar logo setelah login','Login dengan password benar.','Kucing melompat senang sebentar, lalu <b>layar logo di tengah</b> (logo terisi seperti air + tulisan "Memuat data kontrak" + garis kemajuan). Setelah selesai: tulisan &amp; garis hilang, <b>logo terbang ke kiri atas</b> (tepat ke logo menu kiri), lalu halaman terbuka melingkar dari logo itu (v5.0.1). Di HP logo terbang ke pojok kiri atas lalu hilang. Catat lamanya (detik).'],
- ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.0.2 · skema 11</b>.'],
+ ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.0.3 · skema 11</b>.'],
  ['Menu kiri: hover','Arahkan kursor ke menu kiri. Selagi kursor di menu, klik Kontrak, lalu Laporan. Lalu keluarkan kursor.','Menu terbuka (ikon + nama menu + angka), <b>konten di kanan ikut bergeser</b> (tidak tertimpa). Tulisan nama aplikasi tidak mepet ke tepi kanan menu. Pindah menu selagi kursor di menu → menu <b>tetap terbuka</b> (v5.0.2). Kursor keluar → menu menutup, konten kembali.'],
  ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
  ['Tema gelap','Klik ikon bulan/matahari di kanan atas. Muat ulang.','Seluruh aplikasi berganti gelap (dan kembali terang bila diklik lagi). Setelah muat ulang pilihan tetap. Bawaan akun baru: terang.'],

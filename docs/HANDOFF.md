@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 10 Des 2026 (v5.0.2)
+# Serah terima SKM — status per 10 Des 2026 (v5.0.3)
 
 ## 1. Posisi sekarang
+- **v5.0.3 (10 Des, patch)**: label Beranda "Tim FF" → "Tim SI". Belum diuji pengguna (perubahan teks saja).
 - **v5.0.2 (10 Des, patch)**: tooltip batang hanya saat hover, menu kiri tetap terbuka saat pindah menu (`railHov` di `src/ui/app.js`), `.spinner` = logo (CSS di akhir `src/ui/ui5.css`), menu terbuka 272 px. **Uji H1–H20 semua OK (10 Des) → rombak UI v5 selesai.** Tidak ada temuan terbuka; fase berikutnya belum ditentukan pengguna.
 - **v5.0.1 (10 Des, patch)**: layar logo → logo terbang ke kiri atas (logo menu kiri) → halaman terbuka dari situ (`layarLogo().selesai` di `src/ui/data.js`, kelas `.lgo.fly`, `revealIn` memakai `--rx/--ry`). Menunggu uji H1–H20.
 - **v5.0.0 · UI5 (10 Des, dibangun, menunggu uji H1–H20)**: tampilan baru (lihat SPEC catatan v5.0.0). Koreksi rev 1: menu terbuka mendorong konten, nama "Status-Kontrak Manager", subjudul "Fulfillment-Service Integration", layar logo setelah login, tema/kunci per akun (`ui.pref`, Script Properties `UIPREF_<username>`). Gaya baru di `src/ui/ui5.css` (lapisan di atas `styles.css`); font tertanam (`src/ui/fonts/`: Poppins + SKM Simbol/SKM Mono subset DejaVu). Skema 11, script penerima v4. 183 tes lulus. Halaman pasang & panduan uji v5 di URL yang sama (§2).

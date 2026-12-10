@@ -395,3 +395,6 @@ bagian simpan yang dikunci dipersingkat.
   40 per halaman, detail, halaman lain, HP, perangkat lain, VIEWER/MASTER, cetak, kecepatan).
 - **Rombak UI v5 (v5.0.0–v5.0.2) lulus uji.** Tidak ada temuan terbuka.
 - Perbaikan kecil panduan uji: teks laporan menulis `&amp;` untuk judul langkah ber-"&" → diperbaiki (generator `tools/make-uji-ui5.py`).
+
+### v5.0.3 — patch 10 Des 2026
+- Permintaan: tombol Beranda "Tim FF" → "Tim SI" (+ keterangan "ringkasan tim SI"). Hanya Code.gs; skema 11, script penerima v4. 183 tes lulus.

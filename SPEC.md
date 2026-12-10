@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.30 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.31 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.0.3** (10 Des): label lingkup Beranda "Tim FF" → **"Tim SI"** (dan keterangan "ringkasan tim SI"). Teks lain (mis. Users "Akun tim FF", petunjuk script penerima) tidak diubah. Hanya Code.gs.
 
 **v5.0.2** (masukan pengguna, 10 Des): grafik tahap — kotak angka (`.tt`) hanya saat kursor/fokus di batang (dulu batang bawaan selalu menampilkannya dan menutupi judul), ruang di atas grafik ditambah, badge lewat batas di atas batangnya. Menu kiri tanpa kunci: status hover disimpan (`railHov`) sehingga tetap terbuka saat shell digambar ulang karena pindah menu; tutup saat kursor keluar (klik di mana pun tidak lagi menutup menu). Semua `.spinner` (Memuat…) jadi logo kecil bergelombang (CSS mask, tanpa JS). Menu kiri terbuka 272 px (dulu 252) agar nama aplikasi tidak mepet. Hanya Code.gs.
 

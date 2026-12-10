@@ -1,7 +1,7 @@
 /* ================= F3: Dashboard, Perlu Perhatian, Ctrl+K ================= */
 Object.assign(S, { dMine: false, pMine: false, scopeUser: null, dash7: null, dash7Memuat: false });
 
-/** STAFF (punya Alias PIC, tidak mengatur PIC orang lain) dibuka dengan "Milik saya"; ADMIN dengan Tim FF. */
+/** STAFF (punya Alias PIC, tidak mengatur PIC orang lain) dibuka dengan "Milik saya"; ADMIN dengan Tim SI. */
 function siapkanLingkup() {
   if (!S.me || S.scopeUser === S.me.username) return;
   S.scopeUser = S.me.username; S.dMine = S.pMine = !!S.me.alias && !can('pic.atur');
@@ -87,7 +87,7 @@ function viewDash() {
     ['noupd', 'edit', 'Belum ada update detil', 'Kolom UPDATE SI / update detil masih kosong', open.filter(q('noupd')).length, 'info'], ['lewat', 'hourglass', 'BAST lewat batas aging', 'Lebih dari batas hari tahapnya', open.filter(b => bastLewat(b).length).length, 'crit'],
     ['kend', 'alert', 'Ada kendala aktif', 'Kendala belum ditutup', open.filter(q('kend')).length, 'warn']].filter(x => x[0] !== 'nopic' || can('pic.atur'));   // v4.9.1: tanpa PIC hanya untuk Atur PIC
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
-  return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim FF'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+  return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim SI'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div><small>Dihitung dari data aktif · ikut berubah saat ada simpan/sinkron</small></div>
   <div class="kpis">
    ${kpi('Kontrak OPEN', open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc')}
