@@ -331,3 +331,8 @@ bagian simpan yang dikunci dipersingkat.
 - Tes baru `f51` (6) + `f51.ui` (1); `f3.server` (daftar izin tambahan) & `f1.perf` (versi) disesuaikan. Total 172 tes, semua lulus (suite penuh).
 - Panduan uji G38–G47 ditambahkan ke panduan uji F5 (URL sama). Script penerima tidak berubah. Database tidak berubah (skema 10).
 - Belum diverifikasi di akun FF: alur dua akun MASTER sungguhan (Incognito), tampilan pesan "PIC kontrak ini sekarang Anda".
+
+### Laporan uji pengguna F5 v4.9.0 (10 Des 2026)
+- **OK: G1–G44, G46, G47** (G38–G44 & G46–G47 = v4.9.0 PIC pindah, izin Atur PIC, arsip untuk semua, VIEWER).
+- **G45 belum**: pengguna menegaskan T3 — kontrak **tanpa PIC jangan muncul** untuk MASTER yang tidak punya izin Atur PIC. Perubahan perilaku (menyembunyikan
+  kontrak) → perlu jawaban cakupan (daftar, cari, Beranda, Perlu Perhatian, Laporan, Export, VIEWER, server) + mockup ("gas") sebelum build (rencana v4.9.1/v4.10.0).
