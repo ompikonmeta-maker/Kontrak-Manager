@@ -1,5 +1,5 @@
 <title>Mockup Login HP Kucing</title>
-<meta name="claude:search" content="Mockup tampilan login versi HP untuk aplikasi Status-Kontrak Manager. Empat kucing berdiri di atas form; saat keyboard naik kepala mereka berputar sampai terbalik dan menggantung dari atas layar, lalu melirik, tutup mata, mengintip, sedih, atau melompat senang. Berisi bingkai ponsel berlabel nomor untuk tiap keadaan.">
+<meta name="claude:search" content="Mockup tampilan login versi HP untuk aplikasi Status-Kontrak Manager. Empat kucing berdiri di atas form; saat keyboard naik kepala mereka terbalik dan berdesakan memenuhi atas layar tanpa celah, lalu melirik, tutup mata, mengintip, sedih, atau melompat senang. Berisi bingkai ponsel berlabel nomor untuk tiap keadaan.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
@@ -51,24 +51,27 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .note b{color:var(--ink)}
 .swing{animation:swing 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes swing{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
-@media (prefers-reduced-motion:reduce){.swing{animation:none}}
+.jostle{animation:jostle 1.8s ease-in-out infinite alternate}
+@keyframes jostle{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.swing,.jostle{animation:none}}
 </style>
 
 <div class="band">
- <span class="rev">Mockup UI2 · rev 2</span>
- <h1>Login di HP: kepala kucing ikut terbalik saat keyboard naik</h1>
- <p class="lead">Hanya untuk layar HP (≤760 px). Laptop tetap seperti sekarang. Keyboard belum naik: kucing berdiri seperti biasa di atas form. Keyboard naik: form naik ke atas, kepala kucing ikut bergerak sampai <b>terbalik</b>, menggantung dari atas layar dan melihat ke bawah, ke form. Keyboard turun: kucing kembali berdiri. Judul "Selamat datang" dibuang (R2).</p>
+ <span class="rev">Mockup UI2 · rev 3</span>
+ <h1>Login di HP: kucing berdesakan terbalik, penasaran mengintip</h1>
+ <p class="lead">Hanya untuk layar HP (≤760 px). Laptop tetap seperti sekarang. Keyboard belum naik: kucing berdiri seperti biasa di atas form. Keyboard naik: form naik ke atas, kepala kucing berayun masuk sampai <b>terbalik</b> dan <b>berdesakan memenuhi atas layar</b>: tidak ada celah antar kucing, batasnya hanya beda warna. Telinga di bawah, mata melihat ke form, seperti kucing penasaran ingin tahu kita sedang apa. Keyboard turun: kucing kembali berdiri. Judul "Selamat datang" dibuang (R2).</p>
  <p class="lead" style="font-size:13px">Gambar ponsel = contoh tampilan, bukan aplikasi sungguhan. Ukuran keyboard kira-kira.</p>
  <div class="grid" id="grid"></div>
  <div class="notes">
   <div class="note"><h2>Gerak</h2><ul>
-   <li><b>1 → 2 → 3</b>: saat kotak isian disentuh dan keyboard naik, kucing berputar ±0,5 detik sampai terbalik (bingkai 2 = tengah gerakan).</li>
-   <li>Keyboard turun (tutup / tekan Masuk): berputar balik ke posisi berdiri.</li>
-   <li>Diam: kucing berayun pelan (terbalik) atau bergoyang kecil (berdiri), dan sesekali menoleh, karena HP tidak punya kursor.</li>
+   <li><b>Beda dari rev 2</b>: kucing tidak lagi menggantung satu-satu dengan badan panjang dan celah di antaranya. Yang tampil hanya <b>kepala</b>, besar, saling tumpang memenuhi seluruh lebar atas layar. Batas antar kucing = beda warna.</li>
+   <li><b>1 → 2 → 3</b>: saat kotak isian disentuh dan keyboard naik, kepala berayun turun ±0,5 detik sampai terbalik (bingkai 2 = tengah gerakan).</li>
+   <li>Keyboard turun (tutup / tekan Masuk): kepala naik keluar layar, kucing kembali berdiri.</li>
+   <li>Diam: kepala bergoyang naik-turun kecil bergantian (saling dorong) dan sesekali melirik, karena HP tidak punya kursor.</li>
    <li>"Kurangi gerakan" aktif di HP: kucing langsung pindah posisi tanpa berputar.</li></ul></div>
   <div class="note"><h2>Salah &amp; berhasil</h2><ul>
    <li>Setelah tekan Masuk biasanya keyboard turun, jadi kucing <b>berdiri</b> lalu sedih (6) atau melompat senang (7).</li>
-   <li>Bila keyboard masih terbuka saat salah, kucing tetap terbalik dan sedih (wajah sama seperti 6).</li>
+   <li>Bila keyboard masih terbuka saat salah, kepala tetap berdesakan, mata menyipit sedih.</li>
    <li>Berhasil: melompat, lalu layar logo memuat data (sama seperti sekarang).</li></ul></div>
   <div class="note"><h2>Yang perlu dicoba di HP Anda</h2><ul>
    <li>Dari dalam halaman Google (script.google.com), aplikasi <b>mungkin tidak bisa tahu pasti</b> kapan keyboard naik. Cara yang dipakai: kotak isian disentuh = keyboard dianggap naik; keluar dari kotak isian = turun.</li>
@@ -109,30 +112,54 @@ function berdiri(st) {
     const hop = st.mood === 'happy' ? ` transform="translate(0 ${-14 - i * 4})"` : st.mood === 'sad' ? ` transform="translate(0 6)"` : '';
     return `<g${hop}>${badan(c)}${wajah(c, st, i, false)}</g>`; }).join('');
 }
-// terbalik: diputar pada pangkal badan di tepi atas; sudut 180 = terbalik penuh, di antara = sedang berputar
+// rev 3 · terbalik berdesakan: 4 kepala menempel dari tepi atas, saling tumpang (tanpa celah), telinga di bawah.
+// Digambar tegak (y=0 = ujung telinga, badan ke bawah) lalu dibalik: translate(x, d) scale(1,-1). d = kedalaman ujung telinga di layar.
+const KP = [
+ { k: 2, x: -8, w: 106, d: 178, r: -2, ear: 'bulat', ey: 70 },   // kuning
+ { k: 0, x: 82, w: 110, d: 200, r: 1.5, ear: 'lancip', ey: 66 }, // navy
+ { k: 1, x: 272, w: 98, d: 174, r: 2, ear: 'kecil', ey: 54 },    // teal
+ { k: 3, x: 176, w: 118, d: 192, r: -1, ear: 'bulat', ey: 84 }]; // oranye (paling depan)
+function kepala(h) {
+  const w = h.w;
+  if (h.ear === 'lancip') return `M0 420V0l26 30h${w - 52}l26-30v420z`;
+  if (h.ear === 'kecil') return `M0 420V0l18 22h${w - 36}l18-22v420z`;
+  const top = h.ey - 46;
+  return `M0 420V${top + 40}a${w / 2} 40 0 0 1 ${w} 0V420z M8 ${top + 44}L14 0l38 ${top + 14}z M${w - 8} ${top + 44}L${w - 14} 0l-38 ${top + 14}z`;
+}
+function mukaGantung(c, h, st, n) {
+  const [lx, ly] = st.look[n] || st.look[0], ox = lx, oy = -ly;   // dibalik: bawah di layar = atas di gambar
+  const tutup = st.mood === 'shy' || (st.mood === 'peek' && (h.k === 1 || h.k === 2)), x1 = h.w * .32, x2 = h.w * .68, y = h.ey;
+  const mata = [x1, x2].map(x => tutup ? `<path d="M${x - 7} ${y}h14" stroke="${c.ink}" stroke-width="3.2" stroke-linecap="round"/>`
+    : c.white ? `<circle cx="${x}" cy="${y}" r="10.5" fill="#fff"/><circle cx="${x + ox * 4.5}" cy="${y + oy * 4.5}" r="5" fill="#13243a"/>`
+    : `<circle cx="${x + ox * 4}" cy="${y + oy * 3.5}" r="6" fill="${c.ink}"/>`).join('');
+  const mx = h.w / 2 + ox * 3, my = y + 22;
+  const mulut = st.mood === 'peek' && !tutup ? `<path d="M${mx - 5} ${my + 1}q5 6 10 0" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
+    : `<path d="M${mx - 8} ${my}q4 4 8 0q4 4 8 0" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+  return mata + mulut;
+}
 function gantung(st) {
-  return K.map((c, i) => {
-    const A = st.sudut ? st.sudut[i] : 180, dy = c.fy + 40 - c.s * FACE(c) * (A === 180 ? 1 : .8);
-    const sw = st.swing ? ` class="swing" style="animation-delay:${i * -.55}s"` : '';
-    return `<g transform="translate(${c.X} ${dy.toFixed(1)}) scale(${c.s}) rotate(${A}) translate(${-c.cx} -340)"><g${sw}><rect x="${c.base[0]}" y="339" width="${c.base[1] - c.base[0]}" height="420" fill="${c.fill}"/>${badan(c)}${wajah(c, st, i, true)}</g></g>`;
+  const masuk = st.masuk;   // bingkai 2: kepala baru setengah masuk sambil berayun
+  return KP.map((h, n) => { const c = K[h.k], d = masuk ? h.d * .55 : h.d, r = masuk ? [-28, 22, 30, -18][n] : h.r;
+    const sw = st.swing ? ` class="jostle" style="animation-delay:${n * -.4}s"` : '';
+    return `<g transform="rotate(${r} ${h.x + h.w / 2} 0)"><g${sw}><g transform="translate(${h.x} ${d}) scale(1 -1)"><path d="${kepala(h)}" fill="${c.fill}" fill-rule="nonzero"/>${mukaGantung(c, h, st, n)}</g></g></g>`;
   }).join('');
 }
 const f = (lbl, isi, on, eye) => `<div class="f ${on ? 'on' : ''}"><label>${lbl}</label><div><span class="${on ? 'cur' : ''}">${isi || ''}</span>${eye ? `<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${eye === 'x' ? '<path d="M4 4l16 16"/>' : ''}</svg>` : ''}</div></div>`;
 const kb = `<div class="kb">${[10, 9, 9, 5].map((n, r) => `<div style="grid-template-columns:repeat(${n},1fr);padding:0 ${r === 1 ? 10 : 0}px">${'<i></i>'.repeat(n)}</div>`).join('')}</div>`;
 const L = [
  { no: '1', t: 'Normal (keyboard belum naik)', p: 'Kucing berdiri di atas form seperti sekarang. Belum ada yang disentuh.', pose: 'berdiri', mood: 'idle', look: [[.2, .6]] },
- { no: '2', t: 'Keyboard naik: kepala berputar', p: 'Kotak username disentuh. Form naik, kepala kucing ikut bergerak (±0,5 dtk) menuju posisi terbalik. Ini tengah gerakan.', pose: 'gantung', sudut: [158, 150, 164, 154], mood: 'idle', look: [[0, 1]], on: 'u', kb: 1 },
- { no: '3', t: 'Mengetik username', p: 'Kucing sudah terbalik, menggantung dari atas layar, melirik ke tulisan yang diketik.', pose: 'gantung', mood: 'idle', look: [[-.5, 1], [-.8, .7], [-.2, 1], [-.9, .6]], swing: 1, u: 'omp', on: 'u', kb: 1 },
- { no: '4', t: 'Kotak password', p: 'Masih terbalik. Semua kucing tutup mata selama kotak password aktif.', pose: 'gantung', mood: 'shy', look: [[0, 0]], u: 'ompik', pw: '••••••', on: 'p', kb: 1 },
- { no: '5', t: 'Password ditampilkan', p: 'Ikon mata ditekan: dua kucing mengintip ke password, dua lainnya tetap tutup mata.', pose: 'gantung', mood: 'peek', look: [[.6, 1], [.4, 1]], u: 'ompik', pw: 'Rahasia26', on: 'p', eye: 'x', kb: 1 },
- { no: '6', t: 'Login salah', p: 'Keyboard turun, kucing berputar balik berdiri, lalu sedih (alis turun, mulut cemberut). Pesan merah di atas tombol.', pose: 'berdiri', mood: 'sad', look: [[0, .6]], u: 'ompik', pw: '••••••', err: 1 },
+ { no: '2', t: 'Keyboard naik: kepala masuk', p: 'Kotak username disentuh. Form naik, kepala kucing berayun turun dari atas (±0,5 dtk) sampai terbalik dan saling dorong. Ini tengah gerakan.', pose: 'gantung', masuk: 1, mood: 'idle', look: [[0, 1]], on: 'u', kb: 1 },
+ { no: '3', t: 'Mengetik username', p: 'Empat kepala terbalik berdesakan penuh di atas, tanpa celah. Semua mata ke tulisan yang diketik, kepala sedikit bergoyang saling dorong.', pose: 'gantung', mood: 'idle', look: [[.5, 1], [.2, 1], [-.9, .6], [-.5, 1]], swing: 1, u: 'omp', on: 'u', kb: 1 },
+ { no: '4', t: 'Kotak password', p: 'Masih berdesakan. Semua kucing tutup mata selama kotak password aktif.', pose: 'gantung', mood: 'shy', look: [[0, 0]], u: 'ompik', pw: '••••••', on: 'p', kb: 1 },
+ { no: '5', t: 'Password ditampilkan', p: 'Ikon mata ditekan: navy & oranye mengintip (mulut "o"), kuning & teal tetap tutup mata.', pose: 'gantung', mood: 'peek', look: [[.6, 1], [.6, 1], [.6, 1], [.2, 1]], u: 'ompik', pw: 'Rahasia26', on: 'p', eye: 'x', kb: 1 },
+ { no: '6', t: 'Login salah', p: 'Keyboard turun, kepala naik keluar layar, kucing kembali berdiri, lalu sedih (alis turun, mulut cemberut). Pesan merah di atas tombol.', pose: 'berdiri', mood: 'sad', look: [[0, .6]], u: 'ompik', pw: '••••••', err: 1 },
  { no: '7', t: 'Berhasil', p: 'Kucing melompat senang, lalu layar logo memuat data.', pose: 'berdiri', mood: 'happy', look: [[0, 1]], u: 'ompik', pw: '••••••' }];
 document.getElementById('grid').innerHTML = L.map(s => { const g = s.pose === 'gantung', h = g ? 150 : 205;
-  const stage = g ? `<svg viewBox="28 0 352 ${Math.round(h * 352 / 264)}" preserveAspectRatio="xMidYMin slice">${gantung(s)}</svg>`
+  const stage = g ? `<svg viewBox="0 0 360 ${Math.round(h * 360 / 264)}" preserveAspectRatio="xMidYMin slice">${gantung(s)}</svg>`
     : `<div class="brand" style="position:absolute;left:14px;top:10px">${LOGO}<div>Status-Kontrak Manager<small>Fulfillment-Service Integration</small></div></div><svg viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" style="position:absolute;left:0;right:0;bottom:0;height:160px">${berdiri(s)}</svg>`;
   return `<div class="shot">
   <div class="phone"><div class="scr"><div class="bar"><span>09.41</span><span>script.google.com</span></div>
-   <div class="stage" style="height:${h}px">${stage}${s.no === '2' ? '<span class="tag">berputar ↻</span>' : ''}</div>
+   <div class="stage" style="height:${h}px">${stage}${s.no === '2' ? '<span class="tag">masuk ↓</span>' : ''}</div>
    <div class="form">${g ? `<div class="brand">${LOGO}<div>Status-Kontrak Manager<small>Fulfillment-Service Integration</small></div></div>` : ''}
     ${f('Username', s.u, s.on === 'u')}${f('Password', s.pw, s.on === 'p', s.eye || 'o')}
     ${s.err ? '<div class="err">Username atau password salah. Sisa 4 kali sebelum dikunci.</div>' : ''}

@@ -433,3 +433,8 @@ bagian simpan yang dikunci dipersingkat.
   Login HP kembali seperti v5.0.5 (kucing berdiri di atas, judul "Selamat datang" ada, kucing tidak terlihat saat keyboard naik).
 - Versi tetap tertulis v5.0.5. Tidak ada perubahan data/skema; script penerima v4. Ide kucing gantung disimpan hanya di Mockup UI2 rev 2 & riwayat git (commit f0275c7).
 - Suite penuh: 182 lulus + 1 (`f4b2.ui` timing, flake lama) lulus 2× saat dijalankan sendiri.
+
+### Mockup UI2 rev 3 (10 Des 2026)
+- Masukan: "saat mereka terbalik muka mereka berdesakan sampai tidak ada gap antar kucing … yg bisa membedakan kucing 1 dengan yg lain hanya
+  perbedaan warnanya. kayak kucing yang penasaran pengen liat kita ngapain" → rev 3 (URL sama): saat keyboard naik hanya **kepala** besar,
+  terbalik (telinga di bawah), saling tumpang memenuhi seluruh lebar atas layar; masuk dengan berayun turun; bergoyang saling dorong. Menunggu koreksi / "build".
