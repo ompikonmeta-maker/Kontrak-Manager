@@ -233,9 +233,23 @@ function layarLogo(teks) {
     selesai() {
       if (habis) return; habis = true; maju(100);
       setTimeout(() => {
-        ov.classList.add('out'); setTimeout(() => ov.remove(), REDUCED ? 0 : 420);
         const a = document.querySelector('.app');
-        if (a && !REDUCED) { a.classList.remove('reveal'); void a.offsetWidth; a.classList.add('reveal'); setTimeout(() => a.classList.remove('reveal'), 950); }
+        const buka = (x, y) => {   // halaman terbuka dari titik logo
+          ov.classList.add('out'); setTimeout(() => ov.remove(), REDUCED ? 0 : 420);
+          if (a && !REDUCED) { a.style.setProperty('--rx', x); a.style.setProperty('--ry', y); a.classList.remove('reveal'); void a.offsetWidth; a.classList.add('reveal'); setTimeout(() => a.classList.remove('reveal'), 950); }
+        };
+        // v5.0.1: logo terbang dari tengah ke kiri atas (logo menu kiri; di HP pojok kiri atas), lalu halaman dibuka
+        const lg = ov.querySelector('.lgv'), tgt = document.querySelector('#side .brand svg.logo');
+        const r1 = lg.getBoundingClientRect(), r2 = tgt && tgt.offsetParent ? tgt.getBoundingClientRect() : null;
+        if (REDUCED || !r1.width) { buka('50%', '50%'); return; }
+        const tx = r2 && r2.width ? r2.left + r2.width / 2 : 36, ty = r2 && r2.width ? r2.top + r2.height / 2 : 36, sk = (r2 && r2.width ? r2.width : 32) / r1.width;
+        ov.classList.add('fly');
+        if (r2) tgt.style.visibility = 'hidden';
+        lg.style.transform = `translate(${(tx - (r1.left + r1.width / 2)).toFixed(1)}px,${(ty - (r1.top + r1.height / 2)).toFixed(1)}px) scale(${sk.toFixed(3)})`;
+        setTimeout(() => {
+          if (r2) tgt.style.visibility = ''; else lg.style.opacity = '0';
+          buka(tx.toFixed(0) + 'px', ty.toFixed(0) + 'px');
+        }, 720);
       }, Math.max(0, (REDUCED ? 0 : 1400) - (Date.now() - t0)) + (REDUCED ? 0 : 200));
     },
     batal() { habis = true; ov.remove(); }

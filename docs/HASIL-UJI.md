@@ -379,3 +379,8 @@ bagian simpan yang dikunci dipersingkat.
   Suite penuh **183 tes lulus**.
 - Panduan uji baru `install/uji-ui5.html` (H1–H20), URL panduan uji sama. Halaman pasang `install/install-ui5.html`, URL halaman pasang sama.
 - Belum diverifikasi: tampilan di perangkat/browser lain sungguhan (H17), kecepatan buka di akun FF dengan Code.gs ±1,1 MB (H20), batas ukuran file Apps Script.
+
+### v5.0.1 — patch 10 Des 2026
+- Masukan: "saat loading di tengah, dan saat selesai logo ke kiri atas dan baru membuka pagenya" → layar logo di tengah; selesai → logo terbang ke logo menu
+  kiri (HP: pojok kiri atas lalu hilang), lalu halaman terbuka melingkar dari titik itu. Hanya Code.gs; skema 11, script penerima v4.
+- Suite penuh 183 tes: 182 lulus + 1 (`f4b2.ui`, timing saat suite penuh) lulus 3× saat dijalankan sendiri. Panduan uji H4 diperbarui.

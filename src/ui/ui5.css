@@ -73,7 +73,7 @@ kbd{font-family:var(--font);border-bottom-width:1px}
 .content{padding:0 0 40px;gap:var(--P);max-width:none}
 .content.enter>*{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
 .app.reveal{animation:revealIn .9s cubic-bezier(.75,0,.25,1)}
-@keyframes revealIn{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(150% at 50% 50%)}}
+@keyframes revealIn{from{clip-path:circle(0% at var(--rx,50%) var(--ry,50%))}to{clip-path:circle(150% at var(--rx,50%) var(--ry,50%))}}
 
 /* ---------- bagian dasar ---------- */
 .card{border:0;border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh);transition:background .3s}
@@ -206,7 +206,10 @@ mark{background:#f6e3a1;color:#13243a}
 .lsteps li.on:before{border-color:var(--teal);border-right-color:transparent}
 /* v5 · layar memuat setelah masuk: logo "isi" terisi air */
 .loadov.lgo{background:var(--bg);display:grid;place-items:center;align-content:center;gap:16px;color:var(--mute);text-align:center;z-index:95}
-.lgo .lgv{width:104px;height:104px;margin:0 auto}
+.lgo .lgv{width:104px;height:104px;margin:0 auto;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.65,0,.35,1),opacity .3s}
+.lgo p,.lgo .lbar{transition:opacity .25s}
+.lgo.fly p,.lgo.fly .lbar{opacity:0}
+.loadov.lgo.fly{animation:none}
 .lgo .lgv svg{width:104px;height:104px;overflow:visible}
 .lgo p{margin:0;font-size:13px;min-height:20px}
 .lgo .lbar{width:160px;height:4px;border-radius:4px;background:var(--barc);overflow:hidden;margin:0 auto}
