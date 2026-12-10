@@ -389,3 +389,9 @@ bagian simpan yang dikunci dipersingkat.
 - Masukan (4 screenshot): kotak angka di atas batang tidak hilang & menutupi judul → hanya saat kursor; menu kiri (tidak dikunci) langsung mengecil
   saat pindah menu → tetap terbuka selama kursor di menu; "Memuat…" pakai logo; tulisan samping logo menu terlalu mepet → menu terbuka 272 px.
 - Hanya Code.gs; skema 11, script penerima v4. Suite penuh 183 tes lulus. Panduan uji H6, H10, H15 diperbarui.
+
+### Laporan uji pengguna v5.0.2 (10 Des 2026)
+- **OK semua: H1–H20** (pasang, login kucing, layar logo + logo terbang, menu pil hover/kunci, tema, pilihan per akun, Beranda, Kontrak filter &
+  40 per halaman, detail, halaman lain, HP, perangkat lain, VIEWER/MASTER, cetak, kecepatan).
+- **Rombak UI v5 (v5.0.0–v5.0.2) lulus uji.** Tidak ada temuan terbuka.
+- Perbaikan kecil panduan uji: teks laporan menulis `&amp;` untuk judul langkah ber-"&" → diperbaiki (generator `tools/make-uji-ui5.py`).

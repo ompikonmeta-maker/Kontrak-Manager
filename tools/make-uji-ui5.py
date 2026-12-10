@@ -68,5 +68,6 @@ rep("document.getElementById('secF5')", "document.getElementById('secUI5')")
 rep("[['G',F4]].forEach(", "[['H',F4]].forEach(")
 rep("[['G','F5',F4]].forEach(", "[['H','UI5',F4]].forEach(", 2)
 rep("Laporan uji SKM F5 v4.9.1", "Laporan uji SKM v" + VERSI, 2)
+rep("x[0]+(i+1)+' '+s[0]+': '", "x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '", 2)  # judul langkah tanpa &amp; di teks laporan
 open(R + 'install/uji-ui5.html', 'w', encoding='utf-8').write(s)
 print('ok')
