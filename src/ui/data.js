@@ -5,6 +5,12 @@ const D = { siap: false, memuat: null, seq: 0, base: {}, view: {}, antre: [], ki
 const pad2 = n => (n < 10 ? '0' : '') + n;
 function sekarangStr() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
 function hariIniStr() { return sekarangStr().slice(0, 10); }
+/** v5.5.0 · satu skala aging (Mockup UI4 1A): hijau aman · kuning mulai AGING_MENDEKATI_PERSEN % batas · merah lewat batas. */
+function agingPersen() { const n = Number(D.cfg.AGING_MENDEKATI_PERSEN); return n >= 50 && n <= 95 ? n : 75; }
+const mulaiDekat = batas => Math.ceil((batas || 14) * agingPersen() / 100);
+function kelasAging(h, batas) { if (h === null || h === undefined) return ''; batas = Number(batas) || 14; return h > batas ? 'cold' : h >= mulaiDekat(batas) ? 'stale' : 'fresh'; }
+const LABEL_AGING = { fresh: 'Aman', stale: 'Mendekati batas', cold: 'Lewat batas' };
+const TIP_AGING = 'Hijau aman · kuning mendekati batas · merah lewat batas tahap (Tahap &amp; aturan).';
 function agingBatas() { const a = String(D.cfg.AGING_BATAS || '7,14,30').split(',').map(Number); return a.length === 3 && a.every(isFinite) ? a : [7, 14, 30]; }
 
 function terimaRef(refRaw, cfg, users, targets) {

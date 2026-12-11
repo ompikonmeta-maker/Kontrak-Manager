@@ -32,8 +32,17 @@ function bottleneck(b) {
   return o[0] || null;
 }
 function agingKontrak(b) { const x = bottleneck(b); return x ? KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()) : null; }
-function ageChip(h, batas) { if (h === null || h === undefined) return '<span class="dim">—</span>'; const bk = batas && h > batas ? 'cold' : KD.bucket(h, agingBatas());   // v5.2.1: lewat batas tahap = merah
-  return `<span class="age a-${bk}" title="Hari di tahap sekarang. Aging terus bertambah${batas ? '; batas tahap ' + batas + ' hari' : ''}.">${h} hari</span>`; }
+function ageChip(h, batas) { if (h === null || h === undefined) return '<span class="dim">—</span>'; const bk = kelasAging(h, batas);   // v5.5.0: satu skala dari batas tahap
+  return `<span class="age a-${bk}" title="${LABEL_AGING[bk]}: ${h} hari di tahap sekarang (batas ${Number(batas) || 14} hari). Aging terus bertambah.">${h} hari</span>`; }
+/** v5.5.0 · aging kontrak = BAST OPEN yang paling dekat/lewat batas tahapnya (dipakai tabel, kartu HP, donut, Tim per PIC). */
+function agingInfo(b) {
+  let best = null;
+  KD.bastOpen(b, D.ref).forEach(x => { const h = KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()); if (h === null) return; const bt = Number((T(x.KodeTahap) || {}).BatasAgingHari) || 14, r = h / bt; if (!best || r > best.r) best = { h, batas: bt, r, x }; });
+  if (best) best.kelas = kelasAging(best.h, best.batas);
+  return best;
+}
+const kelasKontrak = b => { const a = agingInfo(b); return a ? a.kelas : ''; };
+const ageChipK = b => { const a = agingInfo(b); return a ? ageChip(a.h, a.batas) : '<span class="dim">—</span>'; };
 const picList = () => D.users.filter(u => u.aktif && u.alias).map(u => u.alias).sort((a, b) => a.localeCompare(b));
 /** "15968600" → "15.968.600" (teks lain dibiarkan). */
 function ribuan(x) { const s = String(x == null ? '' : x).trim(); return /^\d+$/.test(s) ? Number(s).toLocaleString('id-ID') : s; }
@@ -59,7 +68,9 @@ function cocokCari(b, q) {
 const QUICK_UTAMA = ['lewat', 'kend', 'nopic'];   // v5.4.0 (6A): 3 chip cepat; sisanya di "Lainnya"
 const QUICK = [
   ['kend', 'Ada kendala', b => KD.kendalaAktif(b).length > 0],
-  ['lewat', 'Lewat batas aging', b => KD.bastOpen(b, D.ref).some(x => { const h = KD.hariSejak(x.TglTahapMulai, D.hariIni); return h !== null && h > ((T(x.KodeTahap) || {}).BatasAgingHari || 14); })],
+  ['lewat', 'Lewat batas aging', b => kelasKontrak(b) === 'cold'],
+  ['dekat', 'Mendekati batas aging', b => kelasKontrak(b) === 'stale'],
+  ['aman', 'Aging aman', b => kelasKontrak(b) === 'fresh'],
   ['nopic', 'Tanpa PIC', b => !b.k.PIC],
   ['kurang', 'Data belum lengkap', b => KD.fieldKurang(b, D.cfg).length > 0],
   ['parsial', 'Parsial', b => KD.hidup(b.bast).length > 1 || KD.statusKontrak(b, D.ref).menunggu],
@@ -113,7 +124,7 @@ function urutKontrak(a, b) {
 function sortTeks() { const s = S.ksort && SORT_K[S.ksort.k] ? S.ksort : { k: 'hari', d: -1 }, n = SORT_K[s.k][0]; return n + ', ' + (s.k === 'hari' ? (s.d < 0 ? 'terlama dulu' : 'terbaru dulu') : s.k === 'nilai' ? (s.d < 0 ? 'terbesar dulu' : 'terkecil dulu') : s.d > 0 ? 'A → Z' : 'Z → A'); }
 function thSort(k, cls) {
   const s = S.ksort && SORT_K[S.ksort.k] ? S.ksort : { k: 'hari', d: -1 }, on = s.k === k;
-  return `<th${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (s.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="ths ${on ? 'on' : ''}" data-ksort="${k}">${SORT_K[k][0]} <span class="ar">${on ? (s.d > 0 ? '↑' : '↓') : '↕'}</span></button></th>`;
+  return `<th${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (s.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="ths ${on ? 'on' : ''}" data-ksort="${k}">${SORT_K[k][0]} <span class="ar">${on ? (s.d > 0 ? '↑' : '↓') : '↕'}</span></button>${k === 'hari' ? tip(TIP_AGING) : ''}</th>`;
 }
 function aliasHit(b) {
   const a = aliasCocok(b, S.kf.q.trim()); if (!a) return '';
@@ -185,11 +196,11 @@ function viewKontrak() {
      <td><span class="no">${esc(k.NoKontrak)} <button class="iconbtn kcopy" data-kcopy="${esc(k.NoKontrak)}" aria-label="Salin nomor ${esc(k.NoKontrak)}" title="Salin nomor" style="width:24px;height:24px;display:inline-grid;vertical-align:middle">${ic('copy', 's')}</button>${pending ? ' <span class="bspin" title="Sedang disimpan" style="width:10px;height:10px"></span>' : ''}</span><span class="sub" title="${esc(custName(k) + ' · ' + (k.JudulKontrak || ''))}"><b style="color:var(--fg);font-weight:600">${esc(custName(k))}</b>${j === 'INDIRECT' ? ' <span class="pill p-vio" style="font-size:12.5px;padding:0 7px">INDIRECT</span>' : ''} · ${esc(k.JudulKontrak)}</span>${aliasHit(b)}</td>
      <td>${tahapSel(b)}${(ku => ku ? `<div style="margin-top:4px"><span class="pill p-warn" style="font-size:12.5px;padding:0 7px">${esc(labelKendala(ku.Jenis))}</span></div>` : '')(b.k.StatusKontrak !== 'CLOSE' && KD.kendalaUtama(b))}</td>
      <td><div class="row" style="flex-wrap:nowrap;gap:6px">${avatarPic(k.PIC, 1)}<span>${k.PIC ? esc(k.PIC) : '<span class="bd">Belum ada</span>'}</span></div></td><td style="font-size:12px">${esc(k.UIC) || '<span class="dim">—</span>'}</td>
-     <td>${ageChip(agingKontrak(b), (x => x ? batasTahap(x.KodeTahap) : 0)(bottleneck(b)))}</td><td class="num"${k.NilaiKontrak === '' || k.NilaiKontrak == null ? ' title="Belum diisi"' : ''}>${rp(k.NilaiKontrak)}</td>
+     <td>${ageChipK(b)}</td><td class="num"${k.NilaiKontrak === '' || k.NilaiKontrak == null ? ' title="Belum diisi"' : ''}>${rp(k.NilaiKontrak)}</td>
      ${kolSt ? `<td><div class="row" style="flex-wrap:nowrap;gap:4px">${statusPill(b)}</div></td>` : ''}</tr>`; }).join('') ||
      `<tr><td colspan="${(bolehPilih ? 7 : 6) + (kolSt ? 1 : 0)}">${kosong}</td></tr>`}
    </tbody></table></div>
-   <div class="kcards">${tampil.map(b => { const k = b.k; return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no">${esc(k.NoKontrak)}</span>${ageChip(agingKontrak(b), (x => x ? batasTahap(x.KodeTahap) : 0)(bottleneck(b)))}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(k.JudulKontrak)}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${statusPill(b)}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div></div>`; }).join('') || kosong}</div>
+   <div class="kcards">${tampil.map(b => { const k = b.k; return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no">${esc(k.NoKontrak)}</span>${ageChipK(b)}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(k.JudulKontrak)}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${statusPill(b)}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div></div>`; }).join('') || kosong}</div>
    <div class="pf"><span class="tnum" id="kcount">${rows.length ? `${(H.dari + 1).toLocaleString('id-ID')}–${(H.dari + tampil.length).toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} kontrak` : '0 kontrak'}<span class="muted ksorttx"> · urut: ${esc(sortTeks())}</span></span><div class="pager">${pagerHtml(H.np)}</div></div>
   </div>
   ${diarsipCocok(S.kf.q.trim())}
@@ -436,7 +447,7 @@ function statusUpd(k) {
 function kendalaDiBast(b, x, ro) {
   const kd = KD.kendalaUtama(b); if (!kd || kd.BASTID !== x.BASTID) return '';
   const r = D.ref.KD[kd.Jenis] || {}, h = KD.hariSejak(kd.Mulai, D.hariIni), batasK = Number(D.cfg.KENDALA_BATAS_HARI) || 14;
-  return `<div class="kend" style="margin-top:4px"><div style="flex:1;min-width:0"><div class="row"><span class="eyebrow">Kendala</span>${tip('Kenapa tahap tidak jalan. Ganti atau hapus lewat pilihan Kendala di kotak Update detil.')}<b>${esc(r.Label || kd.Jenis)}</b>${ageChip(h)}${h > batasK ? `<span class="pill p-crit">&gt; ${batasK} hari</span>` : ''}<span class="muted" style="font-size:12px">dibuka ${esc(namaUser(kd.DibuatOleh))} ${esc(String(kd.Mulai).slice(0, 10))}</span></div>
+  return `<div class="kend" style="margin-top:4px"><div style="flex:1;min-width:0"><div class="row"><span class="eyebrow">Kendala</span>${tip('Kenapa tahap tidak jalan. Ganti atau hapus lewat pilihan Kendala di kotak Update detil.')}<b>${esc(r.Label || kd.Jenis)}</b>${ageChip(h, kendBatas())}${h > batasK ? `<span class="pill p-crit">&gt; ${batasK} hari</span>` : ''}<span class="muted" style="font-size:12px">dibuka ${esc(namaUser(kd.DibuatOleh))} ${esc(String(kd.Mulai).slice(0, 10))}</span></div>
    </div>${ro ? '' : `<button class="btn sm" data-tutup="${esc(kd.KendalaID)}">${ic('check', 's')}Selesai</button>`}</div>`;
 }
 function dProses(b, ro) {

@@ -693,3 +693,36 @@ details.arti summary{cursor:pointer;font-weight:600;font-size:15px}
   .pal .pi>div{flex:1 1 calc(100% - 52px)!important}   /* elemen memakai style="flex:1" */
   .pal .pi>.pill{margin-left:38px;max-width:calc(100% - 38px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* ================= v5.5.0 · Mockup UI4 (rapikan lanjutan) ================= */
+.only-hp{display:none!important}
+/* 2A/4A · batang tahap: angka selalu tertulis, tanpa sorot awal, Takeout dipisah */
+.vbar>i{background:color-mix(in srgb,var(--navy) 26%,var(--barc))}
+:root[data-theme=dark] .vbar>i{background:color-mix(in srgb,#9fb6d3 34%,var(--barc))}
+.vbar.closer>i{background:repeating-linear-gradient(135deg,var(--barc) 0 5px,color-mix(in srgb,var(--ok) 35%,var(--barc)) 5px 9px)}
+.vbar.closer::before{content:'';position:absolute;left:calc(-1*clamp(4px,1vw,13px));top:-34px;bottom:-40px;border-left:1px dashed var(--line2)}
+.vbar .vn{position:absolute;bottom:calc(var(--h) + 6px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:4px;transition:opacity .15s}
+.vbar .vn .od{position:static;transform:none;height:17px;min-width:0;padding:0 6px;font-size:11px;background:var(--critbg);color:var(--crit)}
+.vbar:hover .vn,.vbar:focus-visible .vn{opacity:0}
+.vbar:hover .od,.vbar:focus-visible .od{opacity:1}
+.hbt .hb{grid-template-columns:minmax(0,1fr) minmax(0,40%) 28px}
+.hbt .hb .lbl{white-space:normal;line-height:1.3;font-size:12.5px}
+.hbt .fill{background:color-mix(in srgb,var(--navy) 55%,var(--barc))}
+.hbt .closer .fill{background:repeating-linear-gradient(135deg,var(--ok) 0 4px,color-mix(in srgb,var(--ok) 50%,var(--barc)) 4px 8px)}
+.hbt .closer{border-top:1px dashed var(--line2);padding-top:10px}
+/* 1C · donut 3 potong, klik */
+.dw circle.dnp{cursor:pointer}
+.lgd2 .lgi{display:flex}
+.dnote{font-size:12.5px;margin-top:12px}
+/* 4C · Update SI: label utuh (maks. 2 baris) + legenda */
+.hbsi .hb{grid-template-columns:minmax(0,230px) minmax(0,1fr) 34px}
+.hbsi .hb .lbl{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:500;line-height:1.3}
+.sileg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.sileg span{display:inline-flex;align-items:center;gap:6px}
+.sileg i{width:10px;height:10px;border-radius:3px}
+@media screen and (max-width:760px){
+  .only-hp{display:flex!important}
+  .hbars.only-hp{display:flex!important;flex-direction:column}
+  .only-dsk{display:none!important}
+  .hbsi .hb{grid-template-columns:minmax(0,1fr) minmax(0,36%) 28px}
+}

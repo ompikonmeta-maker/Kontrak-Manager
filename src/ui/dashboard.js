@@ -23,21 +23,25 @@ function tahapBars(list) {
   const data = st.map(t => ({ t, cnt: t.Penutup ? list.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length : open.filter(b => b.k.TahapKontrak === t.Kode).length,
     od: t.Penutup ? 0 : open.reduce((a, b) => a + bastLewat(b).filter(x => x.KodeTahap === t.Kode).length, 0) }));
   const mxRaw = Math.max(1, ...data.map(x => x.cnt)), step = mxRaw <= 4 ? 1 : mxRaw <= 8 ? 2 : Math.ceil(mxRaw / 4 / 5) * 5, mx = step * 4;
-  let top = 0; data.forEach((x, i) => { if (!x.t.Penutup && x.cnt > data[top].cnt) top = i; });
-  return `<div class="vchart">${[0, 1, 2, 3, 4].map(g => `<div class="gl" style="bottom:${g * 25}%"><span>${(step * g).toLocaleString('id-ID')}</span></div>`).join('')}
+  // v5.5.0 (Mockup UI4 2A/4A/11A): angka selalu tertulis, tanpa batang tersorot di awal; Takeout dipisah garis = "CLOSE bulan ini".
+  //  Di HP (≤760 px) grafik yang sama tampil mendatar (label kiri utuh).
+  const lbl = x => x.t.Penutup ? 'Takeout · CLOSE bulan ini' : x.t.Label, mxH = Math.max(1, ...data.map(x => x.cnt));
+  return `<div class="vchart only-dsk">${[0, 1, 2, 3, 4].map(g => `<div class="gl" style="bottom:${g * 25}%"><span>${(step * g).toLocaleString('id-ID')}</span></div>`).join('')}
    <div class="vbars" id="vbars">${data.map((x, i) => { const h = (x.cnt / mx * 100).toFixed(1) + '%', parts = String(x.t.Label).split(' / ');
-     return `<button class="vbar pnode ${x.t.Penutup ? 'closer' : ''} ${i === top ? 'on' : ''}" data-def="${i === top ? 1 : 0}" data-tahap="${esc(x.t.Kode)}" style="--d:${i};--h:${h}" aria-label="${esc(x.t.Label)}: ${x.cnt} kontrak">
-      <span class="tt">${x.cnt.toLocaleString('id-ID')} kontrak<small>${x.t.Penutup ? 'close bulan ini' : (x.od ? x.od + ' BAST lewat batas · ' : '') + esc(x.t.Label)}</small></span>${x.od ? `<span class="od" title="${x.od} BAST lewat batas aging">${x.od} lewat</span>` : ''}<i style="height:${h}"></i><em>${esc(parts[0])}${parts[1] ? '<br>/ ' + esc(parts[1]) : ''}</em></button>`; }).join('')}</div></div>`;
+     return `<button class="vbar pnode ${x.t.Penutup ? 'closer' : ''}" data-tahap="${esc(x.t.Kode)}" style="--d:${i};--h:${h}" aria-label="${esc(lbl(x))}: ${x.cnt} kontrak">
+      <span class="tt">${x.cnt.toLocaleString('id-ID')} kontrak<small>${x.t.Penutup ? 'CLOSE bulan ini' : (x.od ? x.od + ' BAST lewat batas · ' : '') + esc(x.t.Label)}</small></span><span class="vn tnum">${x.cnt.toLocaleString('id-ID')}${x.od ? `<small class="od" title="${x.od} BAST lewat batas aging">${x.od} lewat</small>` : ''}</span><i style="height:${h}"></i><em>${x.t.Penutup ? 'Takeout ·<br>CLOSE bulan ini' : esc(parts[0]) + (parts[1] ? '<br>/ ' + esc(parts[1]) : '')}</em></button>`; }).join('')}</div></div>
+   <div class="hbars hbt only-hp">${data.map(x => `<div class="hb pnode ${x.t.Penutup ? 'closer' : ''}" data-tahap="${esc(x.t.Kode)}" role="button" tabindex="0"><span class="lbl">${esc(lbl(x))}${x.od ? ` <span class="pill p-crit" style="font-size:11px;padding:1px 6px">${x.od} lewat</span>` : ''}</span><div class="track"><div class="fill" style="width:${(x.cnt / mxH * 100).toFixed(1)}%"></div></div><span class="n">${x.cnt.toLocaleString('id-ID')}</span></div>`).join('')}</div>`;
 }
-/** Donut umur di tahap (kontrak OPEN), memakai batas AGING_BATAS. */
+/** v5.5.0 · Donut umur di tahap: 3 potong dari batas tahap (Aman / Mendekati / Lewat batas) = warna tabel & kartu. Klik potong/legenda → daftar kontrak. */
+const AG3 = [['fresh', 'aman', 'ok'], ['stale', 'dekat', 'warn'], ['cold', 'lewat', 'crit']];
 function agingDonut(open) {
-  const bt = agingBatas(), K = ['fresh', 'warm', 'stale', 'cold'], c = { fresh: 0, warm: 0, stale: 0, cold: 0 };
-  open.forEach(b => { const h = agingKontrak(b); if (h !== null) c[KD.bucket(h, bt)]++; });
-  const tot = K.reduce((a, k) => a + c[k], 0), tanpa = open.length - tot, C = 2 * Math.PI * 44, gap = tot > 1 ? 3 : 0; let acc = 0;
-  const lbl = { fresh: `0–${bt[0]} hari`, warm: `${bt[0] + 1}–${bt[1]} hari`, stale: `${bt[1] + 1}–${bt[2]} hari`, cold: `Lebih ${bt[2]} hari` };
-  const arcs = tot ? K.map(k => { const f = c[k] / tot, len = Math.max(0, f * C - (c[k] ? gap : 0)), o = -acc * C; acc += f; return c[k] ? `<circle cx="60" cy="60" r="44" stroke="var(--${k})" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${REDUCED ? o.toFixed(2) : C.toFixed(2)}" data-o="${o.toFixed(2)}"/>` : ''; }).join('') : '';
-  return `<div class="dn"><div class="dw"><svg viewBox="0 0 120 120" id="donut"><circle cx="60" cy="60" r="44" stroke="var(--barc)"/>${arcs}</svg><div class="dc"><b>${tot.toLocaleString('id-ID')}</b><small>kontrak ber-BAST</small></div></div>
-   <div class="lgd2">${K.map(k => `<div style="display:flex;align-items:center;gap:8px;white-space:nowrap"><i style="background:var(--${k})"></i>${lbl[k]}<b>${c[k].toLocaleString('id-ID')}</b></div>`).join('')}${tanpa > 0 ? `<div class="muted" style="display:flex;align-items:center;gap:8px;white-space:nowrap"><i style="background:var(--barc)"></i>Tanpa BAST berjalan<b>${tanpa.toLocaleString('id-ID')}</b></div>` : ''}</div></div>`;
+  const c = { fresh: 0, stale: 0, cold: 0 };
+  open.forEach(b => { const k = kelasKontrak(b); if (k) c[k]++; });
+  const tot = c.fresh + c.stale + c.cold, tanpa = open.length - tot, C = 2 * Math.PI * 44, gap = tot > 1 ? 3 : 0; let acc = 0;
+  const arcs = tot ? AG3.map(([k, q, w]) => { const f = c[k] / tot, len = Math.max(0, f * C - (c[k] ? gap : 0)), o = -acc * C; acc += f; return c[k] ? `<circle class="dnp" data-dq="${q}" cx="60" cy="60" r="44" stroke="var(--${w})" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${REDUCED ? o.toFixed(2) : C.toFixed(2)}" data-o="${o.toFixed(2)}"><title>${LABEL_AGING[k]}: ${c[k]} kontrak</title></circle>` : ''; }).join('') : '';
+  return `<div class="dn"><div class="dw"><svg viewBox="0 0 120 120" id="donut"><circle cx="60" cy="60" r="44" stroke="var(--barc)"/>${arcs}</svg><div class="dc"><b>${tot.toLocaleString('id-ID')}</b><small>kontrak</small></div></div>
+   <div class="lgd2">${AG3.map(([k, q, w]) => `<button type="button" class="lgi" data-dq="${q}"><i style="background:var(--${w})"></i>${LABEL_AGING[k]}<b>${c[k].toLocaleString('id-ID')}</b></button>`).join('')}</div></div>
+   ${tanpa > 0 ? `<div class="muted dnote">${tanpa.toLocaleString('id-ID')} kontrak belum ada BAST (tidak masuk donut).</div>` : ''}`;
 }
 function muatDash7(segarkan) {
   if (S.dash7Memuat || !can('dashboard.lihat')) return;
@@ -51,8 +55,8 @@ function timTabel() {
   const pics = picList().filter(p => !S.dMine || p === S.me.alias);
   const r7 = S.dash7, per = {}; ((r7 && r7.user) || []).forEach(u => { if (u.alias) per[u.alias] = u; });
   const team = pics.map(p => {
-    const mine = open.filter(b => b.k.PIC === p), ag = { fresh: 0, warm: 0, stale: 0, cold: 0 };
-    mine.forEach(b => { const h = agingKontrak(b); if (h !== null) ag[KD.bucket(h, agingBatas())]++; });
+    const mine = open.filter(b => b.k.PIC === p), ag = { fresh: 0, stale: 0, cold: 0 };
+    mine.forEach(b => { const k = kelasKontrak(b); if (k) ag[k]++; });
     return { p, open: mine.length, kend: mine.reduce((a, b) => a + KD.kendalaAktif(b).length, 0), lewat: mine.filter(b => bastLewat(b).length).length, ag, u: per[p] };
   });
   const noPic = S.dMine ? 0 : open.filter(b => !b.k.PIC).length;
@@ -61,7 +65,7 @@ function timTabel() {
   return `<div id="timTbl"><div class="tbl-wrap"><table class="t"><thead><tr><th>PIC</th><th class="num">OPEN</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Aging</th><th>Update 7 hari</th></tr></thead><tbody>
     ${team.map(t => `<tr class="click" data-dpic="${esc(t.p)}"><td><div class="row" style="flex-wrap:nowrap">${avatarPic(t.p, 1)}<b>${esc(t.p)}</b></div></td><td class="num"><b>${t.open}</b></td>
       <td class="num">${t.kend ? `<span class="pill p-crit">${t.kend}</span>` : '<span class="dim">0</span>'}</td><td class="num">${t.lewat ? `<span class="pill p-warn">${t.lewat}</span>` : '<span class="dim">0</span>'}</td>
-      <td><div class="agebar" title="0–${agingBatas()[0]} hari: ${t.ag.fresh} · sampai ${agingBatas()[1]}: ${t.ag.warm} · sampai ${agingBatas()[2]}: ${t.ag.stale} · lebih: ${t.ag.cold}">${['fresh', 'warm', 'stale', 'cold'].map(k => t.ag[k] ? `<i style="flex:${t.ag[k]};background:var(--${k})"></i>` : '').join('')}</div></td>
+      <td><div class="agebar" title="Aman ${t.ag.fresh} · mendekati batas ${t.ag.stale} · lewat batas ${t.ag.cold}">${AG3.map(([k, q, w]) => t.ag[k] ? `<i style="flex:${t.ag[k]};background:var(--${w})"></i>` : '').join('')}</div></td>
       <td>${upd(t)}</td></tr>`).join('') || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">${S.dMine ? 'Akun Anda tidak punya Alias PIC, jadi tidak ada kontrak milik Anda.' : 'Belum ada user dengan Alias PIC.'}</td></tr>`}
     ${noPic ? `<tr class="click" data-dpic="__none"><td><div class="row" style="flex-wrap:nowrap">${avatarPic('', 1)}<b style="color:var(--warn)">Tanpa PIC</b></div></td><td class="num"><b>${noPic}</b></td><td></td><td></td><td></td><td class="muted" style="font-size:12px">Perlu ditugaskan</td></tr>` : ''}
    </tbody></table></div>
@@ -95,7 +99,9 @@ function viewDash() {
   const closeN = AK.filter(b => b.k.StatusKontrak === 'CLOSE' && String(b.k.TglClose).slice(0, 7) === bulan).length;
   const ku = {}; open.forEach(b => { if (b.k.KendalaUmum) ku[b.k.KendalaUmum] = (ku[b.k.KendalaUmum] || 0) + 1; });
   const kuArr = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), maxK = Math.max(1, ...kuArr.map(x => ku[x]));
-  const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === KD.LABEL_TANPA_BAST ? 'var(--dim)' : 'var(--navy)';
+  // v5.5.0 (4C): teal = tahap, oranye = kendala, abu = belum diproses (belum ada BAST / nilai lain)
+  const jenisKu = v => D.ref.kendala.some(x => x.Label === v) ? 'kend' : D.ref.tahap.some(x => x.Label === v) ? 'tahap' : 'belum';
+  const warnaKu = v => ({ kend: 'var(--warn)', tahap: 'var(--teal)', belum: 'var(--dim)' })[jenisKu(v)];
   const belum = open.filter(b => !KD.hidup(b.bast).length).length, sisa = open.filter(b => KD.statusKontrak(b, D.ref).menunggu).length;
   const kpi = (l, v, s, g, col) => `<div class="kpi"><div class="t"><span class="ic">${ic(g, 's')}</span>${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
@@ -109,18 +115,19 @@ function viewDash() {
    ${kpi('Close bulan ini', closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }), 'check', closeN ? 'var(--ok)' : '')}
   </div>
   <div class="g2v">
-   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Klik batang untuk membuka daftar kontrak tahap itu. Tahap kontrak = tahap BAST OPEN paling awal. Angka "lewat" = BAST yang lewat batas aging tahap itu.')}</h3></div>
+   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST OPEN paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas aging tahap itu. Takeout = kontrak CLOSE bulan ini.')}</h3><small class="muted">dihitung per kontrak</small></div>
      <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
     ${tahapBars(AK)}</div>
-   <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan, menurut lama di tahap sekarang. Batas per tahap diatur di Tahap &amp; aturan.')}</h3></div><button class="lnk" data-dq="lewat">Lewat batas</button></div>${agingDonut(open)}</div>
+   <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan. ' + TIP_AGING + ' Kuning mulai ' + agingPersen() + '% dari batas tahap. Klik potong atau legenda untuk melihat kontraknya.')}</h3><small class="muted">kontrak ber-BAST</small></div></div>${agingDonut(open)}</div>
   </div>
   <div class="g2w">
    <div class="card"><div class="ch" style="margin-bottom:6px"><div><h3>Tim per PIC${tip('Kontrak OPEN yang dipegang tiap PIC. Klik baris untuk melihat kontraknya. "Update 7 hari" = jumlah perubahan per hari, diringkas server dari Log sekali per jam.')}</h3></div></div>${timTabel()}</div>
    ${kartuTindakan(open)}
   </div>
   <div class="g2w">
-   <div class="card"><div class="ch" style="margin-bottom:12px"><div><h3>Update SI${tip('Isi kolom UPDATE SI yang tampil di sheet unit: kendala, atau tahap BAST bila tidak ada kendala. Hanya kontrak OPEN. Klik baris untuk melihat kontraknya.')}</h3></div></div>
-    <div class="hbars">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="Lihat kontrak dengan nilai ini" role="button" tabindex="0"><span class="lbl" style="font-size:12px;font-weight:500">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div></div>
+   <div class="card"><div class="ch" style="margin-bottom:12px"><div><h3>Update SI <small class="muted" style="font-weight:400">· kontrak OPEN</small>${tip('Isi kolom UPDATE SI yang tampil di sheet unit: kendala, atau tahap BAST bila tidak ada kendala. Hanya kontrak OPEN. Klik baris untuk melihat kontraknya.')}</h3></div></div>
+    <div class="hbars hbsi">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="${esc(v)} · lihat kontraknya" role="button" tabindex="0"><span class="lbl">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div>
+    ${kuArr.length ? `<div class="sileg">${[['tahap', 'Tahap'], ['kend', 'Kendala'], ['belum', 'Belum diproses']].filter(([j]) => kuArr.some(v => jenisKu(v) === j)).map(([j, l]) => `<span><i style="background:${({ kend: 'var(--warn)', tahap: 'var(--teal)', belum: 'var(--dim)' })[j]}"></i>${l}</span>`).join('')}</div>` : ''}</div>
    ${syncKartu()}
   </div>`;
 }
@@ -148,15 +155,15 @@ function bindDash() {
   $$c('[data-dq]').forEach(b => b.onclick = () => goKontrak({ quick: b.dataset.dq, pic: pic(), st: b.dataset.dq === 'verif' ? '' : 'OPEN' }));
   $$c('[data-dku]').forEach(b => { const fn = () => goKontrak({ ku: b.dataset.dku, pic: pic() }); b.onclick = fn; b.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
   $$c('[data-dpic]').forEach(tr => tr.onclick = () => goKontrak({ pic: tr.dataset.dpic }));
-  $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; });
+  $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; g.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
   $$c('.ql li').forEach(li => li.onkeydown = e => { if (e.key === 'Enter') li.click(); });
   $$c('[data-pgrp]').forEach(li => li.onclick = () => bukaPerhatianGrup(li.dataset.pgrp));
   $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());
   const vb = document.getElementById('vbars');
   if (vb) {
-    const pilih = b => { if (b) vb.querySelectorAll('.vbar').forEach(x => x.classList.toggle('on', x === b)); };
+    const pilih = b => vb.querySelectorAll('.vbar').forEach(x => x.classList.toggle('on', x === b));
     vb.onpointerover = e => pilih(e.target.closest('.vbar')); vb.onfocusin = e => pilih(e.target.closest('.vbar'));
-    vb.onpointerleave = () => pilih(vb.querySelector('[data-def="1"]'));
+    vb.onpointerleave = () => pilih(null); vb.onfocusout = () => pilih(null);
   }
   if (!REDUCED) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#donut circle[data-o]').forEach(c => { c.style.strokeDashoffset = c.dataset.o; })));
   const sg = document.getElementById('d7seg'); if (sg) sg.onclick = () => { const el = document.getElementById('timTbl'); S.dash7 = null; if (el) { el.outerHTML = timTabel(); } muatDash7(true); };
@@ -401,7 +408,7 @@ function bbRender(st) {
    <div class="lbar" style="margin:6px 0 14px"><i style="width:${Math.max(3, pct)}%"></i></div>
    <form class="bbw" id="bbForm" autocomplete="off"><div class="bbl">
      <div class="mono muted" style="font-size:12.5px;overflow-wrap:anywhere">${esc(k.NoKontrak)} · ${esc(k.KontrakID)}</div><div class="bbn">${esc(custName(k))}</div><div class="muted" style="font-size:13px">${esc(k.JudulKontrak)}</div>
-     <div class="row" style="gap:6px;margin:8px 0 4px">${KD.hidup(b.bast).length ? tahapPill(k.TahapKontrak) + ageChip(h, (x => x ? batasTahap(x.KodeTahap) : 0)(bottleneck(b))) : '<span class="pill p-dim">Belum ada BAST</span>'}</div>
+     <div class="row" style="gap:6px;margin:8px 0 4px">${KD.hidup(b.bast).length ? tahapPill(k.TahapKontrak) + ageChipK(b) : '<span class="pill p-dim">Belum ada BAST</span>'}</div>
      <div class="lbl" style="color:var(--warn);margin-top:10px">Masih kosong</div>${kol.map(fld).join('')}
      <div class="bberr" id="bbErr" hidden></div>
      <div class="row" style="margin-top:14px"><button type="button" class="btn" id="bbLewati">Lewati</button><span class="sp"></span><button type="submit" class="btn pri" id="bbSimpan">Simpan &amp; lanjut ↵</button></div></div>

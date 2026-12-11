@@ -370,7 +370,7 @@ var AKSI = {
     var akun = ''; try { akun = Session.getEffectiveUser().getEmail(); } catch (e) { akun = ''; }
     var pemicu = false; try { pemicu = pemicuArsip_().length > 0; } catch (e) { pemicu = null; }
     return { app: infoApp_(), skemaDb: Repo.meta('SKEMA_VERSI'), dibuat: Repo.meta('DB_DIBUAT'), riwayat: riwayat, db: Repo.infoDatabase(true),
-             akunFF: akun, config: Repo.semua('Config').map(function (c) { return { key: c.Key, nilai: c.Nilai, ket: c.Keterangan }; }),
+             akunFF: akun, config: daftarConfig_(),
              arsip: { pemicu: pemicu, terakhir: Repo.meta('ARSIP_TERAKHIR'), setelahHari: Repo.config('ARSIP_SETELAH_HARI', '90') }, seq: Repo.seq() };
   } },
 
@@ -399,9 +399,12 @@ var AKSI = {
     return { hasil: hasil };
   } },
 
+  /** v5.5.0 · daftar Config untuk Tahap & aturan › Config (ringan; dulu memakai sistem.info yang lambat). */
+  'config.list': { izin: 'pengaturan.kelola', fn: function () { return { config: daftarConfig_() }; } },
+
   'config.simpan': { izin: 'pengaturan.kelola', ubah: true, fn: function (ctx) {
     var key = String(ctx.payload.key || ''), nilai = String(ctx.payload.nilai == null ? '' : ctx.payload.nilai).trim();
-    var BATAS = { SESI_JAM: [1, 6], LOGIN_GAGAL_MAKS: [3, 20], KUNCI_MENIT: [1, 1440], PASSWORD_MIN: [6, 64], KENDALA_BATAS_HARI: [1, 365],
+    var BATAS = { SESI_JAM: [1, 6], LOGIN_GAGAL_MAKS: [3, 20], KUNCI_MENIT: [1, 1440], PASSWORD_MIN: [6, 64], KENDALA_BATAS_HARI: [1, 365], AGING_MENDEKATI_PERSEN: [50, 95],
                   ARSIP_SETELAH_HARI: [30, 3650], SINKRON_KLIEN_DETIK: [15, 300], BACKUP_JAM: [0, 23], BACKUP_SIMPAN: [3, 30] };
     wajib_(CONFIG_AWAL.some(function (c) { return c[0] === key; }), 'Key config tidak dikenal.');
     var ref = KD.siapkanRef(refRaw_());
@@ -429,9 +432,11 @@ var AKSI = {
       nilai = nilai.toUpperCase(); wajib_(nilai === 'TRUE' || nilai === 'FALSE', 'KONFIRMASI_TAB_BARU harus TRUE atau FALSE.');
     } else wajib_(nilai && nilai.length <= 60, key + ' wajib diisi (maks. 60 karakter).');
     var lama = Repo.cari('Config', key);
-    if (lama.Nilai === nilai) return { berubah: false, app: infoApp_() };
-    Repo.ubah('Config', key, { Nilai: nilai }, ctx.user.Username);
-    catat_(ctx, 'UBAH_CONFIG', 'Config', key, '', '', 'Nilai', lama.Nilai, nilai);
+    if (lama && lama.Nilai === nilai) return { berubah: false, app: infoApp_() };
+    // v5.5.0: key baru (mis. AGING_MENDEKATI_PERSEN) belum punya baris di database lama → baris ditambah saat pertama disimpan
+    if (lama) Repo.ubah('Config', key, { Nilai: nilai }, ctx.user.Username);
+    else Repo.tambah('Config', { Key: key, Nilai: nilai, Keterangan: CONFIG_AWAL.filter(function (c) { return c[0] === key; })[0][2], UpdatedBy: ctx.user.Username });
+    catat_(ctx, 'UBAH_CONFIG', 'Config', key, '', '', 'Nilai', lama ? lama.Nilai : '', nilai);
     if (key === 'BACKUP_JAM') { try { pasangPemicuHarian_(true); } catch (e) { console.error('Pemicu harian: ' + e.message); } }
     if (['SESI_JAM', 'LOGIN_GAGAL_MAKS', 'KUNCI_MENIT', 'PASSWORD_MIN', 'APP_NAMA'].indexOf(key) < 0) Repo.feedTambah({ muatRef: true });
     return { berubah: true, app: infoApp_() };

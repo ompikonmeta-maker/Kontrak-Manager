@@ -23,9 +23,17 @@ function daftarUserPic_() {
 }
 function cfgKlien_() {
   var c = Repo.semuaConfig(), o = {};
-  ['TAHAP_REOPEN', 'AGING_BATAS', 'KENDALA_BATAS_HARI', 'FIELD_WAJIB', 'DOKTAGIH_DEFAULT_DIRECT', 'DOKTAGIH_DEFAULT_INDIRECT', 'DOKTAGIH_DEFAULT_BELUM',
-   'ARSIP_SETELAH_HARI', 'SINKRON_KLIEN_DETIK'].forEach(function (k) { o[k] = c[k]; });
+  ['TAHAP_REOPEN', 'AGING_BATAS', 'AGING_MENDEKATI_PERSEN', 'KENDALA_BATAS_HARI', 'FIELD_WAJIB', 'DOKTAGIH_DEFAULT_DIRECT', 'DOKTAGIH_DEFAULT_INDIRECT', 'DOKTAGIH_DEFAULT_BELUM',
+   'ARSIP_SETELAH_HARI', 'SINKRON_KLIEN_DETIK'].forEach(function (k) { o[k] = c[k] !== undefined ? c[k] : nilaiAwalConfig_(k); });
   return o;
+}
+function nilaiAwalConfig_(k) { var c = CONFIG_AWAL.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : undefined; }
+/** v5.5.0 · semua key Config (urut CONFIG_AWAL); key yang belum ada barisnya memakai nilai awal. Arti dari kode (selalu terbaru). */
+function daftarConfig_() {
+  var ada = {}; Repo.semua('Config').forEach(function (r) { ada[r.Key] = r; });
+  var out = CONFIG_AWAL.map(function (c) { var r = ada[c[0]]; return { key: c[0], nilai: r ? r.Nilai : c[1], ket: c[2], baru: !r }; });
+  Object.keys(ada).forEach(function (k) { if (!CONFIG_AWAL.some(function (c) { return c[0] === k; })) out.push({ key: k, nilai: ada[k].Nilai, ket: ada[k].Keterangan }); });
+  return out;
 }
 function barisIndeks_(k, lokasi) {
   return { NoKontrakNorm: k.NoKontrakNorm, KontrakID: k.KontrakID, NoKontrak: k.NoKontrak, NamaPelanggan: k.NamaPelanggan, EndCustomer: k.EndCustomer,
