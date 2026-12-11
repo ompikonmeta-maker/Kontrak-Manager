@@ -451,3 +451,7 @@ bagian simpan yang dikunci dipersingkat.
   urutan depan-belakang berganti saat sembunyi, kedip acak, mata ke tulisan, tiap huruf memancing yang sembunyi; minimal 2 kucing kelihatan
   (kecuali saat password); bulu belakang 6 potong warna sama menutup sisa ruang. Demo A bisa dicoba (otomatis / tombol).
   Dicek: 90 tangkapan 12 dtk, tidak ada celah abu-abu yang terlihat.
+- Koreksi rev 6: "backgroundnya kenapa oranye sebelah kanan, dan biru tua sebelah kiri? seperti saat bergerak warna kucingnya tertinggal di background"
+  → penyebab: "bulu belakang" berwarna yang diam. **rev 7**: bulu belakang dihapus; tiap kucing punya badan atas (bahu melebar) yang ikut bergerak;
+  kucing saling dorong bila terlalu dekat dan bergeser mengisi celah; oranye & navy hanya ngumpet ke bawah. Diukur (90 tangkapan, 12 dtk):
+  latar terlihat rata-rata ±10 % luas area kucing, sesekali sampai ±30 % sesaat (dulu rev 6: 0 % tapi warna "tertinggal").
