@@ -455,3 +455,7 @@ bagian simpan yang dikunci dipersingkat.
   → penyebab: "bulu belakang" berwarna yang diam. **rev 7**: bulu belakang dihapus; tiap kucing punya badan atas (bahu melebar) yang ikut bergerak;
   kucing saling dorong bila terlalu dekat dan bergeser mengisi celah; oranye & navy hanya ngumpet ke bawah. Diukur (90 tangkapan, 12 dtk):
   latar terlihat rata-rata ±10 % luas area kucing, sesekali sampai ±30 % sesaat (dulu rev 6: 0 % tapi warna "tertinggal").
+- Permintaan: "buat 1 lagi yg muncul nya dari bawah garis ini [tepi atas form], jadi mereka ga kebalik … pas keyboard muncul mereka yg kayak
+  turun kebawah untuk melihat2" → **rev 8**: dua varian berdampingan. **A** terbalik dari atas (rev 7). **B** baru: tegak, titik putar di bawah
+  garis form (P = VH+180), dari posisi berdiri turun lalu mengintip dari balik garis; ngumpet = turun penuh, nongol dikit = telinga saja;
+  tanpa pengisi ruang. Demo hidup menggerakkan A & B bersamaan; bingkai 2A–5A, 2B–5B, lalu 1, 6, 7 (sama).
