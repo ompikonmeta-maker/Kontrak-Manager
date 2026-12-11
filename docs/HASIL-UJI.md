@@ -484,3 +484,20 @@ bagian simpan yang dikunci dipersingkat.
   pertama Cari, angka Perlu Perhatian sama, donut ber-BAST, tab Sheet unit (display block, tanpa geser samping), label menu kiri tetap,
   aging lewat batas = merah, kartu sinkron "Dilihat … · tak berubah", `DilihatOtomatis` dari `AUTO_TERAKHIR`. 187 tes lulus
   (F4a.3 UI sekali gagal di suite penuh karena timing, lulus 2× sendiri, lalu lulus di suite penuh berikutnya). Belum diuji pengguna → H22.
+
+### Mockup UI2 rev 10 — kucing berbulu (11 Des 2026)
+- Pengguna (3 gambar: kucing mengintip dari balik garis air melihat ikan; kucing oranye berbulu halus memegang gelas; kucing hitam
+  bulu kasar bermata putih besar, hidung oranye): "Untuk login page lagi * capture pertama itu dibuat seperti ini gayanya saat ada orang
+  mau login via hape. kayak ngintip dari batas garis. * model kucingnya dibuat kayak capture kedua dan ketiga. tapi finishingnya dibuat
+  kayak kucing kedua. buat 4 warna yang berbeda * untuk via desktop dibuat sama seperti sekarang, tapi dibuat lebih smooth dan natural lagi."
+- **rev 10** (URL mockup sama), belum dibangun:
+  - Model baru untuk keempat kucing (warna tetap navy/teal/oranye/kuning): badan bulat-tinggi, telinga kecil segitiga, mata putih besar
+    + pupil, hidung, kumis (navy: hidung oranye & kumis putih seperti gambar 3). Bulu digambar sekali di canvas (helai pendek mengikuti arah
+    tumbuh, tepi berbulu lembut seperti gambar 2), wajah vektor di atasnya. Diukur di Chromium laptop: ±250–380 ms untuk 4 kucing.
+  - Laptop: perilaku sama; gerak pegas berlapis (mata → kepala → badan), napas, kedip acak, lirikan saat kursor diam, kelopak/alis halus,
+    geleng saat salah, loncat dengan ancang-ancang saat berhasil.
+  - HP: keyboard naik → kucing berjajar mengintip dari balik garis atas form (navy, oranye, teal, kuning), mata ke bawah ke tulisan; sesekali
+    naik/miring/turun; menggantikan gaya berebut rev 9. Password diam tutup mata; ikon mata navy & teal buka mata; salah cemberut; berhasil
+    loncat-loncat.
+  - Dicek Playwright (1280 & 400 px, terang & gelap): tanpa error, tanpa geser samping.
+
