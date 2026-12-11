@@ -33,7 +33,8 @@ var Notif = (function () {
   function gabung() { var o = []; [].slice.call(arguments).forEach(function (l) { (l || []).forEach(function (u) { if (u && o.indexOf(u) < 0) o.push(u); }); }); return o; }
 
   /**
-   * o: { jenis, kunci, untuk: [username], judul, pesan, kid, tid, data, diam (Dibaca=RINGKAS), perbarui (kejadian sama: perbarui pesan) }
+   * o: { jenis, kunci, untuk: [username], judul, pesan, kid, tid, data, diam (Dibaca=RINGKAS), perbarui (kejadian sama: perbarui pesan),
+   *      saatBaru(username) (v5.4.0: dipanggil untuk tiap penerima yang dapat baris baru) }
    * Mengembalikan jumlah baris baru.
    */
   function kirim(o) {
@@ -47,6 +48,7 @@ var Notif = (function () {
       var r = { NotifID: 'N' + Repo.nomorBaru('NOTIF'), Untuk: u, Jenis: o.jenis, Kunci: o.kunci, Judul: String(o.judul || '').slice(0, 200), Pesan: String(o.pesan || '').slice(0, 1000),
                 KontrakID: o.kid || '', TargetID: o.tid || '', Data: JSON.stringify(o.data || {}), Dibaca: o.diam ? 'RINGKAS' : '', Waktu: now, Selesai: '', SelesaiOleh: '' };
       b.rows.push(r); b.baru.push(r); n++;
+      if (o.saatBaru) o.saatBaru(u);
     });
     return n;
   }

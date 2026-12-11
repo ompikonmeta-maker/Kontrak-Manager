@@ -78,20 +78,21 @@ function putaranOtomatis_(paksa) {
 var LABEL_WAJIB_ = { Customer: 'Customer', EndCustomer: 'End customer', TahunProject: 'Tahun', NilaiKontrak: 'Nilai kontrak', Segment: 'Segment', OrderInternal: 'SO/MI', Populasi: 'Populasi', JudulKontrak: 'Judul' };
 var WAJIB_KE_SHEET_ = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', TahunProject: 'TAHUN', NilaiKontrak: 'NILAI', Segment: 'SEGMENT', OrderInternal: 'NO_ORDER', JudulKontrak: 'JUDUL' };
 /**
- * Sekali sehari (putaran pertama ≥ 07:00): kontrak yang masuk Perlu Perhatian / perlu dilengkapi → notif ke PIC (sekali per kontrak per alasan,
- * tidak diulang tiap hari; hilang sendiri bila sudah beres). Pemasangan pertama: tiap PIC hanya dapat satu ringkasan.
+ * Sekali sehari (putaran pertama ≥ 07:00): kontrak yang masuk Perlu Perhatian / perlu dilengkapi.
+ * v5.4.0: tiap hal dicatat diam-diam (Dibaca = RINGKAS, tidak tampil di lonceng; hanya ingatan "sudah pernah masuk", hilang sendiri bila
+ * beres). Tiap orang dapat SATU notif per hari "Ringkasan pagi" berisi jumlah kontrak yang baru masuk, bukan 1 notif per kontrak per masalah.
  */
 function scanHarian_(paksa) {
   var props = PropertiesService.getScriptProperties(), now = Repo.sekarang(), hari = now.slice(0, 10);
   if (!paksa && (props.getProperty('SCAN_HARIAN') === hari || jamWib_().hm < '07:00')) return null;
   return Repo.kunci(function () {
-    var m = bundleSemua_(), ref = KD.siapkanRef(refRaw_()), cfg = Repo.semuaConfig(), kendBatas = Domain.num(cfg.KENDALA_BATAS_HARI, 14), awal = !Repo.meta('F4B_SCAN_AWAL');
+    var m = bundleSemua_(), ref = KD.siapkanRef(refRaw_()), cfg = Repo.semuaConfig(), kendBatas = Domain.num(cfg.KENDALA_BATAS_HARI, 14);
     var nama = {}; Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; });
     var hint = {}; Repo.semua('DataUnit').forEach(function (d) { var o = {}; try { o = JSON.parse(d.Data || '{}'); } catch (e) { return; } var x = hint[d.KontrakID] = hint[d.KontrakID] || {}; Object.keys(o.b || {}).forEach(function (f) { if (String(o.b[f]).trim() && !x[f]) x[f] = [String(o.b[f]).trim(), nama[d.TargetID] || d.TargetID]; }); });
     var cur = {}, per = {}, n = 0, pengatur = Notif.izin('pic.atur');
     var tambah = function (o) {
-      cur[o.kunci] = 1;
-      if (awal) { o.diam = true; o.untuk.forEach(function (u) { var p = per[u] = per[u] || { pp: 0, lk: 0 }; p[o.jenis === 'PERLU_LENGKAP' ? 'lk' : 'pp']++; }); }
+      cur[o.kunci] = 1; o.diam = true;
+      o.saatBaru = function (u) { var p = per[u] = per[u] || { pp: {}, lk: {}, np: {} }; p[o.jenis === 'PERLU_LENGKAP' ? 'lk' : /\|PIC$/.test(o.kunci) ? 'np' : 'pp'][o.kid] = 1; };
       n += Notif.kirim(o);
     };
     Object.keys(m).forEach(function (kid) {
@@ -117,16 +118,20 @@ function scanHarian_(paksa) {
       }
     });
     Notif.selesai(function (x) { return (x.Jenis === 'PERLU_PERHATIAN' || x.Jenis === 'PERLU_LENGKAP') && !cur[x.Kunci]; });
-    if (awal) {
-      Object.keys(per).forEach(function (u) {
-        Notif.kirim({ jenis: 'RINGKASAN', kunci: 'RINGKAS|' + u + '|' + hari, untuk: [u], judul: 'Ringkasan kontrak Anda',
-          pesan: per[u].pp + ' hal perlu perhatian · ' + per[u].lk + ' kontrak perlu dilengkapi. Buka Perlu Perhatian (Milik saya). Mulai besok notif dikirim per kontrak saat pertama kali masuk.' });
-      });
-      Repo.setMeta('F4B_SCAN_AWAL', now);
-    }
+    var jml = function (o) { return Object.keys(o).length; }, kirim = 0;
+    Object.keys(per).forEach(function (u) {
+      var p = per[u], bagian = [];
+      if (jml(p.pp)) bagian.push(jml(p.pp) + ' kontrak Anda masuk Perlu Perhatian');
+      if (jml(p.np)) bagian.push(jml(p.np) + ' kontrak OPEN tanpa PIC');
+      if (jml(p.lk)) bagian.push(jml(p.lk) + ' kontrak perlu dilengkapi');
+      if (!bagian.length) return;
+      kirim += Notif.kirim({ jenis: 'RINGKASAN', kunci: 'RINGKAS|' + u + '|' + hari, untuk: [u], judul: 'Ringkasan pagi',
+        pesan: 'Pagi ini ' + bagian.join(' · ') + '. Daftarnya di Perlu Perhatian.', data: { pp: jml(p.pp), np: jml(p.np), lk: jml(p.lk) } });
+    });
+    if (!Repo.meta('F4B_SCAN_AWAL')) Repo.setMeta('F4B_SCAN_AWAL', now);
     Notif.simpan();
     props.setProperty('SCAN_HARIAN', hari);
-    return { notif: n, ringkasan: awal ? Object.keys(per).length : 0 };
+    return { hal: n, ringkasan: kirim };
   }, 60000);
 }
 

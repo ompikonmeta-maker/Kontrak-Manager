@@ -99,7 +99,20 @@ function prefUi_(username) {
   var x = null;
   try { x = JSON.parse(PropertiesService.getScriptProperties().getProperty('UIPREF_' + username) || 'null'); } catch (e) { x = null; }
   x = x || {};
-  return { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined };
+  return { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined, x: x.x && typeof x.x === 'object' ? x.x : {} };
+}
+/** v5.4.0 · pilihan tampilan kecil per akun (banner "Mengerti", grup dilipat, pilihan laporan terakhir). Nilai: true/false/angka/teks pendek; null = hapus. */
+function gabungPrefX_(lama, baru) {
+  var o = {}; Object.keys(lama || {}).forEach(function (k) { o[k] = lama[k]; });
+  if (!baru || typeof baru !== 'object') return o;
+  Object.keys(baru).slice(0, 60).forEach(function (k) {
+    var kk = String(k).replace(/[^\w.:-]/g, '').slice(0, 40), v = baru[k]; if (!kk) return;
+    if (v === null) { delete o[kk]; return; }
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) o[kk] = v;
+    else if (typeof v === 'string') o[kk] = v.slice(0, 120);
+  });
+  var ks = Object.keys(o); while (ks.length > 120) { delete o[ks.shift()]; }
+  return o;
 }
 function wajib_(kondisi, pesan, kode) { if (!kondisi) throw Repo.galat(kode || 'VALIDASI', pesan); }
 /** Data terbaru setelah perubahan, supaya layar tidak perlu memanggil server lagi. */
@@ -172,12 +185,12 @@ var AKSI = {
 
   me: { saatWajibGanti: true, fn: function (ctx) { return { user: Auth.profil(ctx.user, ctx.peta), app: infoApp_(), katalog: IZIN }; } },
 
-  /** v5.0.0 · simpan tema (light/dark) dan menu dikunci untuk akun ini; tidak dicatat di Log. */
+  /** v5.0.0 · simpan tema (light/dark) dan menu dikunci untuk akun ini; v5.4.0: + x (pilihan tampilan kecil). Tidak dicatat di Log. */
   'ui.pref': { saatWajibGanti: true, fn: function (ctx) {
     var p = ctx.payload || {}, lama = prefUi_(ctx.user.Username);
-    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci };
+    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci, x: gabungPrefX_(lama.x, p.x) };
     PropertiesService.getScriptProperties().setProperty('UIPREF_' + ctx.user.Username, JSON.stringify(baru));
-    return { pref: { tema: baru.tema, kunci: baru.kunci, ada: true } };
+    return { pref: { tema: baru.tema, kunci: baru.kunci, ada: true, x: baru.x } };
   } },
 
   logout: { saatWajibGanti: true, fn: function (ctx) {

@@ -27,7 +27,58 @@ function pakaiPref(p) {
   if (!p) return;
   S.theme = p.tema === 'dark' ? 'dark' : 'light'; S.lock = !!p.kunci;
   store.set('skm-theme', S.theme); store.set('skm-side-lock', S.lock ? '1' : '0'); applyTheme();
+  if (p.x && typeof p.x === 'object') { S.ux = p.x; store.set('skm-ux', JSON.stringify(S.ux)); }
 }
+/* v5.4.0 · pilihan tampilan kecil per akun (disimpan bersama tema): banner "Mengerti" (m:<id>), grup dilipat (l:<id>), laporan terakhir. */
+S.ux = (() => { try { return JSON.parse(store.get('skm-ux') || '{}') || {}; } catch (e) { return {}; } })();
+let uxT = null, uxKirim = {};
+function uxSet(k, v) {
+  if (v === null || v === undefined) delete S.ux[k]; else S.ux[k] = v;
+  store.set('skm-ux', JSON.stringify(S.ux));
+  if (!S.me) return;
+  uxKirim[k] = v === undefined ? null : v; clearTimeout(uxT);
+  uxT = setTimeout(() => { const x = uxKirim; uxKirim = {}; call('ui.pref', { x }).catch(() => {}); }, 600);
+}
+/* v5.4.0 · ikon ⓘ: penjelasan cara kerja yang dulu tampil terus sebagai teks abu. Isi = HTML dari kode (bagian dinamis di-esc pemanggil).
+   Laptop: arahkan kursor; HP: sentuh. Kotak penjelasan satu untuk semua (fixed), jadi tidak terpotong tabel/kartu. */
+const tip = (isi, kanan) => `<span class="tip${kanan ? ' r' : ''}" tabindex="0" role="button" aria-label="Info">i<span class="pop">${isi}</span></span>`;
+const TIP = { el: null, cur: null };
+const bisaHover = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
+function tipTampil(t) {
+  if (!TIP.el) { TIP.el = document.createElement('div'); TIP.el.className = 'tippop'; TIP.el.setAttribute('role', 'tooltip'); document.body.appendChild(TIP.el); }
+  const p = t.querySelector('.pop'); if (!p) return;
+  TIP.cur = t; TIP.el.innerHTML = p.innerHTML; TIP.el.hidden = false; t.classList.add('open');
+  const r = t.getBoundingClientRect(), w = Math.min(300, innerWidth - 24); TIP.el.style.width = w + 'px';
+  let x = t.classList.contains('r') ? r.right - w + 10 : r.left - 10; x = Math.max(12, Math.min(innerWidth - w - 12, x));
+  const h = TIP.el.offsetHeight; let y = r.bottom + 8; if (y + h > innerHeight - 12) y = Math.max(12, r.top - h - 8);
+  TIP.el.style.left = x + 'px'; TIP.el.style.top = y + 'px';
+}
+function tipTutup() { if (TIP.el) TIP.el.hidden = true; if (TIP.cur) TIP.cur.classList.remove('open'); TIP.cur = null; }
+document.addEventListener('mouseover', e => { if (!bisaHover()) return; const t = e.target.closest && e.target.closest('.tip'); if (t) { if (TIP.cur !== t) tipTampil(t); } else if (TIP.cur && !(TIP.el && TIP.el.contains(e.target))) tipTutup(); });
+document.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('.tip'); if (t) tipTampil(t); else if (TIP.cur) tipTutup(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('.tip');
+  if (t) { e.preventDefault(); e.stopPropagation(); if (TIP.cur === t && !bisaHover()) tipTutup(); else tipTampil(t); return; }
+  if (TIP.cur && !(TIP.el && TIP.el.contains(e.target))) tipTutup();
+}, true);
+addEventListener('scroll', () => { if (TIP.cur) tipTutup(); }, true);
+/** v5.4.0 · banner penjelasan yang bisa ditutup dengan "Mengerti" (diingat per akun). Setelah ditutup: ikon ⓘ di sebelah judul halaman. */
+const MENGERTI = {
+  perhatian: 'Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.',
+  antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
+};
+const mengertiTeks = id => typeof MENGERTI[id] === 'function' ? MENGERTI[id]() : MENGERTI[id] || '';
+function bannerMengerti(id, isi) {
+  if (S.ux['m:' + id]) return '';
+  return `<div class="note info mengerti" data-bn="${id}">${ic('info', 's')}<span class="tx">${isi || mengertiTeks(id)}</span><button class="btn sm" data-mengerti="${id}">Mengerti</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-mengerti]'); if (!b) return;
+  const id = b.dataset.mengerti; uxSet('m:' + id, 1);
+  const n = b.closest('.mengerti'); if (n) n.remove();
+  const h = document.querySelector('.top .ttl h1'); if (h && !h.querySelector('.tip') && MENGERTI[id] && S.page === id) h.insertAdjacentHTML('beforeend', ' ' + tip(mengertiTeks(id)));
+  toast('Penjelasan disembunyikan. Baca lagi lewat ikon i di sebelah judul.');
+});
 
 const can = p => !!(S.me && S.me.izin && S.me.izin.indexOf(p) >= 0);
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -116,19 +167,19 @@ function pakaiMe(me) {
 
 const PAGES = {
   beranda: { title: () => salam() + ', ' + S.me.nama, crumb: () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) },
-  perhatian: { title: () => 'Perlu Perhatian', crumb: 'Hal yang perlu ditindaklanjuti · dihitung dari data aktif', izin: 'kontrak.lihat' },
+  perhatian: { title: () => 'Perlu Perhatian', crumb: 'Daftar kerja · hilang sendiri saat beres', izin: 'kontrak.lihat', info: 'perhatian' },
   kontrak: { title: () => 'Kontrak', crumb: () => D.siap ? semuaKontrak().filter(b => !KD.bool(b.k.Arsip)).length.toLocaleString('id-ID') + ' kontrak aktif · kontrak lama di arsip ikut dicari' : 'Memuat data aktif…', izin: 'kontrak.lihat' },
   upload: { title: () => 'Upload Excel', crumb: 'Kontrak · tambah banyak kontrak sekaligus', izin: 'kontrak.import', nav: 'kontrak' },
   import: { title: () => 'Import data lama', crumb: 'Kontrak · sheet FF format lama → SKM', izin: 'kontrak.import', nav: 'kontrak' },
-  pengaturan: { title: () => 'Pengaturan', crumb: 'Tahap, kendala, Nilai Push, referensi, config', izin: 'pengaturan.kelola' },
-  users: { title: () => 'Users', crumb: 'Akun tim FF', izin: 'user.kelola' },
+  pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, Nilai Push, referensi, config', izin: 'pengaturan.kelola' },
+  users: { title: () => 'Users', crumb: 'Akun tim SI', izin: 'user.kelola' },
   role: { title: () => 'Role & izin', crumb: 'Hak akses berupa data, bisa diubah tanpa ubah kode', izin: 'user.kelola' },
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
-  laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode · dihitung dari semua kontrak, termasuk arsip tahunan', izin: 'export' },
-  antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit · daftarkan atau aliaskan', izin: 'kontrak.lihat' },
+  laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
+  antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit · daftarkan atau aliaskan', izin: 'kontrak.lihat', info: 'antrian' },
   gsheet: { title: () => 'Google Sheet', crumb: 'Sinkron ke sheet unit · Cek saja & Update', izin: 'sinkron.jalankan' },
   wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Google Sheet · wizard', izin: 'target.kelola', nav: 'gsheet' },
-  log: { title: () => 'Log audit', crumb: 'Catatan teknis semua aksi (hanya ditambah). Riwayat per kontrak ada di tab Riwayat kontrak.', izin: 'log.semua', nav: 'sistem' }
+  log: { title: () => 'Log audit', crumb: 'Catatan teknis semua aksi (hanya ditambah)', izin: 'log.semua', nav: 'sistem' }
 };
 const SOON = [];
 function salam() { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'; }
@@ -139,7 +190,7 @@ function render() {
   if (S.page === 'ganti' || S.me.wajibGanti) { S.page = 'ganti'; root.innerHTML = viewGanti(); bindGanti(); return; }
   const P = PAGES[S.page] || PAGES.beranda;
   if (S.page === 'beranda' || S.page === 'perhatian') siapkanLingkup();
-  root.innerHTML = shell(P.title(), typeof P.crumb === 'function' ? P.crumb() : P.crumb);
+  root.innerHTML = shell(P.title(), typeof P.crumb === 'function' ? P.crumb() : P.crumb, P.info && S.ux['m:' + P.info] ? mengertiTeks(P.info) : '');
   bindShell();
   loadPage(S.page);
 }
@@ -213,7 +264,7 @@ function menuList() {
 }
 const temaIc = () => ic(S.theme === 'dark' ? 'moon' : 'sun');
 const temaJudul = () => S.theme === 'dark' ? 'Mode gelap (klik untuk terang)' : 'Mode terang (klik untuk gelap)';
-function shell(title, crumb) {
+function shell(title, crumb, info) {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
   const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
   const bn = [['beranda', 'Dashboard', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
@@ -229,7 +280,7 @@ function shell(title, crumb) {
    </div></aside>
    <div class="main">
     <header class="top">
-     <div class="ttl"><h1>${esc(title)}</h1><div class="crumb">${esc(crumb)}</div></div>
+     <div class="ttl"><h1>${esc(title)}${info ? ' ' + tip(info) : ''}</h1><div class="crumb">${esc(crumb)}</div></div>
      <div class="tr">
       ${can('kontrak.lihat') ? `<button class="cmdk" id="palBtn" aria-label="Cari (Ctrl+K)"><span>Cari kontrak, perintah…</span><kbd>Ctrl K</kbd><i class="sgo">${ic('search')}</i></button>` : ''}
       <button class="syncchip" id="syncChip" hidden aria-live="polite" title="Cara data tersimpan"></button>
@@ -754,8 +805,8 @@ function viewUsers() {
    <div class="row"><div class="search">${ic('search', 's')}<input id="uq" placeholder="Cari username, nama, alias PIC…" aria-label="Cari user" value="${esc(S.uq)}"></div><span class="sp"></span><button class="btn pri" id="addUser">${ic('add', 's')}Tambah user</button></div>
    <div class="row">${UF.map(([k, l, t]) => `<button class="chipf ${S.uf === k ? 'on' : ''}" data-uf="${k}">${l} <b>${list.filter(t).length}</b></button>`).join('')}</div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>User</th><th>Alias PIC</th><th>Role</th><th>Status</th><th>Login terakhir</th><th style="width:48px"></th></tr></thead><tbody>
-   ${rows.map(u => `<tr class="click" data-row="${esc(u.username)}"><td><div class="row" style="flex-wrap:nowrap;gap:12px">${ava(u)}<div style="min-width:0"><b>${esc(u.nama)}</b>${u.username === S.me.username ? ' <span class="pill p-acc" style="font-size:10.5px;padding:0 7px">Anda</span>' : ''}<div class="mono dim" style="font-size:11.5px">${esc(u.username)}</div></div></div></td>
-    <td>${u.alias ? `<span class="pill p-dim">${esc(u.alias)}</span>` : '<span class="dim">—</span>'}</td><td>${rbadge(u.role)}${(u.izinTambahan || []).length ? `<div style="margin-top:4px">${u.izinTambahan.map(i => `<span class="pill p-info" style="font-size:10.5px;padding:0 7px" title="Izin tambahan di luar role">+ ${esc(labelIzin(i))}</span>`).join(' ')}</div>` : ''}</td><td>${stPill(u)}</td>
+   ${rows.map(u => `<tr class="click" data-row="${esc(u.username)}"><td><div class="row" style="flex-wrap:nowrap;gap:12px">${ava(u)}<div style="min-width:0"><b>${esc(u.nama)}</b>${u.username === S.me.username ? ' <span class="pill p-acc" style="font-size:12.5px;padding:0 7px">Anda</span>' : ''}<div class="mono dim" style="font-size:12.5px">${esc(u.username)}</div></div></div></td>
+    <td>${u.alias ? `<span class="pill p-dim">${esc(u.alias)}</span>` : '<span class="dim">—</span>'}</td><td>${rbadge(u.role)}${(u.izinTambahan || []).length ? `<div style="margin-top:4px">${u.izinTambahan.map(i => `<span class="pill p-info" style="font-size:12.5px;padding:0 7px" title="Izin tambahan di luar role">+ ${esc(labelIzin(i))}</span>`).join(' ')}</div>` : ''}</td><td>${stPill(u)}</td>
     <td class="tnum muted">${esc(u.loginTerakhir ? u.loginTerakhir.slice(0, 16) : '—')}</td><td><button class="iconbtn" data-kebab="${esc(u.username)}" aria-label="Aksi untuk ${esc(u.nama)}">${ic('more')}</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada user yang cocok.</td></tr>'}
    </tbody></table></div>
    <div class="muted" style="font-size:12px">Username bebas (NIK, nama, atau apa pun) dan menjadi ID tetap. Cincin avatar: hijau aktif, kuning wajib ganti password, merah terkunci, abu-abu nonaktif.</div></div>`;
@@ -838,7 +889,7 @@ function ekstraHtml() {
   const R = rolePeta()[S.form.role] || [], daftar = (S.users && S.users.izinTambahan) || [];
   if (!daftar.length) return '';
   return `<div><div class="muted" style="font-size:12px;margin:4px 0 8px">Izin tambahan <b>di luar role</b>:</div><div style="display:flex;flex-direction:column;gap:8px">${daftar.map(p => { const dariRole = R.indexOf(p) >= 0, on = dariRole || (S.form.ekstra || []).indexOf(p) >= 0;
-    return `<label class="swrow" style="cursor:${dariRole ? 'default' : 'pointer'}"><input type="checkbox" class="chk" data-ekstra="${esc(p)}" ${on ? 'checked' : ''} ${dariRole ? 'disabled' : ''}><div style="flex:1"><b>${esc(labelIzin(p))}</b> <span class="mono dim" style="font-size:11px">${esc(p)}</span><small>${dariRole ? 'Sudah termasuk role ' + esc(S.form.role) + '.' : p === 'kontrak.import' ? 'Menambah banyak kontrak sekaligus dari file (Upload Excel & Import data lama). Bawaan hanya ADMIN.' : p === 'pic.atur' ? 'Memilih PIC kontrak (detail & centang), dan mengambil kontrak tanpa PIC dengan mengubahnya. Bawaan hanya ADMIN.' : 'Diberikan khusus ke user ini.'}</small></div></label>`; }).join('')}</div></div>`;
+    return `<label class="swrow" style="cursor:${dariRole ? 'default' : 'pointer'}"><input type="checkbox" class="chk" data-ekstra="${esc(p)}" ${on ? 'checked' : ''} ${dariRole ? 'disabled' : ''}><div style="flex:1"><b>${esc(labelIzin(p))}</b> <span class="mono dim" style="font-size:12.5px">${esc(p)}</span><small>${dariRole ? 'Sudah termasuk role ' + esc(S.form.role) + '.' : p === 'kontrak.import' ? 'Menambah banyak kontrak sekaligus dari file (Upload Excel & Import data lama). Bawaan hanya ADMIN.' : p === 'pic.atur' ? 'Memilih PIC kontrak (detail & centang), dan mengambil kontrak tanpa PIC dengan mengubahnya. Bawaan hanya ADMIN.' : 'Diberikan khusus ke user ini.'}</small></div></label>`; }).join('')}</div></div>`;
 }
 const pwScore = p => { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return Math.min(4, s); };
 const SCOL = ['var(--crit)', 'var(--crit)', 'var(--warn)', 'var(--ok)', 'var(--ok)'], SLBL = ['lemah', 'lemah', 'cukup', 'kuat', 'sangat kuat'];
@@ -922,7 +973,7 @@ function viewRole() {
   const base = {}; S.roles.roles.forEach(r => { base[r.role] = r.izin; });
   const R = S.roleDraft || base, roles = Object.keys(base), dirty = !!S.roleDraft;
   return `<div class="card"><h2>Matriks izin<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
-   <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(roleLabel(r.role))}<div class="dim" style="font-size:10.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
+   <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(roleLabel(r.role))}<div class="dim" style="font-size:12.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
    ${S.roles.katalog.map(([p, d]) => `<tr><td><span class="mono" style="font-size:12px">${p}</span><div class="muted" style="font-size:12px">${esc(d)}</div></td>${roles.map(r => { const on = R[r].indexOf(p) >= 0, orig = base[r].indexOf(p) >= 0; return `<td style="${dirty && on !== orig ? 'background:var(--accent-bg)' : ''}"><input type="checkbox" class="chk" data-perm="${esc(r)}|${p}" aria-label="${esc(r)} ${p}" ${on ? 'checked' : ''}></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
    ${dirty ? `<div class="bulk" style="margin-top:14px"><b>Ada perubahan belum disimpan</b><span class="sp"></span><button class="btn sm" id="roleCancel">Batal</button><button class="btn sm pri" id="roleSave">Simpan izin</button></div>` : ''}
@@ -982,11 +1033,11 @@ function bindLog() {
 function viewSistem() {
   const I = S.sistem, daftar = I.db.akses || [], akses = daftar.length;
   return `<div class="grid g2">
-   <div class="card"><h2>${ic('db', 's')} Database</h2><dl class="kv"><dt>File</dt><dd class="mono">${esc(I.db.nama)}</dd><dt>Pemilik</dt><dd>${esc(I.akunFF) || 'akun FF'}</dd><dt>Akses file</dt><dd>${akses <= 2 ? '<span class="pill p-ok">aman</span>' : '<span class="pill p-crit">terlalu banyak</span>'} <span class="muted" style="font-size:12px">${akses} akun</span><div class="mono dim" style="font-size:11.5px;margin-top:4px">${daftar.map(esc).join('<br>')}</div></dd><dt>Versi aplikasi</dt><dd>${esc(I.app.versi)} (${esc(I.app.fase)})</dd><dt>Versi skema</dt><dd>v${esc(I.skemaDb)}</dd><dt>Dibuat</dt><dd>${esc(I.dibuat)}</dd></dl></div>
+   <div class="card"><h2>${ic('db', 's')} Database</h2><dl class="kv"><dt>File</dt><dd class="mono">${esc(I.db.nama)}</dd><dt>Pemilik</dt><dd>${esc(I.akunFF) || 'akun FF'}</dd><dt>Akses file</dt><dd>${akses <= 2 ? '<span class="pill p-ok">aman</span>' : '<span class="pill p-crit">terlalu banyak</span>'} <span class="muted" style="font-size:12px">${akses} akun</span><div class="mono dim" style="font-size:12.5px;margin-top:4px">${daftar.map(esc).join('<br>')}</div></dd><dt>Versi aplikasi</dt><dd>${esc(I.app.versi)} (${esc(I.app.fase)})</dd><dt>Versi skema</dt><dd>v${esc(I.skemaDb)}</dd><dt>Dibuat</dt><dd>${esc(I.dibuat)}</dd></dl></div>
    <div class="card"><h2>${ic('check', 's')} Pemeriksaan kesehatan<span class="sp"></span><button class="btn sm" id="health">Jalankan</button></h2><div id="hres"><div class="muted" style="font-size:13px">Klik <b>Jalankan</b> untuk memeriksa database, skema, admin, role, config, dan akses file.</div></div></div>
    <div class="card"><h2>${ic('log', 's')} Arsip tahunan</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
      <dt>Pindah setelah</dt><dd>${esc(I.arsip.setelahHari)} hari sejak CLOSE</dd><dt>Terakhir jalan</dt><dd>${esc(I.arsip.terakhir) || '<span class="muted">belum pernah</span>'}</dd>
-     <dt>File arsip & log</dt><dd>${(I.db.files || []).map(f => `<div class="mono" style="font-size:11.5px">${esc(f.nama)} ${f.hilang ? '<span class="pill p-crit">tidak bisa dibuka</span>' : f.akses.length > 2 ? '<span class="pill p-crit">' + f.akses.length + ' akun</span>' : ''}</div>`).join('') || '<span class="muted">belum ada</span>'}</dd></dl>
+     <dt>File arsip & log</dt><dd>${(I.db.files || []).map(f => `<div class="mono" style="font-size:12.5px">${esc(f.nama)} ${f.hilang ? '<span class="pill p-crit">tidak bisa dibuka</span>' : f.akses.length > 2 ? '<span class="pill p-crit">' + f.akses.length + ' akun</span>' : ''}</div>`).join('') || '<span class="muted">belum ada</span>'}</dd></dl>
     ${can('pengaturan.kelola') ? `<div class="row" style="margin-top:12px">${I.arsip.pemicu ? '' : '<button class="btn sm pri" id="arsPemicu">Pasang pemicu arsip</button>'}<button class="btn sm" id="arsJalan">Jalankan pindah arsip sekarang</button></div>` : ''}</div>
    <div id="bkSlot" style="grid-column:1/-1">${viewBackup()}</div>
    ${can('log.semua') ? `<div class="card"><h2>${ic('log', 's')} Log audit</h2><p class="muted" style="margin:0 0 12px">Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file <span class="mono">SKM_LOG_&lt;tahun&gt;</span> sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab <b>Riwayat</b> setiap kontrak.</p><button class="btn sm" data-go2="log">Buka log audit</button></div>` : ''}
@@ -1046,6 +1097,15 @@ function modal(title, body, acts) {
   setTimeout(() => { const f = d.querySelector('input:not([disabled]),select,.btn.pri'); if (f) f.focus(); }, 60);
 }
 let toastT;
+/** v5.4.0 · toast dengan tombol Batalkan (8 detik). undo() dipanggil sekali bila diklik. */
+function toastUndo(m, undo) {
+  toast(m);
+  const t = document.querySelector('.toast'); if (!t) return;
+  const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'tundo'; bt.textContent = 'Batalkan';
+  bt.onclick = () => { t.remove(); clearTimeout(toastT); undo(); };
+  t.appendChild(bt); t.classList.add('undo');
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 8000);
+}
 function toast(m, isErr) {
   const old = document.querySelector('.toast'); if (old) old.remove();
   if (typeof D !== 'undefined' && D.picPesan) { if (!isErr && m.indexOf(D.picPesan) < 0) m = String(m).replace(/\.?$/, '') + ' · ' + D.picPesan + '.'; D.picPesan = ''; }

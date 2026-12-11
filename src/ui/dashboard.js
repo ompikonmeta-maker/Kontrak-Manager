@@ -27,7 +27,7 @@ function tahapBars(list) {
   return `<div class="vchart">${[0, 1, 2, 3, 4].map(g => `<div class="gl" style="bottom:${g * 25}%"><span>${(step * g).toLocaleString('id-ID')}</span></div>`).join('')}
    <div class="vbars" id="vbars">${data.map((x, i) => { const h = (x.cnt / mx * 100).toFixed(1) + '%', parts = String(x.t.Label).split(' / ');
      return `<button class="vbar pnode ${x.t.Penutup ? 'closer' : ''} ${i === top ? 'on' : ''}" data-def="${i === top ? 1 : 0}" data-tahap="${esc(x.t.Kode)}" style="--d:${i};--h:${h}" aria-label="${esc(x.t.Label)}: ${x.cnt} kontrak">
-      <span class="tt">${x.cnt.toLocaleString('id-ID')} kontrak<small>${x.t.Penutup ? 'close bulan ini' : (x.od ? x.od + ' BAST lewat batas · ' : '') + esc(x.t.Label)}</small></span>${x.od ? `<span class="od" title="${x.od} BAST lewat batas aging">${x.od}</span>` : ''}<i style="height:${h}"></i><em>${esc(parts[0])}${parts[1] ? '<br>/ ' + esc(parts[1]) : ''}</em></button>`; }).join('')}</div></div>`;
+      <span class="tt">${x.cnt.toLocaleString('id-ID')} kontrak<small>${x.t.Penutup ? 'close bulan ini' : (x.od ? x.od + ' BAST lewat batas · ' : '') + esc(x.t.Label)}</small></span>${x.od ? `<span class="od" title="${x.od} BAST lewat batas aging">${x.od} lewat</span>` : ''}<i style="height:${h}"></i><em>${esc(parts[0])}${parts[1] ? '<br>/ ' + esc(parts[1]) : ''}</em></button>`; }).join('')}</div></div>`;
 }
 /** Donut umur di tahap (kontrak OPEN), memakai batas AGING_BATAS. */
 function agingDonut(open) {
@@ -65,7 +65,23 @@ function timTabel() {
       <td>${upd(t)}</td></tr>`).join('') || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">${S.dMine ? 'Akun Anda tidak punya Alias PIC, jadi tidak ada kontrak milik Anda.' : 'Belum ada user dengan Alias PIC.'}</td></tr>`}
     ${noPic ? `<tr class="click" data-dpic="__none"><td><div class="row" style="flex-wrap:nowrap">${avatarPic('', 1)}<b style="color:var(--warn)">Tanpa PIC</b></div></td><td class="num"><b>${noPic}</b></td><td></td><td></td><td></td><td class="muted" style="font-size:12px">Perlu ditugaskan</td></tr>` : ''}
    </tbody></table></div>
-   <div class="row muted" style="font-size:11.5px;margin-top:8px">"Update 7 hari" diringkas server dari Log sekali per jam${r7 && r7.dibuat ? ' · terakhir ' + esc(String(r7.dibuat).slice(11, 16)) : ''}.<span class="sp"></span>${r7 ? '<button class="btn sm ghost" id="d7seg">Segarkan</button>' : ''}</div></div>`;
+   ${r7 ? `<div class="row muted" style="font-size:12.5px;margin-top:6px"><span class="sp"></span>${r7.dibuat ? 'Update 7 hari: ' + esc(String(r7.dibuat).slice(11, 16)) : ''}<button class="btn sm ghost" id="d7seg">Segarkan</button></div>` : ''}</div>`;
+}
+const jamPendek = t => { if (!t) return '—'; const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+/** v5.4.0 · Beranda: kartu "Perlu tindakan" (ganti Kualitas data). Angka per grup = jumlah hal di Perlu Perhatian; grup 0 tidak tampil. */
+function kartuTindakan(open) {
+  const G = perhatianGrup(S.dMine).filter(g => (g.rows || []).length), L = open.filter(b => b.k.PIC && !KD.fieldKurang(b, D.cfg).length).length, pct = open.length ? Math.round(L / open.length * 100) : 100;
+  return `<div class="card tindak"><div class="ch"><div><h3>Perlu tindakan</h3></div><button class="lnk" data-go2="perhatian">Buka Perlu Perhatian ${ic('chevR', 's')}</button></div>
+   <div class="lgkp"><div class="row" style="gap:6px"><span>Kontrak OPEN dengan data lengkap${tip('Lengkap = semua kolom wajib terisi (Customer, End customer, Nilai, SO/MI, Tahun, dll. sesuai Config) dan sudah ada PIC.')}</span><span class="sp"></span><b class="tnum">${L.toLocaleString('id-ID')}</b><span class="muted">dari ${open.length.toLocaleString('id-ID')}</span></div>
+    <div class="lbar"><i style="width:${pct}%"></i></div>${can('kontrak.update') && L < open.length ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : ''}</div>
+   ${G.length ? `<ul class="ql">${G.map(g => `<li data-pgrp="${g.id}" role="button" tabindex="0"><span class="gdot ${g.c}"></span><div><b>${esc(g.l)}</b></div><span class="qn tnum">${g.rows.length.toLocaleString('id-ID')}</span></li>`).join('')}</ul>`
+    : `<div class="okline" style="padding:10px 0">${ic('check', 's')}Semua beres. Tidak ada yang perlu ditindaklanjuti.</div>`}</div>`;
+}
+/** Buka Perlu Perhatian di grup tertentu (grup dibuka bila tadinya dilipat). */
+function bukaPerhatianGrup(id) {
+  if (S.ux['l:pp-' + id]) uxSet('l:pp-' + id, null);
+  S.pMine = S.dMine; go('perhatian');
+  setTimeout(() => { const el = document.querySelector(`[data-grp="${id}"]`); if (el) el.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); }, 120);
 }
 function viewDash() {
   if (!can('kontrak.lihat')) return `<div class="card"><h2>Belum ada menu untuk role Anda</h2><p class="muted">Hubungi admin bila Anda perlu melihat kontrak.</p></div>`;
@@ -82,13 +98,9 @@ function viewDash() {
   const warnaKu = v => D.ref.kendala.some(x => x.Label === v) ? 'var(--crit)' : D.ref.tahap.some(x => x.Penutup && x.Label === v) ? 'var(--ok)' : v === KD.LABEL_TANPA_BAST ? 'var(--dim)' : 'var(--navy)';
   const belum = open.filter(b => !KD.hidup(b.bast).length).length, sisa = open.filter(b => KD.statusKontrak(b, D.ref).menunggu).length;
   const kpi = (l, v, s, g, col) => `<div class="kpi"><div class="t"><span class="ic">${ic(g, 's')}</span>${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
-  const q = id => QUICK.find(x => x[0] === id)[2];
-  const kual = [['nopic', 'person', 'Tanpa PIC', 'Perlu ditugaskan oleh pemegang Atur PIC', open.filter(q('nopic')).length, 'crit'], ['kurang', 'doc', 'Data belum lengkap', 'Field wajib belum terisi', open.filter(q('kurang')).length, 'warn'],
-    ['noupd', 'edit', 'Belum ada update detil', 'Kolom UPDATE SI / update detil masih kosong', open.filter(q('noupd')).length, 'info'], ['lewat', 'hourglass', 'BAST lewat batas aging', 'Lebih dari batas hari tahapnya', open.filter(b => bastLewat(b).length).length, 'crit'],
-    ['kend', 'alert', 'Ada kendala aktif', 'Kendala belum ditutup', open.filter(q('kend')).length, 'warn']].filter(x => x[0] !== 'nopic' || can('pic.atur'));   // v4.9.1: tanpa PIC hanya untuk Atur PIC
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
   return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim SI'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div><small>Dihitung dari data aktif · ikut berubah saat ada simpan/sinkron</small></div>
+    ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div><small class="dtime">Data ${jamPendek(D.terakhirTarik)}${tip('Dihitung dari data aktif di browser. Angka ikut berubah saat ada simpan atau sinkron.', 1)}</small></div>
   <div class="kpis">
    ${kpi('Kontrak OPEN', open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc')}
    ${kpi('BAST OPEN', bastOpen.toLocaleString('id-ID'), 'termasuk BAST/BAA parsial', 'flag')}
@@ -97,18 +109,17 @@ function viewDash() {
    ${kpi('Close bulan ini', closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }), 'check', closeN ? 'var(--ok)' : '')}
   </div>
   <div class="g2v">
-   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap</h3><p>Klik batang untuk membuka daftar kontrak tahap itu · tahap kontrak = tahap BAST OPEN paling awal</p></div>
+   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Klik batang untuk membuka daftar kontrak tahap itu. Tahap kontrak = tahap BAST OPEN paling awal. Angka "lewat" = BAST yang lewat batas aging tahap itu.')}</h3></div>
      <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
     ${tahapBars(AK)}</div>
-   <div class="card"><div class="ch"><div><h3>Umur di tahap</h3><p>Kontrak OPEN yang punya BAST berjalan, menurut lama di tahap sekarang</p></div><button class="lnk" data-dq="lewat">Lewat batas</button></div>${agingDonut(open)}</div>
+   <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan, menurut lama di tahap sekarang. Batas per tahap diatur di Tahap &amp; aturan.')}</h3></div><button class="lnk" data-dq="lewat">Lewat batas</button></div>${agingDonut(open)}</div>
   </div>
   <div class="g2w">
-   <div class="card"><div class="ch" style="margin-bottom:6px"><div><h3>Tim per PIC</h3><p>Kontrak OPEN yang dipegang tiap PIC · klik baris untuk melihat kontraknya</p></div></div>${timTabel()}</div>
-   <div class="card"><div class="ch"><div><h3>Kualitas data</h3><p>Klik untuk membuka daftar terfilter</p></div><button class="lnk" data-go2="perhatian">Perlu Perhatian</button></div>
-    <ul class="ql">${kual.map(([qk, icn, l, sub, n, c]) => `<li data-dq="${qk}" role="button" tabindex="0"><span class="qi" style="background:var(--${n ? c : 'ok'}bg);color:var(--${n ? c : 'ok'})">${ic(n ? icn : 'check')}</span><div><b>${l}</b><small>${sub}</small></div><span class="qn tnum">${n.toLocaleString('id-ID')}</span></li>`).join('')}</ul></div>
+   <div class="card"><div class="ch" style="margin-bottom:6px"><div><h3>Tim per PIC${tip('Kontrak OPEN yang dipegang tiap PIC. Klik baris untuk melihat kontraknya. "Update 7 hari" = jumlah perubahan per hari, diringkas server dari Log sekali per jam.')}</h3></div></div>${timTabel()}</div>
+   ${kartuTindakan(open)}
   </div>
   <div class="g2w">
-   <div class="card"><div class="ch" style="margin-bottom:12px"><div><h3>UPDATE SI</h3><p>Kendala atau tahap yang tampil di sheet unit · kontrak OPEN</p></div></div>
+   <div class="card"><div class="ch" style="margin-bottom:12px"><div><h3>Update SI${tip('Isi kolom UPDATE SI yang tampil di sheet unit: kendala, atau tahap BAST bila tidak ada kendala. Hanya kontrak OPEN. Klik baris untuk melihat kontraknya.')}</h3></div></div>
     <div class="hbars">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="Lihat kontrak dengan nilai ini" role="button" tabindex="0"><span class="lbl" style="font-size:12px;font-weight:500">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div></div>
    ${syncKartu()}
   </div>`;
@@ -139,6 +150,8 @@ function bindDash() {
   $$c('[data-dpic]').forEach(tr => tr.onclick = () => goKontrak({ pic: tr.dataset.dpic }));
   $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; });
   $$c('.ql li').forEach(li => li.onkeydown = e => { if (e.key === 'Enter') li.click(); });
+  $$c('[data-pgrp]').forEach(li => li.onclick = () => bukaPerhatianGrup(li.dataset.pgrp));
+  $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());
   const vb = document.getElementById('vbars');
   if (vb) {
     const pilih = b => { if (b) vb.querySelectorAll('.vbar').forEach(x => x.classList.toggle('on', x === b)); };
@@ -163,39 +176,90 @@ function perhatianItems(milikSaya) {
   });
   return it;
 }
-// v5.2.1: angka di menu = angka di halaman (grup yang tampil + masalah sinkron + data sheet berubah)
-const perhatianTampil = milikSaya => perhatianItems(milikSaya).filter(x => x.g !== 'pic' || can('pic.atur'));
-function jumlahPerhatian() { if (!D.siap || !S.me) return 0; siapkanLingkup(); return perhatianTampil(S.pMine).length + (S.pMine ? 0 : syncPerhatianItems().length) + berubahItems(S.pMine).length; }
+/* v5.4.0 · Perlu Perhatian ringkas (Mockup UI3 bagian 2): satu kolom, urutan grup tetap (merah → kuning → biru), 5 baris dulu,
+   grup bisa dilipat (diingat per akun), grup kosong cukup disebut di baris "Beres". Angka di menu = jumlah KONTRAK (bukan jumlah hal). */
+const PP_LIMA = 5;
+S.ppLebih = S.ppLebih || {};
+const PP_SEMUA = { aging: 'lewat', kend: 'kend', pic: 'nopic', verif: 'verif', lengkap: 'kurang' };
+function perhatianGrup(milikSaya) {
+  const it = perhatianItems(milikSaya), pp = g => it.filter(x => x.g === g);
+  const baris = x => ({ kid: x.b.k.KontrakID, no: x.b.k.NoKontrak, cust: custName(x.b.k), pic: x.b.k.PIC, txt: x.txt, x });
+  const G = [
+    { id: 'aging', l: 'BAST lewat batas aging tahap', c: 'crit', rows: pp('aging').map(baris) },
+    { id: 'kend', l: `Kendala aktif lebih dari ${kendBatas()} hari`, c: 'crit', rows: pp('kend').map(baris) },
+    { id: 'sync', l: 'Target error / sel diubah di luar SKM', c: 'crit', rows: milikSaya ? [] : syncPerhatianItems().map(y => ({ kid: y.a.kid || '', gs: !y.a.kid, no: y.t.Nama, cust: y.a.j === 'DIUBAH_LUAR' ? 'Diubah di luar SKM' : y.a.j, pic: '', txt: (y.a.r ? 'baris ' + esc(y.a.r) + ' · ' : '') + esc(y.a.txt) })) },
+    { id: 'pic', l: 'Kontrak tanpa PIC', c: 'warn', rows: can('pic.atur') ? pp('pic').map(x => Object.assign(baris(x), { txt: esc(x.b.k.JudulKontrak || '') || '<span class="bd">Judul belum diisi</span>' })) : null },
+    { id: 'lengkap', l: 'Data kontrak belum lengkap', c: 'warn', rows: pp('lengkap').map(baris) },
+    { id: 'berubah', l: 'Data berubah di sheet', c: 'info', rows: S.sr ? berubahItems(milikSaya).map(n => { const b = kontrak(n.KontrakID); return { kid: n.KontrakID, no: b ? b.k.NoKontrak : n.KontrakID, cust: b ? custName(b.k) : '', pic: b ? b.k.PIC : '', txt: esc(n.Pesan), n }; }) : null },
+    { id: 'dilengkapi', l: 'Bisa dilengkapi dari sheet', c: 'info', rows: S.sr ? dilengkapiItems(milikSaya).map((x, i) => Object.assign(baris({ b: x.b }), { txt: `<b>${esc(LABEL_SHEET[x.f])}</b>: <span class="mono">${esc(x.v)}</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}<div class="muted">${esc(x.dari)}</div>`, dl: x, i })) : null },
+    { id: 'verif', l: 'Data import belum diverifikasi', c: 'info', rows: pp('verif').map(baris) },
+    { id: 'ar', l: 'Nama penerima AR belum diisi', c: 'info', rows: pp('ar').map(baris) }
+  ];
+  return G.filter(g => g.rows !== null || g.id === 'berubah' || g.id === 'dilengkapi').filter(g => g.id !== 'pic' || can('pic.atur'));
+}
+/** Jumlah kontrak (unik) yang perlu ditindaklanjuti; target error tanpa kontrak dihitung per target. */
+function hitungPerhatian(G) { const set = new Set(); G.forEach(g => (g.rows || []).forEach(r => set.add(r.kid || 'T:' + r.no))); return set.size; }
+function jumlahPerhatian() { if (!D.siap || !S.me) return 0; siapkanLingkup(); return hitungPerhatian(perhatianGrup(S.pMine)); }
+function aksiPerhatian(g, r) {
+  const x = r.x || {}, kid = esc(r.kid);
+  if (g === 'pic' && can('pic.atur')) return `<select class="inp" data-ppic="${kid}" aria-label="Atur PIC" style="padding:4px 8px;font-size:12.5px;width:auto">${opsi(picList(), '', 'Atur PIC…')}</select>`;
+  if (g === 'verif' && can('kontrak.update')) return `<button class="btn sm ton" data-pverif="${kid}">${ic('check', 's')}Periksa</button>`;
+  if (g === 'lengkap' && can('kontrak.update')) return `<button class="btn sm" data-plengkap="${kid}">${ic('edit', 's')}Lengkapi</button>`;
+  if (g === 'ar' && can('kontrak.update')) return `<button class="btn sm" data-par="${kid}|${esc(x.bid)}">${ic('edit', 's')}Isi nama</button>`;
+  if (g === 'berubah' && can('kontrak.update')) return `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-pnact="${r.n.NotifID}|SALIN">Salin ke SKM</button><button class="btn sm" data-pnact="${r.n.NotifID}|TIDAK">Tidak perlu</button></span>`;
+  if (g === 'sync') return ic('chevR', 's');
+  return '';
+}
 function viewPerhatian() {
   if (!D.siap) return '<div class="loading"><div class="spinner"></div>Memuat data aktif…</div>';
   siapkanLingkup();
-  const it = perhatianItems(S.pMine), G = [['aging', 'BAST melewati batas aging tahap', 'var(--stale)'], ['kend', `Kendala aktif lebih dari ${kendBatas()} hari`, 'var(--crit)'], ['pic', 'Kontrak tanpa PIC', 'var(--warn)'],
-    ['verif', 'Data import belum diverifikasi', 'var(--info)'], ['lengkap', 'Data kontrak belum lengkap', 'var(--warn)'], ['ar', 'Nama penerima AR belum diisi', 'var(--info)']].filter(x => x[0] !== 'pic' || can('pic.atur'));
-  const tombol = x => x.aksi === 'pic' && can('pic.atur') ? `<select class="inp" data-ppic="${esc(x.b.k.KontrakID)}" aria-label="Atur PIC" style="padding:4px 8px;font-size:12.5px;width:auto">${opsi(picList(), '', 'Atur PIC…')}</select>`
-    : x.aksi === 'verif' && can('kontrak.update') ? `<button class="btn sm ton" data-pverif="${esc(x.b.k.KontrakID)}">${ic('check', 's')}Periksa</button>`
-    : x.aksi === 'lengkapi' && can('kontrak.update') ? `<button class="btn sm" data-plengkap="${esc(x.b.k.KontrakID)}">${ic('edit', 's')}Lengkapi</button>`
-    : x.aksi === 'ar' && can('kontrak.update') ? `<button class="btn sm" data-par="${esc(x.b.k.KontrakID)}|${esc(x.bid)}">${ic('edit', 's')}Isi nama</button>` : '';
-  const MAKS = 50;
+  const G = perhatianGrup(S.pMine), isi = G.filter(g => (g.rows || []).length), kosong = G.filter(g => g.rows && !g.rows.length), n = hitungPerhatian(G);
+  const grup = g => {
+    const shut = S.ux['l:pp-' + g.id] === 1, semua = S.ppLebih[g.id], rows = semua ? g.rows : g.rows.slice(0, PP_LIMA), cek = g.id === 'dilengkapi' && can('kontrak.update');
+    const lnk = PP_SEMUA[g.id] ? `<button class="btn sm ghost" data-pall="${g.id}">Lihat di Kontrak</button>` : '';
+    const atas = g.id === 'lengkap' && can('kontrak.update') ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : g.id === 'pic' && can('pic.atur') && g.rows.length > 1 ? `<button class="btn sm ton" data-psekaligus="1">${ic('users', 's')}Atur PIC sekaligus</button>` : '';
+    return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${g.rows.length}</span></button><span class="sp"></span>${atas}${lnk}</div>
+     <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll" checked>Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin">Salin ke SKM untuk yang dicentang</button></div>` : ''}
+      ${rows.map(r => `<div class="attn pr" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" ${r.dl.beda ? '' : 'checked'} aria-label="Pilih">` : ''}
+        <div class="pm"><span class="mono">${esc(r.no)}</span>${r.kid ? copyNo(r.no) : ''}<b>${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>
+        <div class="pp">${r.kid && g.id !== 'sync' ? (r.pic ? `${avatarPic(r.pic, 1)}${esc(r.pic)}` : '<span class="bd">Belum ada PIC</span>') : ''}</div><div class="pa">${aksiPerhatian(g.id, r)}</div></div>`).join('')}
+      ${g.rows.length > PP_LIMA ? `<button class="btn sm ghost pmore" data-more="${g.id}">${semua ? 'Tampilkan ' + PP_LIMA + ' saja' : 'Lihat ' + (g.rows.length - PP_LIMA) + ' lagi'}</button>` : ''}</div></section>`;
+  };
   return `<div class="row"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Semua'], [true, 'Milik saya']].map(([v, l]) => `<button data-pmine="${v}" class="${S.pMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <span class="muted" style="font-size:12.5px">${jumlahPerhatian().toLocaleString('id-ID')} hal perlu ditindaklanjuti${S.pMine ? ' untuk PIC ' + esc(S.me.alias || '(Anda bukan PIC)') : ''}</span></div>
-  <div class="note info">${ic('warn', 's')}<span class="tx">Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan ${kendBatas()} hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.</span></div>
-  <div class="grid g2">${G.map(([g, l, c]) => { const xs = it.filter(x => x.g === g); return `<div class="card"><h2><span style="width:10px;height:10px;border-radius:50%;background:${c};box-shadow:0 0 10px ${c};flex:none"></span>${l}<span class="sp"></span><span class="pill p-dim tnum">${xs.length}</span></h2>
-   <div style="display:flex;flex-direction:column;gap:8px">${xs.slice(0, MAKS).map(x => `<div class="attn" data-pk="${esc(x.b.k.KontrakID)}" tabindex="0" role="button"><span class="bar" style="background:${c}"></span><div style="min-width:0;flex:1"><span class="mono" style="font-size:11.5px;overflow-wrap:anywhere">${esc(x.b.k.NoKontrak)}</span>${copyNo(x.b.k.NoKontrak)}<div style="font-weight:600">${esc(custName(x.b.k))} <span class="muted" style="font-weight:400">· PIC ${esc(x.b.k.PIC || '—')}</span></div><div class="muted" style="font-size:12.5px">${x.txt}</div></div>${tombol(x)}</div>`).join('') || '<div class="muted" style="font-size:13px">Tidak ada.</div>'}
-   ${xs.length > MAKS ? `<button class="btn sm ghost" data-pall="${g}">Lihat semua ${xs.length} di daftar kontrak</button>` : ''}</div></div>`; }).join('')}
-   ${sheetPerhatian()}
-   ${syncPerhatian()}</div>`;
+    <span class="muted pphit" style="font-size:12.5px"><b class="tnum">${n.toLocaleString('id-ID')}</b> kontrak perlu ditindaklanjuti${S.pMine ? ' untuk PIC ' + esc(S.me.alias || '(Anda bukan PIC)') : ''}</span></div>
+  ${bannerMengerti('perhatian')}
+  <div class="pplist">${isi.map(grup).join('')}
+   ${!S.sr ? '<div class="muted ppload"><span class="bspin" style="width:12px;height:12px"></span> Memuat data dari sheet unit…</div>' : ''}
+   ${kosong.length ? `<div class="okline"><b>Beres:</b>${kosong.map(g => `<span>${ic('check', 's')}${esc(g.l)}</span>`).join('')}</div>` : ''}
+   ${!isi.length && S.sr ? `<div class="card empty" style="text-align:center;padding:28px"><b>Semua beres.</b><div class="muted">Tidak ada yang perlu ditindaklanjuti${S.pMine ? ' untuk Anda' : ''}.</div></div>` : ''}</div>`;
 }
 function bindPerhatian() {
   const $$c = s => document.querySelectorAll('#content ' + s), ids = () => [...new Set([...$$c('[data-pk]')].map(e => e.dataset.pk))];
   $$c('[data-pmine]').forEach(b => b.onclick = () => { S.pMine = b.dataset.pmine === 'true'; segarkanTampilan(); perbaruiBadge(); });
-  $$c('[data-pk]').forEach(el => { const fn = e => { if (e && e.target.closest('select,button')) return; openDrawer(el.dataset.pk, ids()); }; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter') fn(e); }; });
-  $$c('[data-ppic]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = () => { if (!s.value) return; jalankanOp('kontrak.pic', s.dataset.ppic, { PIC: s.value }); toast(`${s.dataset.ppic} → PIC ${s.value}.`); segarkanTampilan(); perbaruiBadge(); }; });
+  $$c('[data-tog]').forEach(b => b.onclick = () => { const id = b.dataset.tog, sec = b.closest('.grp'), tutup = !sec.classList.contains('shut'); sec.classList.toggle('shut', tutup); b.setAttribute('aria-expanded', !tutup); uxSet('l:pp-' + id, tutup ? 1 : null); });
+  $$c('[data-more]').forEach(b => b.onclick = () => { S.ppLebih[b.dataset.more] = !S.ppLebih[b.dataset.more]; segarkanTampilan(); });
+  $$c('[data-pk]').forEach(el => { const fn = e => { if (e && e.target.closest('select,button,input,a')) return; openDrawer(el.dataset.pk, ids()); }; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter') fn(e); }; });
+  $$c('[data-ppic]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = () => { if (!s.value) return; aturPicUndo(s.dataset.ppic, s.value); }; });
   $$c('[data-pverif]').forEach(b => b.onclick = e => { e.stopPropagation(); openDrawer(b.dataset.pverif, ids()); S.dtab = 'data'; renderDrawer(false); toast('Periksa datanya, lengkapi bila perlu, lalu klik "Tandai terverifikasi".'); });
   $$c('[data-plengkap]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = kontrak(b.dataset.plengkap); if (k) openKontrakForm(k, true); });
   $$c('[data-par]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, bid] = b.dataset.par.split('|'), k = kontrak(kid); if (k) { openDrawer(kid, ids()); bastModal(k, bid, true); } });
   $$c('[data-gs]').forEach(el => el.onclick = () => go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'));
+  $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());
+  $$c('[data-psekaligus]').forEach(b => b.onclick = () => goKontrak({ quick: 'nopic', pilihSemua: 1 }));
   bindSheetPerhatian(); muatSheetRingkas();
-  $$c('[data-pall]').forEach(b => b.onclick = () => goKontrak({ quick: { aging: 'lewat', kend: 'kend', pic: 'nopic', verif: 'verif', lengkap: 'kurang' }[b.dataset.pall], st: b.dataset.pall === 'verif' ? '' : 'OPEN', pic: S.pMine ? S.me.alias || '' : '' }));
+  $$c('[data-pall]').forEach(b => b.onclick = () => goKontrak({ quick: PP_SEMUA[b.dataset.pall], st: b.dataset.pall === 'verif' ? '' : 'OPEN', pic: S.pMine ? S.me.alias || '' : '' }));
+}
+/** v5.4.0 · ganti PIC lalu tombol Batalkan 8 detik (PIC dikembalikan; di Log tercatat 2 baris). */
+function aturPicUndo(kid, baru) {
+  const b = kontrak(kid); if (!b) return false;
+  const lama = b.k.PIC || '', no = b.k.NoKontrak || kid;
+  if (lama === baru) return false;
+  if (!jalankanOp('kontrak.pic', kid, { PIC: baru })) return false;
+  perbaruiBadge();
+  toastUndo(baru ? `${no} → PIC ${baru}.` : `${no}: PIC dikosongkan.`, () => {
+    if (jalankanOp('kontrak.pic', kid, { PIC: lama })) { toast(lama ? `Dibatalkan. PIC kembali ke ${lama}.` : 'Dibatalkan. PIC dikosongkan lagi.'); perbaruiBadge(); if (S.drawer === kid) renderDrawer(false, true); }
+  });
+  return true;
 }
 function perbaruiBadge() {
   const c = document.querySelector('[data-cnt="perhatian"]'); if (c) { const n = jumlahPerhatian(); c.hidden = !n; c.textContent = n > 999 ? '999+' : n; }
@@ -238,10 +302,10 @@ function openPalette() {
     const as = (lama.antrian || []).slice(0, 3).map(a => ({ type: 'antr', id: a.AntrianID, a }));   // v4.7.0: nomor diabaikan / bukan FF di Antrian
     const cs = CMD.filter(c => !s || c[1].toLowerCase().indexOf(sl) >= 0).slice(0, 4).map(c => ({ type: 'cmd', id: c[0], t: c[1], ic: c[2], fn: c[3] }));
     items = ks.concat(ds, ls, as, cs); idx = Math.max(0, Math.min(idx, items.length - 1));
-    r.innerHTML = items.map((it, i) => it.type === 'k' ? `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${avatarPic(it.b.k.PIC, 1)}<div style="min-width:0;flex:1"><div style="font-weight:700">${esc(custName(it.b.k))}${it.diarsip ? ` <span class="pill p-warn" style="font-size:10.5px" title="${esc(it.b.k.AlasanArsip || '')}">diarsipkan</span>` : ''}</div><div class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.b.k.NoKontrak)}${s && aliasCocok(it.b, s) ? ' · nomor lama ' + esc(aliasCocok(it.b, s).NoAsli) : ''}</div></div>${tahapPill(it.b.k.TahapKontrak)}</div>`
-      : it.type === 'antr' ? `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${ic('inbox')}<div style="min-width:0;flex:1"><div style="font-weight:700">${esc(it.a.Cust || it.a.NoKontrak)} <span class="pill p-dim" style="font-size:10.5px">Antrian · ${it.a.Status === 'BUKAN_FF' ? 'bukan FF' : 'diabaikan'}</span></div><div class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.a.NoKontrak)} · ${esc(it.a.NamaTarget)}</div></div><span class="muted" style="font-size:11.5px">kembalikan…</span></div>`
-      : it.type === 'lama' ? `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${avatarPic(it.h.PIC, 1)}<div style="min-width:0;flex:1"><div style="font-weight:700">${esc(it.h.EndCustomer || it.h.NamaPelanggan || '')} <span class="pill p-dim" style="font-size:10.5px">arsip ${esc(String(it.h.Lokasi).replace('ARSIP_', ''))}</span></div><div class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.h.NoKontrak)}${it.h.aliasCocok ? ' · nomor lama ' + esc(it.h.aliasCocok.NoAsli) : ''}</div></div><span class="pill p-dim">${esc(it.h.StatusKontrak || 'CLOSE')}</span></div>`
-      : `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${ic(it.ic)}<div style="flex:1;font-weight:600">${esc(it.t)}</div><span class="muted" style="font-size:11.5px">${it.fn || ['upload', 'import'].indexOf(it.id) >= 0 ? 'perintah' : 'halaman'}</span></div>`).join('')
+    r.innerHTML = items.map((it, i) => it.type === 'k' ? `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${avatarPic(it.b.k.PIC, 1)}<div style="min-width:0;flex:1"><div style="font-weight:700">${esc(custName(it.b.k))}${it.diarsip ? ` <span class="pill p-warn" style="font-size:12.5px" title="${esc(it.b.k.AlasanArsip || '')}">diarsipkan</span>` : ''}</div><div class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.b.k.NoKontrak)}${s && aliasCocok(it.b, s) ? ' · nomor lama ' + esc(aliasCocok(it.b, s).NoAsli) : ''}</div></div>${tahapPill(it.b.k.TahapKontrak)}</div>`
+      : it.type === 'antr' ? `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${ic('inbox')}<div style="min-width:0;flex:1"><div style="font-weight:700">${esc(it.a.Cust || it.a.NoKontrak)} <span class="pill p-dim" style="font-size:12.5px">Antrian · ${it.a.Status === 'BUKAN_FF' ? 'bukan FF' : 'diabaikan'}</span></div><div class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.a.NoKontrak)} · ${esc(it.a.NamaTarget)}</div></div><span class="muted" style="font-size:12.5px">kembalikan…</span></div>`
+      : it.type === 'lama' ? `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${avatarPic(it.h.PIC, 1)}<div style="min-width:0;flex:1"><div style="font-weight:700">${esc(it.h.EndCustomer || it.h.NamaPelanggan || '')} <span class="pill p-dim" style="font-size:12.5px">arsip ${esc(String(it.h.Lokasi).replace('ARSIP_', ''))}</span></div><div class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.h.NoKontrak)}${it.h.aliasCocok ? ' · nomor lama ' + esc(it.h.aliasCocok.NoAsli) : ''}</div></div><span class="pill p-dim">${esc(it.h.StatusKontrak || 'CLOSE')}</span></div>`
+      : `<div class="pi ${i === idx ? 'on' : ''}" data-i="${i}">${ic(it.ic)}<div style="flex:1;font-weight:600">${esc(it.t)}</div><span class="muted" style="font-size:12.5px">${it.fn || ['upload', 'import'].indexOf(it.id) >= 0 ? 'perintah' : 'halaman'}</span></div>`).join('')
       + (lama.memuat ? '<div class="pi muted" style="cursor:default"><span class="bspin" style="color:var(--accent)"></span>Mencari juga di kontrak lama…</div>' : '')
       || '<div class="muted" style="padding:14px">Tidak ada yang cocok.</div>';
     r.querySelectorAll('[data-i]').forEach(el => { el.onmouseenter = () => { idx = +el.dataset.i; r.querySelectorAll('.pi').forEach((x, j) => x.classList.toggle('on', j === idx)); }; el.onclick = pick; });

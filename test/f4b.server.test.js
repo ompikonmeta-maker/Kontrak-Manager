@@ -216,29 +216,35 @@ test('sinkron otomatis: mode awal Cek saja (tidak menulis), di luar jam tidak ja
   assert.equal(notif(g, 'admin').filter(n => n.Jenis === 'MODE_CEK').length, 0);
 });
 
-test('pemeriksaan pagi: pertama hanya ringkasan per PIC; sesudahnya notif per kontrak sekali; hilang bila beres; kontrak tanpa PIC ke admin', () => {
+test('pemeriksaan pagi (v5.4.0): satu "Ringkasan pagi" per orang per hari, hanya kontrak yang baru masuk; hal per kontrak tidak tampil di lonceng', () => {
   const { g } = siapkan(); let t = masuk(g);
   ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.0009/TSAT/2026', JudulKontrak: 'K', UIC: 'SO-FF' } } }));
   keJam(g, 7, 5);
   g.ctx.sinkronOtomatis(); g.baru();
   let n = notif(g, 'edo');
-  assert.deepEqual(n.map(x => x.Jenis), ['RINGKASAN']); assert.match(n[0].Pesan, /3 kontrak perlu dilengkapi/);
-  assert.equal(notif(g, 'admin').filter(x => x.Jenis === 'RINGKASAN').length, 1, 'admin: kontrak tanpa PIC');
-  // hari berikutnya: tidak ada notif baru untuk hal yang sama
+  assert.deepEqual(n.map(x => x.Jenis), ['RINGKASAN']); assert.equal(n[0].Judul, 'Ringkasan pagi'); assert.match(n[0].Pesan, /3 kontrak perlu dilengkapi/);
+  const adm = notif(g, 'admin').filter(x => x.Jenis === 'RINGKASAN');
+  assert.equal(adm.length, 1, 'admin: kontrak tanpa PIC'); assert.match(adm[0].Pesan, /1 kontrak OPEN tanpa PIC/);
+  // hari berikutnya: hal yang sama tidak memicu ringkasan baru
   keJam(g, 7, 5);
   g.ctx.sinkronOtomatis(); g.baru();
-  assert.equal(notif(g, 'edo').filter(x => x.Jenis === 'PERLU_LENGKAP').length, 0);
-  // kontrak baru yang belum lengkap → satu notif per kontrak
+  assert.equal(notif(g, 'edo').filter(x => x.Jenis === 'RINGKASAN').length, 1);
+  // kontrak baru yang belum lengkap → ringkasan hari itu menyebut 1 kontrak; tidak ada notif per kontrak di lonceng
   t = masuk(g);
   ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.0010/TSAT/2026', JudulKontrak: 'K', UIC: 'SO-FF', PIC: 'Edo' } } }));
   keJam(g, 7, 5);
   g.ctx.sinkronOtomatis(); g.baru();
-  n = notif(g, 'edo').filter(x => x.Jenis === 'PERLU_LENGKAP');
-  assert.equal(n.length, 1); assert.match(n[0].Pesan, /KL\.0010/);
-  // BAST lewat batas aging → Perlu Perhatian ke PIC
+  n = notif(g, 'edo');
+  assert.equal(n.filter(x => x.Jenis === 'PERLU_LENGKAP' || x.Jenis === 'PERLU_PERHATIAN').length, 0);
+  const r = n.filter(x => x.Jenis === 'RINGKASAN'); assert.equal(r.length, 2); assert.match(r[1].Pesan, /Pagi ini 1 kontrak perlu dilengkapi/);
+  // BAST lewat batas aging → ringkasan "masuk Perlu Perhatian"
   g.clock.tambah(16 * 864e5); keJam(g, 7, 5);
   g.ctx.sinkronOtomatis(); g.baru();
-  assert.ok(notif(g, 'edo').some(x => x.Jenis === 'PERLU_PERHATIAN' && /KL\.0010/.test(x.Pesan) && /Kompulir Eviden/.test(x.Pesan)));
+  assert.ok(notif(g, 'edo').some(x => x.Jenis === 'RINGKASAN' && /kontrak Anda masuk Perlu Perhatian/.test(x.Pesan)));
+  // dua kali jalan di hari yang sama (paksa) tetap satu ringkasan
+  const sebelum = notif(g, 'edo').filter(x => x.Jenis === 'RINGKASAN').length;
+  t = masuk(g); ok(g.api(t, 'scan.jalankan', {})); g.baru();
+  assert.equal(notif(g, 'edo').filter(x => x.Jenis === 'RINGKASAN').length, sebelum);
 });
 
 test('PIC ditugaskan → notif ke PIC baru (digabung bila atur sekaligus); kontrak CLOSE tidak memunculkan notif', () => {

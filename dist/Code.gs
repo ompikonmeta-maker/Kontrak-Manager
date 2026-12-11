@@ -2418,7 +2418,20 @@ function prefUi_(username) {
   var x = null;
   try { x = JSON.parse(PropertiesService.getScriptProperties().getProperty('UIPREF_' + username) || 'null'); } catch (e) { x = null; }
   x = x || {};
-  return { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined };
+  return { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined, x: x.x && typeof x.x === 'object' ? x.x : {} };
+}
+/** v5.4.0 · pilihan tampilan kecil per akun (banner "Mengerti", grup dilipat, pilihan laporan terakhir). Nilai: true/false/angka/teks pendek; null = hapus. */
+function gabungPrefX_(lama, baru) {
+  var o = {}; Object.keys(lama || {}).forEach(function (k) { o[k] = lama[k]; });
+  if (!baru || typeof baru !== 'object') return o;
+  Object.keys(baru).slice(0, 60).forEach(function (k) {
+    var kk = String(k).replace(/[^\w.:-]/g, '').slice(0, 40), v = baru[k]; if (!kk) return;
+    if (v === null) { delete o[kk]; return; }
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) o[kk] = v;
+    else if (typeof v === 'string') o[kk] = v.slice(0, 120);
+  });
+  var ks = Object.keys(o); while (ks.length > 120) { delete o[ks.shift()]; }
+  return o;
 }
 function wajib_(kondisi, pesan, kode) { if (!kondisi) throw Repo.galat(kode || 'VALIDASI', pesan); }
 /** Data terbaru setelah perubahan, supaya layar tidak perlu memanggil server lagi. */
@@ -2491,12 +2504,12 @@ var AKSI = {
 
   me: { saatWajibGanti: true, fn: function (ctx) { return { user: Auth.profil(ctx.user, ctx.peta), app: infoApp_(), katalog: IZIN }; } },
 
-  /** v5.0.0 · simpan tema (light/dark) dan menu dikunci untuk akun ini; tidak dicatat di Log. */
+  /** v5.0.0 · simpan tema (light/dark) dan menu dikunci untuk akun ini; v5.4.0: + x (pilihan tampilan kecil). Tidak dicatat di Log. */
   'ui.pref': { saatWajibGanti: true, fn: function (ctx) {
     var p = ctx.payload || {}, lama = prefUi_(ctx.user.Username);
-    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci };
+    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci, x: gabungPrefX_(lama.x, p.x) };
     PropertiesService.getScriptProperties().setProperty('UIPREF_' + ctx.user.Username, JSON.stringify(baru));
-    return { pref: { tema: baru.tema, kunci: baru.kunci, ada: true } };
+    return { pref: { tema: baru.tema, kunci: baru.kunci, ada: true, x: baru.x } };
   } },
 
   logout: { saatWajibGanti: true, fn: function (ctx) {
@@ -4496,7 +4509,8 @@ var Notif = (function () {
   function gabung() { var o = []; [].slice.call(arguments).forEach(function (l) { (l || []).forEach(function (u) { if (u && o.indexOf(u) < 0) o.push(u); }); }); return o; }
 
   /**
-   * o: { jenis, kunci, untuk: [username], judul, pesan, kid, tid, data, diam (Dibaca=RINGKAS), perbarui (kejadian sama: perbarui pesan) }
+   * o: { jenis, kunci, untuk: [username], judul, pesan, kid, tid, data, diam (Dibaca=RINGKAS), perbarui (kejadian sama: perbarui pesan),
+   *      saatBaru(username) (v5.4.0: dipanggil untuk tiap penerima yang dapat baris baru) }
    * Mengembalikan jumlah baris baru.
    */
   function kirim(o) {
@@ -4510,6 +4524,7 @@ var Notif = (function () {
       var r = { NotifID: 'N' + Repo.nomorBaru('NOTIF'), Untuk: u, Jenis: o.jenis, Kunci: o.kunci, Judul: String(o.judul || '').slice(0, 200), Pesan: String(o.pesan || '').slice(0, 1000),
                 KontrakID: o.kid || '', TargetID: o.tid || '', Data: JSON.stringify(o.data || {}), Dibaca: o.diam ? 'RINGKAS' : '', Waktu: now, Selesai: '', SelesaiOleh: '' };
       b.rows.push(r); b.baru.push(r); n++;
+      if (o.saatBaru) o.saatBaru(u);
     });
     return n;
   }
@@ -4675,20 +4690,21 @@ function putaranOtomatis_(paksa) {
 var LABEL_WAJIB_ = { Customer: 'Customer', EndCustomer: 'End customer', TahunProject: 'Tahun', NilaiKontrak: 'Nilai kontrak', Segment: 'Segment', OrderInternal: 'SO/MI', Populasi: 'Populasi', JudulKontrak: 'Judul' };
 var WAJIB_KE_SHEET_ = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', TahunProject: 'TAHUN', NilaiKontrak: 'NILAI', Segment: 'SEGMENT', OrderInternal: 'NO_ORDER', JudulKontrak: 'JUDUL' };
 /**
- * Sekali sehari (putaran pertama ≥ 07:00): kontrak yang masuk Perlu Perhatian / perlu dilengkapi → notif ke PIC (sekali per kontrak per alasan,
- * tidak diulang tiap hari; hilang sendiri bila sudah beres). Pemasangan pertama: tiap PIC hanya dapat satu ringkasan.
+ * Sekali sehari (putaran pertama ≥ 07:00): kontrak yang masuk Perlu Perhatian / perlu dilengkapi.
+ * v5.4.0: tiap hal dicatat diam-diam (Dibaca = RINGKAS, tidak tampil di lonceng; hanya ingatan "sudah pernah masuk", hilang sendiri bila
+ * beres). Tiap orang dapat SATU notif per hari "Ringkasan pagi" berisi jumlah kontrak yang baru masuk, bukan 1 notif per kontrak per masalah.
  */
 function scanHarian_(paksa) {
   var props = PropertiesService.getScriptProperties(), now = Repo.sekarang(), hari = now.slice(0, 10);
   if (!paksa && (props.getProperty('SCAN_HARIAN') === hari || jamWib_().hm < '07:00')) return null;
   return Repo.kunci(function () {
-    var m = bundleSemua_(), ref = KD.siapkanRef(refRaw_()), cfg = Repo.semuaConfig(), kendBatas = Domain.num(cfg.KENDALA_BATAS_HARI, 14), awal = !Repo.meta('F4B_SCAN_AWAL');
+    var m = bundleSemua_(), ref = KD.siapkanRef(refRaw_()), cfg = Repo.semuaConfig(), kendBatas = Domain.num(cfg.KENDALA_BATAS_HARI, 14);
     var nama = {}; Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; });
     var hint = {}; Repo.semua('DataUnit').forEach(function (d) { var o = {}; try { o = JSON.parse(d.Data || '{}'); } catch (e) { return; } var x = hint[d.KontrakID] = hint[d.KontrakID] || {}; Object.keys(o.b || {}).forEach(function (f) { if (String(o.b[f]).trim() && !x[f]) x[f] = [String(o.b[f]).trim(), nama[d.TargetID] || d.TargetID]; }); });
     var cur = {}, per = {}, n = 0, pengatur = Notif.izin('pic.atur');
     var tambah = function (o) {
-      cur[o.kunci] = 1;
-      if (awal) { o.diam = true; o.untuk.forEach(function (u) { var p = per[u] = per[u] || { pp: 0, lk: 0 }; p[o.jenis === 'PERLU_LENGKAP' ? 'lk' : 'pp']++; }); }
+      cur[o.kunci] = 1; o.diam = true;
+      o.saatBaru = function (u) { var p = per[u] = per[u] || { pp: {}, lk: {}, np: {} }; p[o.jenis === 'PERLU_LENGKAP' ? 'lk' : /\|PIC$/.test(o.kunci) ? 'np' : 'pp'][o.kid] = 1; };
       n += Notif.kirim(o);
     };
     Object.keys(m).forEach(function (kid) {
@@ -4714,16 +4730,20 @@ function scanHarian_(paksa) {
       }
     });
     Notif.selesai(function (x) { return (x.Jenis === 'PERLU_PERHATIAN' || x.Jenis === 'PERLU_LENGKAP') && !cur[x.Kunci]; });
-    if (awal) {
-      Object.keys(per).forEach(function (u) {
-        Notif.kirim({ jenis: 'RINGKASAN', kunci: 'RINGKAS|' + u + '|' + hari, untuk: [u], judul: 'Ringkasan kontrak Anda',
-          pesan: per[u].pp + ' hal perlu perhatian · ' + per[u].lk + ' kontrak perlu dilengkapi. Buka Perlu Perhatian (Milik saya). Mulai besok notif dikirim per kontrak saat pertama kali masuk.' });
-      });
-      Repo.setMeta('F4B_SCAN_AWAL', now);
-    }
+    var jml = function (o) { return Object.keys(o).length; }, kirim = 0;
+    Object.keys(per).forEach(function (u) {
+      var p = per[u], bagian = [];
+      if (jml(p.pp)) bagian.push(jml(p.pp) + ' kontrak Anda masuk Perlu Perhatian');
+      if (jml(p.np)) bagian.push(jml(p.np) + ' kontrak OPEN tanpa PIC');
+      if (jml(p.lk)) bagian.push(jml(p.lk) + ' kontrak perlu dilengkapi');
+      if (!bagian.length) return;
+      kirim += Notif.kirim({ jenis: 'RINGKASAN', kunci: 'RINGKAS|' + u + '|' + hari, untuk: [u], judul: 'Ringkasan pagi',
+        pesan: 'Pagi ini ' + bagian.join(' · ') + '. Daftarnya di Perlu Perhatian.', data: { pp: jml(p.pp), np: jml(p.np), lk: jml(p.lk) } });
+    });
+    if (!Repo.meta('F4B_SCAN_AWAL')) Repo.setMeta('F4B_SCAN_AWAL', now);
     Notif.simpan();
     props.setProperty('SCAN_HARIAN', hari);
-    return { notif: n, ringkasan: awal ? Object.keys(per).length : 0 };
+    return { hal: n, ringkasan: kirim };
   }, 60000);
 }
 
