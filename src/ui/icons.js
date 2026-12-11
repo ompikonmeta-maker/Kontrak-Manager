@@ -30,7 +30,7 @@ link:"M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9
 const ic=(n,c='')=>IS[n]?`<svg class="i st ${c}" viewBox="0 0 24 24" aria-hidden="true">${IS[n]}</svg>`:`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n===''||n==null||!isFinite(Number(n)))?'—':'Rp '+Number(n).toLocaleString('id-ID');
-const rpShort=n=>n>=1e12?'Rp '+(n/1e12).toLocaleString('id-ID',{maximumFractionDigits:1})+' T':n>=1e9?'Rp '+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:1})+' M':'Rp '+Math.round(n/1e6).toLocaleString('id-ID')+' jt';
+const rpShort=n=>n>=1e12?'Rp '+(n/1e12).toLocaleString('id-ID',{maximumFractionDigits:1})+' T':n>=1e9?'Rp '+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:1})+' M':n>=1e6?'Rp '+Math.round(n/1e6).toLocaleString('id-ID')+' jt':'Rp '+Math.round(n||0).toLocaleString('id-ID');   // v5.4.1: Rp 0, bukan Rp 0 jt
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* v5.0.0 · logo "isi" (buku + air). notch = warna latar di belakang logo; loader = gelombang lebih panjang untuk animasi. */
 let LOGO_N=0;

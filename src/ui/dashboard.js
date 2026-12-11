@@ -191,7 +191,7 @@ function perhatianGrup(milikSaya) {
     { id: 'pic', l: 'Kontrak tanpa PIC', c: 'warn', rows: can('pic.atur') ? pp('pic').map(x => Object.assign(baris(x), { txt: esc(x.b.k.JudulKontrak || '') || '<span class="bd">Judul belum diisi</span>' })) : null },
     { id: 'lengkap', l: 'Data kontrak belum lengkap', c: 'warn', rows: pp('lengkap').map(baris) },
     { id: 'berubah', l: 'Data berubah di sheet', c: 'info', rows: S.sr ? berubahItems(milikSaya).map(n => { const b = kontrak(n.KontrakID); return { kid: n.KontrakID, no: b ? b.k.NoKontrak : n.KontrakID, cust: b ? custName(b.k) : '', pic: b ? b.k.PIC : '', txt: esc(n.Pesan), n }; }) : null },
-    { id: 'dilengkapi', l: 'Bisa dilengkapi dari sheet', c: 'info', rows: S.sr ? dilengkapiItems(milikSaya).map((x, i) => Object.assign(baris({ b: x.b }), { txt: `<b>${esc(LABEL_SHEET[x.f])}</b>: <span class="mono">${esc(x.v)}</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}<div class="muted">${esc(x.dari)}</div>`, dl: x, i })) : null },
+    { id: 'dilengkapi', l: 'Bisa dilengkapi dari sheet', c: 'info', rows: S.sr ? dilengkapiItems(milikSaya).map((x, i) => Object.assign(baris({ b: x.b }), { txt: `<b>${esc(LABEL_SHEET[x.f])}</b>: <span class="dim">kosong</span> → <span class="mono">${esc(nilaiSheetTampil(x.f, x.v))}</span> <span class="muted">(dari sheet)</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}<div class="muted">${esc(x.dari)}</div>`, dl: x, i })) : null },
     { id: 'verif', l: 'Data import belum diverifikasi', c: 'info', rows: pp('verif').map(baris) },
     { id: 'ar', l: 'Nama penerima AR belum diisi', c: 'info', rows: pp('ar').map(baris) }
   ];
@@ -219,8 +219,8 @@ function viewPerhatian() {
     const lnk = PP_SEMUA[g.id] ? `<button class="btn sm ghost" data-pall="${g.id}">Lihat di Kontrak</button>` : '';
     const atas = g.id === 'lengkap' && can('kontrak.update') ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : g.id === 'pic' && can('pic.atur') && g.rows.length > 1 ? `<button class="btn sm ton" data-psekaligus="1">${ic('users', 's')}Atur PIC sekaligus</button>` : '';
     return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${g.rows.length}</span></button><span class="sp"></span>${atas}${lnk}</div>
-     <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll" checked>Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin">Salin ke SKM untuk yang dicentang</button></div>` : ''}
-      ${rows.map(r => `<div class="attn pr" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" ${r.dl.beda ? '' : 'checked'} aria-label="Pilih">` : ''}
+     <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll">Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin" disabled>Salin ke SKM (0 dicentang)</button></div>` : ''}
+      ${rows.map(r => `<div class="attn pr" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" aria-label="Pilih">` : ''}
         <div class="pm"><span class="nol"><span class="mono">${esc(r.no)}</span>${r.kid ? copyNo(r.no) : ''}</span><b title="${esc(r.cust)}">${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>
         <div class="pp">${r.kid && g.id !== 'sync' ? (r.pic ? `${avatarPic(r.pic, 1)}${esc(r.pic)}` : '<span class="bd">Belum ada PIC</span>') : ''}</div><div class="pa">${aksiPerhatian(g.id, r)}</div></div>`).join('')}
       ${g.rows.length > PP_LIMA ? `<button class="btn sm ghost pmore" data-more="${g.id}">${semua ? 'Tampilkan ' + PP_LIMA + ' saja' : 'Lihat ' + (g.rows.length - PP_LIMA) + ' lagi'}</button>` : ''}</div></section>`;
@@ -271,10 +271,11 @@ let palT = null;
 function openPalette() {
   if (!S.me || S.page === 'login' || S.page === 'ganti' || document.querySelector('.pal')) return;
   const d = document.createElement('div'); d.className = 'scrim pal'; let idx = 0, items = [], lama = { q: '', hasil: [], memuat: false };
-  d.innerHTML = `<div class="modal" role="dialog" aria-label="Cari"><div class="ps">${ic('search')}<input id="palq" placeholder="Nomor kontrak, nomor lama, SO/MI, pelanggan, atau perintah…" autocomplete="off" aria-label="Cari"><kbd>Esc</kbd></div><div class="pr" id="palr"></div><div class="pf"><span><kbd>↑</kbd><kbd>↓</kbd> pilih</span><span><kbd>Enter</kbd> buka</span><span>kontrak diarsipkan, kontrak lama &amp; nomor diabaikan di Antrian ikut dicari</span></div></div>`;
+  d.innerHTML = `<div class="modal" role="dialog" aria-label="Cari"><div class="ps">${ic('search')}<input id="palq" placeholder="Nomor kontrak, nomor lama, SO/MI, pelanggan, atau perintah…" autocomplete="off" aria-label="Cari"><button type="button" class="palx" id="palX" aria-label="Tutup pencarian"><kbd>Esc</kbd><span class="palxi">${ic('x')}</span></button></div><div class="pr" id="palr"></div><div class="pf"><span class="dsk-k"><kbd>↑</kbd><kbd>↓</kbd> pilih</span><span class="dsk-k"><kbd>Enter</kbd> buka</span><span>kontrak diarsipkan, kontrak lama &amp; nomor diabaikan di Antrian ikut dicari</span></div></div>`;
   document.getElementById('overlay-root').appendChild(d);
   const q = d.querySelector('#palq'), r = d.querySelector('#palr');
   const close = () => { clearTimeout(palT); d.classList.add('closing'); setTimeout(() => d.remove(), 200); }; d._close = close;
+  d.querySelector('#palX').onclick = close;   // v5.4.1: tombol tutup (di HP tampil sebagai ×)
   const CMD = [['tambah', 'Tambah kontrak', 'add', () => { go('kontrak'); openKontrakForm(null); }, 'kontrak.daftar'], ['upload', 'Upload Excel (template SKM)', 'up2', null, 'kontrak.import'],
     ['import', 'Import data lama (sheet FF)', 'dl', null, 'kontrak.import'], ['beranda', 'Dashboard', 'dash'], ['kontrak', 'Kontrak', 'doc', null, 'kontrak.lihat'], ['perhatian', 'Perlu Perhatian', 'warn', null, 'kontrak.lihat'],
     ['gsheet', 'Google Sheet (sinkron)', 'sync', null, 'sinkron.jalankan'], ['pengaturan', 'Tahap & aturan', 'gear', null, 'pengaturan.kelola'], ['users', 'Users', 'users', null, 'user.kelola'], ['sistem', 'Sistem', 'db', null, 'user.kelola'],
@@ -341,7 +342,7 @@ function bukaBeres() {
   d.innerHTML = '<div class="modal bbm" role="dialog" aria-modal="true" aria-label="Beres-beres data"></div>';
   document.getElementById('overlay-root').appendChild(d);
   const m = d.querySelector('.bbm'), st = { d, m, o, q: null, i: 0, isi: 0, lewat: 0 };
-  d._close = () => { if (st.q && st.i < st.q.length) { st.i = st.q.length; bbRender(st); return; } d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
+  d._close = () => { if (st.q && st.i < st.q.length) { st.henti = true; st.i = st.q.length; bbRender(st); return; } d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
   d.addEventListener('click', e => { if (e.target === d) d._close(); });
   bbRender(st);
 }
@@ -370,7 +371,10 @@ function bbRender(st) {
   // lewati kontrak yang sudah lengkap sejak daftar dihitung (mis. diisi orang lain / sinkron)
   while (st.i < st.q.length && !(kontrak(st.q[st.i]) && kolomBeres(kontrak(st.q[st.i]), o).length)) st.i++;
   if (st.i >= st.q.length) {
-    m.innerHTML = `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>Selesai</h3><p class="muted">${st.isi} kontrak dilengkapi, ${st.lewat} dilewati. Yang dilewati tetap ada di Perlu Perhatian.</p>
+    const sisa = antreBeres(o).length;   // v5.4.1: keluar di tengah jalan = "Dihentikan", bukan "Selesai"
+    m.innerHTML = (st.henti
+      ? `<div class="bbdone henti"><div class="ok">${ic('info')}</div><h3>Dihentikan</h3><p class="muted">${st.isi} dilengkapi · ${st.lewat} dilewati · sisa ${sisa} kontrak. Bisa dilanjutkan kapan saja lewat Beres-beres data.</p>`
+      : `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>Selesai</h3><p class="muted">${st.isi} kontrak dilengkapi, ${st.lewat} dilewati. Yang dilewati tetap ada di Perlu Perhatian.</p>`) + `
      <div class="acts"><button type="button" class="btn pri" id="bbTutup">Tutup</button></div></div>`;
     st.d._close = () => { st.d.classList.add('closing'); setTimeout(() => st.d.remove(), 200); };
     m.querySelector('#bbTutup').onclick = st.d._close; setTimeout(() => m.querySelector('#bbTutup').focus(), 30);
@@ -397,7 +401,7 @@ function bbRender(st) {
    <div class="lbar" style="margin:6px 0 14px"><i style="width:${Math.max(3, pct)}%"></i></div>
    <form class="bbw" id="bbForm" autocomplete="off"><div class="bbl">
      <div class="mono muted" style="font-size:12.5px;overflow-wrap:anywhere">${esc(k.NoKontrak)} · ${esc(k.KontrakID)}</div><div class="bbn">${esc(custName(k))}</div><div class="muted" style="font-size:13px">${esc(k.JudulKontrak)}</div>
-     <div class="row" style="gap:6px;margin:8px 0 4px">${KD.hidup(b.bast).length ? tahapPill(k.TahapKontrak) + ageChip(h) : '<span class="pill p-dim">Belum ada BAST</span>'}</div>
+     <div class="row" style="gap:6px;margin:8px 0 4px">${KD.hidup(b.bast).length ? tahapPill(k.TahapKontrak) + ageChip(h, (x => x ? batasTahap(x.KodeTahap) : 0)(bottleneck(b))) : '<span class="pill p-dim">Belum ada BAST</span>'}</div>
      <div class="lbl" style="color:var(--warn);margin-top:10px">Masih kosong</div>${kol.map(fld).join('')}
      <div class="bberr" id="bbErr" hidden></div>
      <div class="row" style="margin-top:14px"><button type="button" class="btn" id="bbLewati">Lewati</button><span class="sp"></span><button type="submit" class="btn pri" id="bbSimpan">Simpan &amp; lanjut ↵</button></div></div>

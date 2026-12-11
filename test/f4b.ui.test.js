@@ -84,6 +84,10 @@ test('UI F4b: lonceng → aksi; tab Sheet unit; Perlu Perhatian dari sheet; sink
     await page.waitForSelector('#content [data-pdl]');
     assert.match(await page.$eval('#content', e => e.textContent), /Bisa dilengkapi dari sheet/);
     if (OUT) { await page.waitForTimeout(600); await page.screenshot({ path: OUT + 'f4b-perhatian.png', fullPage: true }); }
+    // v5.4.1: tidak ada yang tercentang dulu; tombol mati sampai ada yang dicentang; isi tampil "kosong → nilai"
+    assert.equal(await page.$eval('#pdlSalin', b => b.disabled), true);
+    assert.match(await page.$eval('#content', e => e.textContent), /kosong → 4100012345 \(dari sheet\)/);
+    await page.check('#pdlAll'); assert.match(await page.textContent('#pdlSalin'), /Salin ke SKM \(\d+ dicentang\)/);
     await page.click('#pdlSalin');
     await page.waitForFunction(() => !D.antre.length, null, { timeout: 15000 });
     assert.ok(g.tab('OrderInternal').some(o => o.KontrakID === 'K-000002' && o.NoOrder === '4100012345'));

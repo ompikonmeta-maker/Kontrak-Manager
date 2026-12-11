@@ -189,7 +189,7 @@ function viewKontrak() {
      ${kolSt ? `<td><div class="row" style="flex-wrap:nowrap;gap:4px">${statusPill(b)}</div></td>` : ''}</tr>`; }).join('') ||
      `<tr><td colspan="${(bolehPilih ? 7 : 6) + (kolSt ? 1 : 0)}">${kosong}</td></tr>`}
    </tbody></table></div>
-   <div class="kcards">${tampil.map(b => { const k = b.k; return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no">${esc(k.NoKontrak)}</span>${ageChip(agingKontrak(b))}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(k.JudulKontrak)}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${statusPill(b)}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div></div>`; }).join('') || kosong}</div>
+   <div class="kcards">${tampil.map(b => { const k = b.k; return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no">${esc(k.NoKontrak)}</span>${ageChip(agingKontrak(b), (x => x ? batasTahap(x.KodeTahap) : 0)(bottleneck(b)))}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(k.JudulKontrak)}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${statusPill(b)}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div></div>`; }).join('') || kosong}</div>
    <div class="pf"><span class="tnum" id="kcount">${rows.length ? `${(H.dari + 1).toLocaleString('id-ID')}–${(H.dari + tampil.length).toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} kontrak` : '0 kontrak'}<span class="muted ksorttx"> · urut: ${esc(sortTeks())}</span></span><div class="pager">${pagerHtml(H.np)}</div></div>
   </div>
   ${diarsipCocok(S.kf.q.trim())}
@@ -431,7 +431,7 @@ function statusUpd(k) {
   const kid = k.KontrakID, dr = S.updDraft[kid];
   if (dr !== undefined && String(dr).trim().replace(/\s*\n\s*/g, ' ') !== KD.t(k.UpdateDetil)) return '<span class="bd">Belum disimpan…</span>';
   if (S.updJam && S.updJam[kid]) return `<span class="ok-t">Tersimpan ✓</span> ${esc(S.updJam[kid])}`;
-  return 'Tersimpan otomatis · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> langsung simpan';
+  return 'Tersimpan otomatis<span class="dsk-k"> · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> langsung simpan</span>';
 }
 function kendalaDiBast(b, x, ro) {
   const kd = KD.kendalaUtama(b); if (!kd || kd.BASTID !== x.BASTID) return '';
@@ -492,7 +492,7 @@ function dData(b, ro) {
      ${parsialK(b) ? `<dt>Jumlah lokasi</dt><dd>${esc(k.JumlahLokasi) || '<span class="muted">tidak diisi</span>'} <span class="muted">· parsial</span></dd>` : ''}
      <dt>Nomor lama</dt><dd>${(b.alias || []).length ? b.alias.map(a => `<div style="margin-bottom:6px"><span class="mono" style="font-size:12px">${esc(a.NoAsli)}</span><div class="muted" style="font-size:12.5px">${SUMBER_ALIAS[a.Sumber] || a.Sumber} · ${esc(String(a.CreatedAt).slice(0, 16))} · ${esc(namaUser(a.CreatedBy))}${a.Catatan ? ' · ' + esc(a.Catatan) : ''}</div></div>`).join('') : '<span class="muted">—</span>'}</dd></dl></div>
    <div class="card"><h2>Customer</h2>
-    <dl class="kv"><dt>Customer</dt><dd>${k.NamaPelanggan ? esc(k.NamaPelanggan) + ' <span class="muted">(direct customer)</span>' : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>End customer</dt><dd>${k.EndCustomer ? esc(k.EndCustomer) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>Jenis customer</dt><dd>${custPill(k)}</dd><dt>Dokumen tagih usulan</dt><dd>${KD.dokDefault(jc(k), D.cfg)} <span class="muted">· bisa diganti per BAST</span></dd></dl>
+    <dl class="kv"><dt>Customer</dt><dd>${k.NamaPelanggan ? esc(k.NamaPelanggan) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>End customer</dt><dd>${k.EndCustomer ? esc(k.EndCustomer) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>Jenis customer</dt><dd>${custPill(k)}</dd><dt>Dokumen tagih usulan</dt><dd>${KD.dokDefault(jc(k), D.cfg)} <span class="muted">· bisa diganti per BAST</span></dd></dl>
     <div class="note info" style="margin-top:12px">${ic('person', 's')}<span class="tx"><b>DIRECT</b> bila customer = end customer, <b>INDIRECT</b> bila berbeda (huruf besar/kecil, spasi, tanda baca, "PT", "Tbk", "Persero" diabaikan). Selama salah satunya kosong: <b>BELUM TERDEFINISI</b>.</span></div></div></div>`;
 }
 function dRiwayat(b) {

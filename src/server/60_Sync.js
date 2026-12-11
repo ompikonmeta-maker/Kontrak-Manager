@@ -491,7 +491,7 @@ AKSI['target.posisi'] = { izin: 'kontrak.lihat', fn: function (ctx) {
     String(j.Baris || '').split(',').forEach(function (x) { if (x) p.Baris[x] = 1; }); p.Nilai[j.Field] = j.NilaiDitulis; if (j.WaktuTulis > p.Waktu) p.Waktu = j.WaktuTulis;
   });
   var ym = Repo.sekarang().slice(0, 7), push = bacaLogBulan_('Push', KOL_PUSH_, ym).filter(function (x) { return x.KontrakID === kid; }).slice(-30).reverse();
-  return { posisi: Object.keys(pos).map(function (k) { var p = pos[k]; p.Baris = Object.keys(p.Baris).sort(function (a, b) { return a - b; }); return p; }), push: push, nama: nama };
+  return { posisi: Object.keys(pos).map(function (k) { var p = pos[k]; p.Baris = Object.keys(p.Baris).sort(function (a, b) { return a - b; }); return p; }), luarFF: luarFFKontrak_(kid, nama), push: push, nama: nama };
 } };
 
 /** Isi berbeda di satu kolom sheet unit (wizard: pilihan terjemahan nilai). */

@@ -167,7 +167,7 @@ mark{background:#f6e3a1;color:#13243a}
 .dtitle .no{font-family:var(--font);font-size:13px}
 .dtitle h2{font-size:22px;font-weight:600}
 .dtabs button{font-weight:500}
-.dbody{padding-top:18px}
+.dbody{padding-top:18px;overscroll-behavior:contain}   /* v5.4.1: gulir drawer tidak ikut menggulir tabel di belakang */
 .bast{border:0;box-shadow:var(--sh);border-radius:var(--r)}
 .bast-h b{font-family:var(--font)}
 .otrack .rail{background:var(--barc);height:4px}
@@ -318,7 +318,7 @@ html.bulu .lgn-stage svg.cats,html.bulu .lgn-stage svg.crowd{opacity:1}
 .ktabs button small{margin-left:5px;font-size:12.5px;background:var(--soft);border-radius:99px;padding:1px 7px;color:var(--mute)}
 .ktabs button.on{color:var(--ink)}
 .ktabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
-.ktools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:8}
+.ktools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:25}   /* v5.4.1: di atas bar "Centang kontrak…" (z 20) */
 .ktools .search{flex:1 1 240px}
 .ktools .btn{min-height:44px}
 .fbtn .bdg{min-width:20px;height:20px;border-radius:99px;background:var(--teal);color:#062320;font-size:12.5px;font-weight:600;display:grid;place-items:center;padding:0 5px}
@@ -576,6 +576,8 @@ h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 .bbdone .ok{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:var(--okbg);color:var(--ok)}
 .bbdone .ok svg{width:28px;height:28px}
 .bbdone .acts{justify-content:center}
+.bbdone h3{justify-content:center}   /* v5.4.1: judul sejajar ikon */
+.bbdone.henti .ok{background:var(--soft);color:var(--mute)}
 @media (max-width:760px){
   .bbs{align-items:flex-end;padding:0}
   .bbm{border-radius:22px 22px 0 0;max-height:92vh;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
@@ -677,4 +679,17 @@ details.arti summary{cursor:pointer;font-weight:600;font-size:15px}
   .me .av{width:32px;height:32px}
   .tabs{flex-wrap:wrap;overflow:visible}
   .tabs a{padding:10px 12px}
+}
+/* ---------- v5.4.1: perbaikan review UX putaran 2 ---------- */
+.dhead .no .mono{white-space:nowrap}
+.pal .palx{display:inline-flex;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.pal .palx .palxi{display:none}
+@media screen and (max-width:760px){
+  .dsk-k{display:none}
+  .pal .palx kbd{display:none}
+  .pal .palx .palxi{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft)}
+  .pal .palx .palxi svg{width:18px;height:18px}
+  .pal .pi{flex-wrap:wrap;row-gap:4px}
+  .pal .pi>div{flex:1 1 calc(100% - 52px)!important}   /* elemen memakai style="flex:1" */
+  .pal .pi>.pill{margin-left:38px;max-width:calc(100% - 38px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }

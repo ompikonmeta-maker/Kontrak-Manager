@@ -157,6 +157,19 @@ function tutupAntrian_() {
   });
 }
 
+/** v5.4.1: baris kontrak yang ada di sheet tapi kolom penandanya bukan FF (notif PINDAH_UIC terakhir per sheet, terbuka atau sudah diputus). */
+function luarFFKontrak_(kid, nama) {
+  var per = {}, adaFF = {};
+  Repo.semua('DataUnit').forEach(function (d) { if (d.KontrakID === kid) adaFF[d.TargetID] = 1; });   // sheet yang masih punya baris FF untuk kontrak ini
+  Repo.semua('Notifikasi').forEach(function (n) {
+    if (n.KontrakID !== kid || n.Jenis !== 'PINDAH_UIC' || n.Selesai === 'OTOMATIS' || adaFF[n.TargetID]) return;   // OTOMATIS = keadaannya sudah hilang (baris kembali FF / tidak ada lagi)
+    var o = {}; try { o = JSON.parse(n.Data || '{}'); } catch (e) { return; }
+    if (!o.r) return;
+    var a = per[n.TargetID]; if (a && a.Waktu >= String(n.Waktu || '')) return;
+    per[n.TargetID] = { TargetID: n.TargetID, Nama: nama[n.TargetID] || n.TargetID, Tab: o.tab || '', Baris: String(o.r), Nilai: String(o.now || ''), Kolom: o.judulFilter || 'UIC', Waktu: String(n.Waktu || '') };
+  });
+  return Object.keys(per).map(function (t) { return per[t]; });
+}
 // ---------------- data untuk browser
 /** Tab "Sheet unit" di detail kontrak: posisi & isi kolom di setiap sheet, data dari sheet, notif terbuka, riwayat tulis. */
 AKSI['sheet.kontrak'] = { izin: 'kontrak.lihat', fn: function (ctx) {
@@ -174,8 +187,15 @@ AKSI['sheet.kontrak'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var ym = Repo.sekarang().slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7), lalu = (m === 1 ? (y - 1) + '-12' : y + '-' + ('0' + (m - 1)).slice(-2)), push = [];
   [lalu, ym].forEach(function (b) { push = push.concat(bacaLogBulan_('Push', KOL_PUSH_, b).filter(function (x) { return x.KontrakID === kid; })); });
   push.sort(function (a, b) { return a.Waktu < b.Waktu ? 1 : -1; });
-  return { posisi: posisi, notif: notif, putus: putus, push: push.slice(0, 50), nama: nama, targets: Repo.semua('Target').filter(function (t) { return Domain.bool(t.Aktif); }).map(function (t) { return { TargetID: t.TargetID, Nama: t.Nama, TerakhirCek: t.TerakhirCek }; }) };
+  return { posisi: posisi, luarFF: luarFFKontrak_(kid, nama), notif: notif, putus: putus, push: push.slice(0, 50), nama: nama, targets: Repo.semua('Target').filter(function (t) { return Domain.bool(t.Aktif); }).map(function (t) { return { TargetID: t.TargetID, Nama: t.Nama, TerakhirCek: t.TerakhirCek }; }) };
 } };
+/** v5.4.1: isi sel yang sebenarnya kosong ("-", "N/A", "#N/A", nilai Rp 0 / bukan angka) tidak ditawarkan untuk melengkapi SKM. */
+function isiKosongSheet_(f, v) {
+  v = String(v == null ? '' : v).trim();
+  if (!v || /^[-\u2013\u2014_.\s]+$/.test(v) || /^(#?n\/?a|null|tidak ada|belum ada|kosong|tbd)$/i.test(v)) return true;
+  if (f === 'NILAI') { var r = KD.bacaRupiah(v); return !!r.e || !(Number(r.v) > 0); }
+  return false;
+}
 /** Perlu Perhatian: isi kolom BACA sheet per kontrak (untuk "bisa dilengkapi") + notif data berubah yang masih terbuka. */
 AKSI['sheet.ringkas'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   var nama = {}; Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; });
@@ -183,7 +203,7 @@ AKSI['sheet.ringkas'] = { izin: 'kontrak.lihat', fn: function (ctx) {
   Repo.semua('DataUnit').forEach(function (d) {
     var o = {}; try { o = JSON.parse(d.Data || '{}'); } catch (e) { return; }
     var b = o.b || {}, x = per[d.KontrakID] = per[d.KontrakID] || {};
-    Object.keys(BANDING_).forEach(function (f) { var v = String(b[f] || '').trim(); if (!v) return; (x[f] = x[f] || []).push([v, nama[d.TargetID] || d.TargetID, String(d.Baris).split(',')[0]]); });
+    Object.keys(BANDING_).forEach(function (f) { var v = String(b[f] || '').trim(); if (isiKosongSheet_(f, v)) return; (x[f] = x[f] || []).push([v, nama[d.TargetID] || d.TargetID, String(d.Baris).split(',')[0]]); });
   });
   var berubah = Repo.semua('Notifikasi').filter(function (n) { return n.Jenis === 'DATA_BERUBAH' && !n.Selesai && n.Untuk === ctx.user.Username; })
     .map(function (n) { var o = bersih_(n); try { o.Data = JSON.parse(n.Data || '{}'); } catch (e) { o.Data = {}; } return o; });

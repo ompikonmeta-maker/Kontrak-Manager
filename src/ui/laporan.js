@@ -203,6 +203,7 @@ function bindLpHasil() {
   };
   // tooltip grafik
   const box = $c('#lpCh'), tip = $c('#lpTip');
+  if (box && box.scrollWidth > box.clientWidth) box.scrollLeft = box.scrollWidth;   // v5.4.1: layar sempit → bulan terbaru langsung terlihat (kanan)
   if (box) box.querySelectorAll('rect.hit').forEach(r => {
     r.onmousemove = e => {
       const i = +r.dataset.i, bb = box.getBoundingClientRect();

@@ -295,20 +295,33 @@ function shell(title, crumb, info) {
    <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="dot" data-dot="perhatian" hidden></span>' : ''}</button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}</button></nav>
   </div>`;
 }
-let railT = null, railHov = false;   // v5.0.2: status hover disimpan di luar elemen, jadi tetap terbuka saat pindah menu (shell digambar ulang)
+let railT = null, railHov = false, railDiam = null;   // v5.0.2: status hover disimpan di luar elemen, jadi tetap terbuka saat pindah menu (shell digambar ulang)
+// v5.4.1: menu tetap MENDORONG isi, tapi isi tidak pernah bergeser saat kursor sedang membidik.
+//  buka : kursor berhenti sebentar di menu (lewat sekilas tidak membuka).
+//  tutup: kursor sudah di luar menu DAN diam sebentar (tidak sedang bergerak/klik), atau kursor keluar jendela.
+const RAIL_BUKA = 220, RAIL_TUTUP = 650;
 function sideState() {
   const side = $('#side'); if (!side) return;
   side.classList.toggle('locked', S.lock); side.classList.toggle('open', S.lock || railHov);
 }
-document.addEventListener('pointermove', e => {   // kursor sudah di luar menu (mis. setelah halaman digambar ulang) → tutup
-  if (!railHov || e.pointerType === 'touch') return; const r = $('#rail');
-  if (!r || !r.contains(e.target)) { railHov = false; sideState(); }
-});
+function railTutupNanti() { clearTimeout(railDiam); if (railHov) railDiam = setTimeout(() => { railHov = false; sideState(); }, RAIL_TUTUP); }
+function diRail(t) { const r = $('#rail'); return !!(r && t && r.contains(t)); }
+document.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  if (diRail(e.target)) { clearTimeout(railDiam); if (!railHov) { clearTimeout(railT); railT = setTimeout(() => { railHov = true; sideState(); }, RAIL_BUKA); } }
+  else { clearTimeout(railT); if (railHov) railTutupNanti(); }   // setiap gerakan di luar menu mengulang jam tutup
+}, { passive: true });
+document.addEventListener('pointerdown', e => { if (railHov && !diRail(e.target)) railTutupNanti(); }, true);
+document.documentElement.addEventListener('mouseleave', () => { clearTimeout(railT); clearTimeout(railDiam); if (railHov) { railHov = false; sideState(); } });
+// v5.4.1: drawer terbuka (desktop) → roda mouse di luar isi drawer (kepala, latar gelap) tidak menggulir halaman di belakang
+document.addEventListener('wheel', e => {
+  if (innerWidth <= 760 || !e.target.closest) return;
+  const w = e.target.closest('.dwrap'); if (w && !e.target.closest('.dbody')) e.preventDefault();
+}, { passive: false });
 function bindShell() {
   const rail = $('#rail');
-  rail.onmouseenter = () => { clearTimeout(railT); if (railHov) return; railT = setTimeout(() => { railHov = true; sideState(); }, 110); };
-  rail.onmouseleave = () => { clearTimeout(railT); railHov = false; sideState(); };
-  rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { railHov = true; sideState(); } });
+  rail.onmouseleave = () => { clearTimeout(railT); railTutupNanti(); };
+  rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { clearTimeout(railDiam); railHov = true; sideState(); } });
   rail.addEventListener('focusout', e => { if (rail.isConnected && !rail.contains(e.relatedTarget) && !rail.matches(':hover')) { railHov = false; sideState(); } });
   $('#lockBtn').onclick = () => {
     S.lock = !S.lock; simpanPref();

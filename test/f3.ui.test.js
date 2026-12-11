@@ -176,7 +176,8 @@ test('UI F3: STAFF tanpa izin tambahan tidak melihat Upload/Import; Ctrl+K tanpa
     await page.hover('[data-go="kontrak"]'); await page.waitForTimeout(500);
     assert.ok(await lebar() > 200, 'membesar saat disentuh kursor');
     assert.ok(await kiriIsi() > x0 + 100, 'isi ikut bergeser, tidak tertimpa');
-    await page.mouse.move(900, 500); await page.waitForTimeout(500);
+    // v5.4.1: menutup setelah kursor diam ±650 ms di luar menu (tidak menutup selagi kursor bergerak)
+    await page.mouse.move(900, 500); await page.waitForTimeout(1200);
     assert.ok(await lebar() < 100, 'kembali jadi ikon');
     await page.click('#lockBtn'); await page.mouse.move(900, 500); await page.waitForTimeout(500);
     assert.ok(await lebar() > 200, 'dikunci: tetap panjang');

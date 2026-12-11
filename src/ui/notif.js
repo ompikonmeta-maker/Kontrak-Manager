@@ -155,7 +155,8 @@ function dSheet(b) {
         return `<tr>${i === 0 ? `<td rowspan="${fs.length}"><b>${esc(p.Nama)}</b><div class="muted" style="font-size:12px">${esc(p.Tab)} · cek ${esc(waktuPendek(p.Waktu))}</div></td><td rowspan="${fs.length}" class="tnum">${p.Baris.map(esc).join(', ')}</td>` : ''}
           <td>${f ? esc(labelSheet(f)) + (p.d.h && p.d.h[f] ? ` <span class="mono dim">· ${esc(p.d.h[f])}</span>` : '') : '—'}</td><td class="mono" style="font-size:12.5px">${esc(v[0]) || '<span class="dim">Kosong</span>'}</td><td class="mono" style="font-size:12.5px">${v[2] === 'ARSIP' ? '—' : esc(v[1]) || '<span class="dim">Kosong</span>'}</td>
           <td><span class="pill ${st[0]}">${st[1]}</span>${pel ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(pel)}</div>` : ''}</td></tr>`; }).join(''); }).join('')}
-    ${tidakAda.map(t => `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">belum ditemukan di sheet ini${t.TerakhirCek ? '' : ' (belum pernah dicek)'}</td></tr>`).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
+    ${tidakAda.map(t => { const z = luarFFdi(x, t.TargetID); return `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">${z ? ketLuarFF(z) : 'belum ditemukan di sheet ini' + (t.TerakhirCek ? '' : ' (belum pernah dicek)')}</td></tr>`; }).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
+    : (x.luarFF || []).length ? (x.luarFF || []).map(z => `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
     : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya penulisan nomor berbeda → aliaskan dari Antrian, atau sheet belum dicek.</span></div>`;
   const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
   // data kontrak dari sheet
@@ -188,6 +189,9 @@ function dSheet(b) {
      ${x.push.map(r => `<tr><td class="tnum">${esc(waktuPendek(r.Waktu))}</td><td>${esc(x.nama[r.TargetID] || r.TargetID)} · ${esc(r.Baris)}</td><td>${esc(labelSheet(r.Field))}</td><td>${r.Oleh === 'otomatis' ? '<span class="pill p-dim">otomatis</span>' : esc(namaUser(r.Oleh))}</td><td class="mono" style="font-size:12.5px"><span class="diff-old">${esc(r.NilaiLama) || 'Kosong'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || 'Kosong'}</span></td></tr>`).join('')}</tbody></table></div>${pushHp(x)}` : '<div class="muted" style="font-size:12.5px">Belum ada.</div>'}</div>`;
 }
 /* v5.4.0 (8B): tab Sheet unit di HP = kartu (tabel laptop tetap; CSS memilih satu) */
+// v5.4.1: kontrak ada di sheet tapi baris itu bukan milik FF (kolom penanda diganti unit lain) → katakan apa adanya, bukan "belum ditemukan"
+function luarFFdi(x, tid) { return (x.luarFF || []).find(z => z.TargetID === tid); }
+function ketLuarFF(z) { return `ada di ${z.Tab ? 'tab ' + esc(z.Tab) + ' ' : ''}baris ${esc(z.Baris)}, tapi ${esc(z.Kolom)} = "${esc(z.Nilai)}" (bukan FF) → SKM tidak menulis baris ini`; }
 function posHp(x, tidakAda) {
   return `<div class="hpv">${x.posisi.map(p => { const fs = Object.keys(p.d.t || {});
     return `<div class="scard"><div class="sch"><b>${esc(p.Nama)}</b><span class="muted">${esc(p.Tab)} · baris ${p.Baris.map(esc).join(', ')} · cek ${esc(waktuPendek(p.Waktu))}</span></div>
@@ -195,7 +199,7 @@ function posHp(x, tidakAda) {
        const pel = nl ? (String(nl.Pesan).match(/(oleh [^·]+· [\d\/ :]+|pelaku tidak tercatat[^.]*)/) || [])[1] : '';
        return `<div class="sblk ${v[2] === 'LUAR' ? 'luar' : ''}"><div class="row" style="gap:6px"><b>${esc(labelSheet(f))}</b><span class="sp"></span><span class="pill ${st[0]}">${st[1]}</span></div>
         <div class="sdua"><span class="muted">Di sheet</span><span class="mono">${esc(v[0]) || '<span class="bd">Kosong</span>'}</span><span class="muted">Dari SKM</span><span class="mono">${v[2] === 'ARSIP' ? '—' : esc(v[1]) || '<span class="bd">Kosong</span>'}</span></div>${pel ? `<div class="muted" style="font-size:12.5px">${esc(pel)}</div>` : ''}</div>`; }).join('') || '<div class="muted" style="font-size:12.5px">Tidak ada kolom yang ditulis SKM.</div>'}</div>`; }).join('')}
-    ${tidakAda.map(t => `<div class="scard nf"><b>${esc(t.Nama)}</b> <span class="muted">· belum ditemukan${t.TerakhirCek ? '' : ' (belum pernah dicek)'}</span></div>`).join('')}</div>`;
+    ${tidakAda.map(t => { const z = luarFFdi(x, t.TargetID); return `<div class="scard nf"><b>${esc(t.Nama)}</b> <span class="muted">· ${z ? ketLuarFF(z) : 'belum ditemukan' + (t.TerakhirCek ? '' : ' (belum pernah dicek)')}</span></div>`; }).join('')}</div>`;
 }
 function dataHpHtml(rows, x, k) {
   const tampil = rows.filter(r => r.cls || /beda/.test(r.ket)), sama = rows.filter(r => !(r.cls || /beda/.test(r.ket)));
@@ -230,6 +234,7 @@ async function muatSheetRingkas(paksa) {
   if (!paksa && S.sr && Date.now() - S.srT < 60000) return;
   try { S.sr = await call('sheet.ringkas'); S.srT = Date.now(); if (S.page === 'perhatian') segarkanTampilan(); perbaruiBadge(); } catch (e) { /* abaikan */ }
 }
+function nilaiSheetTampil(f, v) { if (f === 'NILAI') { const r = KD.bacaRupiah(v); if (!r.e && r.v !== '') return rp(Number(r.v)); } return String(v); }
 function dilengkapiItems(milikSaya) {
   if (!S.sr) return [];
   const it = [];
@@ -245,8 +250,11 @@ function berubahItems(milikSaya) { return S.sr ? S.sr.berubah.filter(n => { cons
 function bindSheetPerhatian() {
   const $$c = s => document.querySelectorAll('#content ' + s);
   $$c('[data-pnact]').forEach(b => b.onclick = e => { e.stopPropagation(); jalanBusy(b, () => { const [id, a] = b.dataset.pnact.split('|'), n = (S.sr.berubah || []).find(z => z.NotifID === id); if (n) return aksiNotif(n, a); }); });
-  $$c('[data-pdl]').forEach(c => c.onclick = e => e.stopPropagation());
-  const all = document.getElementById('pdlAll'); if (all) all.onchange = () => $$c('[data-pdl]').forEach(c => { c.checked = all.checked; });
+  // v5.4.1: tidak ada yang tercentang dulu; tombol menyebut jumlah yang dicentang
+  const hitungPdl = () => { const cs = [...$$c('[data-pdl]')], n = cs.filter(c => c.checked).length, b = document.getElementById('pdlSalin'), a = document.getElementById('pdlAll');
+    if (b) { b.disabled = !n; b.textContent = `Salin ke SKM (${n} dicentang)`; } if (a) { a.checked = !!n && n === cs.length; a.indeterminate = !!n && n < cs.length; } };
+  $$c('[data-pdl]').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = hitungPdl; });
+  const all = document.getElementById('pdlAll'); if (all) all.onchange = () => { $$c('[data-pdl]').forEach(c => { c.checked = all.checked; }); hitungPdl(); };
   const s = document.getElementById('pdlSalin'); if (s) s.onclick = () => {
     const dl = dilengkapiItems(S.pMine), pilih = [...$$c('[data-pdl]')].filter(c => c.checked).map(c => dl[+c.dataset.pdl]).filter(Boolean);
     if (!pilih.length) { toast('Belum ada yang dicentang.'); return; }

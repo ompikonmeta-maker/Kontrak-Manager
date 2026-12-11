@@ -578,3 +578,18 @@ bagian simpan yang dikunci dipersingkat.
   samping (grafik Laporan di HP digeser di dalam kotaknya sendiri).
 - Belum diukur/diuji: Ringkasan pagi di akun FF (baru jalan besok pagi setelah 07:00), tampilan di HP sungguhan.
 - Panduan uji: H1–H23 lama + H24–H32 baru.
+
+## Review UX putaran 2 (v5.4.0) — dicek 11 Des 2026
+- Pengguna mengunggah `SKM-REVIEW-UX.md` (review v5.2.0, sudah jadi dasar UI3/v5.4.0) dan `SKM-REVIEW-UX-2.md` (review v5.4.0, ADMIN, desktop + HP 375 px).
+- Dicek ke kode + Playwright: **bug nyata** #1.1 (panel Filter tertutup bar pilih, terbukti elementFromPoint), #1.2 (drawer desktop tanpa overscroll),
+  #1.5 (pesan "Belum ditemukan" padahal baris ada tapi UIC bukan FF), #1.6 ("(direct customer)"), #1.9 (isi sheet "-" dianggap nilai), #1.10 (Keluar → "Selesai"),
+  H6 (kartu HP tanpa batas tahap), P2 #7 ("Nilai Push"), kecil (petunjuk keyboard di HP, "Rp 0 jt"). **Sesuai keputusan**: #1.3 sidebar mendorong (v5.0.0),
+  #1.8 107+5≠111 (sudah ada keterangan di tab, hanya tampil saat hover), banner Google (tidak bisa dari kode). **Perlu mockup**: #1.4, #1.7, P2, HP H1–H5, Config.
+- Pengguna: "1. Paket A gas / 2. Sidebar tetap mendorong konten, tp ya klik jangan ampe meleset dong. Jangan ada overlap, jangan ada yg tertindih.
+  Harus smooth dan adaptive. / 3. Setuju / 4. C gas semuanya".
+
+## v5.4.1 — patch 11 Des 2026 (menunggu uji H33–H36)
+- Paket A + sidebar anti-meleset + "Bisa dilengkapi" tidak tercentang (lihat SPEC catatan v5.4.1). Hanya Code.gs; script penerima & database tidak berubah.
+- Tes baru `test/f541.test.js` (server: luarFF, isi kosong "-"; UI: menu lewat sekilas tidak membuka, berhenti membuka, membidik tidak menggeser isi,
+  diam menutup; panel Filter tidak tertindih; overscroll drawer; pesan Sheet unit; wizard Dihentikan). `test/f4b.ui.test.js` diperbarui (centang default mati), `test/f3.ui.test.js` (menu menutup setelah kursor diam, tunggu 1,2 dtk).
+- `npm test`: **192 lulus, 0 gagal** (putaran pertama f4b2 gagal sekali karena timing saat semua tes berjalan; lulus sendiri dan di putaran ulang).
