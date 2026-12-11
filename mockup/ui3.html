@@ -1,0 +1,756 @@
+<title>Mockup UI3 rapikan tampilan</title>
+<meta name="claude:search" content="Mockup usulan perapian tampilan aplikasi Status-Kontrak Manager dalam 7 bagian bernomor: teks bantu dipindah ke ikon info, halaman Perlu Perhatian ringkas dengan grup yang bisa dilipat, pembagian lonceng dan daftar kerja, laci detail kontrak tanpa tombol Simpan dengan Batalkan setelah ganti PIC, Laporan yang langsung tampil, tabel kontrak dengan judul kolom menempel dan panah urut, serta mode beres-beres data dan atur PIC sekaligus. Bisa dicoba: klik, centang, ketik.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: mockup untuk disetujui pengguna, tenang, rapi seperti aplikasinya
+   IDEA papan cerita per bagian: tiap usul digambar di bingkai aplikasi asli, kotak "Sekarang" di bawahnya
+   PICTURE bingkai aplikasi (Beranda, Perlu Perhatian, detail, Laporan, tabel, beres-beres) yang bisa dicoba
+   COLOUR warna aplikasi: alas abu #eef1f4, kartu putih, navy #0F2A4A, teal #22C3B5; merah/kuning/hijau status
+   TYPE Poppins
+   LAYOUT laptop: bagian bernomor, sub-bagian 1–2 kolom; HP: satu kolom, tabel geser di dalam kotaknya */
+:root{color-scheme:light dark;--out:light-dark(#e2e6ea,#060b11);--bg:light-dark(#eef1f4,#0c141e);--card:light-dark(#fff,#131d2a);--soft:light-dark(#f1f4f7,#1a2636);--line:light-dark(#e2e7ec,#233244);--line2:light-dark(#cfd8e1,#2f4157);--ink:light-dark(#13243a,#e6ecf3);--mute:light-dark(#5f6f83,#93a1b3);--dim:light-dark(#8a97a8,#6f7e91);--navy:light-dark(#0F2A4A,#22C3B5);--btnink:light-dark(#fff,#062320);--teal:#22C3B5;--tealink:light-dark(#0b8579,#4fd8cb);--tealbg:light-dark(#dcf4f1,#11383a);--ok:light-dark(#1d7f52,#5fd394);--okbg:light-dark(#ddf2e5,#14301f);--warn:light-dark(#8a5d00,#f0c45f);--warnbg:light-dark(#fbedcc,#382c10);--crit:light-dark(#c0392b,#ff8d81);--critbg:light-dark(#fbe1dd,#3d1c19);--info:light-dark(#2c5aa8,#9ab6f2);--infobg:light-dark(#e2eaf9,#18264a);--stale:light-dark(#f1c66e,#d9a93e);--blue:light-dark(#8fbde3,#6f9fcf);--scrim:light-dark(rgba(9,22,38,.34),rgba(0,0,0,.55));--sh:light-dark(0 18px 50px rgba(15,42,74,.18),0 18px 50px rgba(0,0,0,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--out);color:var(--ink);font:14px/1.5 Poppins,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{max-width:1280px;margin:0 auto;padding-block:clamp(22px,3.5vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 6px;max-width:80ch;font-size:15px}.lead b{color:var(--ink)}
+.rev{display:inline-block;background:var(--navy);color:var(--btnink);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.no{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--teal);color:#06302c;font-weight:700;font-size:13px;flex:none}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.jump a{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 4px;color:var(--ink);text-decoration:none;font-weight:500;font-size:13px}
+.jump a .no{min-width:24px;height:24px;font-size:12px;padding:0 7px}
+.sec{scroll-margin-top:12px}
+h2.vh{font-size:24px;letter-spacing:-.01em;margin:46px 0 4px;display:flex;align-items:center;gap:12px}
+.sec>p.cap{margin:0 0 14px 42px;color:var(--mute);max-width:85ch}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;align-items:start}
+.subs.one{grid-template-columns:minmax(0,1fr)}
+.sub{display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sh h3{margin:0;font-size:16.5px}
+.sh .no{min-width:38px;height:26px;font-size:12.5px;background:var(--navy);color:var(--btnink)}
+.sub>p{margin:0;color:var(--mute);font-size:13.5px}.sub>p b{color:var(--ink)}
+.frame{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:16px;position:relative;overflow:hidden}
+.now{border:1.5px dashed var(--line2);border-radius:16px;padding:10px 14px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.now>b:first-child{display:inline-block;background:var(--line);color:var(--ink);border-radius:99px;padding:0 10px;font-size:11.5px;margin-right:6px}
+.now s{color:var(--dim)}.now ul{margin:6px 0 0;padding-left:18px}
+/* komponen aplikasi */
+.card{background:var(--card);border-radius:18px;padding:16px 18px}
+.card h4{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+.ph{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
+.muted{color:var(--mute)}.mono{font-size:12px;color:var(--mute)}
+.btn{min-height:36px;padding:5px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--soft);border-color:var(--line2)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:var(--btnink)}.btn.sm{min-height:30px;padding:3px 12px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--tealink)}.btn.dang{color:var(--crit)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.p-t{background:var(--tealbg);color:var(--tealink)}.p-t::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-crit{background:var(--critbg);color:var(--crit)}.p-info{background:var(--infobg);color:var(--info)}
+.chipf{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.chipf b{color:var(--mute)}.chipf.on{background:var(--navy);color:var(--btnink);border-color:var(--navy)}.chipf.on b{color:inherit}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;border-radius:99px;padding:4px 14px;font-size:12.5px;font-weight:500;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,42,74,.12)}
+.inp{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:14px;width:100%}
+select.inp{width:auto}
+.lbl{font-size:12px;font-weight:600;color:var(--tealink);display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.bd{font-style:italic;color:var(--dim)}
+.stamp{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.ok-t{color:var(--ok);font-weight:600}
+/* ikon info */
+.tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--dim);color:var(--mute);font:700 10.5px/1 Georgia,serif;font-style:italic;background:none;cursor:help;padding:0;flex:none;vertical-align:middle}
+.tip:hover,.tip.open{border-color:var(--tealink);color:var(--tealink)}
+.pop{display:none;position:absolute;z-index:20;top:24px;left:-10px;width:min(270px,70vw);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font:400 12.5px/1.45 Poppins,sans-serif;font-style:normal;text-align:left;box-shadow:var(--sh);cursor:default}
+.tip.r .pop{left:auto;right:-10px}
+.tip:hover .pop,.tip:focus-visible .pop,.tip.open .pop{display:block}
+/* beranda */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px}.kpi .t{font-size:12.5px;font-weight:500}.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.01em}.kpi .s{font-size:12px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.vb{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:12px;border-bottom:1px solid var(--line)}
+.vb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.vb i{display:block;width:100%;max-width:46px;background:var(--line);border-radius:8px 8px 0 0}
+.vb i.on{background:repeating-linear-gradient(135deg,var(--navy) 0 5px,color-mix(in srgb,var(--navy) 75%,var(--card)) 5px 9px)}
+.vb em{font-style:normal;font-size:10.5px;font-weight:600;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:0 6px;white-space:nowrap}
+.vbl{display:flex;gap:8px;font-size:10.5px;color:var(--mute);text-align:center;margin-top:4px}.vbl span{flex:1}
+.donut{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--teal) 0 29%,var(--blue) 0 52%,var(--stale) 0 100%);display:grid;place-items:center;flex:none}
+.donut div{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.2;color:var(--mute)}.donut b{font-size:19px;color:var(--ink);display:block}
+.lg{display:grid;gap:4px;font-size:12.5px;flex:1}.lg div{display:flex;gap:8px;align-items:center}.lg i{width:9px;height:9px;border-radius:50%}.lg b{margin-left:auto}
+/* banner */
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--infobg);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:13px}
+.note .tx{flex:1}
+/* perlu perhatian */
+.grp{background:var(--card);border-radius:18px;margin-top:10px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;flex-wrap:wrap}
+.gh .chev{transition:transform .2s;color:var(--mute)}.grp.shut .chev{transform:rotate(-90deg)}
+.gh .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.gh h5{margin:0;font-size:14.5px}
+.grp.shut .gb{display:none}
+.gb{padding:0 12px 12px}
+.pr{display:grid;grid-template-columns:4px minmax(0,1.3fr) minmax(0,2fr) 110px 150px;gap:12px;align-items:center;padding:8px 8px 8px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer;transition:opacity .25s}
+.pr:hover{background:var(--soft)}
+.pr .bar{height:30px;border-radius:4px}
+.pr .pm b{display:block;font-size:13.5px}.pr .pa{text-align:right}
+.pr.gone{opacity:0;pointer-events:none}
+.more{margin:8px 0 0 12px}
+.ok-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:10px}
+.navpil{display:inline-flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:500}
+.navpil .cnt{background:var(--critbg);color:var(--crit);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+/* tiga peran */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.role{background:var(--card);border-radius:18px;padding:14px 16px;border-top:4px solid var(--teal)}
+.role h4{margin:0 0 2px;font-size:15px}.role p{margin:0 0 8px;color:var(--mute);font-size:12.5px}.role ul{margin:0;padding-left:18px;font-size:13px}
+.ni{display:flex;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:13px}.ni .d{width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:7px;flex:none}.ni.rd .d{background:transparent}
+.ql{list-style:none;margin:8px 0 0;padding:0}.ql li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}.ql li .d{width:9px;height:9px;border-radius:50%}.ql li b{margin-left:auto;font-size:17px}
+.prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+/* laci */
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.drawer{position:relative;margin-left:clamp(0px,14%,160px);background:var(--card);border-radius:22px;box-shadow:var(--sh)}
+.dh{padding:14px 18px 0}.dtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.kb{border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:10.5px}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:none;display:inline-grid;place-items:center;cursor:pointer;color:var(--ink)}.ib:hover{background:var(--soft)}
+.menu{position:absolute;right:16px;top:52px;z-index:15;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh);padding:6px;min-width:210px;display:none}
+.menu.open{display:block}.menu button{display:flex;width:100%;border:0;background:none;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:13px;gap:8px;align-items:center}.menu button:hover{background:var(--soft)}
+.dtitle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:16px;margin-top:8px}
+.tabs{display:flex;gap:4px;align-items:center;margin-top:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer}.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.dbody{background:var(--bg);border-radius:0 0 22px 22px;padding:14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.step{display:flex;gap:4px;margin-top:10px}.step div{flex:1;text-align:center;font-size:10.5px;color:var(--mute);overflow-wrap:anywhere;line-height:1.25}.step i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-size:11px;background:var(--card)}
+.step .dn i{background:var(--teal);border-color:var(--teal);color:#fff}.step .cu i{border-color:var(--navy);color:var(--ink);font-weight:700}.step .cu{color:var(--ink);font-weight:600}
+.svst{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.hl{list-style:none;margin:0;padding:0}.hl li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.hl .w{color:var(--mute);font-size:12px}
+.code{font-size:10.5px;font-weight:600;background:var(--soft);border-radius:6px;padding:1px 6px;color:var(--mute)}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:var(--card);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;font-size:13.5px;transition:.25s;z-index:99;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:0;background:none;color:var(--teal);font-weight:700;cursor:pointer;padding:4px 6px}
+/* laporan */
+.bars2{display:flex;align-items:flex-end;gap:22px;height:150px;border-bottom:1px solid var(--line);padding:0 10px}
+.bars2 div{display:flex;gap:4px;align-items:flex-end;height:100%}.bars2 i{width:26px;border-radius:6px 6px 0 0;background:var(--navy)}.bars2 i.s{background:var(--teal)}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card)}
+.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t .n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.tot td{font-weight:700}
+.loader{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;padding:18px}
+.wave{width:34px;height:34px;border-radius:10px;background:linear-gradient(0deg,var(--teal) 50%,var(--soft) 50%);background-size:100% 200%;animation:fill 1.4s ease-in-out infinite}
+@keyframes fill{0%{background-position:0 0}50%{background-position:0 100%}100%{background-position:0 0}}
+details.arti summary{cursor:pointer;font-weight:600;font-size:14px}
+/* tabel kontrak */
+.kt{max-height:430px;overflow:auto;border-radius:14px;background:var(--card)}
+.kt thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+.kt th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.kt th button .ar{opacity:.35;font-size:10px}.kt th button.on{color:var(--ink)}.kt th button.on .ar{opacity:1}
+.kt td .cn{display:block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--mute)}.kt td .cn b{color:var(--ink);font-weight:600}
+.kt td .k{font-weight:600;font-size:13px;white-space:nowrap}
+.ag{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.dd{position:relative;display:inline-block}.dd .menu{top:34px;left:0;right:auto}
+/* beres-beres */
+.wz{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.fld{padding:12px 0;border-top:1px solid var(--line)}.fld:first-child{border-top:0}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.done{text-align:center;padding:28px 12px}
+.bulk{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--navy);color:var(--btnink);border-radius:16px;padding:10px 14px;margin-top:10px}
+.bulk .seg{background:color-mix(in srgb,var(--btnink) 18%,transparent)}.bulk .seg button{color:var(--btnink)}.bulk .seg button.on{background:var(--card);color:var(--ink)}
+.bulk select{background:var(--card);color:var(--ink);border:0;border-radius:99px;padding:5px 10px}
+.bulk .chipf{background:transparent;color:var(--btnink);border-color:color-mix(in srgb,var(--btnink) 40%,transparent)}.bulk .chipf.on{background:var(--card);color:var(--ink)}
+.bulk .btn{background:var(--card);color:var(--ink);border:0}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;background:var(--card);border-radius:18px;padding:16px 18px;align-items:start}
+.q .no{min-width:40px;height:26px;font-size:12.5px}
+.q p{margin:2px 0 0}.q small{color:var(--mute)}
+.tbl{overflow-x:auto;background:var(--card);border-radius:18px;padding:6px 8px}
+.tg{display:inline-grid;place-items:center;height:22px;padding:0 8px;border-radius:99px;background:var(--navy);color:var(--btnink);font:700 11.5px/1 Poppins,sans-serif;vertical-align:middle;flex:none}
+a{color:var(--tealink)}a.btn{text-decoration:none}
+#t1e td:first-child{white-space:nowrap}
+.pr .pp{white-space:nowrap}
+.gh .gt{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.exp{position:static;display:block;width:auto;max-width:420px;box-shadow:none;margin-top:6px}
+@media(max-width:760px){
+ .pr{grid-template-columns:4px minmax(0,1fr) auto;row-gap:2px}.pr .pt{grid-column:2/4}.pr .pp{grid-column:2}.pr .pa{grid-column:3;grid-row:1}
+ .dtitle,.dbody,.wz{grid-template-columns:minmax(0,1fr)}.drawer{margin-left:0}
+ .sec>p.cap{margin-left:0}
+}
+</style>
+
+<div class="band">
+ <div class="rev">Mockup UI3 · rev 1 · 11 Des 2026</div>
+ <h1>Rapikan tampilan: 7 saran review</h1>
+ <p class="lead">Usul dari review tampilan (Claude lain), digambar di atas aplikasi <b>v5.3.0</b> dengan data contoh. Semua bagian bisa dicoba: klik, centang, ketik. Kotak bergaris putus <b>Sekarang</b> = keadaan sekarang. Koreksi cukup sebut nomornya, mis. <b>"2B: tampilkan 10, bukan 5"</b>.</p>
+ <p class="lead">Perkiraan bila dibangun: <b>hanya Code.gs</b>. Script penerima tidak berubah. Database tidak berubah (skema 11). Dipastikan lagi saat build.</p>
+ <nav class="jump" aria-label="Bagian">
+  <a href="#s1"><span class="no">1</span>Teks bantu jadi ⓘ</a><a href="#s2"><span class="no">2</span>Perlu Perhatian ringkas</a><a href="#s3"><span class="no">3</span>Satu daftar masalah</a><a href="#s4"><span class="no">4</span>Detail kontrak</a><a href="#s5"><span class="no">5</span>Laporan</a><a href="#s6"><span class="no">6</span>Tabel Kontrak</a><a href="#s7"><span class="no">7</span>Beres-beres data + PIC sekaligus</a><a href="#sq"><span class="no">Q</span>Yang perlu Anda putuskan</a>
+ </nav>
+
+ <!-- ===================== 1 ===================== -->
+ <section class="sec" id="s1">
+  <h2 class="vh"><span class="no">1</span>Teks bantu jadi ikon ⓘ</h2>
+  <p class="cap">Teks abu kecil yang menjelaskan cara kerja sistem pindah ke ikon ⓘ. Arahkan kursor (laptop) atau sentuh (HP) untuk membaca. Teks yang menyuruh Anda berbuat sesuatu tetap tampil.</p>
+  <div class="subs">
+   <div class="sub">
+    <div class="sh"><span class="no">1A</span><h3>Aturan</h3></div>
+    <div class="card"><ol style="margin:0;padding-left:20px;display:grid;gap:6px">
+     <li>Teks bantu tetap tampil hanya bila mengubah tindakan. Contoh: "Isi SO/MI agar bisa ditagih".</li>
+     <li>Penjelasan cara kerja → ikon <span class="tip" tabindex="0">i<span class="pop">Contoh isi ikon ⓘ: penjelasan cara kerja yang dulu tampil terus sebagai teks abu.</span></span>.</li>
+     <li>Paling banyak 1 baris teks bantu per kartu. Tidak ada paragraf di atas tabel.</li>
+     <li>Banner penjelasan bisa ditutup dengan <b>Mengerti</b>, diingat per akun (seperti tema).</li>
+     <li>Huruf terkecil 12,5 px (dulu ada yang 11 px, sulit dibaca).</li>
+     <li>Data kosong pakai satu gaya: <i class="bd">Belum diisi</i> (lihat 1D).</li>
+     <li>Istilah kerja (UIC, SO/MI, BAST, FF) <b>tetap</b>, sesuai keputusan Anda dulu.</li>
+    </ol></div>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">1C</span><h3>Banner yang bisa ditutup</h3></div>
+    <p>Contoh di Perlu Perhatian. Klik <b>Mengerti</b>: banner hilang, diganti ikon kecil di sebelah judul untuk membaca lagi. Antrian sama.</p>
+    <div class="frame">
+     <div class="row"><h4 class="ph">Perlu Perhatian</h4><span class="tip" id="ppTipAgain" hidden tabindex="0">i<span class="pop">Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.</span></span></div>
+     <div class="note" id="ppBanner" style="margin-top:10px"><span>⚠</span><span class="tx">Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.</span><button class="btn sm" id="ppOk">Mengerti</button></div>
+     <p class="muted" style="font-size:12.5px;margin:10px 0 0" id="ppAgainTx" hidden>Banner ditutup. Ikon ⓘ di sebelah judul untuk membaca lagi. <button class="btn ghost sm" id="ppUndo">Tampilkan lagi</button></p>
+    </div>
+   </div>
+  </div>
+  <div class="subs one" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">1B</span><h3>Beranda dengan ikon ⓘ</h3></div>
+    <p>Arahkan kursor ke ⓘ (di HP: sentuh). Kanan atas cukup <b>jam data</b>. Angka kecil di batang grafik diberi kata "lewat" supaya jelas artinya. Contoh isi ⓘ "Kontrak OPEN per tahap":</p><span class="pop exp">Klik batang untuk membuka daftar kontrak tahap itu. Tahap kontrak = tahap BAST OPEN paling awal.</span>
+    <div class="frame">
+     <div class="row"><div class="seg"><button class="on">Tim SI</button><button>Milik saya</button></div><span class="sp"></span><span class="stamp">Data 13:27</span><span class="tip r" tabindex="0">i<span class="pop">Dihitung dari data aktif di browser. Angka ikut berubah saat ada simpan atau sinkron.</span></span></div>
+     <div class="kpis">
+      <div class="kpi"><div class="t">Kontrak OPEN</div><div class="v">36</div><div class="s">dari 36 kontrak aktif</div></div>
+      <div class="kpi"><div class="t">BAST OPEN</div><div class="v">31</div><div class="s">termasuk BAST/BAA parsial</div></div>
+      <div class="kpi"><div class="t">Nilai kontrak OPEN</div><div class="v">Rp 14,6 M</div><div class="s">Rp 14.688.000.000</div></div>
+      <div class="kpi"><div class="t">Kendala aktif</div><div class="v" style="color:var(--crit)">5</div><div class="s">3 lebih dari 14 hari</div></div>
+      <div class="kpi"><div class="t">Close bulan ini</div><div class="v">0</div><div class="s">Desember 2026</div></div>
+     </div>
+     <div class="g2">
+      <div class="card"><h4>Kontrak OPEN per tahap <span class="tip" tabindex="0">i<span class="pop">Klik batang untuk membuka daftar kontrak tahap itu. Tahap kontrak = tahap BAST OPEN paling awal.</span></span></h4>
+       <div class="row" style="margin-top:10px;gap:6px"><button class="chipf">Belum ada BAST <b>5</b></button><button class="chipf">Menunggu BAST lanjutan <b>0</b></button></div>
+       <div class="vb"><div><i style="height:75%"></i></div><div><em>3 lewat</em><i class="on" style="height:75%"></i></div><div><em>5 lewat</em><i style="height:75%"></i></div><div><em>5 lewat</em><i style="height:75%"></i></div><div><em>2 lewat</em><i style="height:75%"></i></div><div><i style="height:2%"></i></div></div>
+       <div class="vbl"><span>Kompulir</span><span>Drafting</span><span>Review Cust.</span><span>Sirkulir</span><span>BAST Done</span><span>Takeout</span></div>
+      </div>
+      <div class="card"><h4>Umur di tahap <span class="tip r" tabindex="0">i<span class="pop">Kontrak OPEN yang punya BAST berjalan, menurut lama di tahap sekarang. Batas per tahap diatur di Tahap &amp; aturan.</span></span><span class="sp"></span><button class="btn sm">Lewat batas</button></h4>
+       <div class="row" style="margin-top:14px;gap:16px;flex-wrap:nowrap"><div class="donut"><div><span><b>31</b>kontrak ber-BAST</span></div></div>
+        <div class="lg"><div><i style="background:var(--teal)"></i>0–7 hari<b>9</b></div><div><i style="background:var(--blue)"></i>8–14 hari<b>7</b></div><div><i style="background:var(--stale)"></i>15–30 hari<b>15</b></div><div><i style="background:var(--cold,#ee7b6b)"></i>Lebih 30 hari<b>0</b></div><div class="muted"><i style="background:var(--line)"></i>Tanpa BAST berjalan<b>5</b></div></div></div>
+      </div>
+     </div>
+    </div>
+    <div class="now"><b>Sekarang</b>teks abu yang tampil terus di Beranda:
+     <ul><li><s>Dihitung dari data aktif · ikut berubah saat ada simpan/sinkron</s></li><li><s>Klik batang untuk membuka daftar kontrak tahap itu · tahap kontrak = tahap BAST OPEN paling awal</s></li><li><s>Kontrak OPEN yang punya BAST berjalan, menurut lama di tahap sekarang</s></li><li><s>"Update 7 hari" diringkas server dari Log sekali per jam · terakhir 13:26</s></li><li><s>Sinkron otomatis tiap 15 menit (07:00–20:00, bawaan); Cek/Update manual tetap bisa dari menu Google Sheet.</s></li></ul>
+     Angka di batang hanya "3", "5" tanpa keterangan.</div>
+   </div>
+  </div>
+  <div class="subs" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">1D</span><h3>Data kosong: satu gaya</h3></div>
+    <div class="tbl"><table class="t"><thead><tr><th>Tempat</th><th>Sekarang</th><th>Usul</th></tr></thead><tbody>
+     <tr><td>Nama pelanggan kosong</td><td>(nama belum diisi)</td><td><i class="bd">Belum diisi</i></td></tr>
+     <tr><td>Laporan, kelompok kosong</td><td>(kosong) · (tanpa PIC)</td><td><i class="bd">Belum diisi</i> · <i class="bd">Belum ada PIC</i></td></tr>
+     <tr><td>Sheet unit, sel kosong</td><td>(blank) · (kosong)</td><td><i class="bd">Kosong</i></td></tr>
+     <tr><td>Kolom angka di tabel (Nilai)</td><td>—</td><td>— (tetap, pendek) + keterangan "Belum diisi" saat kursor di atasnya</td></tr>
+     <tr><td>Tabel Kontrak, di bawah nomor</td><td><span class="pill" style="font-size:10.5px">jenis belum terdefinisi</span></td><td>Tidak tampil di tabel; tetap ada di detail kontrak</td></tr>
+    </tbody></table></div>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">1E</span><h3>Daftar teks yang dipindah</h3></div>
+    <p>Sebut nomor baris bila ada yang mau <b>tetap tampil</b>. Isi ⓘ = teks lama, tidak dibuang.</p>
+    <div class="tbl"><table class="t"><thead><tr><th>No</th><th>Tempat · teks sekarang</th><th>Usul</th></tr></thead><tbody id="t1e"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== 2 ===================== -->
+ <section class="sec" id="s2">
+  <h2 class="vh"><span class="no">2</span>Perlu Perhatian ringkas</h2>
+  <p class="cap">Satu kolom, grup paling mendesak di atas. Tiap grup tampil 5 baris dulu, sisanya lewat "Lihat N lagi". Grup bisa dilipat. Grup yang kosong tidak memakan tempat: cukup satu baris "Beres". Coba: lipat grup, buka "Lihat lagi", atur PIC di satu baris.</p>
+  <div class="subs one">
+   <div class="sub">
+    <div class="sh"><span class="no">2A</span><span class="no">2B</span><h3>Halaman Perlu Perhatian</h3></div>
+    <p><b>2A</b> kepala halaman + ringkasan grup · <b>2B</b> grup bisa dilipat, 5 baris dulu.</p>
+    <div class="frame">
+     <div class="row"><span class="tg">2A</span><h4 class="ph">Perlu Perhatian</h4><span class="tip" tabindex="0">i<span class="pop">Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas hanya menentukan kapan kontrak muncul di sini.</span></span><span class="sp"></span><div class="seg"><button class="on">Semua</button><button>Milik saya</button></div></div>
+     <div class="row" style="margin-top:4px"><span style="font-size:15px"><b id="ppK">0</b> kontrak perlu ditindaklanjuti</span><span class="muted" style="font-size:12.5px" id="ppH"></span></div>
+     <div class="row" style="margin-top:10px;gap:6px" id="ppChips"></div>
+     <div class="ok-line">Beres: <span class="pill p-ok">✓ Target error / sel diubah di luar SKM</span><span class="pill p-ok">✓ Data berubah di sheet</span><span class="pill p-ok">✓ Bisa dilengkapi dari sheet</span><span class="pill p-ok">✓ Data import belum diverifikasi</span><span class="pill p-ok">✓ Nama penerima AR</span></div>
+     <div style="margin-top:14px"><span class="tg">2B</span></div>
+     <div id="ppGroups"></div>
+    </div>
+    <div class="now"><b>Sekarang</b>2 kolom kartu tinggi; grup "Kontrak tanpa PIC" 17 kartu, "Data belum lengkap" 27 kartu, masing-masing sampai 50 kartu sebelum "Lihat semua". Kolom kanan berisi grup "Tidak ada." yang memakan setengah layar. Angka di atas: "62 hal perlu ditindaklanjuti".</div>
+   </div>
+  </div>
+  <div class="subs" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">2C</span><h3>Angka merah di menu = jumlah kontrak</h3></div>
+    <p>Satu kontrak bisa punya 3 masalah sekaligus. Angka di menu jadi <b>jumlah kontrak</b>, supaya tidak "kebal angka besar". Angka per grup tetap jumlah hal.</p>
+    <div class="frame row" style="gap:18px"><div><div class="muted" style="font-size:12px;margin-bottom:4px">Sekarang</div><span class="navpil">⚠ Perlu Perhatian <span class="cnt">62</span></span></div><div style="font-size:20px;color:var(--mute)">→</div><div><div class="muted" style="font-size:12px;margin-bottom:4px">Usul</div><span class="navpil">⚠ Perlu Perhatian <span class="cnt" id="navK">34</span></span></div></div>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">2D</span><h3>Urutan grup</h3></div>
+    <div class="card"><ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>BAST lewat batas aging tahap <span class="pill p-crit">merah</span></li><li>Kendala aktif lebih dari 14 hari <span class="pill p-crit">merah</span></li><li>Target error / sel diubah di luar SKM <span class="pill p-crit">merah</span></li><li>Kontrak tanpa PIC <span class="pill p-warn">kuning</span></li><li>Data kontrak belum lengkap <span class="pill p-warn">kuning</span></li><li>Data berubah di sheet · Bisa dilengkapi dari sheet <span class="pill p-info">biru</span></li><li>Data import belum diverifikasi · Nama penerima AR <span class="pill p-info">biru</span></li></ol>
+     <p class="muted" style="font-size:12.5px;margin:8px 0 0">Grup yang dilipat diingat per akun.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== 3 ===================== -->
+ <section class="sec" id="s3">
+  <h2 class="vh"><span class="no">3</span>Satu daftar masalah</h2>
+  <p class="cap">Sekarang daftar masalah ada di 4 tempat: kartu Kualitas data di Beranda, halaman Perlu Perhatian, lonceng, angka di menu. Usul: tiap tempat punya satu tugas.</p>
+  <div class="subs one">
+   <div class="sub">
+    <div class="sh"><span class="no">3A</span><h3>Pembagian tugas</h3></div>
+    <div class="roles">
+     <div class="role" style="border-color:var(--info)"><h4>🔔 Lonceng = kabar baru</h4><p>Kejadian. Sekali baca, selesai.</p><ul><li>Sel diubah orang di sheet unit</li><li>Sinkron gagal</li><li>Kontrak pindah unit / kembali ke FF</li><li>Ringkasan pagi: <b>1 notifikasi per orang per hari</b>, bukan 1 per kontrak per masalah</li></ul></div>
+     <div class="role" style="border-color:var(--crit)"><h4>⚠ Perlu Perhatian = daftar kerja</h4><p>Hilang sendiri saat beres.</p><ul><li>Semua grup masalah (2D), termasuk masalah sinkron</li><li>Satu-satunya tempat daftar lengkap</li><li>Angka merah di menu = jumlah kontrak (2C)</li></ul></div>
+     <div class="role"><h4>Beranda = ringkasan</h4><p>Angka per grup + tombol ke daftar kerja.</p><ul><li>Kartu "Kualitas data" diganti kartu <b>Perlu tindakan</b> (3B)</li><li>Ada garis kelengkapan data + tombol <b>Beres-beres data</b> (bagian 7)</li></ul></div>
+    </div>
+   </div>
+  </div>
+  <div class="subs" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">3B</span><h3>Beranda: kartu Perlu tindakan</h3></div>
+    <div class="frame"><div class="card">
+     <h4>Perlu tindakan<span class="sp"></span><button class="btn sm">Buka Perlu Perhatian →</button></h4>
+     <div style="margin-top:12px"><div class="row" style="font-size:13px"><span>Kontrak OPEN dengan data lengkap</span><span class="sp"></span><b>9 dari 36</b></div><div class="prog" style="margin:6px 0 8px"><i style="width:25%"></i></div><button class="btn pri sm">Beres-beres data</button></div>
+     <ul class="ql" style="margin-top:12px"><li><span class="d" style="background:var(--crit)"></span>BAST lewat batas aging<b>15</b></li><li><span class="d" style="background:var(--crit)"></span>Kendala aktif &gt; 14 hari<b>3</b></li><li><span class="d" style="background:var(--warn)"></span>Kontrak tanpa PIC<b>17</b></li><li><span class="d" style="background:var(--warn)"></span>Data kontrak belum lengkap<b>27</b></li></ul>
+     <p class="muted" style="font-size:12.5px;margin:8px 0 0">Grup bernilai 0 tidak tampil.</p>
+    </div></div>
+    <div class="now"><b>Sekarang</b>Kartu "Kualitas data" berisi 5 baris dengan sub-teks: Tanpa PIC, Data belum lengkap, Belum ada update detil, BAST lewat batas aging, Ada kendala aktif. Di usul: "Ada kendala aktif" sudah ada di kartu angka atas; "Belum ada update detil" tetap sebagai filter di Kontrak (6A).</div>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">3C</span><h3>Lonceng: hanya kabar</h3></div>
+    <div class="frame"><div class="card" style="max-width:420px">
+     <h4>Notifikasi<span class="sp"></span><button class="btn ghost sm">Tandai semua dibaca</button></h4>
+     <div style="margin-top:8px">
+      <div class="ni"><span class="d"></span><div><b>Rina</b> mengubah sel <b>NILAI</b> di sheet unit TR3 · K.TEL.118<div class="muted" style="font-size:12px">10:42 · <a href="#s3">Lihat perubahan</a></div></div></div>
+      <div class="ni"><span class="d"></span><div>Sinkron <b>TR3</b> gagal: sheet tidak bisa dibuka<div class="muted" style="font-size:12px">07:15 · <a href="#s3">Buka Google Sheet</a></div></div></div>
+      <div class="ni"><span class="d"></span><div>Pagi ini <b>4 kontrak Anda</b> masuk Perlu Perhatian<div class="muted" style="font-size:12px">07:00 · <a href="#s2">Buka Perlu Perhatian</a></div></div></div>
+      <div class="ni rd"><span class="d"></span><div>K.TEL.121 pindah unit ke <b>W100</b><div class="muted" style="font-size:12px">kemarin</div></div></div>
+     </div>
+     <p class="muted" style="font-size:12.5px;margin:8px 0 0;border-top:1px solid var(--line);padding-top:8px">Daftar kerja ada di Perlu Perhatian.</p>
+    </div></div>
+    <div class="now"><b>Sekarang</b>Scan pagi mengirim 1 notifikasi per kontrak per masalah: "Kontrak Anda masuk Perlu Perhatian" bisa muncul belasan kali, isinya sama dengan halaman Perlu Perhatian.</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== 4 ===================== -->
+ <section class="sec" id="s4">
+  <h2 class="vh"><span class="no">4</span>Detail kontrak</h2>
+  <p class="cap">Satu cara simpan, Batalkan setelah ganti PIC, Arsipkan pindah ke menu ⋯, riwayat dengan kalimat biasa. Stepper tahap dan pintasan J/K/Esc tetap. Coba: ketik di kotak Update detil, ganti PIC, klik ⋯.</p>
+  <div class="subs one">
+   <div class="sub">
+    <div class="sh"><span class="no">4A</span><span class="no">4B</span><span class="no">4C</span><h3>Laci detail kontrak</h3></div>
+    <p><b>4A</b> menu ⋯ berisi Arsipkan · <b>4B</b> simpan otomatis saja, status "Tersimpan ✓ jam" · <b>4C</b> ganti PIC lalu muncul Batalkan.</p>
+    <div class="frame" style="padding:22px 16px">
+     <div class="scrim"></div>
+     <div class="drawer">
+      <div class="dh">
+       <div class="dtop" style="position:relative"><button class="ib" aria-label="Tutup">✕</button><span>1 / 36</span><button class="ib" aria-label="Sebelumnya">‹</button><button class="ib" aria-label="Berikutnya">›</button><span class="kb">J</span><span class="kb">K</span> pindah · <span class="kb">Esc</span> tutup<span class="sp"></span>
+        <span class="tg">4A</span><button class="ib" id="dMore" aria-label="Aksi lain" style="border:1px solid var(--line);font-weight:700">⋯</button>
+        <div class="menu" id="dMenu"><button>⧉ Salin nomor kontrak</button><button>⇄ Pindah unit…</button><button class="dang" style="color:var(--crit)">▤ Arsipkan kontrak…</button></div>
+       </div>
+       <div class="dtitle">
+        <div><div class="mono">K.TEL.101/HK.810/TR3-R300/2026 · K-000001</div><div style="font-size:22px;font-weight:700;letter-spacing:-.01em">Pemkot Bandung</div><div class="muted">Layanan VPN IP 30 lokasi Pemkot Bandung</div>
+         <div class="row" style="gap:6px;margin-top:6px"><span class="pill">OPEN</span><span class="pill p-t">Drafting Dokumen</span><span class="pill">DIRECT</span><span class="pill">UIC SO-FF</span></div></div>
+        <div><div class="lbl"><span class="tg">4C</span> PIC <span class="tip r" tabindex="0">i<span class="pop">MASTER yang mengubah kontrak ber-PIC otomatis jadi PIC-nya.</span></span></div><select class="inp" id="dPic" style="width:100%"><option>Edo</option><option>Anjar</option><option>Rina</option><option value="">— tanpa PIC —</option></select></div>
+       </div>
+       <div class="tabs"><button class="on">Detail</button><button>Sheet unit</button><button>Riwayat</button><span class="sp"></span><span class="svst" id="dSave"><span class="ok-t">Tersimpan ✓</span> 13:27</span></div>
+      </div>
+      <div class="dbody">
+       <div style="display:grid;gap:12px">
+        <div class="card"><div class="row"><b>K-000001-B1</b><span class="pill">BAA</span><span class="pill">OPEN</span><span class="sp"></span><span class="pill p-ok">7 hari</span><span class="muted" style="font-size:12.5px">batas 14</span><button class="btn sm">✎ Ubah</button></div>
+         <div class="step"><div class="dn"><i>✓</i>Kompulir</div><div class="cu"><i>2</i>Drafting</div><div><i>3</i>Review Cust.</div><div><i>4</i>Sirkulir</div><div><i>5</i>BAST Done</div><div><i>6</i>Takeout</div></div></div>
+        <div class="card"><h4><span class="tg">4B</span> Update detil <span class="tip" tabindex="0">i<span class="pop">Ikut ditulis di kolom UPDATE SI sheet unit. Tersimpan otomatis 3 detik setelah berhenti mengetik, saat kotak ditinggalkan, atau Ctrl+Enter. Setiap perubahan masuk Riwayat.</span></span></h4>
+         <div class="g2" style="margin-top:10px">
+          <div><div class="lbl">1 · Kendala <span class="tip" tabindex="0">i<span class="pop">Satu kendala prioritas. Selesai → pilih kendala berikutnya bila masih ada.</span></span></div><select class="inp" style="width:100%"><option>— Tidak ada kendala —</option><option>Return Customer</option></select></div>
+          <div><div class="lbl">2 · UIC <span class="tip r" tabindex="0">i<span class="pop">Terisi otomatis dari kendala (Tahap &amp; aturan › Kendala); AR saat CLOSE. Bisa diganti.</span></span></div><select class="inp" style="width:100%"><option>SO-FF</option><option>COMM-SEG</option></select></div>
+         </div>
+         <textarea class="inp" id="dUpd" rows="3" style="margin-top:10px;resize:vertical" placeholder="Update terkini kontrak ini, mis. eviden 18/24 lokasi, sisa menunggu foto instalasi"></textarea>
+         <div class="svst" id="dUpdSt" style="margin-top:6px">Tersimpan otomatis · <span class="kb">Ctrl</span>+<span class="kb">Enter</span> langsung simpan</div>
+        </div>
+       </div>
+       <div class="card" style="align-self:start"><h4>Tampil di sheet unit <span class="tip r" tabindex="0">i<span class="pop">UPDATE SI = Kendala; Update detil bila ada kendala, selain itu Tahap BAST; Update detil. BAST Done: BAST DONE tanggal dd/mm/yyyy. Serah terima AR: BAST serah terima AR tanggal … oleh nama. Update detil dikosongkan setiap pindah tahap.</span></span></h4>
+        <dl class="kv" style="margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 12px"><dt>UIC</dt><dd><b>SO-FF</b></dd><dt>UPDATE SI</dt><dd><b style="color:var(--tealink)">Drafting Dokumen</b></dd></dl>
+        <div class="note" style="margin-top:10px">⟳<span class="tx">Belum ada sheet unit yang terhubung.</span></div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="now"><b>Sekarang</b>Tombol <b>Arsipkan</b> di pojok kanan atas (tempat aksi utama). Kotak Update detil punya tombol <b>Simpan</b> padahal juga simpan otomatis. Ganti PIC langsung terjadi tanpa Batalkan. Ada 5 teks bantu di laci: di bawah PIC, di bawah Kendala, di bawah UIC, di bawah Simpan, dan satu paragraf di "Tampil di sheet unit".</div>
+   </div>
+  </div>
+  <div class="subs" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">4D</span><h3>Riwayat dengan kalimat biasa</h3></div>
+    <p>Kode aksi (BUAT_BAST, ATUR_UIC) pindah ke keterangan saat kursor di atas kalimat. Di Log (Sistem) kode tetap tampil.</p>
+    <div class="frame"><div class="card"><h4>Log perubahan</h4>
+     <ul class="hl" style="margin-top:8px">
+      <li title="ATUR_UIC"><span class="w">11/12 14:05</span><span><b>Rina</b> mengubah UIC: SO-FF → COMM-SEG</span></li>
+      <li title="TAHAP_BAST"><span class="w">11/12 13:58</span><span><b>Edo</b> memindah B1 ke <b>Drafting Dokumen</b> (7 hari di Kompulir Eviden)</span></li>
+      <li title="ATUR_PIC"><span class="w">11/12 13:40</span><span><b>Admin awal</b> mengganti PIC: Anjar → Edo</span></li>
+      <li title="BUAT_BAST"><span class="w">11/12 13:26</span><span><b>Admin awal</b> membuat BAST B1 (BAA) bersama kontrak</span></li>
+      <li title="BUAT_KONTRAK"><span class="w">11/12 13:26</span><span><b>Admin awal</b> membuat kontrak (input manual)</span></li>
+     </ul></div></div>
+    <div class="now"><b>Sekarang</b>Admin awal · <span class="code">BUAT_BAST</span> DokTagih: — → BAA<br>dibuat bersama kontrak · bantu (PIC Edo)</div>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">4E</span><h3>Aturan Batalkan</h3></div>
+    <div class="card"><ul style="margin:0;padding-left:18px;display:grid;gap:6px">
+     <li>Muncul <b>8 detik</b> setelah ganti PIC (di laci, di Perlu Perhatian, dan PIC sekaligus di 7C).</li>
+     <li>Batalkan = PIC dikembalikan. Di Log tercatat 2 baris (ganti, lalu kembali), supaya jejak tetap jujur.</li>
+     <li>Bila dibatalkan, kontrak kembali ke grup "Kontrak tanpa PIC" (bila tadinya tanpa PIC).</li>
+     <li>Ganti PIC tetap langsung tersimpan; Batalkan hanya jalan pintas untuk mengembalikan.</li>
+    </ul></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== 5 ===================== -->
+ <section class="sec" id="s5">
+  <h2 class="vh"><span class="no">5</span>Laporan</h2>
+  <p class="cap">Buka halaman → laporan terakhir langsung tampil. Filter dilipat. Kartu, grafik dan kolom yang kosong tidak ditampilkan. Coba: klik Buat ulang.</p>
+  <div class="subs one">
+   <div class="sub">
+    <div class="sh"><span class="no">5A</span><span class="no">5B</span><h3>Halaman Laporan</h3></div>
+    <p><b>5A</b> langsung tampil dari simpanan · <b>5B</b> kartu, bulan dan kolom yang kosong disembunyikan.</p>
+    <div class="frame">
+     <div class="row"><span class="tg">5A</span><h4 class="ph">Laporan</h4><span class="sp"></span><span class="stamp" id="lapSt">Dibuat 13:27</span><span class="tip r" tabindex="0">i<span class="pop">Dihitung di server dari semua kontrak, termasuk arsip tahunan. Membuat ulang ±5–30 detik. Hasil disimpan 6 jam.</span></span><button class="btn sm" id="lapRe">↻ Buat ulang</button><button class="btn sm">Cetak / PDF</button><button class="btn sm">Unduh xlsx</button></div>
+     <div class="row" style="margin-top:10px"><div class="seg"><button class="on">Tahunan</button><button>Triwulan</button><button>Bulanan</button><button>Pilih bulan</button></div><select class="inp"><option>2026</option></select><button class="btn sm">⚲ Filter <span class="pill">0</span></button></div>
+     <div id="lapBody">
+      <div class="row" style="margin-top:14px"><b style="font-size:17px">Laporan Tahunan 2026</b><span class="muted" style="font-size:12.5px">1 Jan – 11 Des 2026 (berjalan) · semua PIC</span></div>
+      <div class="kpis">
+       <div class="kpi"><div class="t">Kontrak terdaftar</div><div class="v">36</div><div class="s">masuk di periode ini</div></div>
+       <div class="kpi"><div class="t">Kontrak OPEN</div><div class="v">36</div><div class="s">di akhir periode · Rp 14,7 M</div></div>
+       <div class="kpi"><div class="t">BAST Done</div><div class="v">0</div></div>
+       <div class="kpi"><div class="t">Kontrak CLOSE</div><div class="v">0</div><div class="s">0% dari terdaftar</div></div>
+       <div class="kpi"><div class="t">Kontrak CANCEL</div><div class="v">0</div></div>
+       <div class="kpi"><div class="t">Nilai kontrak CLOSE</div><div class="v">Rp 0</div></div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:0 0 10px"><span class="tg">5B</span> Rata-rata lama pengurusan muncul setelah ada kontrak selesai yang masuk sejak 1 Jan 2027.</p>
+      <div class="g2">
+       <div class="card"><h4>Masuk vs selesai per bulan<span class="sp"></span><span class="muted" style="font-size:12px;font-weight:400">mulai Nov 2026 (bulan pertama ada data)</span></h4>
+        <div class="bars2" style="margin-top:22px"><div><i style="height:95%;position:relative"><b style="position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink)">19</b></i><i class="s" style="height:0"></i></div><div><i style="height:85%;position:relative"><b style="position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink)">17</b></i><i class="s" style="height:0"></i></div></div>
+        <div class="row" style="gap:22px;padding:4px 10px;font-size:12px;color:var(--mute)"><span style="width:56px;text-align:center">Nov</span><span style="width:56px;text-align:center">Des</span><span class="sp"></span><span><span style="color:var(--navy)">■</span> Masuk</span><span><span style="color:var(--teal)">■</span> Selesai (0)</span></div></div>
+       <div class="card"><h4>Per PIC <span class="tip r" tabindex="0">i<span class="pop">PIC = PIC kontrak saat ini (untuk kontrak selesai: PIC terakhir).</span></span></h4>
+        <div class="scroll"><table class="t" style="margin-top:6px"><thead><tr><th>PIC</th><th class="n">Masuk</th><th class="n">Selesai</th><th class="n">Kendala</th><th class="n">OPEN akhir</th></tr></thead><tbody>
+         <tr><td>Edo</td><td class="n">10</td><td class="n">0</td><td class="n">0</td><td class="n">10</td></tr><tr><td>Rina</td><td class="n">9</td><td class="n">0</td><td class="n">4</td><td class="n">9</td></tr><tr><td><i class="bd">Belum ada PIC</i></td><td class="n">17</td><td class="n">0</td><td class="n">1</td><td class="n">17</td></tr><tr class="tot"><td>Total</td><td class="n">36</td><td class="n">0</td><td class="n">5</td><td class="n">36</td></tr></tbody></table></div>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">Kolom Nilai selesai &amp; Rata lama disembunyikan: semuanya kosong.</p></div>
+      </div>
+      <div class="card" style="margin-top:10px"><details class="arti"><summary>Arti angka</summary><p class="muted" style="font-size:13px">Penjelasan tiap angka (Kontrak terdaftar, CLOSE, CANCEL, BAST Done, OPEN, Rata-rata, Keluar dari FF) tetap ada di sini, dilipat.</p></details></div>
+     </div>
+    </div>
+    <div class="now"><b>Sekarang</b>Halaman kosong "Pilih periode, lalu klik Buat laporan" (±20 detik). 4 kotak filter besar + 1 kalimat panjang. Kartu "Rata-rata pengurusan BAST: —" dan "Rata-rata hari di tiap tahap" kosong sampai 2027. Grafik Jan–Okt kosong. Kolom "Rata lama" semua "—". Kartu "Arti angka" selalu terbuka.</div>
+   </div>
+  </div>
+  <div class="subs" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">5C</span><h3>Bila belum ada simpanan</h3></div>
+    <p>Tidak menunggu klik: langsung membuat <b>Tahunan tahun ini</b> (pilihan terakhir Anda bila ada).</p>
+    <div class="frame"><div class="card loader"><span class="wave"></span><div><b style="color:var(--ink)">Membuat Laporan Tahunan 2026…</b><br>±5–30 detik. Halaman lain tetap bisa dibuka.</div></div></div>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">5D</span><h3>Filter dilipat</h3></div>
+    <div class="frame"><div class="card"><div class="row" style="gap:8px"><select class="inp"><option>PIC: Rina</option></select><select class="inp"><option>Segment: semua</option></select><select class="inp"><option>Populasi: semua</option></select><select class="inp"><option>Customer: semua</option></select></div>
+     <div class="row" style="margin-top:10px"><span class="pill p-t">PIC: Rina ✕</span><span class="sp"></span><button class="btn sm pri">Terapkan</button></div></div></div>
+    <p>Muncul saat tombol <b>Filter</b> diklik. Filter yang aktif tampil sebagai pil di bawah judul laporan.</p>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== 6 ===================== -->
+ <section class="sec" id="s6">
+  <h2 class="vh"><span class="no">6</span>Tabel Kontrak</h2>
+  <p class="cap">Judul kolom menempel saat digulir. Panah urut terlihat. "18 hari", bukan "18 hr". Kolom Status hanya di tab Semua dan Diarsipkan. Teks terpotong bisa dibaca utuh saat kursor di atasnya. Coba: gulir tabel, klik judul kolom, buka "Lainnya".</p>
+  <div class="subs one">
+   <div class="sub">
+    <div class="sh"><span class="no">6A</span><span class="no">6B</span><h3>Halaman Kontrak</h3></div>
+    <p><b>6A</b> chip cepat: 3 + Lainnya · <b>6B</b> judul kolom menempel, panah urut, "hari".</p>
+    <div class="frame">
+     <div class="row" style="gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px"><div class="tabs" style="margin:0;border:0"><button class="on">OPEN <span class="pill">36</span></button><button>CLOSE <span class="pill">0</span></button><button>Semua <span class="pill">36</span></button><button>Diarsipkan <span class="pill">0</span></button></div></div>
+     <div class="row"><input class="inp" style="flex:1;min-width:200px;border-radius:99px" placeholder="Cari nomor kontrak, SO/MI, pelanggan, judul…"><button class="btn">⚲ Filter</button><button class="btn pri">+ Tambah kontrak</button><button class="btn">Upload Excel</button><button class="btn">Export</button></div>
+     <div class="row" style="gap:6px;margin:10px 0" id="kChips"><span class="tg">6A</span><button class="chipf">Lewat batas aging <b>15</b></button><button class="chipf">Ada kendala <b>5</b></button><button class="chipf">Tanpa PIC <b>17</b></button>
+      <span class="dd"><button class="chipf" id="kMore">Lainnya ▾</button><div class="menu" id="kMenu"><button>Data belum lengkap <b class="muted" style="margin-left:auto">27</b></button><button>Belum ada update detil <b class="muted" style="margin-left:auto">36</b></button><button>Parsial <b class="muted" style="margin-left:auto">0</b></button></div></span></div>
+     <div style="margin-bottom:6px"><span class="tg">6B</span></div><div class="kt"><table class="t"><thead><tr><th style="width:34px"><input type="checkbox" aria-label="Pilih semua"></th><th><button data-s="no">Kontrak <span class="ar">↕</span></button></th><th><button data-s="tahap">Tahap <span class="ar">↕</span></button></th><th><button data-s="pic">PIC <span class="ar">↕</span></button></th><th>UIC</th><th><button data-s="hari">Aging <span class="ar">↕</span></button></th><th class="n"><button data-s="nilai">Nilai <span class="ar">↕</span></button></th></tr></thead><tbody id="kBody"></tbody></table></div>
+     <p class="muted" style="font-size:12.5px;margin:8px 0 0">1–36 dari 36 kontrak · urut: <span id="kSortTx">Aging, terlama dulu</span></p>
+    </div>
+    <div class="now"><b>Sekarang</b>6 chip cepat + tombol Filter + 4 tab. Judul kolom ikut tergulir hilang. Urutan bawaan tidak terlihat. "18 hr". Kolom Status berisi "OPEN" di semua baris tab OPEN. Nama &amp; judul terpotong tanpa keterangan.</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== 7 ===================== -->
+ <section class="sec" id="s7">
+  <h2 class="vh"><span class="no">7</span>Beres-beres data + PIC sekaligus</h2>
+  <p class="cap">Sekarang 17 dari 36 kontrak OPEN tanpa PIC dan 27 belum lengkap, jadi Beranda dan Laporan per PIC hampir tidak berarti. Dua alat baru: layar beres-beres (satu kontrak per layar, hanya kolom yang kosong) dan atur PIC sekaligus.</p>
+  <div class="subs">
+   <div class="sub">
+    <div class="sh"><span class="no">7A</span><h3>Mulai beres-beres</h3></div>
+    <p>Dari tombol <b>Beres-beres data</b> di Beranda (3B), di Perlu Perhatian, atau Ctrl+K.</p>
+    <div class="frame"><div class="card">
+     <h4>Beres-beres data</h4>
+     <div class="fld"><div class="lbl">Kerjakan</div><label class="row" style="gap:8px"><input type="checkbox" checked> Kontrak tanpa PIC <span class="pill">17</span></label><label class="row" style="gap:8px;margin-top:4px"><input type="checkbox" checked> Data kontrak belum lengkap <span class="pill">27</span></label></div>
+     <div class="fld"><div class="lbl">Lingkup</div><div class="seg"><button class="on">Semua</button><button>Milik saya</button></div></div>
+     <div class="fld"><div class="lbl">Urutan</div><div class="seg"><button class="on">Nilai terbesar dulu</button><button>Paling lama dulu</button></div></div>
+     <div class="row" style="margin-top:8px"><span class="muted" style="font-size:12.5px">32 kontrak (dihitung sekali)</span><span class="sp"></span><a class="btn pri" href="#w7b" style="text-decoration:none">Mulai →</a></div>
+    </div></div>
+    <p>Yang boleh: pemegang izin <b>Ubah kontrak</b>. Kolom PIC hanya tampil untuk pemegang <b>Atur PIC</b>. Tiap simpan = perubahan biasa: masuk Log, dikirim ke sheet unit saat Update.</p>
+   </div>
+   <div class="sub" id="w7b">
+    <div class="sh"><span class="no">7B</span><h3>Layar beres-beres</h3></div>
+    <p>Hanya kolom yang masih kosong. <b>Enter</b> = Simpan &amp; lanjut. Kolom yang dibiarkan kosong tidak disentuh. Coba isi lalu lanjut.</p>
+    <div class="frame" id="wz"></div>
+   </div>
+  </div>
+  <div class="subs one" style="margin-top:22px">
+   <div class="sub">
+    <div class="sh"><span class="no">7C</span><h3>Atur PIC sekaligus</h3></div>
+    <p>Centang kontrak (di tabel Kontrak, atau grup "Kontrak tanpa PIC" di Perlu Perhatian) → satu PIC untuk semua, atau <b>Bagi rata</b> menurut beban sekarang: PIC dengan kontrak OPEN paling sedikit dapat lebih dulu. Coba: Pilih semua, lalu ganti ke Bagi rata.</p>
+    <div class="frame">
+     <div class="row"><b>Kontrak tanpa PIC</b><span class="pill" id="bCount">17</span><span class="sp"></span><button class="btn sm" id="bAll">Pilih semua</button></div>
+     <div class="row muted" style="font-size:12.5px;margin-top:4px;gap:14px">Beban sekarang (OPEN): <span>Anjar <b id="lA">0</b></span><span>Edo <b id="lE">10</b></span><span>Rina <b id="lR">9</b></span></div>
+     <div class="tbl" style="margin-top:10px;padding:0;max-height:380px;overflow:auto"><table class="t"><tbody id="bBody"></tbody></table></div>
+     <div class="bulk" id="bBar" hidden>
+      <b id="bSel">0 dipilih</b>
+      <div class="seg" id="bMode"><button class="on" data-m="1">Satu PIC</button><button data-m="r">Bagi rata</button></div>
+      <span id="bOne"><select id="bPic"><option value="">Pilih PIC…</option><option>Anjar</option><option>Edo</option><option>Rina</option></select></span>
+      <span id="bRata" hidden class="row" style="gap:6px"><button class="chipf on" data-p="Anjar">Anjar</button><button class="chipf on" data-p="Edo">Edo</button><button class="chipf on" data-p="Rina">Rina</button><span id="bPrev" style="font-size:12.5px"></span></span>
+      <span class="sp"></span><button class="btn sm" id="bGo">Terapkan</button><button class="btn sm" id="bClr" style="background:transparent;color:inherit">Batal</button>
+     </div>
+    </div>
+    <div class="now"><b>Sekarang</b>Tabel Kontrak sudah punya centang + "Atur PIC / UIC sekaligus" (satu PIC). Belum ada: Bagi rata, tombol "Pilih semua tanpa PIC", Batalkan, dan akses dari Perlu Perhatian.</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===================== Q ===================== -->
+ <section class="sec" id="sq">
+  <h2 class="vh"><span class="no">Q</span>Yang perlu Anda putuskan</h2>
+  <p class="cap">Jawab singkat per nomor, mis. "Q2 ya, Q4 tunggu klik". Yang tidak dijawab = ikut usul.</p>
+  <div class="q">
+   <span class="no">Q1</span><div><b>1E</b> · Semua teks di daftar 1E dipindah ke ⓘ?<p><small>Sebut nomor baris yang mau tetap tampil.</small></p></div>
+   <span class="no">Q2</span><div><b>2C</b> · Angka merah di menu Perlu Perhatian = jumlah kontrak (34), bukan jumlah hal (62)?</div>
+   <span class="no">Q3</span><div><b>2B</b> · Tiap grup tampil 5 baris dulu. Cukup 5?</div>
+   <span class="no">Q4</span><div><b>5C</b> · Laporan tanpa simpanan: langsung dibuat otomatis, atau tetap tunggu klik "Buat laporan"?</div>
+   <span class="no">Q5</span><div><b>6A</b> · 3 chip cepat yang tampil: Lewat batas aging, Ada kendala, Tanpa PIC. Sudah tepat?</div>
+   <span class="no">Q6</span><div><b>7B</b> · Kolom di layar beres-beres: PIC, Segment, Nilai kontrak, SO/MI, End customer. Ada yang ditambah (mis. Tahun project, Populasi) atau dibuang?</div>
+   <span class="no">Q7</span><div><b>7C</b> · Bagi rata menurut beban sekarang, atau sama banyak per orang? Atau tidak perlu Bagi rata?</div>
+   <span class="no">Q8</span><div><b>4E</b> · Tombol Batalkan muncul 8 detik. Cukup?</div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:14px">Tidak termasuk mockup ini (dari review, bisa menyusul bila mau): tanda "+4 sejak tadi" saat angka Beranda berubah (§2.10), dan tombol berisiko di halaman Sistem dikelompokkan (§4.6).</p>
+  <p class="muted" style="font-size:12.5px">Mockup UI3 rev 1 · data contoh, bukan data FF.</p>
+ </section>
+</div>
+<div id="toast" role="status"><span id="toastTx"></span><button id="toastUndo" hidden>Batalkan</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+const jam = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+/* ---------- toast + Batalkan ---------- */
+let tT = null;
+function toast(msg, undo) {
+  const t = $('#toast'), u = $('#toastUndo');
+  $('#toastTx').textContent = msg; u.hidden = !undo; u.onclick = () => { t.classList.remove('on'); clearTimeout(tT); if (undo) undo(); };
+  t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), undo ? 8000 : 3000);
+}
+/* ---------- ikon info: sentuh/klik buka-tutup ---------- */
+document.addEventListener('click', e => {
+  const tp = e.target.closest('.tip');
+  $$('.tip.open').forEach(x => { if (x !== tp) x.classList.remove('open'); });
+  if (tp && !e.target.closest('.pop')) tp.classList.toggle('open');
+});
+/* ---------- data contoh (sama dengan gambar aplikasi) ---------- */
+const CU = ['PT Bank Nusantara', 'Pemkot Bandung', 'PT Sinar Logistik', 'RSUD Cibabat', 'PT Angkasa Data', 'Dinas Kominfo Jabar', 'PT Kereta Cepat', 'Universitas Pasundan'];
+const JU = ['Pengadaan Internet Dedicated', 'Layanan VPN IP 30 lokasi', 'Managed Wifi Kantor Cabang', 'Colocation Data Center', 'SD-WAN Fase 2'];
+const TA = ['Kompulir Eviden', 'Drafting Dokumen', 'Draft Review Customer', 'Sirkulir Dokumen', 'BAST Done'];
+const K = [];
+for (let i = 1; i <= 36; i++) {
+  const full = i % 4 === 1, bast = i % 7 !== 0, hari = (i * 7) % 33;
+  K.push({ i, no: `K.TEL.${100 + i}/HK.810/TR3-${i % 2 ? 'R300' : 'W100'}/2026`, cust: CU[i % 8], judul: JU[i % 5] + ' ' + CU[i % 8].replace('PT ', ''),
+    pic: i % 5 === 0 || i % 3 === 0 ? '' : ['Anjar', 'Edo', 'Rina'][i % 3], bast, tahap: bast ? TA[i % 5] : '', hari: bast ? hari : null,
+    nilai: full || i % 2 ? 150e6 + i * 37e6 : 0, seg: full || i % 2 ? ['ENS', 'GOS', 'LBCS'][i % 3] : '', end: full || i % 3 ? CU[i % 8] : '', so: full ? 'SO-' + (8800 + i) : '', kend: i % 6 === 2 && bast, full });
+}
+const kurang = k => [!k.end && 'End customer', !k.nilai && 'Nilai kontrak', !k.seg && 'Segment', !k.so && 'SO/MI'].filter(Boolean);
+const short = k => `K.TEL.${100 + k.i}`;
+/* ---------- 1E ---------- */
+const T1E = [
+  ['Beranda, kanan atas', 'Dihitung dari data aktif · ikut berubah saat ada simpan/sinkron', '"Data 13:27" + ⓘ'],
+  ['Beranda › Kontrak OPEN per tahap', 'Klik batang… · tahap kontrak = tahap BAST OPEN paling awal', 'ⓘ'],
+  ['Beranda › Umur di tahap', 'Kontrak OPEN yang punya BAST berjalan…', 'ⓘ'],
+  ['Beranda › Tim per PIC', 'Kontrak OPEN yang dipegang tiap PIC · klik baris…; "Update 7 hari" diringkas server dari Log…', 'ⓘ; jam tetap kecil di samping Segarkan'],
+  ['Beranda › Kualitas data', 'Klik untuk membuka daftar terfilter + sub-teks tiap baris', 'kartu diganti Perlu tindakan (3B)'],
+  ['Beranda › UPDATE SI', 'Kendala atau tahap yang tampil di sheet unit · kontrak OPEN', 'ⓘ; judul jadi "Update SI"'],
+  ['Beranda › Status sinkron', 'Sinkron otomatis tiap 15 menit (07:00–20:00)…', 'hapus (ada di Google Sheet)'],
+  ['Perlu Perhatian, atas', 'Aging tidak pernah berhenti…', 'banner Mengerti (1C)'],
+  ['Antrian, atas', 'Paragraf baris milik FF / filter target', 'banner Mengerti'],
+  ['Detail › PIC', 'MASTER yang mengubah kontrak ber-PIC otomatis jadi PIC-nya', 'ⓘ'],
+  ['Detail › Kendala & UIC', '2 teks di bawah pilihan', 'ⓘ'],
+  ['Detail › Update detil', 'Tersimpan otomatis 3 detik setelah… + tombol Simpan', 'status "Tersimpan ✓ jam" (4B)'],
+  ['Detail › Tampil di sheet unit', 'Paragraf aturan UPDATE SI', 'ⓘ'],
+  ['Laporan, atas', 'Dihitung di server dari semua kontrak… ±5–30 detik… 6 jam', '"Dibuat 13:27" + ⓘ'],
+  ['Laporan › Per PIC', 'PIC = PIC kontrak saat ini…', 'ⓘ'],
+  ['Laporan › Daftar kontrak', 'Klik baris untuk membuka detail… Daftar lengkap ada di file xlsx', 'hapus'],
+  ['Laporan › Arti angka', 'Kartu terbuka di bawah', 'dilipat'],
+  ['Users', 'Username bebas (NIK, nama…). Cincin avatar: hijau aktif, kuning…', 'ⓘ di judul kolom + legenda 4 titik'],
+  ['Sistem › Log, Arsip, Migrasi', '3 teks kecil di bawah kartu', 'ⓘ'],
+  ['Tahap & aturan', 'Judul halaman "Pengaturan", menu "Tahap & aturan"', 'judul = "Tahap & aturan"'],
+  ['Kontrak, atas', '36 kontrak aktif · kontrak lama di arsip ikut dicari', 'tetap (berguna saat mencari)']
+];
+$('#t1e').innerHTML = T1E.map((r, n) => `<tr><td><b>1E-${n + 1}</b></td><td><div style="font-weight:600">${r[0]}</div><div class="muted" style="font-size:12.5px">${r[1]}</div></td><td>${r[2]}</td></tr>`).join('');
+/* ---------- 1C ---------- */
+$('#ppOk').onclick = () => { $('#ppBanner').hidden = true; $('#ppTipAgain').hidden = false; $('#ppAgainTx').hidden = false; toast('Banner ditutup. Diingat untuk akun ini.'); };
+$('#ppUndo').onclick = () => { $('#ppBanner').hidden = false; $('#ppTipAgain').hidden = true; $('#ppAgainTx').hidden = true; };
+/* ---------- 2: Perlu Perhatian ---------- */
+const G = [
+  { id: 'aging', t: 'BAST lewat batas aging tahap', c: 'var(--crit)', rows: K.filter(k => k.bast && k.hari > 14).sort((a, b) => b.hari - a.hari), tx: k => `B1 di <b>${k.tahap}</b> ${k.hari} hari (batas 14)` },
+  { id: 'kend', t: 'Kendala aktif lebih dari 14 hari', c: 'var(--crit)', rows: K.filter(k => k.kend && k.hari > 14), tx: k => `Return Customer aktif <b>${k.hari} hari</b>: menunggu tanda tangan GM customer` },
+  { id: 'pic', t: 'Kontrak tanpa PIC', c: 'var(--warn)', rows: K.filter(k => !k.pic), tx: () => 'Kontrak OPEN tanpa PIC', aksi: 'pic' },
+  { id: 'lengkap', t: 'Data kontrak belum lengkap', c: 'var(--warn)', rows: K.filter(k => !k.full), tx: k => 'Belum diisi: ' + kurang(k).join(', '), aksi: 'lengkap' }
+];
+const buka = {}, terbuka = {}, selesai = new Set();
+function ppHitung() {
+  const ids = new Set(); let h = 0;
+  G.forEach(g => g.rows.forEach(k => { if (!(g.id === 'pic' && selesai.has(k.i))) { ids.add(k.i); h++; } }));
+  $('#ppK').textContent = ids.size; $('#ppH').textContent = `· ${h} hal`; $('#navK').textContent = ids.size;
+}
+function ppRender() {
+  $('#ppChips').innerHTML = G.map(g => { const n = g.rows.filter(k => !(g.id === 'pic' && selesai.has(k.i))).length; return `<button class="chipf" data-go="${g.id}"><span style="width:8px;height:8px;border-radius:50%;background:${g.c}"></span>${g.t} <b>${n}</b></button>`; }).join('');
+  $('#ppGroups').innerHTML = G.map(g => {
+    const rs = g.rows.filter(k => !(g.id === 'pic' && selesai.has(k.i))), lihat = terbuka[g.id] ? rs : rs.slice(0, 5);
+    return `<div class="grp ${buka[g.id] === false ? 'shut' : ''}" id="g-${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${buka[g.id] !== false}"><span class="chev">▾</span><span class="dot" style="background:${g.c}"></span><h5>${g.t}</h5><span class="pill">${rs.length}</span></button><span class="sp"></span>${g.id === 'pic' ? '<a class="btn sm" href="#s7" data-x="1">Atur PIC sekaligus</a>' : ''}<a class="btn ghost sm" href="#s6" data-x="1">Buka di Kontrak →</a></div>
+     <div class="gb">${lihat.map(k => `<div class="pr" data-k="${k.i}" data-g="${g.id}"><span class="bar" style="background:${g.c}"></span><div class="pm"><span class="mono">${short(k)}</span><b>${k.cust}</b></div><div class="pt">${g.tx(k)}</div><div class="pp">${k.pic ? `<span class="pill p-t">${k.pic}</span>` : '<i class="bd">Belum ada PIC</i>'}</div>
+       <div class="pa">${g.aksi === 'pic' ? `<select class="inp" data-ppic="${k.i}" style="font-size:12.5px;padding:4px 8px"><option value="">Atur PIC…</option><option>Anjar</option><option>Edo</option><option>Rina</option></select>` : g.aksi === 'lengkap' ? '<a class="btn sm" href="#w7b" data-x="1">✎ Lengkapi</a>' : ''}</div></div>`).join('')}
+      ${rs.length > 5 ? `<button class="btn ghost sm more" data-more="${g.id}">${terbuka[g.id] ? 'Tampilkan 5 saja' : `Lihat ${rs.length - 5} lagi`}</button>` : ''}</div></div>`;
+  }).join('');
+  ppHitung();
+}
+$('#ppGroups').addEventListener('click', e => {
+  if (e.target.closest('[data-x],select')) return;
+  const tg = e.target.closest('[data-tog]'); if (tg) { buka[tg.dataset.tog] = buka[tg.dataset.tog] === false; ppRender(); return; }
+  const m = e.target.closest('[data-more]'); if (m) { terbuka[m.dataset.more] = !terbuka[m.dataset.more]; ppRender(); return; }
+  const r = e.target.closest('.pr'); if (r) toast(`Membuka detail ${short(K[r.dataset.k - 1])} (lihat bagian 4).`);
+});
+$('#ppGroups').addEventListener('change', e => {
+  const s = e.target.closest('[data-ppic]'); if (!s || !s.value) return;
+  const i = +s.dataset.ppic, row = s.closest('.pr'); row.classList.add('gone');
+  setTimeout(() => { selesai.add(i); ppRender(); }, 250);
+  toast(`${short(K[i - 1])} → PIC ${s.value}.`, () => { selesai.delete(i); ppRender(); toast(`Dibatalkan. ${short(K[i - 1])} kembali tanpa PIC.`); });
+});
+$('#ppChips').addEventListener('click', e => { const c = e.target.closest('[data-go]'); if (c) { buka[c.dataset.go] = true; ppRender(); $('#g-' + c.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+ppRender();
+/* ---------- 4: laci ---------- */
+$('#dMore').onclick = e => { e.stopPropagation(); $('#dMenu').classList.toggle('open'); };
+$('#kMore').onclick = e => { e.stopPropagation(); $('#kMenu').classList.toggle('open'); };
+document.addEventListener('click', e => { if (!e.target.closest('#dMenu')) $('#dMenu').classList.remove('open'); if (!e.target.closest('#kMenu')) $('#kMenu').classList.remove('open'); });
+let uT = null, uT2 = null;
+const setSave = (html, el) => { $('#dUpdSt').innerHTML = html; if (el) $('#dSave').innerHTML = el; };
+const simpanUpd = () => { clearTimeout(uT); clearTimeout(uT2); setSave('<span>Menyimpan…</span>', 'Menyimpan…'); uT2 = setTimeout(() => { const j = jam(); setSave(`<span class="ok-t">Tersimpan ✓</span> ${j} · masuk Riwayat`, `<span class="ok-t">Tersimpan ✓</span> ${j}`); }, 800); };
+$('#dUpd').oninput = () => { clearTimeout(uT); clearTimeout(uT2); setSave('Mengetik… <span class="muted">(simpan otomatis 3 detik setelah berhenti)</span>', 'Belum tersimpan'); uT = setTimeout(simpanUpd, 3000); };
+$('#dUpd').onblur = () => { if (uT) simpanUpd(); uT = null; };
+$('#dUpd').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); simpanUpd(); } };
+let picLama = 'Edo';
+$('#dPic').onchange = () => {
+  const s = $('#dPic'), baru = s.value, lama = picLama; picLama = baru;
+  toast(baru ? `PIC diganti ke ${baru}.` : 'PIC dikosongkan.', () => { s.value = lama; picLama = lama; toast(`Dibatalkan. PIC kembali ke ${lama || 'kosong'}.`); });
+};
+/* ---------- 5: laporan ---------- */
+$('#lapRe').onclick = () => {
+  const b = $('#lapBody'), isi = b.innerHTML; $('#lapRe').disabled = true;
+  b.innerHTML = '<div class="card loader" style="margin-top:14px"><span class="wave"></span><div><b style="color:var(--ink)">Membuat ulang Laporan Tahunan 2026…</b><br>±5–30 detik. Halaman lain tetap bisa dibuka.</div></div>';
+  setTimeout(() => { b.innerHTML = isi; $('#lapSt').textContent = 'Dibuat ' + jam(); $('#lapRe').disabled = false; toast('Laporan diperbarui.'); }, 1800);
+};
+/* ---------- 6: tabel ---------- */
+let sk = 'hari', sd = -1;
+const val = (k, key) => key === 'hari' ? (k.hari == null ? -1 : k.hari) : key === 'nilai' ? k.nilai : key === 'tahap' ? (k.bast ? TA.indexOf(k.tahap) : -1) : key === 'pic' ? k.pic || '~' : k.i;
+const agK = h => h == null ? '' : h > 14 ? 'p-crit' : h > 7 ? 'p-info' : 'p-ok';
+function kRender() {
+  const rs = K.slice().sort((a, b) => (val(a, sk) > val(b, sk) ? 1 : val(a, sk) < val(b, sk) ? -1 : 0) * sd);
+  $('#kBody').innerHTML = rs.map(k => `<tr><td><input type="checkbox" aria-label="Pilih ${short(k)}"></td><td><div class="k">${k.no}</div><span class="cn" title="${k.cust} · ${k.judul}"><b>${k.cust}</b> · ${k.judul}</span></td>
+    <td>${k.bast ? `<span class="pill p-t">${k.tahap}</span>` : '<span class="pill">Belum ada BAST</span>'}</td><td>${k.pic ? k.pic : '<i class="bd">Belum ada PIC</i>'}</td><td>SO-FF</td>
+    <td>${k.hari == null ? '<span class="muted">—</span>' : `<span class="ag pill ${agK(k.hari)}">${k.hari} hari</span>`}</td><td class="n">${k.nilai ? rp(k.nilai) : '<span class="muted" title="Belum diisi">—</span>'}</td></tr>`).join('');
+  $$('.kt th button').forEach(b => { const on = b.dataset.s === sk; b.classList.toggle('on', on); b.querySelector('.ar').textContent = on ? (sd < 0 ? '↓' : '↑') : '↕'; });
+  const nm = { no: 'Nomor kontrak', tahap: 'Tahap', pic: 'PIC', hari: 'Aging', nilai: 'Nilai' }[sk];
+  $('#kSortTx').textContent = nm + (sk === 'hari' ? (sd < 0 ? ', terlama dulu' : ', terbaru dulu') : sk === 'nilai' ? (sd < 0 ? ', terbesar dulu' : ', terkecil dulu') : sd < 0 ? ', Z–A' : ', A–Z');
+}
+$$('.kt th button').forEach(b => b.onclick = () => { if (sk === b.dataset.s) sd = -sd; else { sk = b.dataset.s; sd = sk === 'hari' || sk === 'nilai' ? -1 : 1; } kRender(); });
+kRender();
+/* ---------- 7B: beres-beres ---------- */
+const antre = K.filter(k => !k.full || !k.pic).sort((a, b) => b.nilai - a.nilai);
+const W = [K[11], K[1], K[2], K[5]].map(k => Object.assign({}, k));
+let wi = 0, isi = 0, lewat = 0;
+function wRender() {
+  const f = $('#wz');
+  if (wi >= W.length) {
+    f.innerHTML = `<div class="card done"><div style="font-size:34px">✓</div><b style="font-size:17px">Contoh selesai</b><p class="muted" style="margin:6px 0 14px">${isi} kontrak dilengkapi, ${lewat} dilewati. Di aplikasi lanjut sampai ${antre.length} kontrak, lalu muncul ringkasan ini.</p><button class="btn" id="wAgain">Ulangi contoh</button></div>`;
+    $('#wAgain').onclick = () => { wi = 0; isi = 0; lewat = 0; W.splice(0, 4, ...[K[11], K[1], K[2], K[5]].map(k => Object.assign({}, k))); wRender(); };
+    return;
+  }
+  const k = W[wi], kur = kurang(k), pct = Math.round(wi / antre.length * 100);
+  const fl = [];
+  if (!k.pic) fl.push(`<div class="fld"><div class="lbl">PIC</div><div class="opts" data-f="pic">${['Anjar', 'Edo', 'Rina'].map(p => `<button type="button" class="chipf" data-v="${p}">${p}</button>`).join('')}</div></div>`);
+  if (kur.indexOf('Segment') >= 0) fl.push(`<div class="fld"><div class="lbl">Segment</div><div class="opts" data-f="seg">${['ENS', 'GOS', 'LBCS', 'OLOS'].map(p => `<button type="button" class="chipf" data-v="${p}">${p}</button>`).join('')}</div></div>`);
+  if (kur.indexOf('Nilai kontrak') >= 0) fl.push(`<div class="fld"><div class="lbl">Nilai kontrak</div><div class="row" style="flex-wrap:nowrap"><span class="muted">Rp</span><input class="inp" id="wNil" inputmode="numeric" placeholder="mis. 250.000.000" style="max-width:220px"></div></div>`);
+  if (kur.indexOf('SO/MI') >= 0) fl.push(`<div class="fld"><div class="lbl">SO/MI</div><div class="row" style="gap:8px"><div class="seg" data-f="jo"><button type="button" class="on">SO</button><button type="button">MI</button></div><input class="inp" id="wSo" placeholder="Nomor SO/MI" style="max-width:200px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" id="wSoB"> belum terbit</label></div></div>`);
+  if (kur.indexOf('End customer') >= 0) fl.push(`<div class="fld"><div class="lbl">End customer</div><input class="inp" id="wEnd" placeholder="Nama end customer" style="max-width:300px"><div style="margin-top:6px"><button type="button" class="chipf" id="wEndS">Sama dengan pelanggan: ${k.cust}</button></div></div>`);
+  f.innerHTML = `<div class="row" style="font-size:12.5px"><b>${wi + 1} dari ${antre.length}</b><span class="muted">kontrak</span><span class="sp"></span><span class="muted">${isi} dilengkapi · ${lewat} dilewati</span><button class="btn ghost sm" id="wOut">Keluar (Esc)</button></div>
+   <div class="prog" style="margin:6px 0 12px"><i style="width:${Math.max(3, pct)}%"></i></div>
+   <form class="wz" id="wForm"><div class="card"><div class="mono">${k.no}</div><div style="font-size:18px;font-weight:700">${k.cust}</div><div class="muted" style="font-size:13px">${k.judul}</div>
+     <div class="row" style="gap:6px;margin:6px 0 8px">${k.bast ? `<span class="pill p-t">${k.tahap}</span><span class="pill ${agK(k.hari)}">${k.hari} hari</span>` : '<span class="pill">Belum ada BAST</span>'}</div>
+     <div class="lbl" style="color:var(--warn);margin-top:6px">Masih kosong</div>${fl.join('')}
+     <div class="row" style="margin-top:10px"><button type="button" class="btn" id="wSkip">Lewati</button><span class="sp"></span><button class="btn pri" type="submit">Simpan &amp; lanjut ↵</button></div></div>
+    <div class="card" style="align-self:start"><div class="lbl" style="color:var(--mute)">Sudah terisi</div><dl class="kv"><dt>Pelanggan</dt><dd>${k.cust}</dd>${k.end ? `<dt>End customer</dt><dd>${k.end}</dd>` : ''}<dt>UIC</dt><dd>SO-FF</dd>${k.pic ? `<dt>PIC</dt><dd>${k.pic}</dd>` : ''}${k.seg ? `<dt>Segment</dt><dd>${k.seg}</dd>` : ''}${k.nilai ? `<dt>Nilai</dt><dd>${rp(k.nilai)}</dd>` : ''}<dt>Tahun</dt><dd>2026</dd></dl></div></form>`;
+  f.querySelectorAll('.opts').forEach(o => o.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const on = !b.classList.contains('on'); o.querySelectorAll('.chipf').forEach(x => x.classList.remove('on')); b.classList.toggle('on', on); });
+  f.querySelectorAll('.seg[data-f]').forEach(o => o.onclick = e => { const b = e.target.closest('button'); if (!b) return; o.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  const nil = $('#wNil'); if (nil) nil.oninput = () => { const d = nil.value.replace(/\D/g, ''); nil.value = d ? Number(d).toLocaleString('id-ID') : ''; };
+  const es = $('#wEndS'); if (es) es.onclick = () => { $('#wEnd').value = k.cust; };
+  const sb = $('#wSoB'); if (sb) sb.onchange = () => { $('#wSo').disabled = sb.checked; };
+  $('#wSkip').onclick = () => { lewat++; wi++; toast('Dilewati. Tetap ada di Perlu Perhatian.'); wRender(); };
+  $('#wOut').onclick = () => { wi = W.length; wRender(); };
+  $('#wForm').onsubmit = e => {
+    e.preventDefault(); const isiF = [];
+    f.querySelectorAll('.opts').forEach(o => { const b = o.querySelector('.on'); if (b) isiF.push((o.dataset.f === 'pic' ? 'PIC ' : 'Segment ') + b.dataset.v); });
+    if (nil && nil.value) isiF.push('Nilai'); const so = $('#wSo'); if (so && (so.value || $('#wSoB').checked)) isiF.push('SO/MI'); const en = $('#wEnd'); if (en && en.value) isiF.push('End customer');
+    if (isiF.length) { isi++; toast('Tersimpan: ' + isiF.join(', ') + '.'); } else { lewat++; toast('Tidak ada yang diisi, dianggap dilewati.'); }
+    wi++; wRender();
+  };
+}
+wRender();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#wForm') && document.activeElement && $('#wz').contains(document.activeElement)) { wi = W.length; wRender(); } });
+/* ---------- 7C: PIC sekaligus ---------- */
+const beban = { Anjar: 0, Edo: 10, Rina: 9 };
+let tanpa = K.filter(k => !k.pic).map(k => k.i), pilih = new Set(), mode = '1', ikut = new Set(['Anjar', 'Edo', 'Rina']);
+function bagi(ids) {
+  const b = Object.assign({}, beban), hasil = {}, org = [...ikut];
+  ids.forEach(i => { org.sort((x, y) => b[x] - b[y] || x.localeCompare(y)); const p = org[0]; hasil[i] = p; b[p]++; });
+  return hasil;
+}
+function bRender() {
+  $('#bCount').textContent = tanpa.length; ['Anjar', 'Edo', 'Rina'].forEach(p => { $('#l' + p[0]).textContent = beban[p]; });
+  const prev = mode === 'r' && ikut.size ? bagi([...pilih]) : {};
+  $('#bBody').innerHTML = tanpa.map(i => { const k = K[i - 1]; return `<tr><td style="width:36px"><input type="checkbox" data-b="${i}" ${pilih.has(i) ? 'checked' : ''} aria-label="Pilih ${short(k)}"></td><td><div class="k" style="font-weight:600;font-size:12.5px">${short(k)}</div><span class="muted" style="font-size:12.5px">${k.cust}</span></td><td>${k.bast ? `<span class="pill p-t">${k.tahap}</span>` : '<span class="pill">Belum ada BAST</span>'}</td><td class="n">${k.nilai ? rp(k.nilai) : '<span class="muted">—</span>'}</td><td style="width:110px">${prev[i] ? `<span class="pill p-info">→ ${prev[i]}</span>` : ''}</td></tr>`; }).join('') || '<tr><td class="muted" style="padding:18px;text-align:center">Semua kontrak sudah ber-PIC ✓</td></tr>';
+  $('#bBar').hidden = !pilih.size; $('#bSel').textContent = pilih.size + ' dipilih';
+  $('#bOne').hidden = mode !== '1'; $('#bRata').hidden = mode !== 'r';
+  if (mode === 'r') { const c = {}; Object.values(prev).forEach(p => { c[p] = (c[p] || 0) + 1; }); $('#bPrev').textContent = ikut.size ? Object.keys(c).map(p => `${p} +${c[p]}`).join(' · ') : 'pilih minimal 1 PIC'; }
+  $('#bAll').textContent = pilih.size === tanpa.length && tanpa.length ? 'Batal pilih semua' : `Pilih semua ${tanpa.length}`;
+}
+$('#bBody').addEventListener('change', e => { const c = e.target.closest('[data-b]'); if (!c) return; c.checked ? pilih.add(+c.dataset.b) : pilih.delete(+c.dataset.b); bRender(); });
+$('#bAll').onclick = () => { if (pilih.size === tanpa.length) pilih.clear(); else tanpa.forEach(i => pilih.add(i)); bRender(); };
+$('#bMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; $$('#bMode button').forEach(x => x.classList.toggle('on', x === b)); bRender(); };
+$('#bRata').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; ikut.has(b.dataset.p) ? ikut.delete(b.dataset.p) : ikut.add(b.dataset.p); b.classList.toggle('on', ikut.has(b.dataset.p)); bRender(); };
+$('#bClr').onclick = () => { pilih.clear(); bRender(); };
+$('#bGo').onclick = () => {
+  let map = {};
+  if (mode === '1') { const p = $('#bPic').value; if (!p) { toast('Pilih PIC dulu.'); return; } pilih.forEach(i => { map[i] = p; }); }
+  else { if (!ikut.size) { toast('Pilih minimal 1 PIC.'); return; } map = bagi([...pilih]); }
+  const ids = Object.keys(map).map(Number), lamaT = tanpa.slice(), lamaB = Object.assign({}, beban);
+  ids.forEach(i => { beban[map[i]]++; }); tanpa = tanpa.filter(i => !map[i]); pilih.clear(); bRender();
+  toast(`${ids.length} kontrak diberi PIC.`, () => { tanpa = lamaT; Object.assign(beban, lamaB); bRender(); toast('Dibatalkan. PIC dikosongkan lagi.'); });
+};
+bRender();
+}
+</script>

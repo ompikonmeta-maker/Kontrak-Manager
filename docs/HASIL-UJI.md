@@ -522,3 +522,19 @@ bagian simpan yang dikunci dipersingkat.
   H20 Cetak OK · H21 Kecepatan OK · H22 Perbaikan review (v5.2.1) OK · **H23 Kucing berbulu (v5.3.0) OK**.
 - Hasil: 23/23 OK. Tampilan v5 (v5.0.0–v5.3.0) termasuk login HP dan perbaikan review v5.2.1 dinyatakan lulus.
 - Catatan: pengguna tidak melaporkan lama munculnya bulu di HP atau merek HP; tidak ada keluhan patah-patah/lambat (H17, H21 OK).
+
+### Mockup UI3 rev 1 — rapikan tampilan, 7 saran review (11 Des 2026)
+- Pengguna: "semua aja gas" (7 saran review yang perlu mockup: teks bantu → ⓘ, Perlu Perhatian ringkas, satu daftar masalah,
+  detail kontrak, Laporan, tabel Kontrak, beres-beres data + PIC sekaligus).
+- `mockup/ui3.html` → https://claude.ai/artifact/PUeyYq55ph8SR2DFwN5RDk (rev 1). Dasar: gambar aplikasi v5.3.0 dengan data contoh
+  36 kontrak (sama dengan data mockup). Label: 1A–1E, 2A–2D, 3A–3C, 4A–4E, 5A–5D, 6A–6B, 7A–7C, Q1–Q8.
+- Isi singkat: 1 aturan teks bantu + daftar 21 teks (1E) + banner "Mengerti" + data kosong "Belum diisi"; 2 satu kolom, grup dilipat,
+  5 baris dulu, grup kosong jadi baris "Beres", angka menu = jumlah kontrak; 3 lonceng = kabar (ringkasan pagi 1 per orang per hari),
+  Perlu Perhatian = daftar kerja, Beranda kartu "Perlu tindakan" + garis kelengkapan; 4 Arsipkan ke menu ⋯, tanpa tombol Simpan,
+  Batalkan 8 detik setelah ganti PIC, riwayat kalimat biasa; 5 laporan langsung dari simpanan / dibuat otomatis, filter dilipat, yang
+  kosong disembunyikan; 6 chip 3 + Lainnya, judul kolom menempel, panah urut, "hari", tanpa kolom Status di tab OPEN/CLOSE;
+  7 layar beres-beres (hanya kolom kosong, Enter = simpan & lanjut) + atur PIC sekaligus (satu PIC / bagi rata menurut beban).
+- Tidak termasuk: "+4 sejak tadi" (§2.10), tombol berisiko di Sistem (§4.6).
+- Dicek Playwright 1280 & 400 px, terang & gelap: tanpa error, tanpa geser samping; interaksi (lipat grup, lihat lagi, atur PIC +
+  Batalkan, simpan otomatis, menu ⋯, beres-beres, bagi rata, urut tabel) dicoba.
+- Menunggu jawaban Q1–Q8 / koreksi / "build".
