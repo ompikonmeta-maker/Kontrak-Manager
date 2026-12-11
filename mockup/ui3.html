@@ -1,5 +1,5 @@
 <title>Mockup UI3 rapikan tampilan</title>
-<meta name="claude:search" content="Mockup usulan perapian tampilan aplikasi Status-Kontrak Manager dalam 7 bagian bernomor: teks bantu dipindah ke ikon info, halaman Perlu Perhatian ringkas dengan grup yang bisa dilipat, pembagian lonceng dan daftar kerja, laci detail kontrak tanpa tombol Simpan dengan Batalkan setelah ganti PIC, Laporan yang langsung tampil, tabel kontrak dengan judul kolom menempel dan panah urut, serta mode beres-beres data dan atur PIC sekaligus. Bisa dicoba: klik, centang, ketik.">
+<meta name="claude:search" content="Mockup bernomor untuk merapikan tampilan aplikasi Status-Kontrak Manager: teks bantu jadi ikon info, Perlu Perhatian dengan grup yang bisa dilipat, laci detail kontrak tanpa tombol Simpan, Laporan yang langsung tampil, tabel kontrak dengan judul menempel, beres-beres data dan atur PIC sekaligus. Bagian 8 menggambar tampilan HP di bingkai ponsel: kepala detail yang ikut tergulir, tab sheet unit sebagai kartu, tabel jadi kartu, kartu yang bisa dilipat. Bisa diklik, diketik, digulir.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
@@ -170,6 +170,69 @@ a{color:var(--tealink)}a.btn{text-decoration:none}
 .pr .pp{white-space:nowrap}
 .gh .gt{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;text-align:left}
 .exp{position:static;display:block;width:auto;max-width:420px;box-shadow:none;margin-top:6px}
+/* 8 tampilan HP */
+:root{--bez:light-dark(#1d2735,#3a4b61)}
+.prow{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.prow .notes{flex:1 1 300px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--mute)}
+.prow .notes b{color:var(--ink)}
+.pts{margin:0;padding-left:20px;display:grid;gap:6px}
+.phone{position:relative;width:360px;max-width:100%;flex:none;border:8px solid var(--bez);border-radius:38px;background:var(--bg);overflow:hidden;box-shadow:var(--sh);font-size:13px}
+.sbar{display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 22px;font-size:11px;font-weight:600;background:var(--card)}
+.scr{height:620px;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain;scrollbar-width:thin}
+.scr.pg{padding:12px 12px 96px}
+.mnav{position:absolute;left:10px;right:10px;bottom:10px;height:54px;border-radius:99px;background:light-dark(#0F2A4A,#0a1420);display:flex;align-items:center;justify-content:space-around;color:#c9d6e6;z-index:8;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.mnav span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.mnav span.on{background:var(--teal);color:#06302c}
+.mbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:2px;height:48px;padding:0 6px;background:var(--card);border-bottom:1px solid var(--line)}
+.mbar .mt{flex:1;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;padding-left:2px}
+.mbar.on .mt{opacity:1}
+.mbar .cnt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;padding:0 2px;white-space:nowrap}
+.ib.s{width:30px;height:30px}
+.mc .step{gap:2px}.mc .step div{font-size:9.5px;overflow-wrap:normal;word-break:normal}
+.mbar .menu{top:44px;right:6px;min-width:190px}
+.dhero{background:var(--card);padding:4px 16px 14px;display:flex;flex-direction:column;gap:7px}
+.dhero .dn{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.shn{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:12px;background:var(--warnbg);color:var(--warn);padding:8px 10px;font-size:12.5px;font-weight:500;cursor:pointer;text-align:left}.shn span{margin-left:auto;font-weight:700;white-space:nowrap}
+.mtabs{position:sticky;top:48px;z-index:5;display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+.mtabs button{flex:1;border:0;background:none;padding:10px 4px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer;display:inline-flex;gap:5px;justify-content:center;align-items:center;white-space:nowrap}
+.mtabs button.on{color:var(--ink);border-color:var(--ink)}
+.mbody{padding:12px;display:flex;flex-direction:column;gap:10px;min-height:560px}
+.mc{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mc>.row>b:first-child{font-size:14px}
+.xs{font-size:11.5px}
+.wide{width:100%;justify-content:center}
+.kv2{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);gap:6px 10px;margin:0;font-size:13px}.kv2 dt{color:var(--mute)}.kv2 dd{margin:0;overflow-wrap:anywhere}
+.sf,.dc{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.sf.luar,.dc.beda{background:var(--warnbg);border:0;border-radius:12px;padding:8px 10px;margin-inline:-4px}
+.dc.saran{background:var(--infobg);border:0;border-radius:12px;padding:8px 10px;margin-inline:-4px}
+.cmp{display:grid;grid-template-columns:68px minmax(0,1fr);gap:3px 10px;margin:0;font-size:13px}.cmp dt{color:var(--mute);font-size:12px;padding-top:1px}.cmp dd{margin:0;overflow-wrap:anywhere}.cmp small{display:block;color:var(--mute);font-size:11.5px}
+.samarow{display:flex;gap:8px;align-items:center;width:100%;border:0;background:var(--okbg);color:var(--ok);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:500;cursor:pointer;text-align:left}
+.samarow .chev{margin-left:auto;transition:transform .2s;display:grid}.samarow[aria-expanded=true] .chev{transform:rotate(180deg)}
+.rt{list-style:none;margin:0;padding:0}.rt li{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:2px}.rt li:first-child{border-top:0;padding-top:0}
+.df{font-size:12px}.df s{color:var(--dim)}
+.phead{display:flex;align-items:center;gap:6px;margin-bottom:12px}.phead .pt{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.15;display:flex;align-items:center;gap:6px}.phead .cr{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rib{width:32px;height:32px;border-radius:50%;background:var(--card);display:inline-grid;place-items:center;flex:none;position:relative}.rib svg{width:16px;height:16px}.rib.av{background:var(--navy);color:var(--btnink);font-weight:600;font-size:12px}.rib i{position:absolute;top:-4px;right:-4px;background:var(--crit);color:#fff;font:700 9.5px/15px Poppins,sans-serif;min-width:15px;border-radius:99px;font-style:normal;text-align:center}
+.ucd{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px;cursor:pointer}
+.ucd .av2{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--soft);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ok)}.ucd.off .av2{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--line2);color:var(--dim)}
+.ucd .ln{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute)}
+.fold{background:var(--card);border-radius:16px;margin-top:10px}
+.fold>.fh{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;width:100%;border:0;background:none;text-align:left}
+.fold .fs{font-size:12px;color:var(--mute);padding:0 14px 12px 40px;margin-top:-8px}
+.fold .fb{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.fold.shut .fb{display:none}.fold:not(.shut) .fs{display:none}
+.fold .chev{transition:transform .2s;color:var(--mute);display:grid}.fold.shut .chev{transform:rotate(-90deg)}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--teal);position:relative;flex:none;border:0;cursor:pointer;padding:0}.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.sw.off{background:var(--line2)}.sw.off::after{right:19px}
+.ob{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:12.5px}.ob>b:first-child{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.g2x{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:5px}.trow:first-child{border-top:0}
+.trow .exp2{display:none;flex-direction:column;gap:8px;background:var(--soft);border-radius:12px;padding:10px}.trow.open .exp2{display:flex}
+.xb{border:0;background:var(--soft);border-radius:99px;width:30px;height:30px;cursor:pointer;flex:none;color:var(--mute);display:grid;place-items:center;transition:transform .2s;padding:0}.trow.open .xb{transform:rotate(180deg)}
+.ord{display:flex;flex-direction:column;flex:none}.ord button{border:0;background:none;padding:0 4px;height:18px;cursor:pointer;color:var(--mute);display:grid;place-items:center}.ord button:disabled{opacity:.25;cursor:default}.ord svg{width:15px;height:15px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bdg{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--mute)}.bdg.w{background:var(--tealbg);color:var(--tealink)}
+.cr2{display:flex;align-items:baseline;gap:10px;font-size:20px;font-weight:700;flex-wrap:wrap}.cr2 span{font-size:13px;font-weight:400;color:var(--mute)}
+.pola{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pola.k{background:var(--tealbg);color:var(--tealink)}.pola.b{background:var(--infobg);color:var(--info)}.pola.t{background:var(--soft);color:var(--mute)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 10px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;flex:none;text-align:left}}
 @media(max-width:760px){
  .pr{grid-template-columns:4px minmax(0,1fr) auto;row-gap:2px}.pr .pt{grid-column:2/4}.pr .pp{grid-column:2}.pr .pa{grid-column:3;grid-row:1}
  .dtitle,.dbody,.wz{grid-template-columns:minmax(0,1fr)}.drawer{margin-left:0}
@@ -178,12 +241,12 @@ a{color:var(--tealink)}a.btn{text-decoration:none}
 </style>
 
 <div class="band">
- <div class="rev">Mockup UI3 · rev 1 · 11 Des 2026</div>
- <h1>Rapikan tampilan: 7 saran review</h1>
- <p class="lead">Usul dari review tampilan (Claude lain), digambar di atas aplikasi <b>v5.3.0</b> dengan data contoh. Semua bagian bisa dicoba: klik, centang, ketik. Kotak bergaris putus <b>Sekarang</b> = keadaan sekarang. Koreksi cukup sebut nomornya, mis. <b>"2B: tampilkan 10, bukan 5"</b>.</p>
+ <div class="rev">Mockup UI3 · rev 2 · 11 Des 2026</div>
+ <h1>Rapikan tampilan: 7 saran review + tampilan HP</h1>
+ <p class="lead">Usul dari review tampilan (Claude lain), digambar di atas aplikasi <b>v5.3.0</b> dengan data contoh. Semua bagian bisa dicoba: klik, centang, ketik. Kotak bergaris putus <b>Sekarang</b> = keadaan sekarang. Koreksi cukup sebut nomornya, mis. <b>"2B: tampilkan 10, bukan 5"</b>. <b>Baru di rev 2:</b> bagian <a href="#s8">8 Tampilan HP</a> dari foto HP Anda.</p>
  <p class="lead">Perkiraan bila dibangun: <b>hanya Code.gs</b>. Script penerima tidak berubah. Database tidak berubah (skema 11). Dipastikan lagi saat build.</p>
  <nav class="jump" aria-label="Bagian">
-  <a href="#s1"><span class="no">1</span>Teks bantu jadi ⓘ</a><a href="#s2"><span class="no">2</span>Perlu Perhatian ringkas</a><a href="#s3"><span class="no">3</span>Satu daftar masalah</a><a href="#s4"><span class="no">4</span>Detail kontrak</a><a href="#s5"><span class="no">5</span>Laporan</a><a href="#s6"><span class="no">6</span>Tabel Kontrak</a><a href="#s7"><span class="no">7</span>Beres-beres data + PIC sekaligus</a><a href="#sq"><span class="no">Q</span>Yang perlu Anda putuskan</a>
+  <a href="#s1"><span class="no">1</span>Teks bantu jadi ⓘ</a><a href="#s2"><span class="no">2</span>Perlu Perhatian ringkas</a><a href="#s3"><span class="no">3</span>Satu daftar masalah</a><a href="#s4"><span class="no">4</span>Detail kontrak</a><a href="#s5"><span class="no">5</span>Laporan</a><a href="#s6"><span class="no">6</span>Tabel Kontrak</a><a href="#s7"><span class="no">7</span>Beres-beres data + PIC sekaligus</a><a href="#s8"><span class="no">8</span>Tampilan HP</a><a href="#sq"><span class="no">Q</span>Yang perlu Anda putuskan</a>
  </nav>
 
  <!-- ===================== 1 ===================== -->
@@ -526,6 +589,110 @@ a{color:var(--tealink)}a.btn{text-decoration:none}
   </div>
  </section>
 
+ <!-- ===================== 8 ===================== -->
+ <section class="sec" id="s8">
+  <h2 class="vh"><span class="no">8</span>Tampilan HP</h2>
+  <p class="cap">Dari 5 foto HP Anda. Hanya berlaku di layar sempit (HP, lebar ≤ 760 px). Laptop tidak berubah. Bingkai HP di bawah bisa digulir dan disentuh seperti HP sungguhan.</p>
+  <div class="note" style="margin:0 0 6px"><span class="tg">!</span><span class="tx"><b>Foto tab Sheet unit Anda</b> (tulisan bertumpuk, ada garis coret) sama persis dengan bug v5.2.0 yang sudah diperbaiki di v5.2.1. Kemungkinan tab Chrome di HP masih memuat versi lama. Coba: tutup tab itu, buka lagi link aplikasi, sentuh <b>•••</b> di menu bawah → baris paling atas harus berakhir <b>· v5.3.0</b>. Tab itu tetap dirombak (8B), karena di v5.3.0 pun tabelnya masih harus digeser ke samping.</span></div>
+
+  <div class="sub" style="margin-top:22px">
+   <div class="sh"><span class="no">8A</span><h3>Detail kontrak: kepala kecil, ikut tergulir</h3></div>
+   <div class="prow">
+    <div class="phone"><div class="sbar"><span>14:43</span><span>5G · 82%</span></div><div class="scr" id="pA"></div></div>
+    <div class="notes">
+     <p style="margin:0">Coba gulir di dalam HP, ganti tab, dan sentuh kotak kuning.</p>
+     <ol class="pts">
+      <li><b>Bar kecil di atas</b> (48 px), selalu terlihat: ✕ tutup, nomor singkat (muncul setelah kepala tergulir), <b>13/36 ‹ ›</b> ke kontrak lain, <b>⋯</b> menu (Salin nomor, Pindah unit, Arsipkan).</li>
+      <li><b>Kepala besar ikut tergulir</b>: nomor, nama, tahap, aging, kendala, PIC, catatan sheet unit. Tidak lagi mengunci separuh layar.</li>
+      <li><b>Tab menempel</b> di bawah bar kecil: Detail · Sheet unit · Riwayat. Ganti tab = isi mulai dari atas tab.</li>
+      <li>Kotak <b>"Dari sheet unit"</b> diringkas jadi satu baris kuning. Sentuh = buka tab Sheet unit.</li>
+      <li><b>Menu bawah disembunyikan</b> selama detail terbuka, jadi tidak menutupi isi. Muncul lagi setelah ✕.</li>
+      <li>Detail jadi layar penuh (tanpa sela kiri). Isi Detail sama dengan usul 4B–4D (tanpa tombol Simpan, PIC + Batalkan, riwayat kalimat biasa).</li>
+     </ol>
+     <div class="now"><b>Sekarang</b>Kepala (tutup, Arsipkan, nomor, nama, label, PIC + catatan, kotak "Dari sheet unit", tab) ±370 px <b>dikunci</b>. Isi hanya kebagian ±470 px dari layar 844 px, jadi tabel terpotong. Menu bawah menutupi bagian bawah detail.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="sub" style="margin-top:30px">
+   <div class="sh"><span class="no">8B</span><h3>Tab Sheet unit: kartu, bukan tabel</h3></div>
+   <div class="prow">
+    <div class="phone"><div class="sbar"><span>14:43</span><span>5G · 82%</span></div><div class="scr" id="pB"></div></div>
+    <div class="notes">
+     <p style="margin:0">Isi tab yang sama dengan 8A, ditata ulang untuk HP. Coba <b>Salin ke SKM</b>, <b>Tidak perlu</b>, dan baris hijau.</p>
+     <ol class="pts">
+      <li><b>Posisi di sheet unit</b>: satu kartu per sheet (nama, baris, jam cek). Tiap kolom yang ditulis SKM jadi blok kecil: <b>Di sheet</b> lawan <b>Dari SKM</b> + label status. Yang diubah di luar SKM diberi latar kuning + siapa &amp; kapan.</li>
+      <li><b>Kirim ke sheet sekarang</b> jadi tombol lebar. Penjelasannya pindah ke ⓘ.</li>
+      <li><b>Data kontrak dari sheet</b>: hanya yang <b>beda</b> (kuning) dan <b>SKM kosong</b> (biru) tampil sebagai kartu dengan tombolnya. Yang sama digabung jadi satu baris hijau, sentuh untuk melihat.</li>
+      <li><b>Info tambahan</b>: daftar label–isi. <b>Riwayat tulis</b>: 3 terakhir, sisanya "Lihat N lagi". Lama → baru di baris sendiri.</li>
+      <li>Sheet yang belum memuat kontrak ini: satu baris abu "belum ditemukan".</li>
+     </ol>
+     <div class="now"><b>Sekarang</b>3 tabel lebar (6, 5+, 5 kolom) dalam kotak geser samping. Di layar 390 px hanya ±2 kolom terlihat.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="sub" style="margin-top:30px">
+   <div class="sh"><span class="no">8C</span><h3>Tabel jadi kartu, atau ringkas + buka detail</h3></div>
+   <div class="prow">
+    <div class="phone"><div class="sbar"><span>14:43</span><span>5G · 82%</span></div><div class="scr pg" id="pC1"></div><div class="mnav" aria-hidden="true"></div></div>
+    <div class="phone"><div class="sbar"><span>14:43</span><span>5G · 82%</span></div><div class="scr pg" id="pC2"></div><div class="mnav" aria-hidden="true"></div></div>
+    <div class="notes">
+     <p style="margin:0">Dua pola, dipilih menurut banyaknya info. Coba: sentuh kartu user, <b>▾</b> dan <b>▲▼</b> di tahap.</p>
+     <ol class="pts">
+      <li><b>Pola K · kartu</b> (kiri, Users). Tabel sedikit kolom: satu baris jadi satu kartu, semua info langsung terlihat. Sentuh kartu = buka seperti klik baris sekarang. Tombol ⋯ tetap di kanan atas.</li>
+      <li><b>Pola B · ringkas + buka</b> (kanan, Pengaturan › Tahap). Tabel banyak kolom: kartu memuat 2–3 info utama, <b>▾</b> membuka sisanya dan isiannya. ▲▼ urutan tetap di kiri.</li>
+      <li>Matriks centang (Izin per role) tetap tabel: kolom Izin menempel di kiri, kolom role digeser.</li>
+      <li>Daftar lengkap tiap tabel dan polanya ada di 8C-2.</li>
+     </ol>
+     <div class="now"><b>Sekarang</b>Semua tabel di luar Kontrak tetap tabel laptop dalam kotak geser. Di 390 px: Users 531 px, Tim per PIC 543 px, Pengaturan 895 px, Log 1089 px, padahal ruangnya 318 px.</div>
+    </div>
+   </div>
+   <div class="sh" style="margin-top:14px"><span class="no">8C-2</span><h3>Semua tabel di HP</h3></div>
+   <p>Diambil dari kode v5.3.0. Laptop tetap tabel.</p>
+   <div class="tbl"><table class="t stack"><thead><tr><th>Halaman</th><th>Tabel</th><th class="n">Kolom</th><th>Di HP</th><th>Yang tampil di kartu</th></tr></thead><tbody id="t8c"></tbody></table></div>
+  </div>
+
+  <div class="sub" style="margin-top:30px">
+   <div class="sh"><span class="no">8D</span><h3>Kartu bisa dilipat (Sinkron otomatis dan sejenisnya)</h3></div>
+   <div class="prow">
+    <div class="phone"><div class="sbar"><span>14:43</span><span>5G · 82%</span></div><div class="scr pg" id="pD"></div><div class="mnav" aria-hidden="true"></div></div>
+    <div class="notes">
+     <p style="margin:0">Halaman Google Sheet di HP. Sentuh judul kartu untuk buka/tutup. Tombol Aktif tetap bisa disentuh walau terlipat.</p>
+     <ol class="pts">
+      <li>Kartu terlipat tetap memberi <b>ringkasan satu baris</b>, mis. "Berikutnya ±15 menit · terakhir 14:43 OK · 07:00–20:00".</li>
+      <li>Di HP mulai <b>terlipat</b>: Sinkron otomatis, Riwayat sinkron, Arti angka (Laporan), Izin per role (Users), semua kartu Sistem kecuali Backup. Kartu berisi pekerjaan (daftar kontrak, Perlu Perhatian, Antrian) tetap terbuka.</li>
+      <li>Buka/tutup <b>diingat per HP</b>. Di laptop semua tetap terbuka seperti sekarang.</li>
+      <li>Daftar sheet unit pakai pola B (8C): nama + alarm + tombol Cek/Update, ▾ untuk Tab, File, kolom, Tes koneksi.</li>
+      <li>Paragraf pembuka halaman ("Setiap sheet unit memasang script penerima…") pindah ke ⓘ di judul, sesuai bagian 1.</li>
+     </ol>
+     <div class="now"><b>Sekarang</b>Sinkron otomatis selalu terbuka penuh: ±600 px (tombol, 3 kotak angka, jam aktif, 2 paragraf) sebelum daftar sheet unit terlihat. Tabel sheet unit &amp; riwayat sinkron digeser ke samping.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="subs" style="margin-top:30px">
+   <div class="sub">
+    <div class="sh"><span class="no">8E</span><h3>"Akun tim FF" → "Akun tim SI"</h3></div>
+    <div class="frame"><div class="card" style="display:grid;gap:12px">
+     <div class="cr2"><s style="color:var(--dim)">Users</s><span><s>Akun tim FF</s></span><span class="pill">sekarang</span></div>
+     <div class="cr2">Users<span>Akun tim SI</span><span class="pill p-t">baru</span></div>
+    </div></div>
+    <p>Hanya teks kecil di bawah judul halaman Users. Teks "kode rahasia dari tim FF" di petunjuk <b>script penerima tidak diubah</b>, supaya script penerima tidak perlu dipasang ulang.</p>
+   </div>
+   <div class="sub">
+    <div class="sh"><span class="no">8F</span><h3>Kepala halaman HP satu baris</h3></div>
+    <p>Terlihat di bingkai 8C dan 8D.</p>
+    <ul class="pts" style="color:var(--mute);font-size:13.5px">
+     <li>Judul + tombol cari, lonceng, tema, avatar dalam <b>satu baris</b> (±56 px). Sub-judul kecil satu baris di bawahnya.</li>
+     <li>Tab halaman (Pengaturan: Tahap, Kendala, Referensi, Config) <b>tampil semua</b>, turun ke baris kedua bila perlu. Tidak ada tab terpotong.</li>
+     <li>Isi halaman diberi ruang bawah, jadi menu bawah tidak pernah menutupi kartu terakhir.</li>
+    </ul>
+    <div class="now"><b>Sekarang</b>Judul, sub-judul, lalu baris tombol bulat sendiri: ±150 px. Tab "Config" terpotong di kanan.</div>
+   </div>
+  </div>
+ </section>
+
  <!-- ===================== Q ===================== -->
  <section class="sec" id="sq">
   <h2 class="vh"><span class="no">Q</span>Yang perlu Anda putuskan</h2>
@@ -539,9 +706,13 @@ a{color:var(--tealink)}a.btn{text-decoration:none}
    <span class="no">Q6</span><div><b>7B</b> · Kolom di layar beres-beres: PIC, Segment, Nilai kontrak, SO/MI, End customer. Ada yang ditambah (mis. Tahun project, Populasi) atau dibuang?</div>
    <span class="no">Q7</span><div><b>7C</b> · Bagi rata menurut beban sekarang, atau sama banyak per orang? Atau tidak perlu Bagi rata?</div>
    <span class="no">Q8</span><div><b>4E</b> · Tombol Batalkan muncul 8 detik. Cukup?</div>
+   <span class="no">Q9</span><div><b>8B</b> · Data dari sheet yang sama semua digabung jadi satu baris hijau (sentuh untuk lihat). Setuju?</div>
+   <span class="no">Q10</span><div><b>8C</b> · Pola per tabel di daftar 8C-2 sudah tepat? Sebut tabel yang mau diganti polanya.</div>
+   <span class="no">Q11</span><div><b>8D</b> · Kartu yang mulai terlipat di HP: Sinkron otomatis, Riwayat sinkron, Arti angka, Izin per role, kartu Sistem kecuali Backup. Ada yang ditambah/dibuang?</div>
+   <span class="no">Q12</span><div><b>8A</b> · Selama detail kontrak terbuka di HP, menu bawah disembunyikan. Setuju?</div>
   </div>
   <p class="muted" style="font-size:13px;margin-top:14px">Tidak termasuk mockup ini (dari review, bisa menyusul bila mau): tanda "+4 sejak tadi" saat angka Beranda berubah (§2.10), dan tombol berisiko di halaman Sistem dikelompokkan (§4.6).</p>
-  <p class="muted" style="font-size:12.5px">Mockup UI3 rev 1 · data contoh, bukan data FF.</p>
+  <p class="muted" style="font-size:12.5px">Mockup UI3 rev 2 · data contoh, bukan data FF.</p>
  </section>
 </div>
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastUndo" hidden>Batalkan</button></div>
@@ -752,5 +923,185 @@ $('#bGo').onclick = () => {
   toast(`${ids.length} kontrak diberi PIC.`, () => { tanpa = lamaT; Object.assign(beban, lamaB); bRender(); toast('Dibatalkan. PIC dikosongkan lagi.'); });
 };
 bRender();
+
+/* ---------- 8 Tampilan HP ---------- */
+const SV = p => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC = {
+  x: SV('<path d="M6 6l12 12M18 6L6 18"/>'), l: SV('<path d="M15 6l-6 6 6 6"/>'), r: SV('<path d="M9 6l6 6-6 6"/>'),
+  more: SV('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
+  search: SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'), bell: SV('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'),
+  sync: SV('<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M4 4v4h4M20 20v-4h-4"/>'),
+  chev: SV('<path d="M6 9l6 6 6-6"/>'), up: SV('<path d="M6 15l6-6 6 6"/>'), down: SV('<path d="M6 9l6 6 6-6"/>'), plus: SV('<path d="M12 5v14M5 12h14"/>'),
+  grid: SV('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'),
+  doc: SV('<path d="M7 3h7l4 4v14H7z"/><path d="M10 12h5M10 16h5"/>'), warn: SV('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'),
+  bars: SV('<path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/>'), copy: SV('<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>'), send: SV('<path d="M12 19V5M6 11l6-6 6 6"/>')
+};
+const tip = (t, r) => `<span class="tip${r ? ' r' : ''}" tabindex="0">i<span class="pop">${t}</span></span>`;
+const head = (judul, sub, info) => `<div class="phead"><div style="flex:1;min-width:0"><div class="pt">${judul}${info ? tip(info) : ''}</div><div class="cr">${sub}</div></div><span class="rib">${IC.search}</span><span class="rib">${IC.bell}<i>3</i></span><span class="rib">${IC.sun}</span><span class="rib av">A</span></div>`;
+$$('.mnav').forEach((n, i) => { n.innerHTML = [IC.grid, IC.doc, IC.warn, IC.bars, IC.more].map((x, j) => `<span class="${j === 4 ? 'on' : ''}">${x}</span>`).join(''); });
+
+/* 8A laci */
+const KA = K[12], noA = KA.no, hariA = 25;
+const step6 = ['Kompulir', 'Drafting', 'Review', 'Sirkulir', 'BAST Done', 'Takeout'];
+function dDetail8() {
+  return `<div class="mc"><div class="row"><b>Tahap BAST</b><span class="sp"></span><span class="pill p-crit">${hariA} hari · batas 14</span></div>
+    <div class="step">${step6.map((t, i) => `<div class="${i < 3 ? 'dn' : i === 3 ? 'cu' : ''}"><i>${i < 3 ? '✓' : i + 1}</i>${t}</div>`).join('')}</div>
+    <div class="row" style="gap:6px"><button class="btn sm pri" data-t8="Tahap maju ke BAST Done (contoh).">Maju ke BAST Done</button><button class="btn sm">Mundur</button></div></div>
+   <div class="mc"><div class="row"><b>Update detil</b>${tip('Tersimpan otomatis 3 detik setelah berhenti mengetik, saat pindah kolom, atau Ctrl+Enter. Ditulis ke kolom UPDATE SI di sheet unit bila tidak ada kendala.', 1)}</div>
+    <textarea class="inp" rows="3" id="pAupd">Dokumen BAST di meja direksi pelanggan untuk tanda tangan. Target kembali 16/12.</textarea><div class="svst" id="pAsv"><span class="ok-t">✓</span> Tersimpan 14:41</div></div>
+   <div class="mc"><div class="row"><b>Kendala</b><span class="sp"></span><button class="btn sm ghost">${IC.plus}Tambah</button></div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none"></span><div><b>Menunggu PO customer</b><div class="muted xs">sejak 7/12 · 4 hari · UIC: FF</div></div></div></div>
+   <div class="mc"><b>Data kontrak</b><dl class="kv2"><dt>Pelanggan</dt><dd>${KA.cust}</dd><dt>End customer</dt><dd>${KA.end || '<span class="bd">Belum diisi</span>'}</dd><dt>Nilai</dt><dd>${rp(KA.nilai)}</dd><dt>Segment</dt><dd>${KA.seg}</dd><dt>Tahun project</dt><dd><span class="bd">Belum diisi</span></dd><dt>Populasi</dt><dd>30 lokasi</dd></dl></div>
+   <div class="mc"><b>Order</b><dl class="kv2"><dt>${KA.so}</dt><dd>SO · 30 lokasi</dd></dl></div>`;
+}
+function dRiwayat8() {
+  const R = [['11/12 14:41', 'Edo', 'mengubah Update detil.'], ['10/12 09:12', 'budi.s (sheet Mansol)', 'mengubah UPDATE SI di sheet unit, di luar SKM.'], ['7/12 10:05', 'Edo', 'menambah kendala "Menunggu PO customer".'], ['16/11 08:30', 'Edo', 'memajukan tahap ke Sirkulir Dokumen.'], ['3/11 13:02', 'Anjar', 'mengganti PIC ke Edo.'], ['1/11 09:00', 'Anjar', 'membuat kontrak dari import.']];
+  return `<div class="mc"><ul class="hl">${R.map(r => `<li><span class="w">${r[0]}</span><span><b>${r[1]}</b> ${r[2]}</span></li>`).join('')}</ul></div>`;
+}
+const RT = [['11/12 14:43', 'Mansol · baris 14', 'UPDATE SI', 'otomatis', 'Sirkulir dokumen', 'Menunggu PO customer'], ['7/12 10:20', 'Mansol · baris 14', 'UIC', 'Edo', 'TSAT', 'FF'], ['16/11 08:45', 'Mansol · baris 14', 'UPDATE SI', 'otomatis', 'Draft review customer', 'Sirkulir dokumen'], ['10/11 15:02', 'Mansol · baris 14', 'UPDATE SI', 'Anjar', '', 'Draft review customer'], ['3/11 13:10', 'Mansol · baris 14', 'UIC', 'otomatis', '', 'TSAT'], ['1/11 09:30', 'Mansol · baris 14', 'UPDATE SI', 'otomatis', '', 'Drafting dokumen'], ['1/11 09:30', 'Mansol · baris 14', 'UIC', 'otomatis', '', 'FF']];
+function dSheet8(id) {
+  return `<div class="mc"><div class="row"><b>Posisi di sheet unit</b>${tip('Kirim ke sheet sekarang = Update hanya untuk kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.', 1)}<span class="sp"></span><button class="ib s" aria-label="Muat ulang" data-t8="Dimuat ulang.">${IC.sync}</button></div>
+    <button class="btn pri wide" data-t8="Kirim ke sheet: Mansol 1 sel · Enterprise tidak ada.">${IC.send}Kirim ke sheet sekarang</button></div>
+   <div class="mc"><div class="row"><b>Mansol</b><span class="pill">baris 14</span><span class="sp"></span><span class="stamp">cek 11/12 14:43</span></div><div class="muted xs" style="margin-top:-6px">tab Data Mansol</div>
+    <div class="sf"><div class="row"><b>UIC</b><span class="sp"></span><span class="pill p-ok">sama</span></div><dl class="cmp"><dt>Di sheet</dt><dd>FF</dd><dt>Dari SKM</dt><dd>FF</dd></dl></div>
+    <div class="sf luar"><div class="row"><b>UPDATE SI</b><span class="sp"></span><span class="pill p-warn">diubah di luar SKM</span></div><dl class="cmp"><dt>Di sheet</dt><dd>Menunggu TTD direksi</dd><dt>Dari SKM</dt><dd>Menunggu PO customer</dd></dl><div class="xs muted">oleh budi.s · 10/12 09:12. Dibiarkan sampai tahap, kendala, atau Update detil kontrak ini berubah di SKM.</div></div></div>
+   <div class="mc"><div class="row"><b>Enterprise</b><span class="sp"></span><span class="stamp">cek 11/12 14:40</span></div><div class="muted xs" style="margin-top:-6px">belum ditemukan di sheet ini</div></div>
+   <div class="mc" data-dcbox><div class="row"><b>Data kontrak dari sheet</b>${tip('Data SKM dianggap tetap. Bila isi sheet berubah dibanding Cek sebelumnya, PIC dapat notifikasi. Tidak ada yang ditimpa otomatis.', 1)}</div>
+    <div class="dc beda" data-dc="Nilai kontrak"><div class="row"><b>Nilai kontrak</b><span class="sp"></span><span class="pill p-warn">berubah di sheet</span></div><dl class="cmp"><dt>SKM</dt><dd>${rp(KA.nilai)}</dd><dt>Mansol</dt><dd>Rp 640.500.000<small>sebelumnya ${rp(KA.nilai)}</small></dd></dl><div class="row" style="gap:6px"><button class="btn sm pri" data-dcs>Salin ke SKM</button><button class="btn sm" data-dct>Tidak perlu</button></div></div>
+    <div class="dc saran" data-dc="Tahun"><div class="row"><b>Tahun</b><span class="sp"></span><span class="pill p-info">SKM kosong</span></div><dl class="cmp"><dt>SKM</dt><dd class="bd">(kosong)</dd><dt>Mansol</dt><dd>2026</dd></dl><div class="row"><button class="btn sm" data-dcs>Salin ke SKM</button></div></div>
+    <button class="samarow" aria-expanded="false" data-sama><span>✓</span><span data-samat>5 kolom sama: Customer, End customer, Judul, SO/MI, Segment</span><span class="chev">${IC.chev}</span></button>
+    <dl class="kv2" data-samal hidden><dt>Customer</dt><dd>${KA.cust}</dd><dt>End customer</dt><dd>${KA.end}</dd><dt>Judul</dt><dd>${KA.judul}</dd><dt>SO/MI</dt><dd>${KA.so}</dd><dt>Segment</dt><dd>${KA.seg}</dd></dl></div>
+   <div class="mc"><b>Info tambahan dari sheet</b><dl class="kv2"><dt>PIC unit</dt><dd>Mansol: Dedi</dd><dt>Catatan unit</dt><dd>Mansol: follow up PO ke pelanggan 12/12</dd><dt>Witel</dt><dd>Mansol: Bandung</dd></dl></div>
+   <div class="mc"><div class="row"><b>Riwayat tulis SKM</b><span class="muted xs">bulan ini &amp; lalu</span></div><ul class="rt" data-rt>${rtItems(3)}</ul>${RT.length > 3 ? `<button class="btn sm ghost" data-rtm style="align-self:flex-start">Lihat ${RT.length - 3} lagi</button>` : ''}</div>`;
+}
+function rtItems(n) { return RT.slice(0, n).map(r => `<li><div class="row" style="gap:6px"><b>${r[2]}</b><span class="sp"></span><span class="stamp">${r[0]}</span></div><div class="muted xs">${r[1]} · ${r[3] === 'otomatis' ? '<span class="pill" style="font-size:10.5px">otomatis</span>' : 'oleh ' + r[3]}</div><div class="df"><s>${r[4] || '(kosong)'}</s> → ${r[5]}</div></li>`).join(''); }
+function bindSheet8(root) {
+  root.addEventListener('click', e => {
+    const s = e.target.closest('[data-dcs],[data-dct]');
+    if (s) { const c = s.closest('[data-dc]'), f = c.dataset.dc, salin = s.matches('[data-dcs]'); c.hidden = true;
+      toast(salin ? `${c.querySelector('b').textContent} disalin dari sheet.` : 'Nilai SKM tetap.', () => { c.hidden = false; toast('Dibatalkan.'); }); return; }
+    const sm = e.target.closest('[data-sama]');
+    if (sm) { const l = sm.nextElementSibling, o = sm.getAttribute('aria-expanded') !== 'true'; sm.setAttribute('aria-expanded', o); l.hidden = !o; return; }
+    const m = e.target.closest('[data-rtm]');
+    if (m) { m.previousElementSibling.innerHTML = rtItems(RT.length); m.remove(); }
+  });
+}
+function laci8() {
+  const el = $('#pA');
+  el.innerHTML = `<div class="mbar" id="pAbar"><button class="ib s" aria-label="Tutup" data-t8="Detail ditutup, menu bawah muncul lagi (contoh).">${IC.x}</button><span class="mt">${short(KA)} · ${KA.judul}</span><span class="cnt">13/36</span><button class="ib s" aria-label="Sebelumnya">${IC.l}</button><button class="ib s" aria-label="Berikutnya">${IC.r}</button><button class="ib s" id="pAmore" aria-label="Menu">${IC.more}</button>
+     <div class="menu" id="pAmenu"><button>${IC.copy}Salin nomor kontrak</button><button>${IC.send}Pindah unit…</button><button class="dang">${IC.doc}Arsipkan…</button></div></div>
+   <div class="dhero" id="pAhero"><div class="row" style="gap:4px"><span class="mono" style="overflow-wrap:anywhere">${noA}</span><button class="ib s" aria-label="Salin nomor" data-t8="Nomor disalin.">${IC.copy}</button></div>
+    <div class="dn">${KA.judul}</div><div class="muted" style="font-size:12.5px;margin-top:-4px">${KA.cust} · ${rp(KA.nilai)}</div>
+    <div class="row" style="gap:6px"><span class="pill p-t">Sirkulir Dokumen</span><span class="pill p-crit">${hariA} hari</span><span class="pill p-warn">1 kendala</span></div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><span class="lbl" style="margin:0">PIC</span><select class="inp" id="pApic" style="flex:1;width:auto;padding:5px 10px"><option>Anjar</option><option selected>Edo</option><option>Rina</option></select>${tip('MASTER yang mengubah kontrak ber-PIC otomatis jadi PIC-nya. Ganti PIC bisa dibatalkan 8 detik.', 1)}</div>
+    <button class="shn" data-goto="sheet">${IC.warn}Sheet unit: 1 sel diubah di luar SKM<span>Lihat ›</span></button></div>
+   <div class="mtabs" id="pAtabs"><button data-t="detail" class="on">Detail</button><button data-t="sheet">Sheet unit <span class="pill p-warn" style="font-size:10.5px;padding:0 7px">1</span></button><button data-t="riwayat">Riwayat</button></div>
+   <div class="mbody" id="pAbody">${dDetail8()}</div>`;
+  const bar = $('#pAbar'), hero = $('#pAhero'), body = $('#pAbody');
+  el.addEventListener('scroll', () => bar.classList.toggle('on', el.scrollTop > hero.offsetTop + hero.offsetHeight - 50), { passive: true });
+  const tab = t => { $$('#pAtabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); body.innerHTML = t === 'sheet' ? dSheet8() : t === 'riwayat' ? dRiwayat8() : dDetail8();
+    const top = hero.offsetTop + hero.offsetHeight; if (el.scrollTop > top) el.scrollTop = top; };
+  $('#pAtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) tab(b.dataset.t); };
+  el.querySelector('[data-goto]').onclick = () => { tab('sheet'); el.scrollTo({ top: hero.offsetTop + hero.offsetHeight, behavior: 'smooth' }); };
+  $('#pAmore').onclick = e => { e.stopPropagation(); $('#pAmenu').classList.toggle('open'); };
+  document.addEventListener('click', e => { if (!e.target.closest('#pAmenu')) $('#pAmenu').classList.remove('open'); });
+  let lamaPic = 'Edo';
+  $('#pApic').onchange = e => { const baru = e.target.value, dulu = lamaPic; lamaPic = baru; toast(`PIC diganti ke ${baru}.`, () => { e.target.value = dulu; lamaPic = dulu; toast('Dibatalkan. PIC kembali ke ' + dulu + '.'); }); };
+  el.addEventListener('input', e => { if (e.target.id !== 'pAupd') return; $('#pAsv').innerHTML = 'Mengetik…'; clearTimeout(el._t); el._t = setTimeout(() => { const s = $('#pAsv'); if (s) s.innerHTML = `<span class="ok-t">✓</span> Tersimpan ${jam()}`; }, 3000); });
+  bindSheet8(el);
+}
+laci8();
+$('#pB').innerHTML = `<div class="mbar on"><button class="ib s" aria-label="Tutup">${IC.x}</button><span class="mt">${short(KA)} · ${KA.judul}</span><span class="cnt">13/36</span><button class="ib s" aria-label="Sebelumnya">${IC.l}</button><button class="ib s" aria-label="Berikutnya">${IC.r}</button><button class="ib s" aria-label="Menu">${IC.more}</button></div>
+  <div class="mtabs" style="top:48px"><button>Detail</button><button class="on">Sheet unit <span class="pill p-warn" style="font-size:10.5px;padding:0 7px">1</span></button><button>Riwayat</button></div><div class="mbody">${dSheet8()}</div>`;
+bindSheet8($('#pB'));
+document.addEventListener('click', e => { const t = e.target.closest('[data-t8]'); if (t) toast(t.dataset.t8); });
+
+/* 8C users (pola K) */
+const US = [['Anjar Pratama', 'anjar', 'Anjar', 'Admin', 1, '11/12 08:02'], ['Edo Saputra', '19870412', 'Edo', 'MASTER', 1, '11/12 07:55'], ['Rina Wulandari', 'rina.w', 'Rina', 'MASTER', 1, '10/12 16:20'], ['Sari Lestari', 'sari', '', 'Viewer', 1, '9/12 10:11'], ['Budi Santoso', 'budi.s', '', 'Viewer', 0, '2/11 09:40']];
+$('#pC1').innerHTML = head('Users', 'Akun tim SI', 'Username bebas (NIK, nama, …). Cincin avatar: hijau aktif, abu nonaktif.') +
+  `<div class="row" style="gap:8px;flex-wrap:nowrap"><input class="inp" placeholder="Cari user…" aria-label="Cari user" style="flex:1"><button class="btn sm pri" style="min-height:36px">${IC.plus}Tambah</button></div>
+   <div class="row" style="gap:6px;margin-top:10px"><button class="chipf on">Semua <b>5</b></button><button class="chipf">Aktif <b>4</b></button><button class="chipf">Nonaktif <b>1</b></button></div>
+   ${US.map(u => `<div class="ucd${u[4] ? '' : ' off'}" data-t8="Buka user ${u[0]} (contoh)."><span class="av2">${u[0][0]}</span><div><b>${u[0]}</b>${u[1] === 'anjar' ? ' <span class="pill p-t" style="font-size:10.5px">Anda</span>' : ''}<div class="mono" style="font-size:11.5px">${u[1]}</div></div><button class="ib s" aria-label="Aksi">${IC.more}</button>
+     <div class="ln"><span class="pill ${u[3] === 'Admin' ? 'p-info' : u[3] === 'MASTER' ? 'p-ok' : ''}">${u[3]}</span>${u[2] ? `<span class="pill">PIC ${u[2]}</span>` : ''}<span class="pill ${u[4] ? 'p-ok' : ''}">${u[4] ? 'Aktif' : 'Nonaktif'}</span><span style="margin-left:auto">login ${u[5]}</span></div></div>`).join('')}
+   <div class="fold shut" data-fold="izin" style="margin-top:12px"><button class="fh"><span class="chev">${IC.chev}</span><b>Izin per role</b></button><div class="fs">3 role · 24 izin · matriks centang</div><div class="fb"><p class="muted xs" style="margin:0">Matriks centang tetap tabel (geser ke samping), kolom Izin menempel di kiri.</p></div></div>`;
+
+/* 8C tahap (pola B) */
+let TH = [['KOMPULIR', 'Kompulir Eviden', 14, 0, 4], ['DRAFTING', 'Drafting Dokumen', 14, 0, 6], ['REVIEW_CUST', 'Draft Review Customer', 14, 0, 7], ['SIRKULIR', 'Sirkulir Dokumen', 14, 0, 9], ['BAST_DONE', 'BAST Done', 14, 0, 3], ['TAKEOUT', 'BAST Takeout', 0, 1, 0]];
+const bukaT = new Set();
+function tahap8() {
+  $('#pC2').innerHTML = head('Pengaturan', 'Tahap, kendala, Nilai Push, referensi, config') +
+    `<div class="chips2"><button class="chipf on">Tahap</button><button class="chipf">Kendala</button><button class="chipf">Nilai Push</button><button class="chipf">Referensi</button><button class="chipf">Config</button></div>
+     <div class="mc"><div class="row"><b>Tahapan BAST/BAA</b>${tip('Urutan menentukan maju/mundur. Kode tidak bisa diubah setelah dibuat. Tahap tidak dihapus, hanya dinonaktifkan (ditolak selama masih ada BAST OPEN di tahap itu). Harus ada tepat satu tahap penutup.', 1)}<span class="sp"></span><button class="btn sm">${IC.plus}Tahap</button></div>
+     <div>${TH.map((t, i) => `<div class="trow${bukaT.has(t[0]) ? ' open' : ''}"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="ord"><button data-mv="${i}|-1" aria-label="Naik" ${i ? '' : 'disabled'}>${IC.up}</button><button data-mv="${i}|1" aria-label="Turun" ${i < TH.length - 1 ? '' : 'disabled'}>${IC.down}</button></span>
+       <div style="flex:1;min-width:0"><b>${t[1]}</b><div class="muted xs">${t[0]} · ${t[3] ? 'penutup' : 'batas ' + t[2] + ' hari'} · ${t[4]} BAST OPEN</div></div><button class="xb" data-x="${t[0]}" aria-label="Detail ${t[1]}" aria-expanded="${bukaT.has(t[0])}">${IC.chev}</button></div>
+       <div class="exp2"><div><div class="lbl">Label</div><input class="inp" value="${t[1]}"></div><div class="g2x"><div><div class="lbl">Batas aging (hari)</div><input class="inp" type="number" value="${t[2]}" ${t[3] ? 'disabled' : ''}></div><div><div class="lbl">Penutup</div><div class="seg"><button class="${t[3] ? 'on' : ''}">Ya</button><button class="${t[3] ? '' : 'on'}">Tidak</button></div></div></div>
+       <div class="row"><span class="lbl" style="margin:0">Aktif</span><button class="sw" aria-label="Aktif"></button><span class="sp"></span><span class="muted xs">Kode ${t[0]} tetap</span></div></div></div>`).join('')}</div></div>`;
+}
+tahap8();
+$('#pC2').addEventListener('click', e => {
+  const x = e.target.closest('[data-x]'); if (x) { bukaT.has(x.dataset.x) ? bukaT.delete(x.dataset.x) : bukaT.add(x.dataset.x); tahap8(); return; }
+  const m = e.target.closest('[data-mv]'); if (m) { const [i, d] = m.dataset.mv.split('|').map(Number), j = i + d; [TH[i], TH[j]] = [TH[j], TH[i]]; tahap8(); toast(`Urutan disimpan: ${TH[j][1]} ke posisi ${j + 1}.`); }
+});
+
+/* 8C-2 daftar tabel */
+const T8 = [
+  ['Beranda', 'Tim per PIC', 6, 'k', 'PIC, OPEN, kendala, lewat batas, aging, update 7 hari'],
+  ['Kontrak', 'Daftar kontrak', '10+', 't', 'sudah kartu sejak v5.0 (tidak berubah)'],
+  ['Laporan', 'Per tahap, Per PIC, Per kendala', '5–7', 'k', 'nama + angka utama besar, angka lain kecil di bawah'],
+  ['Laporan', 'Daftar kontrak', 7, 'k', 'nomor singkat, PIC, nilai, tahap, aging'],
+  ['Laporan', 'Laporan tersimpan', 7, 'k', 'waktu, jenis, oleh, jumlah kontrak, tombol unduh'],
+  ['Google Sheet', 'Sheet unit (target)', 9, 'b', 'nama, alarm, tab · filter, tombol Cek/Update; ▾ sisanya'],
+  ['Google Sheet', 'Riwayat sinkron', 8, 'k', 'waktu, jenis, oleh, target · tab, cocok/ditulis/alarm'],
+  ['Google Sheet', 'Pratinjau Cek/Update, Riwayat tulis', '4–6', 'k', 'baris + kontrak, kolom, lama → baru'],
+  ['Google Sheet', 'Peta kolom (wizard)', 4, 't', 'sudah kartu (tidak berubah)'],
+  ['Google Sheet', 'Alias nomor, Nilai di sheet', 3, 'k', 'nomor/nilai, pasangan, tombol'],
+  ['Pengaturan', 'Tahap', 7, 'b', 'label, kode, batas, BAST OPEN; ▾ isian'],
+  ['Pengaturan', 'Kendala', 10, 'b', 'label, kode, dipakai; ▾ 6 sakelar'],
+  ['Pengaturan', 'Nilai Push, Referensi, Config', '4–6', 'k', 'isi utama + sakelar Aktif'],
+  ['Users', 'Akun', 6, 'k', 'nama, username, role, PIC, status, login'],
+  ['Users', 'Izin per role', '4+', 't', 'matriks centang: tetap tabel, kolom Izin menempel'],
+  ['Sistem', 'Isi database', 2, 't', 'sudah muat (tidak berubah)'],
+  ['Sistem', 'Config, Backup', '4–7', 'k', 'key/nama + nilai, arti kecil di bawah'],
+  ['Log', 'Log audit', 6, 'k', 'waktu, user, aksi, hasil; Detail 2 baris, sentuh = lengkap'],
+  ['Detail kontrak', 'Tab Sheet unit (3 tabel)', '5–6', 'k', 'lihat 8B'],
+  ['Detail kontrak', 'Riwayat', '–', 't', 'sudah daftar (usul 4D)']
+];
+const PL = { k: ['k', 'Kartu (K)'], b: ['b', 'Ringkas + buka (B)'], t: ['t', 'Tetap'] };
+$('#t8c').innerHTML = T8.map(r => `<tr><td data-l="Halaman">${r[0]}</td><td data-l="Tabel"><b>${r[1]}</b></td><td data-l="Kolom" class="n">${r[2]}</td><td data-l="Di HP"><span class="pola ${PL[r[3]][0]}">${PL[r[3]][1]}</span></td><td data-l="Di kartu" class="muted">${r[4]}</td></tr>`).join('');
+
+/* 8D google sheet (kartu dilipat) */
+const RS = [['11/12 14:43', 'UPDATE', 'Anjar', 3, 6, 0], ['11/12 14:43', 'CEK', 'Anjar', 3, 0, 0], ['11/12 07:00', 'CEK', 'otomatis', 3, 0, 1], ['10/12 19:45', 'UPDATE', 'otomatis', 3, 2, 0]];
+$('#pD').innerHTML = head('Google Sheet', 'Sinkron ke sheet unit · Cek saja &amp; Update', 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.') +
+  `<div class="fold shut" data-fold="oto"><div class="fh" role="button" tabindex="0" aria-expanded="false"><span class="chev">${IC.chev}</span><b style="flex:1">Sinkron otomatis</b><button class="sw" id="pDsw" aria-label="Sinkron otomatis aktif"></button><span class="xs ok-t" id="pDst" style="width:44px">Aktif</span></div>
+    <div class="fs" id="pDsum">Berikutnya ±15 menit · terakhir 14:43 OK · 07:00–20:00 setiap hari</div>
+    <div class="fb"><button class="btn sm" style="align-self:flex-start" data-t8="Sinkron otomatis dijalankan sekarang (contoh).">${IC.sync}Jalankan sekarang</button>
+     <div class="g2x"><div class="ob"><b>Berikutnya</b>±15 menit lagi</div><div class="ob"><b>Terakhir</b>14:43 · OK</div></div>
+     <div class="ob"><b>Hasil terakhir</b>1 sheet dilihat · tak berubah</div>
+     <div class="ob"><b>Jam aktif</b><div class="g2x" style="margin:4px 0"><select class="inp" aria-label="Jam aktif"><option>07:00–20:00</option><option>06:00–21:00</option><option>24 jam</option></select><select class="inp" aria-label="Hari"><option>Setiap hari</option><option>Senin–Jumat</option></select></div>Di luar jam ini tidak ada yang dijalankan.</div>
+     <div class="ob"><b>Kapan diproses</b>Tiap 15 menit, <b>hanya bila ada perubahan</b> (data SKM, edit di sheet, atau error). Tetap dicek minimal <b>tiap 6 jam</b>.</div>
+     <div class="ob"><b>Pemicu</b>Pemicu waktu di akun FF, tercatat <span class="pill">otomatis</span> di riwayat. Cek/Update manual tetap bisa kapan saja.</div></div></div>
+   <div class="fold" data-fold="tgt"><div class="fh" role="button" tabindex="0" aria-expanded="true"><span class="chev">${IC.chev}</span><b style="flex:1">Sheet unit <span class="pill">2</span></b><button class="btn sm" data-t8="Tambah target (contoh).">${IC.plus}Target</button></div>
+    <div class="fs">2 sheet · 1 alarm · update terakhir 11/12 14:43</div>
+    <div class="fb">${[['Mansol', 'Data Mansol', 'UIC TSAT 21/11', 'Cek saja s.d. 13/12', 1, '3 baris cocok · 0 sel akan ditulis'], ['Enterprise', 'Rekap 2026 (tab terbaru)', 'UIC FF', 'Update', 0, '41 baris cocok · 2 sel ditulis']].map((t, i) => `<div class="trow${i ? '' : ' open'}">
+      <div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>${t[0]}</b> ${t[4] ? '<span class="pill p-warn">1 alarm</span>' : '<span class="pill p-ok">OK</span>'}<div class="muted xs">${t[1]} · filter ${t[2]}</div></div><button class="xb" data-xt aria-label="Detail ${t[0]}">${IC.chev}</button></div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap"><span class="muted xs" style="flex:1">Otomatis: <b style="color:var(--ink)">${t[3]}</b></span><button class="btn sm" data-t8="Cek ${t[0]} (contoh).">Cek</button><button class="btn sm pri" data-t8="Update ${t[0]} (contoh).">Update</button></div>
+      <div class="exp2"><dl class="kv2"><dt>Mode tab</dt><dd>${i ? 'Tab terbaru' : 'Tab tetap'}</dd><dt>File</dt><dd>${t[0]}</dd><dt>Script</dt><dd>penerima v4</dd><dt>Cek terakhir</dt><dd>11/12 14:43</dd><dt>Update terakhir</dt><dd>11/12 14:43</dd><dt>Hasil</dt><dd>${t[5]}</dd><dt>Tulis hari ini</dt><dd>1 kali · 6 sel</dd></dl>
+       <div class="row" style="gap:4px"><span class="bdg">FILTER</span><span class="bdg">KUNCI</span><span class="bdg w">TULIS UIC</span><span class="bdg w">TULIS UPDATE SI</span><span class="bdg">BACA Nilai</span><span class="bdg">BACA SO</span></div>
+       <button class="btn sm ghost" style="align-self:flex-start" data-t8="Tes koneksi ${t[0]}: OK (contoh).">Tes koneksi</button></div></div>`).join('')}</div></div>
+   <div class="fold shut" data-fold="riw"><div class="fh" role="button" tabindex="0" aria-expanded="false"><span class="chev">${IC.chev}</span><b style="flex:1">Riwayat sinkron</b></div>
+    <div class="fs">2 hari ini · terakhir 14:43 Update oleh Anjar · 6 sel</div>
+    <div class="fb"><ul class="rt">${RS.map(r => `<li><div class="row" style="gap:6px"><span class="pill ${r[1] === 'UPDATE' ? 'p-t' : ''}">${r[1]}</span><span class="muted xs">${r[2] === 'otomatis' ? 'otomatis' : 'oleh ' + r[2]}</span><span class="sp"></span><span class="stamp">${r[0]}</span></div><div class="xs">Mansol · Data Mansol</div><div class="muted xs">cocok ${r[3]} · ditulis ${r[4]} · alarm ${r[5]}</div></li>`).join('')}</ul></div></div>`;
+let fstate = {}; try { fstate = JSON.parse(localStorage.getItem('ui3-fold') || '{}'); } catch (e) { fstate = {}; }
+$$('[data-fold]').forEach(f => { const k = f.dataset.fold; if (k in fstate) f.classList.toggle('shut', !fstate[k]); const h = f.querySelector('.fh'); h.setAttribute('aria-expanded', !f.classList.contains('shut')); });
+document.addEventListener('click', e => {
+  if (e.target.closest('.sw')) { const s = e.target.closest('.sw'); s.classList.toggle('off'); if (s.id === 'pDsw') { const on = !s.classList.contains('off'); $('#pDst').textContent = on ? 'Aktif' : 'Mati'; $('#pDst').className = 'xs ' + (on ? 'ok-t' : 'muted'); $('#pDsum').textContent = on ? 'Berikutnya ±15 menit · terakhir 14:43 OK · 07:00–20:00 setiap hari' : 'Mati · Cek/Update manual tetap bisa'; } return; }
+  const xt = e.target.closest('[data-xt]'); if (xt) { xt.closest('.trow').classList.toggle('open'); return; }
+  if (e.target.closest('.fh button')) return;
+  const h = e.target.closest('.fold>.fh'); if (!h) return;
+  const f = h.parentElement, buka2 = f.classList.toggle('shut') === false; h.setAttribute('aria-expanded', buka2);
+  fstate[f.dataset.fold] = buka2; try { localStorage.setItem('ui3-fold', JSON.stringify(fstate)); } catch (e2) { /* abaikan */ }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fold>.fh[role=button]')) { e.preventDefault(); e.target.click(); } });
 }
 </script>

@@ -538,3 +538,27 @@ bagian simpan yang dikunci dipersingkat.
 - Dicek Playwright 1280 & 400 px, terang & gelap: tanpa error, tanpa geser samping; interaksi (lipat grup, lihat lagi, atur PIC +
   Batalkan, simpan otomatis, menu ⋯, beres-beres, bagi rata, urut tabel) dicoba.
 - Menunggu jawaban Q1–Q8 / koreksi / "build".
+
+### Mockup UI3 rev 2 — tambah bagian 8 Tampilan HP (11 Des 2026)
+- Pengguna (5 foto HP + contoh "Baris jadi kartu"), sebelum build: (1) detail kontrak di HP: kepala terkunci, hanya isi bawah yang
+  bergerak, tabel terpotong → kepala dikecilkan/disesuaikan; (2) tab Sheet unit berantakan, seperti tulisan acak; (3) tabel jadi
+  kartu di HP, atau buka detail bila infonya banyak; (4) Sinkron otomatis bisa dilipat, kartu/tab sejenis juga di HP;
+  (5) "Akun tim FF" → "tim SI".
+- Dicek ulang di emulator HP 390×844 (v5.3.0 + data contoh): kepala laci ±370 px dikunci, isi hanya ±470 px; menu bawah menutupi
+  laci; tabel lebih lebar dari kotaknya (scrollWidth/clientWidth): Tim per PIC 543/318, Google Sheet 593/318 & 530/318,
+  Pengaturan 895/318, Users 531/318, Sistem 340/318 & 692/318, Log 1089/318. Tab Sheet unit di v5.3.0 tersusun tapi tabelnya
+  harus digeser ke samping.
+- Foto tab Sheet unit pengguna (tulisan bertumpuk + garis coret, baris 30 px) sama dengan bug v5.2.0 yang diperbaiki di v5.2.1
+  (`.sec`). Dugaan: tab Chrome di HP masih memuat versi lama. Pengguna diminta muat ulang & cek versi di menu ••• (· v5.3.0).
+  Belum dipastikan.
+- Rev 2 = rev 1 + bagian 8: 8A laci HP (bar kecil 48 px menempel: ✕, nomor singkat, 13/36 ‹ ›, ⋯; kepala besar ikut tergulir;
+  tab menempel; "Dari sheet unit" jadi satu baris kuning; menu bawah disembunyikan; layar penuh), 8B tab Sheet unit sebagai kartu
+  (per sheet: Di sheet vs Dari SKM per kolom, kuning bila diubah di luar SKM; data dari sheet hanya yang beda/SKM kosong, yang sama
+  jadi satu baris hijau; riwayat tulis 3 + "Lihat N lagi"), 8C pola K (kartu) & pola B (ringkas + ▾) + daftar 20 tabel dan polanya
+  (8C-2), 8D kartu bisa dilipat dengan ringkasan satu baris, diingat per HP (Sinkron otomatis, Riwayat sinkron, Arti angka, Izin per
+  role, kartu Sistem kecuali Backup), 8E crumb Users "Akun tim SI" (teks "tim FF" di petunjuk script penerima tidak diubah),
+  8F kepala halaman HP satu baris + tab halaman tampil semua + ruang bawah untuk menu. Pertanyaan baru Q9–Q12.
+- Dicek Playwright 1280 & 400 px, terang & gelap: tanpa error, tanpa geser samping halaman maupun di dalam bingkai HP; interaksi
+  (gulir → nomor muncul di bar, ganti tab, baris kuning → tab Sheet unit, Salin ke SKM + Batalkan, baris hijau, Lihat N lagi,
+  ganti PIC + Batalkan, ▾ & ▲▼ tahap, lipat kartu + sakelar Aktif, ingatan lipat setelah muat ulang, menu ⋯) dicoba.
+- Perkiraan build: hanya Code.gs. Script penerima & database tidak berubah. Menunggu jawaban Q1–Q12 / koreksi / "build".
