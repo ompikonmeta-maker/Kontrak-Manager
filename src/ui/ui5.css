@@ -432,3 +432,22 @@ div.spinner::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .oto .otob>small{color:var(--ink)}
 .oto-sel{display:flex;gap:8px;flex-wrap:wrap}.oto-sel .inp{width:auto;flex:1 1 130px;min-width:0}
 @media (max-width:1100px){.oto-g{grid-template-columns:minmax(0,1fr)}}
+/* v5.2.0 · login HP (Mockup UI2 rev 9): keyboard naik (.kb) → kucing turun ke balik garis tepi atas form lalu berebut mengintip;
+   salah → diam & cemberut (alis); berhasil → loncat-loncat. Laptop tidak berubah. */
+.lgn-stage .crowd,.lgn-mb,.cats .al{display:none}
+@media (max-width:760px){
+  .lgn-stage{position:relative}
+  .lgn.kb .lgn-stage{height:min(50vw,200px);padding:0}
+  .lgn.kb .lgn-stage .lgn-brand,.lgn.kb #lcats{display:none}
+  .lgn.kb .lgn-stage .crowd{display:block;position:absolute;inset:0;width:100%;height:100%}
+  .lgn.kb .lgn-form .lglogo,.lgn.kb .lgn-form h1,.lgn.kb .lgn-form .lead{display:none}
+  .lgn.kb .lgn-side{padding-top:14px}
+  .lgn.kb .lgn-mb{display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;font-size:14px;margin-bottom:16px;line-height:1.25}
+  .lgn-mb svg.logo{width:30px;height:30px;flex:none}
+  .lgn-mb small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+  .cats.sad .fx{animation:none}
+  .cats.sad .al{display:inline}
+  .cats.sad .cat{translate:0 6px}
+  .cats.happy .cat{animation:loncat .56s cubic-bezier(.3,.75,.4,1) infinite}
+}
+@keyframes loncat{0%,100%{translate:0 0}42%{translate:0 -30px}}

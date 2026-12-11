@@ -466,3 +466,7 @@ bagian simpan yang dikunci dipersingkat.
   membuka mata, tetap diam. Masuk salah: keyboard turun, berdiri, diam, cemberut + pesan merah. Masuk berhasil: berdiri, loncat-loncat
   bergantian (CSS `loncat` .56 dtk, mati bila "kurangi gerakan"). Bingkai 1–7 + demo D (otomatis: … → Masuk salah → password lagi → Masuk berhasil).
   Dicek Playwright: tanpa error; bingkai 4 posisi sama persis dalam 1,4 dtk (diam); keempat kucing terlihat saat password.
+- Pengguna: "build" → **v5.2.0** (11 Des): rev 9 dipindah ke aplikasi (login HP saja; laptop tidak berubah). Tes otomatis baru (Playwright, layar 390×844 sentuh):
+  keyboard naik → kerumunan 4 kucing bergerak; password → posisi tetap (diam) & semua mata tertutup; ikon mata → navy & teal buka mata, fokus tetap
+  di password; salah (Enter) → berdiri, cemberut, tanpa goyang, tanpa fokus otomatis; berhasil (tombol Masuk) → loncat (`loncat`, berulang)
+  lalu layar logo; laptop: tanpa kerumunan, fokus otomatis tetap, alis tidak tampil. 185 tes lulus. **Belum diuji di HP sungguhan** → H17 di panduan uji v5.

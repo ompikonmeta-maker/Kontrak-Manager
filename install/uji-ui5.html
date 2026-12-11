@@ -57,18 +57,19 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.0.5</div><h1>Panduan uji v5 (tampilan baru)</h1>
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.2.0</div><h1>Panduan uji v5 (tampilan baru)</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
   <div class="prep">
    <div><b>Akun Gmail khusus FF</b>Project yang sudah v4.9.1 (lulus F5) dengan data sungguhan. v5 hanya mengganti tampilan; data tidak diubah.</div>
-   <div><b>2 akun + 2 perangkat</b>Admin dan satu MASTER (Incognito). Satu laptop/PC dan satu HP. Bila ada, satu perangkat lain (laptop teman / PC kantor lain) untuk H17.</div>
-   <div><b>±40 menit</b>Pasang ±5 menit, uji ±35 menit. Centang tersimpan di browser ini.</div>
+   <div><b>2 akun + 2 perangkat</b>Admin dan satu MASTER (Incognito). Satu laptop/PC dan satu HP. Bila ada, satu perangkat lain (laptop teman / PC kantor lain) untuk H18.</div>
+   <div><b>±45 menit</b>Pasang ±5 menit, uji ±40 menit. Centang tersimpan di browser ini.</div>
   </div>
   <div class="links">
    <a class="lk main" href="https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph" target="_blank" rel="noopener"><b>① Halaman pasang v5 →</b><span>Update project + tombol Salin Code.gs</span></a>
    <a class="lk" href="https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW" target="_blank" rel="noopener"><b>Mockup UI rev 1 →</b><span>Pembanding tampilan</span></a>
+   <a class="lk" href="https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k" target="_blank" rel="noopener"><b>Mockup UI2 rev 9 →</b><span>Login HP (kucing mengintip)</span></a>
   </div>
   <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Database tidak berubah skema (tetap 11). Bila ada yang tampil aneh, kirim screenshot + nomor langkah (mis. "H5 GAGAL").</p>
  </div>
@@ -84,11 +85,11 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 
 <script>
 var F4=[
- ['Pasang v5.0.5','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.0.5, skema v11)</span>. Tidak ada error merah.'],
+ ['Pasang v5.2.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.2.0, skema v11)</span>. Tidak ada error merah.'],
  ['Halaman login','Buka Web app URL (belum login). Gerakkan kursor di sekitar halaman. Klik kotak password.','Tidak ada layar logo sebelum login (langsung halaman login). Kiri: logo, nama <b>Status-Kontrak Manager</b>, subjudul <b>Fulfillment-Service Integration</b>, kucing yang <b>condong &amp; melirik mengikuti kursor</b> walau kotak username aktif (v5.0.5); saat mengetik username kucing melihat ke tulisan, ±1,5 dtk kemudian kembali ke kursor. Saat mengetik password kucing menutup mata. Ikon mata untuk melihat password.'],
  ['Login salah','Masukkan password salah → Masuk.','Pesan merah di bawah kotak; kucing sedih. Batas login gagal tetap berlaku seperti dulu.'],
  ['Layar logo setelah login','Login dengan password benar.','Kucing melompat senang sebentar, lalu <b>layar logo di tengah</b> (logo terisi seperti air + tulisan "Memuat data kontrak" + garis kemajuan). Setelah selesai: tulisan &amp; garis hilang, <b>logo terbang ke kiri atas</b> (tepat ke logo menu kiri), lalu halaman terbuka melingkar dari logo itu (v5.0.1). Di HP logo terbang ke pojok kiri atas lalu hilang. Catat lamanya (detik).'],
- ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.0.5 · skema 11</b>.'],
+ ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.2.0 · skema 11</b>.'],
  ['Menu kiri: hover','Arahkan kursor ke menu kiri. Selagi kursor di menu, klik Kontrak, lalu Laporan. Lalu keluarkan kursor.','Menu terbuka (ikon + nama menu + angka), <b>konten di kanan ikut bergeser</b> (tidak tertimpa). Tulisan nama aplikasi tidak mepet ke tepi kanan menu. Pindah menu selagi kursor di menu → menu <b>tetap terbuka</b> (v5.0.2). Kursor keluar → menu menutup, konten kembali.'],
  ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
  ['Tema gelap','Klik ikon bulan/matahari di kanan atas. Muat ulang.','Seluruh aplikasi berganti gelap (dan kembali terang bila diklik lagi). Setelah muat ulang pilihan tetap. Bawaan akun baru: terang.'],
@@ -100,6 +101,7 @@ var F4=[
  ['Detail kontrak','Klik satu kontrak. Ubah tahap, simpan Update detil, tutup.','Panel detail kanan (sudut membulat). Semua fungsi lama tetap jalan (tahap, kendala, BAST, SO/MI, riwayat). Tidak ada perubahan perilaku.'],
  ['Halaman lain','Buka satu per satu: Perlu Perhatian, Antrian, Laporan (buat laporan tahunan), Google Sheet, Pengaturan, Users, Sistem, lonceng notif, Ctrl+K.','Semua tampil dengan gaya baru, tanda memuat berupa <b>logo kecil bergelombang</b> (bukan lingkaran berputar; v5.0.2), kartu <b>Sinkron otomatis</b> di Google Sheet rapi: judul + saklar + tombol Jalankan sekarang, 3 kotak status, 3 kolom sama lebar, sama saat menu kiri terbuka/tertutup (v5.0.4), tidak ada kotak/teks yang terpotong atau bertumpuk. Ikon notif berupa gambar garis (bukan kotak kosong). Fungsi sama seperti v4.9.1.'],
  ['HP','Buka di HP: login, Beranda, Kontrak, buka satu kontrak, Laporan. Tekan <b>Lainnya</b> di menu bawah.','Menu bawah mengambang (Beranda, Kontrak, Perhatian, Laporan, Lainnya). Kontrak tampil sebagai <b>kartu</b>, bisa diklik. Tidak ada geser ke samping di halaman. Lainnya → lembar menu (menu lain, tema, keluar).'],
+ ['Login di HP (kucing mengintip)','Di HP, buka Web app URL (belum login). Lihat dulu tanpa menyentuh apa pun. Sentuh kotak <b>Username</b>, ketik pelan. Sentuh kotak <b>Password</b>, ketik. Tekan ikon mata, lalu tekan lagi. Tutup keyboard (tombol kembali / sentuh area kosong), sentuh kotak lagi. Coba password salah (tekan Masuk). Lalu password benar.','Belum disentuh: kucing <b>berdiri biasa</b> (sama dengan sebelumnya), keyboard tidak naik sendiri. Keyboard naik: kucing <b>turun ke balik garis atas form</b> lalu berebut mengintip: ada yang nongol tinggi, dari pinggir sambil miring, cuma telinga, saling dorong; logo kecil + nama aplikasi di atas kotak Username; kotak isian tetap terlihat. Ketik username: kucing melihat ke tulisan. Password: kucing naik pelan lalu <b>diam total, mata tertutup</b> (keempatnya terlihat). Ikon mata: navy &amp; teal naik sedikit dan membuka mata, keyboard tetap terbuka. Keyboard ditutup: kucing berdiri lagi. Password salah: pesan merah, kucing berdiri <b>diam, cemberut</b> (alis turun). Berhasil: kucing <b>loncat-loncat</b>, lalu layar logo (v5.2.0). <b>Bila keyboard ditutup tapi kucing tetap mengintip, atau gerakannya terasa jelek/patah-patah, tulis apa adanya.</b>'],
  ['Perangkat lain','Buka di perangkat/browser lain (mis. PC kantor, Edge/Firefox, HP lain).','Huruf sama (Poppins), panah ← → ↑ ↓, centang ✓ dan ≤ tampil (bukan kotak kosong). Tampilan sama dengan laptop utama.'],
  ['VIEWER / MASTER','Login MASTER (dan VIEWER bila ada).','Menu sesuai izin seperti dulu (tanpa Sistem/Users untuk MASTER). Tombol tema &amp; kunci ada untuk semua.'],
  ['Cetak','Laporan → Cetak / PDF.','Tanpa menu kiri/atas/bawah, latar putih (juga bila tema gelap aktif).'],
@@ -127,7 +129,7 @@ function urut(){var sec=document.getElementById('secUI5'),steps=[].slice.call(se
   if(!n&&dv.parentNode)dv.remove(); else if(n&&!dv.parentNode)sec.appendChild(dv);
   if(n){var first=steps.filter(function(x){return kelompok(x.id.slice(3))>0;})[0];sec.insertBefore(dv,first);}
 }
-sec('secUI5','H','Uji v5.0.0: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);
+sec('secUI5','H','Uji v5: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP, login HP v5.2.0)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);
 function paint(){
   document.querySelectorAll('[data-k]').forEach(function(b){var v=(st[b.dataset.k]||{}).v;b.classList.toggle('on',v===b.dataset.v);});
   document.querySelectorAll('[data-n]').forEach(function(i){if(document.activeElement!==i)i.value=(st[i.dataset.n]||{}).n||'';});
@@ -140,10 +142,10 @@ function report(){
   var ok=[],cek=[];
   [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM v5.0.5','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM v5.2.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM v5.0.5'];
+  var lines=['Laporan uji SKM v5.2.0'];
   [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.34 · 10 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.35 · 11 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.2.0** (Mockup UI2 rev 9, 11 Des): login di HP (≤760 px). Keyboard belum naik: kucing berdiri seperti v5.0.5; tanpa fokus otomatis di HP. Kotak isian disentuh = keyboard dianggap naik (`.lgn.kb`; keluar dari kotak / tinggi layar terlihat kembali penuh = turun): panggung mengecil, kucing turun ke balik garis atas form lalu berebut mengintip — tiap kucing tegak, diputar pada titik di bawah garis, gerak pegas, tindakan acak sendiri (lihat / intip pinggir / nongol dikit / ngumpet / dorong), urutan depan-belakang berganti, kedip, mata ke tulisan (`kerumunan()` di `src/ui/app.js`); logo kecil + nama di atas kotak Username; judul "Selamat datang" disembunyikan selama keyboard naik. Password: semua kucing ke tempat tetap (susunan seperti berdiri tapi lebih rendah), diam total, mata tertutup; ikon mata: navy & teal naik sedikit, membuka mata. Salah: kucing berdiri, diam, cemberut (alis, tanpa goyang). Berhasil: keyboard turun, kucing loncat-loncat ±1,15 dtk, lalu layar logo; pesan salah lama dihapus saat berhasil. "Kurangi gerakan": kucing diam di posisi acak, tanpa loncat. Laptop tidak berubah. Hanya Code.gs.
 
 **v5.1.0 dibatalkan** (10 Des): login HP kucing gantung dicoba lalu ditolak pengguna ("jelek"); aplikasi kembali persis ke v5.0.5.
 

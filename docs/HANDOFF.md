@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 10 Des 2026 (v5.0.5)
+# Serah terima SKM — status per 11 Des 2026 (v5.2.0)
 
 ## 1. Posisi sekarang
+- **v5.2.0 (11 Des, dibangun dari Mockup UI2 rev 9, menunggu uji H17 di HP)**: login HP — keyboard naik → kucing turun ke balik garis atas form lalu berebut mengintip (`kerumunan()`, `kbSet()`, `ikutKerumunan()`, data `KR` di `src/ui/app.js`; CSS `.lgn.kb`, `.crowd`, `.al`, `loncat` di akhir `src/ui/ui5.css`). Password diam & tutup mata, salah cemberut, berhasil loncat-loncat. Laptop tidak berubah. Tes baru di `test/f6.ui5.test.js` (HP & laptop). 185 tes lulus. **Belum dicoba di HP sungguhan**: deteksi keyboard dari dalam halaman Google (iframe) belum pasti.
 - **v5.1.0 dibatalkan (10 Des)**: login HP kucing gantung (Mockup UI2 rev 2) dibangun lalu ditolak pengguna ("jelek. balikin kesemula aja"). Kode kembali persis ke v5.0.5 (commit b147f8e). Kode v5.1.0 masih ada di commit f0275c7 bila kelak diperlukan. Login HP masih punya masalah lama: kucing tidak terlihat saat keyboard naik.
 - **v5.0.5 (10 Des, patch)**: kucing login ikut kursor (`aimKucing`, `KC.ketik` di `src/ui/app.js`). Belum diuji pengguna (v5.0.3–v5.0.5).
 - **v5.0.4 (10 Des, patch)**: keterangan lingkup Beranda dihapus, angka kartu naik (`hitungNaik` di `src/ui/dashboard.js`), kartu Sinkron otomatis ditata ulang (`otomatisKartu` di `src/ui/notif.js`, CSS `.oto*` di `ui5.css`). Belum diuji pengguna.
@@ -37,12 +38,12 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
-| **Mockup UI2 rev 9** (rev 9: kucing tegak mengintip dari balik garis form saat keyboard naik; password diam & tutup mata; salah diam cemberut; berhasil loncat-loncat; menunggu "build". rev 2 dibangun v5.1.0 lalu dibatalkan) | `mockup/ui2.html` (ditulis langsung) | https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k |
+| **Mockup UI2 rev 9** (rev 9: kucing tegak mengintip dari balik garis form saat keyboard naik; password diam & tutup mata; salah diam cemberut; berhasil loncat-loncat; **dibangun jadi v5.2.0**. rev 2 dibangun v5.1.0 lalu dibatalkan) | `mockup/ui2.html` (ditulis langsung) | https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k |
 | **Mockup UI rev 1** (rombak tampilan; disetujui + koreksi, dibangun v5.0.0) | `mockup/ui1.html` (dari `python3 tools/mockup/make_ui1.py` + `tools/mockup/ui1_body.html`) | https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW |
 | Mockup F5.2 rev 1 (kontrak tanpa PIC disembunyikan + rata-rata mulai 2027; disetujui + P9–P12, dibangun v4.9.1 skema 11) | `mockup/f52.html` (dari `python3 tools/mockup/make_f52.py` + `tools/mockup/f52_body.html`) | https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP |
 | Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
-| **Halaman pasang** (v5.0.0; sebelumnya F5.x) | `install/install-ui5.html` (dari `npm run build`; F5: `node tools/build-install.js f5`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
-| **Panduan uji v5 (H1–H20)**; sebelumnya F5 G1–G57 | `install/uji-ui5.html` (dari `python3 tools/make-uji-ui5.py`, dibuat dari uji-f5.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
+| **Halaman pasang** (v5.2.0; sebelumnya F5.x) | `install/install-ui5.html` (dari `npm run build`; F5: `node tools/build-install.js f5`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
+| **Panduan uji v5 (H1–H21; H17 = login HP v5.2.0)**; sebelumnya F5 G1–G57 | `install/uji-ui5.html` (dari `python3 tools/make-uji-ui5.py`, dibuat dari uji-f5.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
 | Mockup F5 rev 1 (disetujui 9 Des, dibangun v4.8.0) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |
 | Mockup F4b.2 rev 1 (disetujui, dibangun v4.6.0) | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |
 | Mockup F4b.1 rev 1 (disetujui, dibangun v4.5.0) | `mockup/f4b1.html` (dari `python3 tools/mockup/make_f4b1.py` + `tools/mockup/f4b1_body.html`) | https://claude.ai/artifact/GwKYF9FvLuDd62LFAHrfLQ |

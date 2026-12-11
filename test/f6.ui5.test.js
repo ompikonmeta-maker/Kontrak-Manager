@@ -139,3 +139,81 @@ test('UI v5: daftar kontrak 40 baris per halaman; HP memakai menu bawah & kartu'
     }
   } finally { await browser.close(); }
 });
+
+// v5.2.0 · login HP (Mockup UI2 rev 9)
+test('UI v5.2: login HP — keyboard naik: kucing mengintip dari balik form; password diam & tutup mata; salah cemberut; berhasil loncat', { skip: !chromium, timeout: 120000 }, async () => {
+  const { g } = siapkan();
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.exposeFunction('__gas', async (k, a) => JSON.stringify(g.api(...JSON.parse(a))));
+    const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + BRIDGE + g.ctx.UI_HTML;
+    await page.route('http://skm.test/**', r => r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
+    await page.goto('http://skm.test/'); await page.waitForSelector('#lu'); await page.waitForTimeout(200);
+    const kb = () => page.evaluate(() => document.querySelector('.lgn').classList.contains('kb'));
+    const tf = () => page.$$eval('#lcrowd .hc', a => a.map(e => e.getAttribute('transform')).join('|'));
+    // awal: kucing berdiri, tanpa fokus otomatis, tanpa kerumunan
+    assert.equal(await kb(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id || ''), '');
+    assert.ok(await page.isVisible('#lcats')); assert.equal(await page.isVisible('#lcrowd'), false); assert.equal(await page.isVisible('.lgn-mb'), false);
+    // sentuh username → keyboard dianggap naik: kerumunan 4 kucing bergerak, merek kecil di atas form
+    await page.tap('#lu'); await page.waitForSelector('.lgn.kb');
+    assert.ok(await page.isVisible('#lcrowd')); assert.equal(await page.isVisible('#lcats'), false); assert.ok(await page.isVisible('.lgn-mb'));
+    assert.equal(await page.isVisible('.lgn-form h1'), false);
+    assert.equal(await page.$$eval('#lcrowd .hc', e => e.length), 4);
+    const a1 = await tf(); await page.waitForTimeout(400); assert.notEqual(await tf(), a1, 'kucing bergerak');
+    await page.keyboard.type('admin');
+    // password → semua diam, mata tertutup
+    await page.tap('#lp'); await page.waitForTimeout(2600);
+    assert.ok(await kb());
+    const b1 = await tf(); await page.waitForTimeout(700); assert.equal(await tf(), b1, 'diam saat password');
+    assert.ok(await page.$$eval('#lcrowd .mo', a => a.every(e => e.style.display === 'none')), 'mata tertutup');
+    // ikon mata → fokus tetap di password; navy & teal membuka mata, oranye & kuning tetap tertutup
+    await page.tap('#leye');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'lp');
+    await page.waitForFunction(() => { const buka = i => [...document.querySelectorAll(`#lcrowd .hc[data-i="${i}"] .mo`)].some(e => e.style.display !== 'none'); return buka(0) && buka(1) && !buka(2) && !buka(3); }, null, { timeout: 4000 });
+    await page.tap('#leye');
+    // salah password (Enter di keyboard) → keyboard turun, kucing berdiri, diam, cemberut (alis), tanpa goyang
+    await page.keyboard.type('salah123'); await page.keyboard.press('Enter');
+    await page.waitForSelector('.lgn-form .note.warn'); await page.waitForTimeout(300);
+    assert.equal(await kb(), false);
+    assert.ok(await page.isVisible('#lcats'));
+    assert.ok(await page.evaluate(() => document.getElementById('lcats').classList.contains('sad')));
+    assert.ok(await page.isVisible('#lcats .al'));
+    assert.equal(await page.$eval('#lcats .fx', e => getComputedStyle(e).animationName), 'none');
+    assert.equal(await page.evaluate(() => document.activeElement.id || ''), '', 'tanpa fokus otomatis setelah salah');
+    // sentuh password lagi → cemberut hilang, kerumunan diam tutup mata
+    await page.tap('#lp'); await page.waitForSelector('.lgn.kb');
+    await page.keyboard.type('Rahasia2026');
+    // berhasil (tombol Masuk) → keyboard turun, kucing berdiri lalu loncat-loncat, lalu layar logo
+    await page.tap('#lbtn');
+    await page.waitForSelector('#lcats.happy');
+    assert.equal(await page.$('.lgn-form .note'), null, 'pesan salah lama hilang saat berhasil');
+    assert.equal(await page.$eval('#lcats .cat', e => getComputedStyle(e).animationName), 'loncat');
+    assert.equal(await page.$eval('#lcats .cat', e => getComputedStyle(e).animationIterationCount), 'infinite');
+    await page.waitForSelector('.loadov.lgo svg.logo', { timeout: 6000 });
+    await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 });
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test('UI v5.2: login laptop tidak berubah — tanpa kerumunan, fokus otomatis, alis cemberut tidak tampil', { skip: !chromium, timeout: 120000 }, async () => {
+  const { g } = siapkan();
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1300, height: 860 } })).newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.exposeFunction('__gas', async (k, a) => JSON.stringify(g.api(...JSON.parse(a))));
+    await page.route('http://skm.test/**', r => r.fulfill({ body: '<!doctype html><meta charset="utf-8">' + BRIDGE + g.ctx.UI_HTML, contentType: 'text/html; charset=utf-8' }));
+    await page.goto('http://skm.test/'); await page.waitForSelector('#lu'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'lu');
+    await page.click('#lp'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.querySelector('.lgn').classList.contains('kb')), false);
+    assert.equal(await page.isVisible('#lcrowd'), false); assert.ok(await page.isVisible('#lcats'));
+    await page.fill('#lu', 'admin'); await page.fill('#lp', 'salah123'); await page.click('#lbtn');
+    await page.waitForSelector('.lgn-form .note.warn');
+    assert.equal(await page.isVisible('#lcats .al'), false);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
