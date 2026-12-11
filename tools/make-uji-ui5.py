@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.2.0'
+VERSI = '5.2.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -39,11 +39,11 @@ rep(' <section class="sec" id="secF5"></section>', ' <section class="sec" id="se
 i = s.index('var F4=[')
 j = s.index("var KEY='skm-uji-f5';")
 langkah = r"""var F4=[
- ['Pasang v5.2.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.2.0, skema v11)</span>. Tidak ada error merah.'],
+ ['Pasang v5.2.1','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: <span class="mono">Config APP_NAMA diganti jadi Status-Kontrak Manager</span> (bila masih nama lama), <span class="mono">Selesai (aplikasi v5.2.1, skema v11)</span>. Tidak ada error merah.'],
  ['Halaman login','Buka Web app URL (belum login). Gerakkan kursor di sekitar halaman. Klik kotak password.','Tidak ada layar logo sebelum login (langsung halaman login). Kiri: logo, nama <b>Status-Kontrak Manager</b>, subjudul <b>Fulfillment-Service Integration</b>, kucing yang <b>condong &amp; melirik mengikuti kursor</b> walau kotak username aktif (v5.0.5); saat mengetik username kucing melihat ke tulisan, ±1,5 dtk kemudian kembali ke kursor. Saat mengetik password kucing menutup mata. Ikon mata untuk melihat password.'],
  ['Login salah','Masukkan password salah → Masuk.','Pesan merah di bawah kotak; kucing sedih. Batas login gagal tetap berlaku seperti dulu.'],
  ['Layar logo setelah login','Login dengan password benar.','Kucing melompat senang sebentar, lalu <b>layar logo di tengah</b> (logo terisi seperti air + tulisan "Memuat data kontrak" + garis kemajuan). Setelah selesai: tulisan &amp; garis hilang, <b>logo terbang ke kiri atas</b> (tepat ke logo menu kiri), lalu halaman terbuka melingkar dari logo itu (v5.0.1). Di HP logo terbang ke pojok kiri atas lalu hilang. Catat lamanya (detik).'],
- ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.2.0 · skema 11</b>.'],
+ ['Menu kiri: tertutup','Lihat menu kiri di laptop (lebar layar biasa).','Menu kiri berbentuk pil sempit berisi ikon saja. Angka (mis. Perlu Perhatian) jadi titik merah kecil. Di bawah: tombol kunci, Keluar, versi <b>v5.2.1 · skema 11</b>.'],
  ['Menu kiri: hover','Arahkan kursor ke menu kiri. Selagi kursor di menu, klik Kontrak, lalu Laporan. Lalu keluarkan kursor.','Menu terbuka (ikon + nama menu + angka), <b>konten di kanan ikut bergeser</b> (tidak tertimpa). Tulisan nama aplikasi tidak mepet ke tepi kanan menu. Pindah menu selagi kursor di menu → menu <b>tetap terbuka</b> (v5.0.2). Kursor keluar → menu menutup, konten kembali.'],
  ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
  ['Tema gelap','Klik ikon bulan/matahari di kanan atas. Muat ulang.','Seluruh aplikasi berganti gelap (dan kembali terang bila diklik lagi). Setelah muat ulang pilihan tetap. Bawaan akun baru: terang.'],
@@ -60,12 +60,13 @@ langkah = r"""var F4=[
  ['VIEWER / MASTER','Login MASTER (dan VIEWER bila ada).','Menu sesuai izin seperti dulu (tanpa Sistem/Users untuk MASTER). Tombol tema &amp; kunci ada untuk semua.'],
  ['Cetak','Laporan → Cetak / PDF.','Tanpa menu kiri/atas/bawah, latar putih (juga bila tema gelap aktif).'],
  ['Kecepatan','Bandingkan rasa kecepatan buka aplikasi &amp; pindah halaman dengan v4.9.1.','Tidak terasa lebih lambat. Tulis catatan bila terasa lambat (Code.gs kini ±1,1 MB karena huruf tertanam; belum diukur di akun FF).'],
+ ['Perbaikan review (v5.2.1)','Laptop. (1) Dashboard: lihat kartu <b>Umur di tahap</b>. (2) Klik kotak <b>Cari</b> lalu langsung ketik nomor kontrak. (3) Buka lonceng notifikasi, tekan <b>Esc</b>. (4) Bandingkan angka <b>Perlu Perhatian</b> di menu kiri dengan tulisan "… hal perlu ditindaklanjuti" di halamannya. (5) Buka satu kontrak → tab <b>Sheet unit</b>. (6) Cari BAST yang lewat batas tahap (mis. 18 hari, batas 14). (7) Kontrak: arahkan kursor ke tab <b>OPEN</b>. (8) Dashboard: kartu <b>Status sinkron</b>.','(1) Tengah donut bertulis <b>kontrak ber-BAST</b>; ada baris abu "Tanpa BAST berjalan N". (2) Huruf pertama ikut masuk. (3) Panel notifikasi tertutup. (4) Angkanya sama. (5) Judul "Posisi di sheet unit" &amp; "Riwayat tulis…" rapi, kotak kuning berisi tulisan, tidak ada geser ke samping. (6) Angka hari berwarna <b>merah</b> (dulu kuning), di detail dan di tabel Kontrak. (7) Bila ada kontrak yang sebagian BAST-nya sudah selesai, muncul keterangan: dihitung di OPEN dan CLOSE, sekali di Semua. (8) Di bawah Cek/Update bisa muncul "Dilihat jj:mm · tak berubah" (sinkron otomatis jalan tapi sheet tidak berubah).'],
 ];
 """
 s = s[:i] + langkah + s[j:]
 rep("var KEY='skm-uji-f5';", "var KEY='skm-uji-ui5';")
 i = s.index("sec('secF5'"); j = s.index('\n', i)
-s = s[:i] + "sec('secUI5','H','Uji v5: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP, login HP v5.2.0)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);" + s[j:]
+s = s[:i] + "sec('secUI5','H','Uji v5: tampilan baru (login kucing, layar logo, menu pil + kunci, tema per akun, Beranda, Kontrak 40 per halaman, HP, login HP v5.2.0, perbaikan review v5.2.1)','Pakai data sungguhan. Tidak ada langkah yang mengubah data kecuali H14 (ubah tahap biasa).',F4);" + s[j:]
 rep("document.getElementById('secF5')", "document.getElementById('secUI5')")
 rep("[['G',F4]].forEach(", "[['H',F4]].forEach(")
 rep("[['G','F5',F4]].forEach(", "[['H','UI5',F4]].forEach(", 2)

@@ -33,11 +33,11 @@ function tahapBars(list) {
 function agingDonut(open) {
   const bt = agingBatas(), K = ['fresh', 'warm', 'stale', 'cold'], c = { fresh: 0, warm: 0, stale: 0, cold: 0 };
   open.forEach(b => { const h = agingKontrak(b); if (h !== null) c[KD.bucket(h, bt)]++; });
-  const tot = K.reduce((a, k) => a + c[k], 0), C = 2 * Math.PI * 44, gap = tot > 1 ? 3 : 0; let acc = 0;
+  const tot = K.reduce((a, k) => a + c[k], 0), tanpa = open.length - tot, C = 2 * Math.PI * 44, gap = tot > 1 ? 3 : 0; let acc = 0;
   const lbl = { fresh: `0–${bt[0]} hari`, warm: `${bt[0] + 1}–${bt[1]} hari`, stale: `${bt[1] + 1}–${bt[2]} hari`, cold: `Lebih ${bt[2]} hari` };
   const arcs = tot ? K.map(k => { const f = c[k] / tot, len = Math.max(0, f * C - (c[k] ? gap : 0)), o = -acc * C; acc += f; return c[k] ? `<circle cx="60" cy="60" r="44" stroke="var(--${k})" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${REDUCED ? o.toFixed(2) : C.toFixed(2)}" data-o="${o.toFixed(2)}"/>` : ''; }).join('') : '';
-  return `<div class="dn"><div class="dw"><svg viewBox="0 0 120 120" id="donut"><circle cx="60" cy="60" r="44" stroke="var(--barc)"/>${arcs}</svg><div class="dc"><b>${tot.toLocaleString('id-ID')}</b><small>kontrak OPEN</small></div></div>
-   <div class="lgd2">${K.map(k => `<div style="display:flex;align-items:center;gap:8px;white-space:nowrap"><i style="background:var(--${k})"></i>${lbl[k]}<b>${c[k].toLocaleString('id-ID')}</b></div>`).join('')}</div></div>`;
+  return `<div class="dn"><div class="dw"><svg viewBox="0 0 120 120" id="donut"><circle cx="60" cy="60" r="44" stroke="var(--barc)"/>${arcs}</svg><div class="dc"><b>${tot.toLocaleString('id-ID')}</b><small>kontrak ber-BAST</small></div></div>
+   <div class="lgd2">${K.map(k => `<div style="display:flex;align-items:center;gap:8px;white-space:nowrap"><i style="background:var(--${k})"></i>${lbl[k]}<b>${c[k].toLocaleString('id-ID')}</b></div>`).join('')}${tanpa > 0 ? `<div class="muted" style="display:flex;align-items:center;gap:8px;white-space:nowrap"><i style="background:var(--barc)"></i>Tanpa BAST berjalan<b>${tanpa.toLocaleString('id-ID')}</b></div>` : ''}</div></div>`;
 }
 function muatDash7(segarkan) {
   if (S.dash7Memuat || !can('dashboard.lihat')) return;
@@ -100,7 +100,7 @@ function viewDash() {
    <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap</h3><p>Klik batang untuk membuka daftar kontrak tahap itu · tahap kontrak = tahap BAST OPEN paling awal</p></div>
      <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
     ${tahapBars(AK)}</div>
-   <div class="card"><div class="ch"><div><h3>Umur di tahap</h3><p>Kontrak OPEN menurut lama di tahap sekarang</p></div><button class="lnk" data-dq="lewat">Lewat batas</button></div>${agingDonut(open)}</div>
+   <div class="card"><div class="ch"><div><h3>Umur di tahap</h3><p>Kontrak OPEN yang punya BAST berjalan, menurut lama di tahap sekarang</p></div><button class="lnk" data-dq="lewat">Lewat batas</button></div>${agingDonut(open)}</div>
   </div>
   <div class="g2w">
    <div class="card"><div class="ch" style="margin-bottom:6px"><div><h3>Tim per PIC</h3><p>Kontrak OPEN yang dipegang tiap PIC · klik baris untuk melihat kontraknya</p></div></div>${timTabel()}</div>
@@ -163,7 +163,9 @@ function perhatianItems(milikSaya) {
   });
   return it;
 }
-function jumlahPerhatian() { if (!D.siap || !S.me) return 0; siapkanLingkup(); return perhatianItems(S.pMine).length + (S.pMine ? 0 : syncPerhatianItems().length) + berubahItems(S.pMine).length; }
+// v5.2.1: angka di menu = angka di halaman (grup yang tampil + masalah sinkron + data sheet berubah)
+const perhatianTampil = milikSaya => perhatianItems(milikSaya).filter(x => x.g !== 'pic' || can('pic.atur'));
+function jumlahPerhatian() { if (!D.siap || !S.me) return 0; siapkanLingkup(); return perhatianTampil(S.pMine).length + (S.pMine ? 0 : syncPerhatianItems().length) + berubahItems(S.pMine).length; }
 function viewPerhatian() {
   if (!D.siap) return '<div class="loading"><div class="spinner"></div>Memuat data aktif…</div>';
   siapkanLingkup();
@@ -175,7 +177,7 @@ function viewPerhatian() {
     : x.aksi === 'ar' && can('kontrak.update') ? `<button class="btn sm" data-par="${esc(x.b.k.KontrakID)}|${esc(x.bid)}">${ic('edit', 's')}Isi nama</button>` : '';
   const MAKS = 50;
   return `<div class="row"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Semua'], [true, 'Milik saya']].map(([v, l]) => `<button data-pmine="${v}" class="${S.pMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <span class="muted" style="font-size:12.5px">${it.length.toLocaleString('id-ID')} hal perlu ditindaklanjuti${S.pMine ? ' untuk PIC ' + esc(S.me.alias || '(Anda bukan PIC)') : ''}</span></div>
+    <span class="muted" style="font-size:12.5px">${jumlahPerhatian().toLocaleString('id-ID')} hal perlu ditindaklanjuti${S.pMine ? ' untuk PIC ' + esc(S.me.alias || '(Anda bukan PIC)') : ''}</span></div>
   <div class="note info">${ic('warn', 's')}<span class="tx">Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan ${kendBatas()} hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.</span></div>
   <div class="grid g2">${G.map(([g, l, c]) => { const xs = it.filter(x => x.g === g); return `<div class="card"><h2><span style="width:10px;height:10px;border-radius:50%;background:${c};box-shadow:0 0 10px ${c};flex:none"></span>${l}<span class="sp"></span><span class="pill p-dim tnum">${xs.length}</span></h2>
    <div style="display:flex;flex-direction:column;gap:8px">${xs.slice(0, MAKS).map(x => `<div class="attn" data-pk="${esc(x.b.k.KontrakID)}" tabindex="0" role="button"><span class="bar" style="background:${c}"></span><div style="min-width:0;flex:1"><span class="mono" style="font-size:11.5px;overflow-wrap:anywhere">${esc(x.b.k.NoKontrak)}</span>${copyNo(x.b.k.NoKontrak)}<div style="font-weight:600">${esc(custName(x.b.k))} <span class="muted" style="font-weight:400">· PIC ${esc(x.b.k.PIC || '—')}</span></div><div class="muted" style="font-size:12.5px">${x.txt}</div></div>${tombol(x)}</div>`).join('') || '<div class="muted" style="font-size:13px">Tidak ada.</div>'}
@@ -247,7 +249,7 @@ function openPalette() {
   q.oninput = () => { idx = 0; draw(); };
   q.onkeydown = e => { if (e.key === 'ArrowDown') { idx = Math.min(items.length - 1, idx + 1); draw(true); e.preventDefault(); } else if (e.key === 'ArrowUp') { idx = Math.max(0, idx - 1); draw(true); e.preventDefault(); } else if (e.key === 'Enter') { e.preventDefault(); pick(); } };
   d.addEventListener('click', e => { if (e.target === d) close(); });
-  draw(); setTimeout(() => q.focus(), 30);
+  draw(); q.focus(); setTimeout(() => q.focus(), 30);   // v5.2.1: fokus langsung, ketikan pertama tidak hilang
 }
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); openPalette(); }

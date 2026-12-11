@@ -278,10 +278,14 @@ function catatHasil_(id, patch, logRow, cek, galat) {
 }
 function alarmSingkat_(a) { return JSON.stringify((a || []).slice(0, 20).map(function (x) { return { j: x.j, r: x.r || '', kid: x.kid || '', txt: String(x.txt).slice(0, 300) }; })); }
 function daftarTargetKlien_(lengkap) {
+  var auto = null; try { auto = JSON.parse(PropertiesService.getScriptProperties().getProperty('AUTO_TERAKHIR') || 'null'); } catch (e) { auto = null; }
   return Repo.semua('Target').map(function (t) {
     var o = { TargetID: t.TargetID, Nama: t.Nama, ModeTab: t.ModeTab, TabNama: t.TabNama, Tab: t.TabTerakhirDipakai, TabBaru: t.TabBaru, Aktif: Domain.bool(t.Aktif),
               TerakhirCek: t.TerakhirCek, TerakhirUpdate: t.TerakhirUpdate, StatusTerakhir: t.StatusTerakhir, PesanTerakhir: t.PesanTerakhir, Otomatis: t.Otomatis || 'CEK', TerakhirOtomatis: t.TerakhirOtomatis, alarm: [] };
     try { o.alarm = JSON.parse(t.AlarmTerakhir || '[]'); } catch (e) { o.alarm = []; }
+    // v5.2.1: putaran otomatis terakhir yang melihat sheet ini (LEWAT = tidak ada perubahan, jadi tidak dicek ulang)
+    var a = auto && auto.waktu ? (auto.sheet || []).filter(function (s) { return s.id === t.TargetID; })[0] : null;
+    if (a) { o.DilihatOtomatis = auto.waktu; o.HasilOtomatis = a.st; }
     if (lengkap) {
       Object.keys(t).forEach(function (k) { if (k !== '_row' && !(k in o)) o[k] = t[k]; });
       o.adaRahasia = !!rahasia_(t.TargetID);

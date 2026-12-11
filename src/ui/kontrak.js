@@ -32,7 +32,8 @@ function bottleneck(b) {
   return o[0] || null;
 }
 function agingKontrak(b) { const x = bottleneck(b); return x ? KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()) : null; }
-function ageChip(h, batas) { if (h === null || h === undefined) return '<span class="dim">—</span>'; const bk = KD.bucket(h, agingBatas()); return `<span class="age a-${bk}" title="Hari di tahap sekarang. Aging terus bertambah${batas ? '; batas tahap ' + batas + ' hari' : ''}.">${h} hr</span>`; }
+function ageChip(h, batas) { if (h === null || h === undefined) return '<span class="dim">—</span>'; const bk = batas && h > batas ? 'cold' : KD.bucket(h, agingBatas());   // v5.2.1: lewat batas tahap = merah
+  return `<span class="age a-${bk}" title="Hari di tahap sekarang. Aging terus bertambah${batas ? '; batas tahap ' + batas + ' hari' : ''}.">${h} hr</span>`; }
 const picList = () => D.users.filter(u => u.aktif && u.alias).map(u => u.alias).sort((a, b) => a.localeCompare(b));
 /** "15968600" → "15.968.600" (teks lain dibiarkan). */
 function ribuan(x) { const s = String(x == null ? '' : x).trim(); return /^\d+$/.test(s) ? Number(s).toLocaleString('id-ID') : s; }
@@ -136,10 +137,11 @@ function viewKontrak() {
   const sel = (id, lbl, list, v) => `<label class="fd"><span>${lbl}</span><select class="inp" id="${id}" aria-label="${lbl}">${opsi(list, v, 'Semua')}</select></label>`;
   const bolehPilih = can('pic.atur') || can('kontrak.update');
   const nTab = st => semuaKontrak().filter(b => lolosStatus(b, st)).length;
+  const nPar = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && parsialJalan(b)).length, ketTab = v => nPar && (v === 'OPEN' || v === 'CLOSE' || v === '') ? ` title="${nPar} kontrak sebagian BAST-nya sudah selesai: dihitung di OPEN dan di CLOSE, sekali di Semua. Diarsipkan tidak masuk Semua."` : '';
   const aktifF = Object.keys(KF_LABEL).filter(k => f[k]), adaFilter = Object.keys(S.kf).some(x => x !== 'st' && S.kf[x]);
   const kosong = `<div class="muted" style="text-align:center;padding:32px">${semuaKontrak().length ? 'Tidak ada kontrak yang cocok. Coba hapus filter.' : 'Belum ada kontrak. ' + (can('kontrak.import') ? 'Klik <b>Tambah kontrak</b>, <b>Upload Excel</b>, atau Import data lama dari halaman Upload.' : can('kontrak.daftar') ? 'Klik <b>Tambah kontrak</b>.' : '')}</div>`;
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px;padding-top:10px">
-   <div class="ktabs" role="group" aria-label="Status">${[['OPEN', 'OPEN'], ['CLOSE', 'CLOSE'], ['', 'Semua'], ['ARSIP', 'Diarsipkan']].map(([v, l]) => `<button data-kst="${v}" class="${f.st === v ? 'on' : ''}" aria-pressed="${f.st === v}">${l}<small>${nTab(v).toLocaleString('id-ID')}</small></button>`).join('')}</div>
+   <div class="ktabs" role="group" aria-label="Status">${[['OPEN', 'OPEN'], ['CLOSE', 'CLOSE'], ['', 'Semua'], ['ARSIP', 'Diarsipkan']].map(([v, l]) => `<button data-kst="${v}" class="${f.st === v ? 'on' : ''}" aria-pressed="${f.st === v}"${ketTab(v)}>${l}<small>${nTab(v).toLocaleString('id-ID')}</small></button>`).join('')}</div>
    <div class="ktools">
     <div class="search">${ic('search', 's')}<input id="kq" placeholder="Cari nomor kontrak, SO/MI, pelanggan, judul…" value="${esc(f.q)}" autocomplete="off"></div>
     <button class="btn fbtn" id="kfBtn" aria-expanded="${S.kfOpen}">${ic('filter', 's')}<span>Filter</span>${aktifF.length ? `<span class="bdg">${aktifF.length}</span>` : ''}</button>
@@ -169,7 +171,7 @@ function viewKontrak() {
      <td><span class="no">${esc(k.NoKontrak)} <button class="iconbtn kcopy" data-kcopy="${esc(k.NoKontrak)}" aria-label="Salin nomor ${esc(k.NoKontrak)}" title="Salin nomor" style="width:24px;height:24px;display:inline-grid;vertical-align:middle">${ic('copy', 's')}</button>${pending ? ' <span class="bspin" title="Sedang disimpan" style="width:10px;height:10px"></span>' : ''}</span><span class="sub"><b style="color:var(--fg);font-weight:600">${esc(custName(k))}</b>${j === 'INDIRECT' ? ' <span class="pill p-vio" style="font-size:10.5px;padding:0 7px">INDIRECT</span>' : j === 'BELUM' ? ' <span class="pill p-warn" style="font-size:10.5px;padding:0 7px">jenis belum terdefinisi</span>' : ''} · ${esc(k.JudulKontrak)}</span>${aliasHit(b)}</td>
      <td>${tahapSel(b)}${(ku => ku ? `<div style="margin-top:4px"><span class="pill p-warn" style="font-size:10.5px;padding:0 7px">${esc(labelKendala(ku.Jenis))}</span></div>` : '')(b.k.StatusKontrak !== 'CLOSE' && KD.kendalaUtama(b))}</td>
      <td><div class="row" style="flex-wrap:nowrap;gap:6px">${avatarPic(k.PIC, 1)}<span>${k.PIC ? esc(k.PIC) : '<span style="color:var(--warn)">—</span>'}</span></div></td><td style="font-size:12px">${esc(k.UIC) || '<span class="dim">—</span>'}</td>
-     <td>${ageChip(agingKontrak(b))}</td><td class="num">${rp(k.NilaiKontrak)}</td>
+     <td>${ageChip(agingKontrak(b), (x => x ? batasTahap(x.KodeTahap) : 0)(bottleneck(b)))}</td><td class="num">${rp(k.NilaiKontrak)}</td>
      <td><div class="row" style="flex-wrap:nowrap;gap:4px">${statusPill(b)}</div></td></tr>`; }).join('') ||
      `<tr><td colspan="${bolehPilih ? 8 : 7}">${kosong}</td></tr>`}
    </tbody></table></div>

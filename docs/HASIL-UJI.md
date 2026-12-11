@@ -470,3 +470,17 @@ bagian simpan yang dikunci dipersingkat.
   keyboard naik → kerumunan 4 kucing bergerak; password → posisi tetap (diam) & semua mata tertutup; ikon mata → navy & teal buka mata, fokus tetap
   di password; salah (Enter) → berdiri, cemberut, tanpa goyang, tanpa fokus otomatis; berhasil (tombol Masuk) → loncat (`loncat`, berulang)
   lalu layar logo; laptop: tanpa kerumunan, fokus otomatis tetap, alis tidak tampil. 185 tes lulus. **Belum diuji di HP sungguhan** → H17 di panduan uji v5.
+
+### Review tampilan oleh Claude lain (11 Des 2026, v5.2.0)
+- Pengguna menempel review UX (ADMIN, Chrome desktop 1920 px, hanya membaca; HP, tema gelap, alur simpan tidak dites). Dicek ke kode:
+  - Bug nyata → **v5.2.1**: donut "21 kontrak OPEN" (yang dihitung hanya kontrak ber-BAST); badge Perlu Perhatian 210 vs halaman 205 (badge
+    menjumlah juga masalah sinkron & data sheet berubah); Esc tidak menutup notif; huruf pertama hilang di kotak Cari (fokus ditunda 30 ms);
+    tab Sheet unit berantakan (direproduksi: CSS `.sec` label menu v5 ikut terpakai); aging 18 hr batas 14 masih kuning (warna dari batas umum
+    7/14/30, bukan batas tahap); status sinkron terlihat basi (putaran otomatis yang tidak menemukan perubahan tidak tercatat di target).
+  - Bukan bug: OPEN 107 + CLOSE 5 ≠ Semua 111 → 1 kontrak parsial sengaja tampil di OPEN & CLOSE (diberi keterangan di tab); grafik per tahap
+    sudah punya chip "Belum ada BAST"; Perlu Perhatian dibatasi 50 kartu per grup + tombol "Lihat semua".
+  - Sisa saran (teks bantu, Perlu Perhatian, drawer, Laporan, tabel, beres-beres data + PIC massal) = fitur/perubahan perilaku → mockup dulu.
+- Pengguna: "bagian hape agak sulit, kita skip dulu aja. gas" → uji HP (H17) dilewati; v5.2.1 dibangun. Tes otomatis baru: Esc notif, huruf
+  pertama Cari, angka Perlu Perhatian sama, donut ber-BAST, tab Sheet unit (display block, tanpa geser samping), label menu kiri tetap,
+  aging lewat batas = merah, kartu sinkron "Dilihat … · tak berubah", `DilihatOtomatis` dari `AUTO_TERAKHIR`. 187 tes lulus
+  (F4a.3 UI sekali gagal di suite penuh karena timing, lulus 2× sendiri, lalu lulus di suite penuh berikutnya). Belum diuji pengguna → H22.

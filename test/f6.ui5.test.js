@@ -217,3 +217,60 @@ test('UI v5.2: login laptop tidak berubah — tanpa kerumunan, fokus otomatis, a
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+
+// v5.2.1 · perbaikan dari review UX
+test('UI v5.2.1: Esc tutup notif, huruf pertama cari tidak hilang, angka Perlu Perhatian sama, donut ber-BAST, tab Sheet unit rapi, aging lewat batas merah', { skip: !chromium, timeout: 120000 }, async () => {
+  const { g, t } = siapkan();
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.0001/2026', JudulKontrak: 'K', UIC: 'SO-FF', Segment: 'ENS' }, buatBast: true } }));
+  ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.0002/2026', JudulKontrak: 'Tanpa BAST', UIC: 'SO-FF', Segment: 'GOS' }, buatBast: false } }));
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.exposeFunction('__gas', async (k, a) => JSON.stringify(g.api(...JSON.parse(a))));
+    await page.route('http://skm.test/**', r => r.fulfill({ body: '<!doctype html><meta charset="utf-8">' + BRIDGE + g.ctx.UI_HTML, contentType: 'text/html; charset=utf-8' }));
+    await page.goto('http://skm.test/'); await page.waitForSelector('#lu');
+    await page.fill('#lu', 'admin'); await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');
+    await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 }); await page.waitForSelector('.dn .dc');
+    // donut: yang dihitung kontrak ber-BAST; sisanya tertulis
+    assert.match(await page.textContent('.dn .dc'), /^1\s*kontrak ber-BAST$/);
+    assert.match(await page.textContent('.lgd2'), /Tanpa BAST berjalan\s*1/);
+    // kotak cari: klik lalu langsung ketik → huruf pertama masuk
+    await page.click('#palBtn'); await page.keyboard.type('KL.0002');
+    assert.equal(await page.inputValue('#palq'), 'KL.0002');
+    await page.keyboard.press('Escape'); await page.waitForSelector('.pal', { state: 'detached' });
+    // Esc menutup panel notifikasi
+    await page.click('#bellBtn'); await page.waitForSelector('#notifPanel.open');
+    await page.keyboard.press('Escape'); await page.waitForSelector('#notifPanel', { state: 'detached' });
+    // Perlu Perhatian: angka di halaman = angka di menu
+    await page.click('[data-go="perhatian"]'); await page.waitForSelector('#content .attn');
+    const n = await page.evaluate(() => document.querySelector('[data-cnt="perhatian"]').textContent);
+    assert.match(await page.textContent('#content .row .muted'), new RegExp('^' + n + ' hal perlu ditindaklanjuti'));
+    // tab Sheet unit: bagian tidak memakai gaya label menu (tidak bertumpuk, tanpa geser samping)
+    await page.click('[data-go="kontrak"]'); await page.waitForSelector('tr[data-k]'); await page.click('tr[data-k]');
+    await page.click('[data-dtab="sheet"]'); await page.waitForSelector('#dbody .sec h3');
+    assert.equal(await page.$eval('#dbody .sec', e => getComputedStyle(e).display), 'block');
+    assert.ok(await page.$eval('#dbody .note .tx', e => e.getBoundingClientRect().height > 10));
+    assert.ok(await page.evaluate(() => { const d = document.getElementById('dbody'); return d.scrollWidth <= d.clientWidth; }));
+    // menu kiri: label bagian tetap bergaya label menu
+    assert.equal(await page.$eval('.nav .sec', e => getComputedStyle(e).display), 'flex');
+    // aging: lewat batas tahap = merah (a-cold), walau di bawah batas umum
+    assert.equal(await page.evaluate(() => { const h = document.createElement('div'); h.innerHTML = ageChip(18, 14); return h.firstChild.className; }), 'age a-cold');
+    assert.equal(await page.evaluate(() => { const h = document.createElement('div'); h.innerHTML = ageChip(10, 14); return h.firstChild.className; }), 'age a-warm');
+    // status sinkron: jam terakhir dilihat otomatis (tanpa perubahan) ikut tampil
+    const kartu = await page.evaluate(() => { D.targets = [{ TargetID: 'X', Nama: 'Unit A', Aktif: true, StatusTerakhir: 'OK', TerakhirCek: '2026-12-11 07:06:00', TerakhirUpdate: '2026-12-11 07:06:00', DilihatOtomatis: '2026-12-11 10:50:00', HasilOtomatis: 'LEWAT' }]; const h = document.createElement('div'); h.innerHTML = syncKartu(); return h.textContent; });
+    assert.match(kartu, /Cek 11\/12 07:06\s*Update 11\/12 07:06\s*Dilihat 11\/12 10:50 · tak berubah/);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test('sinkron: daftar sheet unit memuat jam terakhir dilihat sinkron otomatis', () => {
+  const { g, t } = siapkan();
+  const kolom = [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'NO KONTRAK' }, { Field: 'KENDALA_UMUM', Arah: 'TULIS', JudulHeader: 'STATUS BAST FF' }];
+  const id = ok(g.api(t, 'target.simpan', { target: { Nama: 'Unit A', WebAppUrl: 'https://script.google.com/macros/s/unit-a/exec', ModeTab: 'FIXED', TabNama: 'DATA', FormatTanggal: 'dd/MM/yyyy' }, kolom, rahasia: 'r' })).id;
+  const tg = () => ok(g.api(t, 'data.ref')).targets.find(x => x.TargetID === id);
+  assert.equal(tg().DilihatOtomatis, undefined);   // belum pernah ada putaran otomatis
+  g.ctx.PropertiesService.getScriptProperties().setProperty('AUTO_TERAKHIR', JSON.stringify({ waktu: '2026-12-11 10:50:00', sheet: [{ id, st: 'LEWAT' }] }));
+  assert.equal(tg().DilihatOtomatis, '2026-12-11 10:50:00');
+  assert.equal(tg().HasilOtomatis, 'LEWAT');
+});

@@ -918,6 +918,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('.menu')) { closeMenu(); return; }
   const m = [...document.querySelectorAll('#overlay-root .scrim:not(.closing)')].pop(); if (m) { m._close(); return; }
   if (document.getElementById('kform-root')) { tutupKFormTanya(); return; }
+  if (S.notifBuka) { S.notifBuka = false; renderNotif(); return; }   // v5.2.1: Esc juga menutup panel notifikasi
   if (S.drawer) { closeDrawer(); return; }
   closeSheet();
 });
