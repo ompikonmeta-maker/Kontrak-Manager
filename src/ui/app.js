@@ -27,7 +27,7 @@ function pakaiPref(p) {
   if (!p) return;
   S.theme = p.tema === 'dark' ? 'dark' : 'light'; S.lock = !!p.kunci;
   store.set('skm-theme', S.theme); store.set('skm-side-lock', S.lock ? '1' : '0'); applyTheme();
-  if (p.x && typeof p.x === 'object') { S.ux = p.x; store.set('skm-ux', JSON.stringify(S.ux)); }
+  S.ux = p.x && typeof p.x === 'object' ? p.x : {}; store.set('skm-ux', JSON.stringify(S.ux));   // milik akun ini saja
 }
 /* v5.4.0 · pilihan tampilan kecil per akun (disimpan bersama tema): banner "Mengerti" (m:<id>), grup dilipat (l:<id>), laporan terakhir. */
 S.ux = (() => { try { return JSON.parse(store.get('skm-ux') || '{}') || {}; } catch (e) { return {}; } })();
@@ -131,6 +131,7 @@ function mulaiData() { if (S.me && !S.me.wajibGanti && can('kontrak.lihat') && !
 
 /* ---------------- boot & navigasi ---------------- */
 async function boot() {
+  mulaiKartuHp();
   // v5.0.0: layar logo hanya saat memuat data setelah masuk (token tersimpan); tanpa token langsung ke halaman login
   const ld = S.token ? layarLogo('Memuat data kontrak') : null;
   try {
@@ -177,7 +178,7 @@ const PAGES = {
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
   laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
   antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit · daftarkan atau aliaskan', izin: 'kontrak.lihat', info: 'antrian' },
-  gsheet: { title: () => 'Google Sheet', crumb: 'Sinkron ke sheet unit · Cek saja & Update', izin: 'sinkron.jalankan' },
+  gsheet: { title: () => 'Google Sheet', crumb: 'Sinkron ke sheet unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
   wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Google Sheet · wizard', izin: 'target.kelola', nav: 'gsheet' },
   log: { title: () => 'Log audit', crumb: 'Catatan teknis semua aksi (hanya ditambah)', izin: 'log.semua', nav: 'sistem' }
 };
@@ -190,7 +191,7 @@ function render() {
   if (S.page === 'ganti' || S.me.wajibGanti) { S.page = 'ganti'; root.innerHTML = viewGanti(); bindGanti(); return; }
   const P = PAGES[S.page] || PAGES.beranda;
   if (S.page === 'beranda' || S.page === 'perhatian') siapkanLingkup();
-  root.innerHTML = shell(P.title(), typeof P.crumb === 'function' ? P.crumb() : P.crumb, P.info && S.ux['m:' + P.info] ? mengertiTeks(P.info) : '');
+  root.innerHTML = shell(P.title(), typeof P.crumb === 'function' ? P.crumb() : P.crumb, P.info && S.ux['m:' + P.info] ? mengertiTeks(P.info) : P.ket || '');
   bindShell();
   loadPage(S.page);
 }
@@ -804,12 +805,11 @@ function viewUsers() {
   return `<div class="card" style="display:flex;flex-direction:column;gap:14px">
    <div class="row"><div class="search">${ic('search', 's')}<input id="uq" placeholder="Cari username, nama, alias PIC…" aria-label="Cari user" value="${esc(S.uq)}"></div><span class="sp"></span><button class="btn pri" id="addUser">${ic('add', 's')}Tambah user</button></div>
    <div class="row">${UF.map(([k, l, t]) => `<button class="chipf ${S.uf === k ? 'on' : ''}" data-uf="${k}">${l} <b>${list.filter(t).length}</b></button>`).join('')}</div>
-   <div class="tbl-wrap"><table class="t"><thead><tr><th>User</th><th>Alias PIC</th><th>Role</th><th>Status</th><th>Login terakhir</th><th style="width:48px"></th></tr></thead><tbody>
+   <div class="tbl-wrap"><table class="t"><thead><tr><th>User ${tip('Username bebas (NIK, nama, atau apa pun) dan menjadi ID tetap. Cincin avatar: hijau aktif, kuning wajib ganti password, merah terkunci, abu-abu nonaktif.')}</th><th>Alias PIC</th><th>Role</th><th>Status</th><th>Login terakhir</th><th style="width:48px"></th></tr></thead><tbody>
    ${rows.map(u => `<tr class="click" data-row="${esc(u.username)}"><td><div class="row" style="flex-wrap:nowrap;gap:12px">${ava(u)}<div style="min-width:0"><b>${esc(u.nama)}</b>${u.username === S.me.username ? ' <span class="pill p-acc" style="font-size:12.5px;padding:0 7px">Anda</span>' : ''}<div class="mono dim" style="font-size:12.5px">${esc(u.username)}</div></div></div></td>
     <td>${u.alias ? `<span class="pill p-dim">${esc(u.alias)}</span>` : '<span class="dim">—</span>'}</td><td>${rbadge(u.role)}${(u.izinTambahan || []).length ? `<div style="margin-top:4px">${u.izinTambahan.map(i => `<span class="pill p-info" style="font-size:12.5px;padding:0 7px" title="Izin tambahan di luar role">+ ${esc(labelIzin(i))}</span>`).join(' ')}</div>` : ''}</td><td>${stPill(u)}</td>
     <td class="tnum muted">${esc(u.loginTerakhir ? u.loginTerakhir.slice(0, 16) : '—')}</td><td><button class="iconbtn" data-kebab="${esc(u.username)}" aria-label="Aksi untuk ${esc(u.nama)}">${ic('more')}</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada user yang cocok.</td></tr>'}
-   </tbody></table></div>
-   <div class="muted" style="font-size:12px">Username bebas (NIK, nama, atau apa pun) dan menjadi ID tetap. Cincin avatar: hijau aktif, kuning wajib ganti password, merah terkunci, abu-abu nonaktif.</div></div>`;
+   </tbody></table></div></div>`;
 }
 function rerenderUsers() { const c = document.getElementById('content'); if (!c || S.page !== 'users') return; c.innerHTML = viewUsers(); bindUsers(); }
 async function reloadUsers() { try { S.users = await call('users.list'); rerenderUsers(); } catch (e) { gagal(e); } }
@@ -850,6 +850,73 @@ function openMenu(btn, u) {
   m.style.left = Math.max(12, r.right - m.offsetWidth) + 'px';
   m.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; closeMenu(); b.dataset.mi === 'del' ? confirmDelete(u) : items[+b.dataset.mi][3](); });
   const first = m.querySelector('button'); if (first) first.focus();
+}
+/* v5.4.0: menu ⋯ umum. items: { i: ikon, l: label, s: keterangan, fn, danger, off, id } atau '-' (garis) */
+function menuAksi(btn, items) {
+  closeMenu();
+  const r = btn.getBoundingClientRect(), m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = items.map((it, i) => it === '-' ? '<hr>' : `<button type="button" data-mi="${i}" role="menuitem"${it.id ? ` id="${esc(it.id)}"` : ''} class="${it.danger ? 'danger' : ''}" ${it.off ? 'disabled' : ''}>${ic(it.i)}<span>${esc(it.l)}${it.s ? `<small>${esc(it.s)}</small>` : ''}</span></button>`).join('');
+  document.getElementById('overlay-root').appendChild(m);
+  m.style.top = Math.max(12, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 12)) + 'px';
+  m.style.left = Math.max(12, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12)) + 'px';
+  m.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; closeMenu(); items[+b.dataset.mi].fn(); });
+  const first = m.querySelector('button:not([disabled])'); if (first) first.focus();
+}
+/* v5.4.0 · 8C: tabel jadi kartu di HP. Setiap sel diberi label dari judul kolom (data-l); tampilan kartu hanya di CSS layar ≤760 px.
+   Tabel bisa memilih pola "ringkas + buka" dengan data-rk="indeks kolom yang tetap tampil" + data-hpk="kunci". Tabel lepas: .matrix .wzmap .utbl .nostack. */
+const RXB = new Set();
+function kartuTabel() {
+  const baris = document.querySelectorAll('table.t > tbody > tr:not([data-stk])'); if (!baris.length) return;
+  const judul = new Map();
+  baris.forEach(tr => {
+    tr.dataset.stk = 1;
+    const tb = tr.closest('table');
+    if (tb.matches('.matrix,.wzmap,.utbl,.nostack') || tb.closest('.kt-wrap,.dsk')) return;
+    tb.classList.add('stk');
+    if (!judul.has(tb)) judul.set(tb, tb.tHead && tb.tHead.rows[0] ? [...tb.tHead.rows[0].cells].reduce((a, th) => { const l = [...th.childNodes].filter(n => !(n.classList && n.classList.contains('tip'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim(); for (let i = 0; i < th.colSpan; i++) a.push(l); return a; }, []) : []);
+    const ths = judul.get(tb), sel = [...tr.cells];
+    if (sel.some(c => c.colSpan > 1) || sel.length === 1) { tr.classList.add('stk-full'); return; }
+    let kol = 0; sel.forEach(td => { if (!td.hasAttribute('data-l')) td.setAttribute('data-l', ths[kol] || ''); kol += td.colSpan;
+      if (td.dataset.l.length > 15) td.classList.add('l2');
+      if (!td.textContent.trim() && !td.querySelector('input,select,textarea,button,svg,img,i,.agebar')) td.classList.add('kosong'); });
+    let t = sel.findIndex(td => { const l = td.dataset.l; return l && l !== '#' && l !== 'Urutan'; }); if (t < 0) t = 0;
+    sel.forEach((td, i) => { if (i < t) td.classList.add('lead'); });
+    sel[t].classList.add('ttl');
+    sel.forEach((td, i) => { if (i > t && !td.dataset.l && !td.textContent.trim() && td.querySelectorAll('button,a').length === 1 && td.querySelector('.iconbtn')) td.classList.add('pojok'); });
+    if (tb.dataset.rk) {
+      const tetap = tb.dataset.rk.split(',').map(Number), k = (tb.dataset.hpk || '') + '|' + tr.sectionRowIndex;
+      tr.classList.add('rkb'); sel.forEach((td, i) => { if (i > t && tetap.indexOf(i) < 0 && !td.classList.contains('pojok')) td.classList.add('rkx'); });
+      if (RXB.has(k)) tr.classList.add('rx');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'iconbtn rxb'; b.setAttribute('aria-label', 'Buka/tutup isian lain'); b.setAttribute('aria-expanded', RXB.has(k)); b.innerHTML = ic('chevD', 's');
+      b.onclick = e => { e.stopPropagation(); const buka = tr.classList.toggle('rx'); b.setAttribute('aria-expanded', buka); buka ? RXB.add(k) : RXB.delete(k); };
+      sel[t].appendChild(b);
+    }
+  });
+}
+/* v5.4.0 · 8D: kartu bisa dilipat di HP. Kartu diberi data-fold="kunci" (+ data-fsum="ringkasan satu baris"); anak pertama kartu jadi kepala.
+   Di HP mulai terlipat; buka/tutup diingat per perangkat. Di laptop semua tetap terbuka (CSS). */
+let LIPAT = null;
+function pasangLipat() {
+  const xs = document.querySelectorAll('[data-fold]:not([data-fd])'); if (!xs.length) return;
+  if (!LIPAT) { try { LIPAT = JSON.parse(store.get('skm-fold') || '{}') || {}; } catch (e) { LIPAT = {}; } }
+  xs.forEach(el => {
+    el.dataset.fd = 1; const k = el.dataset.fold, h = el.firstElementChild; if (!h) return;
+    h.classList.add('fh');
+    const tutup = LIPAT[k] !== true, b = document.createElement('button'); b.type = 'button'; b.className = 'fchev'; b.innerHTML = ic('chevD', 's');
+    b.setAttribute('aria-label', 'Buka/tutup ' + (h.textContent || '').trim().slice(0, 40)); b.setAttribute('aria-expanded', !tutup);
+    h.insertBefore(b, h.firstChild);
+    if (el.dataset.fsum) { const s = document.createElement('div'); s.className = 'fsum'; s.textContent = el.dataset.fsum; h.after(s); }
+    el.classList.toggle('fshut', tutup);
+    h.addEventListener('click', e => {
+      if (!layarHP() || (e.target.closest('button,a,input,select,label,textarea') && !e.target.closest('.fchev'))) return;
+      const buka = el.classList.toggle('fshut') === false; b.setAttribute('aria-expanded', buka); LIPAT[k] = buka; store.set('skm-fold', JSON.stringify(LIPAT));
+    });
+  });
+}
+function mulaiKartuHp() {
+  if (mulaiKartuHp.ok) return; mulaiKartuHp.ok = 1;
+  let jadwal = 0;
+  new MutationObserver(() => { if (!jadwal) jadwal = requestAnimationFrame(() => { jadwal = 0; kartuTabel(); pasangLipat(); }); }).observe(document.body, { childList: true, subtree: true });
 }
 async function simple(aksi, payload, okMsg) {
   try { const r = await call(aksi, payload); toast(okMsg); pakaiDaftarUser(r); } catch (e) { modalGagal(e); }
@@ -972,7 +1039,7 @@ async function saveUser() {
 function viewRole() {
   const base = {}; S.roles.roles.forEach(r => { base[r.role] = r.izin; });
   const R = S.roleDraft || base, roles = Object.keys(base), dirty = !!S.roleDraft;
-  return `<div class="card"><h2>Matriks izin<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
+  return `<div class="card" data-fold="izin" data-fsum="${roles.length} role · ${S.roles.katalog.length} izin · matriks centang"><h2>Matriks izin<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
    <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(roleLabel(r.role))}<div class="dim" style="font-size:12.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
    ${S.roles.katalog.map(([p, d]) => `<tr><td><span class="mono" style="font-size:12px">${p}</span><div class="muted" style="font-size:12px">${esc(d)}</div></td>${roles.map(r => { const on = R[r].indexOf(p) >= 0, orig = base[r].indexOf(p) >= 0; return `<td style="${dirty && on !== orig ? 'background:var(--accent-bg)' : ''}"><input type="checkbox" class="chk" data-perm="${esc(r)}|${p}" aria-label="${esc(r)} ${p}" ${on ? 'checked' : ''}></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
@@ -1033,19 +1100,17 @@ function bindLog() {
 function viewSistem() {
   const I = S.sistem, daftar = I.db.akses || [], akses = daftar.length;
   return `<div class="grid g2">
-   <div class="card"><h2>${ic('db', 's')} Database</h2><dl class="kv"><dt>File</dt><dd class="mono">${esc(I.db.nama)}</dd><dt>Pemilik</dt><dd>${esc(I.akunFF) || 'akun FF'}</dd><dt>Akses file</dt><dd>${akses <= 2 ? '<span class="pill p-ok">aman</span>' : '<span class="pill p-crit">terlalu banyak</span>'} <span class="muted" style="font-size:12px">${akses} akun</span><div class="mono dim" style="font-size:12.5px;margin-top:4px">${daftar.map(esc).join('<br>')}</div></dd><dt>Versi aplikasi</dt><dd>${esc(I.app.versi)} (${esc(I.app.fase)})</dd><dt>Versi skema</dt><dd>v${esc(I.skemaDb)}</dd><dt>Dibuat</dt><dd>${esc(I.dibuat)}</dd></dl></div>
-   <div class="card"><h2>${ic('check', 's')} Pemeriksaan kesehatan<span class="sp"></span><button class="btn sm" id="health">Jalankan</button></h2><div id="hres"><div class="muted" style="font-size:13px">Klik <b>Jalankan</b> untuk memeriksa database, skema, admin, role, config, dan akses file.</div></div></div>
-   <div class="card"><h2>${ic('log', 's')} Arsip tahunan</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
+   <div class="card" data-fold="s-db" data-fsum="${esc(I.db.nama)} · ${akses} akun · skema v${esc(I.skemaDb)}"><h2>${ic('db', 's')} Database</h2><dl class="kv"><dt>File</dt><dd class="mono">${esc(I.db.nama)}</dd><dt>Pemilik</dt><dd>${esc(I.akunFF) || 'akun FF'}</dd><dt>Akses file</dt><dd>${akses <= 2 ? '<span class="pill p-ok">aman</span>' : '<span class="pill p-crit">terlalu banyak</span>'} <span class="muted" style="font-size:12px">${akses} akun</span><div class="mono dim" style="font-size:12.5px;margin-top:4px">${daftar.map(esc).join('<br>')}</div></dd><dt>Versi aplikasi</dt><dd>${esc(I.app.versi)} (${esc(I.app.fase)})</dd><dt>Versi skema</dt><dd>v${esc(I.skemaDb)}</dd><dt>Dibuat</dt><dd>${esc(I.dibuat)}</dd></dl></div>
+   <div class="card" data-fold="s-sehat" data-fsum="Periksa database, skema, admin, role, config, akses file"><h2>${ic('check', 's')} Pemeriksaan kesehatan<span class="sp"></span><button class="btn sm" id="health">Jalankan</button></h2><div id="hres"><div class="muted" style="font-size:13px">Klik <b>Jalankan</b> untuk memeriksa database, skema, admin, role, config, dan akses file.</div></div></div>
+   <div class="card" data-fold="s-arsip" data-fsum="Pemicu ${I.arsip.pemicu ? 'terpasang' : 'belum terpasang'} · terakhir ${esc(I.arsip.terakhir ? String(I.arsip.terakhir).slice(0, 16) : 'belum pernah')}"><h2>${ic('log', 's')} Arsip tahunan ${tip('Kontrak CLOSE lebih dari ' + esc(I.arsip.setelahHari) + ' hari dipindah ke file SKM_ARSIP_&lt;tahun&gt; tiap bulan. Tetap bisa dicari dan dibuka kembali dari menu Kontrak.')}</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
      <dt>Pindah setelah</dt><dd>${esc(I.arsip.setelahHari)} hari sejak CLOSE</dd><dt>Terakhir jalan</dt><dd>${esc(I.arsip.terakhir) || '<span class="muted">belum pernah</span>'}</dd>
      <dt>File arsip & log</dt><dd>${(I.db.files || []).map(f => `<div class="mono" style="font-size:12.5px">${esc(f.nama)} ${f.hilang ? '<span class="pill p-crit">tidak bisa dibuka</span>' : f.akses.length > 2 ? '<span class="pill p-crit">' + f.akses.length + ' akun</span>' : ''}</div>`).join('') || '<span class="muted">belum ada</span>'}</dd></dl>
     ${can('pengaturan.kelola') ? `<div class="row" style="margin-top:12px">${I.arsip.pemicu ? '' : '<button class="btn sm pri" id="arsPemicu">Pasang pemicu arsip</button>'}<button class="btn sm" id="arsJalan">Jalankan pindah arsip sekarang</button></div>` : ''}</div>
    <div id="bkSlot" style="grid-column:1/-1">${viewBackup()}</div>
-   ${can('log.semua') ? `<div class="card"><h2>${ic('log', 's')} Log audit</h2><p class="muted" style="margin:0 0 12px">Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file <span class="mono">SKM_LOG_&lt;tahun&gt;</span> sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab <b>Riwayat</b> setiap kontrak.</p><button class="btn sm" data-go2="log">Buka log audit</button></div>` : ''}
-   <div class="card"><h2>Tab di database</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Tab</th><th class="num">Baris data</th></tr></thead><tbody>${I.db.tabs.map(t => `<tr><td class="mono">${esc(t.tab)}</td><td class="num">${t.baris}</td></tr>`).join('')}</tbody></table></div>
-    <div class="muted" style="font-size:12px;margin-top:8px">Tab baru ditambahkan otomatis oleh migrasi. Log ada di file SKM_LOG_&lt;tahun&gt;; kontrak lama di SKM_ARSIP_&lt;tahun&gt;.</div></div>
-   <div class="card"><h2>Riwayat migrasi</h2><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">${esc(e.waktu)}</span><span><b>v${e.dari} → v${e.ke}</b> · ${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc(e.langkah.join(' · '))}</span></span></div>`).join('')}</div>
-    <div class="muted" style="font-size:12px;margin-top:8px">Migrasi hanya menambah tab/kolom, tidak pernah menghapus data.</div></div>
-   <div class="card" style="grid-column:1/-1"><h2>Config</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Key</th><th>Nilai</th><th>Arti</th><th></th></tr></thead><tbody>${I.config.map(c => `<tr><td class="mono" style="font-size:12px">${esc(c.key)}</td><td><input class="inp" data-cfg="${esc(c.key)}" value="${esc(c.nilai)}" aria-label="${esc(c.key)}" style="max-width:240px" ${can('pengaturan.kelola') ? '' : 'disabled'}></td><td class="muted" style="font-size:12.5px">${esc(c.ket)}</td><td>${can('pengaturan.kelola') ? `<button class="btn sm" data-cfgsave="${esc(c.key)}">Simpan</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
+   ${can('log.semua') ? `<div class="card" data-fold="s-log" data-fsum="Catatan teknis semua aksi, per tahun"><h2>${ic('log', 's')} Log audit ${tip('Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file SKM_LOG_&lt;tahun&gt; sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab Riwayat setiap kontrak.')}<span class="sp"></span><button class="btn sm" data-go2="log">Buka log audit</button></h2></div>` : ''}
+   <div class="card" data-fold="s-tab" data-fsum="${I.db.tabs.length} tab · ${I.db.tabs.reduce((a, t) => a + (Number(t.baris) || 0), 0).toLocaleString('id-ID')} baris data"><h2>Tab di database ${tip('Tab baru ditambahkan otomatis oleh migrasi. Log ada di file SKM_LOG_&lt;tahun&gt;; kontrak lama di SKM_ARSIP_&lt;tahun&gt;.')}</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Tab</th><th class="num">Baris data</th></tr></thead><tbody>${I.db.tabs.map(t => `<tr><td class="mono">${esc(t.tab)}</td><td class="num">${t.baris}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="card" data-fold="s-mig" data-fsum="${I.riwayat.length ? 'Terakhir v' + esc(I.riwayat[I.riwayat.length - 1].dari) + ' → v' + esc(I.riwayat[I.riwayat.length - 1].ke) + ' · ' + esc(String(I.riwayat[I.riwayat.length - 1].waktu).slice(0, 16)) : 'Belum ada'}"><h2>Riwayat migrasi ${tip('Migrasi hanya menambah tab/kolom, tidak pernah menghapus data.')}</h2><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">${esc(e.waktu)}</span><span><b>v${e.dari} → v${e.ke}</b> · ${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc(e.langkah.join(' · '))}</span></span></div>`).join('')}</div></div>
+   <div class="card" style="grid-column:1/-1" data-fold="s-cfg" data-fsum="${I.config.length} pengaturan"><h2>Config</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Key</th><th>Nilai</th><th>Arti</th><th></th></tr></thead><tbody>${I.config.map(c => `<tr><td class="mono" style="font-size:12px">${esc(c.key)}</td><td><input class="inp" data-cfg="${esc(c.key)}" value="${esc(c.nilai)}" aria-label="${esc(c.key)}" style="max-width:240px" ${can('pengaturan.kelola') ? '' : 'disabled'}></td><td class="muted" style="font-size:12.5px">${esc(c.ket)}</td><td>${can('pengaturan.kelola') ? `<button class="btn sm" data-cfgsave="${esc(c.key)}">Simpan</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
   </div>`;
 }
 function bindSistem() {

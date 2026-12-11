@@ -65,7 +65,7 @@ function bukaNotif(n) {
   tandaiBaca(n); S.notifBuka = false; renderNotif();
   const d = n.Data || {}, sheet = ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH'].indexOf(n.Jenis) >= 0;
   if (n.Jenis === 'ANTRIAN_BARU') { go('antrian'); return; }
-  if (n.Jenis === 'RINGKASAN') { S.pMine = true; go('perhatian'); return; }
+  if (n.Jenis === 'RINGKASAN') { S.pMine = !!(S.me && S.me.alias); go('perhatian'); return; }
   if (n.Jenis === 'BACKUP_GAGAL') { go(can('user.kelola') ? 'sistem' : 'beranda'); return; }
   if (n.Jenis === 'LAPORAN_SIAP') { if (can('export')) bukaLaporanTahun(d.tahun); return; }
   if (['SINKRON_ERROR', 'TAB_BERGANTI', 'MODE_CEK'].indexOf(n.Jenis) >= 0) { if (n.TargetID) { S.gsBuka = n.TargetID; store.set('skm-gs-buka', n.TargetID); } go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'); return; }
@@ -148,14 +148,14 @@ function dSheet(b) {
   const tidakAda = (x.targets || []).filter(t => !x.posisi.some(p => p.TargetID === t.TargetID));
   const lain = x.notif.filter(n => n.Jenis === 'KEMBALI_FF' || n.Jenis === 'PINDAH_UIC');
   // posisi & kolom yang diisi SKM
-  const pos = x.posisi.length ? `<div class="tbl-wrap"><table class="t" style="font-size:12.5px"><thead><tr><th>Sheet · tab</th><th>Baris</th><th>Kolom</th><th>Di sheet sekarang</th><th>Dari SKM</th><th>Status</th></tr></thead><tbody>
+  const pos = x.posisi.length ? `<div class="tbl-wrap dsk"><table class="t" style="font-size:12.5px"><thead><tr><th>Sheet · tab</th><th>Baris</th><th>Kolom</th><th>Di sheet sekarang</th><th>Dari SKM</th><th>Status</th></tr></thead><tbody>
     ${x.posisi.map(p => { const fs = Object.keys(p.d.t || {}); if (!fs.length) fs.push('');
       return fs.map((f, i) => { const v = (p.d.t || {})[f] || ['', '', p.d.s], st = ST_SHEET[v[2]] || ['p-dim', String(v[2] || '—').toLowerCase()], nl = x.notif.find(n => n.TargetID === p.TargetID && (n.Data || {}).field === f && (n.Jenis === 'DIUBAH_LUAR' || n.Jenis === 'PINDAH_UIC'));
         const pel = nl ? (String(nl.Pesan).match(/(oleh [^·]+· [\d\/ :]+|pelaku tidak tercatat[^.]*)/) || [])[1] : '';
         return `<tr>${i === 0 ? `<td rowspan="${fs.length}"><b>${esc(p.Nama)}</b><div class="muted" style="font-size:12px">${esc(p.Tab)} · cek ${esc(waktuPendek(p.Waktu))}</div></td><td rowspan="${fs.length}" class="tnum">${p.Baris.map(esc).join(', ')}</td>` : ''}
-          <td>${f ? esc(labelSheet(f)) + (p.d.h && p.d.h[f] ? ` <span class="mono dim">· ${esc(p.d.h[f])}</span>` : '') : '—'}</td><td class="mono" style="font-size:12.5px">${esc(v[0]) || '<span class="dim">(kosong)</span>'}</td><td class="mono" style="font-size:12.5px">${v[2] === 'ARSIP' ? '—' : esc(v[1]) || '<span class="dim">(kosong)</span>'}</td>
+          <td>${f ? esc(labelSheet(f)) + (p.d.h && p.d.h[f] ? ` <span class="mono dim">· ${esc(p.d.h[f])}</span>` : '') : '—'}</td><td class="mono" style="font-size:12.5px">${esc(v[0]) || '<span class="dim">Kosong</span>'}</td><td class="mono" style="font-size:12.5px">${v[2] === 'ARSIP' ? '—' : esc(v[1]) || '<span class="dim">Kosong</span>'}</td>
           <td><span class="pill ${st[0]}">${st[1]}</span>${pel ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(pel)}</div>` : ''}</td></tr>`; }).join(''); }).join('')}
-    ${tidakAda.map(t => `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">belum ditemukan di sheet ini${t.TerakhirCek ? '' : ' (belum pernah dicek)'}</td></tr>`).join('')}</tbody></table></div>`
+    ${tidakAda.map(t => `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">belum ditemukan di sheet ini${t.TerakhirCek ? '' : ' (belum pernah dicek)'}</td></tr>`).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
     : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya penulisan nomor berbeda → aliaskan dari Antrian, atau sheet belum dicek.</span></div>`;
   const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
   // data kontrak dari sheet
@@ -164,6 +164,7 @@ function dSheet(b) {
   const sama = (f, a, c) => { if (f === 'NILAI') { const p = KD.bacaRupiah(a).v, q = KD.bacaRupiah(c).v; if (p !== null && p !== '' && q !== null && q !== '' && p !== undefined && q !== undefined) return Math.abs(p - q) < 1; }
     if (f === 'NO_ORDER') { const st2 = v => KD.pecahNomor(v).map(z => KD.normKey(z.replace(/^(SO|MI)\b[\s:.\-]*/i, ''))).sort().join(','); return st2(a) === st2(c); }
     return String(a).replace(/\s+/g, ' ').trim().toUpperCase() === String(c).replace(/\s+/g, ' ').trim().toUpperCase(); };
+  const dataHp = [];
   const rowsData = fields.map(f => {
     const skm = skmNilai(f), nil = x.posisi.map(p => (p.d.b || {})[f]), nn = notifF(f), isi = nil.filter(v => v !== undefined && String(v).trim());
     const v0 = nn ? nn.Data.v : isi[0], semuaSama = isi.every(v => sama(f, v, skm));
@@ -172,24 +173,47 @@ function dSheet(b) {
     else if (!String(skm).trim() && isi.length) { cls = 'saran'; ket = 'SKM kosong, sheet terisi'; akt = boleh ? `<button class="btn sm ton" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
     else if (!isi.length || semuaSama) { ket = ''; akt = '<span class="pill p-ok">sama</span>'; }
     else { ket = 'beda sejak awal (tanpa notif)'; akt = boleh ? `<button class="btn sm" data-ssalin="${f}|">Salin ke SKM</button>` : ''; }
-    return `<tr class="${cls}" data-sv="${f}" data-svv="${esc(v0 || '')}"><td><b>${esc(LABEL_SHEET[f])}</b></td><td>${f === 'NILAI' && skm ? rp(skm) : esc(skm) || '<span class="dim">' + (f === 'NO_ORDER' && KD.bool(k.SOBelum) ? 'belum ditemukan' : '(kosong)') + '</span>'}</td>
-      ${x.posisi.map((p, i) => `<td>${nil[i] === undefined ? '<span class="dim">–</span>' : (f === 'NILAI' ? esc(nilaiTampil(nil[i])) + ((p.d.b || {}).__NILAI_BARIS ? ` <span class="muted" style="font-size:12.5px">(jumlah ${esc(p.d.b.__NILAI_BARIS)} baris)</span>` : '') : esc(nil[i])) || '<span class="dim">(kosong)</span>'}</td>`).join('')}<td class="muted" style="font-size:12px">${ket}</td><td style="white-space:nowrap;text-align:right">${akt}</td></tr>`;
+    dataHp.push({ f, cls, ket, akt, skm, nil, v0 });
+    return `<tr class="${cls}" data-sv="${f}" data-svv="${esc(v0 || '')}"><td><b>${esc(LABEL_SHEET[f])}</b></td><td>${f === 'NILAI' && skm ? rp(skm) : esc(skm) || '<span class="dim">' + (f === 'NO_ORDER' && KD.bool(k.SOBelum) ? 'belum ditemukan' : 'Kosong') + '</span>'}</td>
+      ${x.posisi.map((p, i) => `<td>${nil[i] === undefined ? '<span class="dim">–</span>' : (f === 'NILAI' ? esc(nilaiTampil(nil[i])) + ((p.d.b || {}).__NILAI_BARIS ? ` <span class="muted" style="font-size:12.5px">(jumlah ${esc(p.d.b.__NILAI_BARIS)} baris)</span>` : '') : esc(nil[i])) || '<span class="dim">Kosong</span>'}</td>`).join('')}<td class="muted" style="font-size:12px">${ket}</td><td style="white-space:nowrap;text-align:right">${akt}</td></tr>`;
   }).join('');
   const info = {}; x.posisi.forEach(p => Object.keys(p.d.b || {}).forEach(f => { if (FIELD_SKM[f] || f.indexOf('__') === 0 || !String(p.d.b[f]).trim()) return; (info[f] = info[f] || []).push(p.Nama + ': ' + p.d.b[f]); }));
   return `${lain.map(n => `<div class="note warn" style="margin-bottom:10px">${ic('warn', 's')}<span class="tx"><b>${esc(n.Judul)}.</b> ${esc(n.Pesan)}${boleh ? `<span class="row" style="margin-top:8px;gap:6px">${aksiNotifHtml(n).replace(/data-nact/g, 'data-snact')}</span>` : ''}</span></div>`).join('')}
-   <div class="sec"><div class="row"><h3 style="margin:0">Posisi di sheet unit</h3><span class="sp"></span>${kirim ? `<button class="btn sm pri" id="sKirim">${ic('up2', 's')}Kirim ke sheet sekarang</button>` : ''}<button class="iconbtn" id="sMuat" aria-label="Muat ulang" title="Muat ulang">${ic('sync', 's')}</button></div>
-    ${kirim ? '<div class="muted" style="font-size:12px;margin:4px 0 8px">Kirim ke sheet sekarang = Update hanya untuk kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.</div>' : ''}
+   <div class="sec"><div class="row sposh"><h3 style="margin:0">Posisi di sheet unit</h3><span class="sp"></span>${kirim ? `<button class="btn sm pri skirim" id="sKirim">${ic('up2', 's')}Kirim ke sheet sekarang</button>${tip('Kirim ke sheet sekarang = Update hanya untuk kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.', 1)}` : ''}<button class="iconbtn" id="sMuat" aria-label="Muat ulang" title="Muat ulang">${ic('sync', 's')}</button></div>
     ${pos}${adaLuar ? `<div class="note warn" style="font-size:12.5px;margin-top:8px">${ic('warn', 's')}<span class="tx">Sel yang diubah di luar SKM dibiarkan. Begitu tahap/kendala/Update detil kontrak ini berubah di SKM, nilai baru ditulis lagi (update FF menang).</span></div>` : ''}</div>
-   ${fields.length ? `<div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Data kontrak dari sheet</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Data SKM dianggap tetap. Bila isi sheet berubah dibanding Cek sebelumnya, PIC dapat notifikasi. Tidak ada yang ditimpa otomatis.</div>
-    <div class="tbl-wrap"><table class="t sdata" style="font-size:12.5px"><thead><tr><th>Field</th><th>SKM</th>${x.posisi.map(p => `<th>${esc(p.Nama)}</th>`).join('')}<th></th><th></th></tr></thead><tbody>${rowsData}</tbody></table></div></div>` : ''}
+   ${fields.length ? `<div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Data kontrak dari sheet ${tip('Data SKM dianggap tetap. Bila isi sheet berubah dibanding Cek sebelumnya, PIC dapat notifikasi. Tidak ada yang ditimpa otomatis.')}</h3>
+    <div class="tbl-wrap dsk"><table class="t sdata" style="font-size:12.5px"><thead><tr><th>Field</th><th>SKM</th>${x.posisi.map(p => `<th>${esc(p.Nama)}</th>`).join('')}<th></th><th></th></tr></thead><tbody>${rowsData}</tbody></table></div>${dataHpHtml(dataHp, x, k)}</div>` : ''}
    ${Object.keys(info).length ? `<div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Info tambahan dari sheet</h3><dl class="kv" style="font-size:12.5px">${Object.keys(info).map(f => `<dt>${esc(labelSheet(f))}</dt><dd>${info[f].map(esc).join('<br>')}</dd>`).join('')}</dl></div>` : ''}
-   <div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Riwayat tulis SKM di sheet unit <small class="muted">bulan ini &amp; lalu</small></h3>${x.push.length ? `<div class="tbl-wrap"><table class="t" style="font-size:12px"><thead><tr><th>Waktu</th><th>Sheet · baris</th><th>Kolom</th><th>Oleh</th><th>Lama → baru</th></tr></thead><tbody>
-     ${x.push.map(r => `<tr><td class="tnum">${esc(waktuPendek(r.Waktu))}</td><td>${esc(x.nama[r.TargetID] || r.TargetID)} · ${esc(r.Baris)}</td><td>${esc(labelSheet(r.Field))}</td><td>${r.Oleh === 'otomatis' ? '<span class="pill p-dim">otomatis</span>' : esc(namaUser(r.Oleh))}</td><td class="mono" style="font-size:12.5px"><span class="diff-old">${esc(r.NilaiLama) || '(kosong)'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || '(kosong)'}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted" style="font-size:12.5px">Belum ada.</div>'}</div>`;
+   <div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Riwayat tulis SKM di sheet unit <small class="muted">bulan ini &amp; lalu</small></h3>${x.push.length ? `<div class="tbl-wrap dsk"><table class="t" style="font-size:12px"><thead><tr><th>Waktu</th><th>Sheet · baris</th><th>Kolom</th><th>Oleh</th><th>Lama → baru</th></tr></thead><tbody>
+     ${x.push.map(r => `<tr><td class="tnum">${esc(waktuPendek(r.Waktu))}</td><td>${esc(x.nama[r.TargetID] || r.TargetID)} · ${esc(r.Baris)}</td><td>${esc(labelSheet(r.Field))}</td><td>${r.Oleh === 'otomatis' ? '<span class="pill p-dim">otomatis</span>' : esc(namaUser(r.Oleh))}</td><td class="mono" style="font-size:12.5px"><span class="diff-old">${esc(r.NilaiLama) || 'Kosong'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || 'Kosong'}</span></td></tr>`).join('')}</tbody></table></div>${pushHp(x)}` : '<div class="muted" style="font-size:12.5px">Belum ada.</div>'}</div>`;
+}
+/* v5.4.0 (8B): tab Sheet unit di HP = kartu (tabel laptop tetap; CSS memilih satu) */
+function posHp(x, tidakAda) {
+  return `<div class="hpv">${x.posisi.map(p => { const fs = Object.keys(p.d.t || {});
+    return `<div class="scard"><div class="sch"><b>${esc(p.Nama)}</b><span class="muted">${esc(p.Tab)} · baris ${p.Baris.map(esc).join(', ')} · cek ${esc(waktuPendek(p.Waktu))}</span></div>
+     ${fs.map(f => { const v = p.d.t[f], st = ST_SHEET[v[2]] || ['p-dim', String(v[2] || '—').toLowerCase()], nl = x.notif.find(n => n.TargetID === p.TargetID && (n.Data || {}).field === f && (n.Jenis === 'DIUBAH_LUAR' || n.Jenis === 'PINDAH_UIC'));
+       const pel = nl ? (String(nl.Pesan).match(/(oleh [^·]+· [\d\/ :]+|pelaku tidak tercatat[^.]*)/) || [])[1] : '';
+       return `<div class="sblk ${v[2] === 'LUAR' ? 'luar' : ''}"><div class="row" style="gap:6px"><b>${esc(labelSheet(f))}</b><span class="sp"></span><span class="pill ${st[0]}">${st[1]}</span></div>
+        <div class="sdua"><span class="muted">Di sheet</span><span class="mono">${esc(v[0]) || '<span class="bd">Kosong</span>'}</span><span class="muted">Dari SKM</span><span class="mono">${v[2] === 'ARSIP' ? '—' : esc(v[1]) || '<span class="bd">Kosong</span>'}</span></div>${pel ? `<div class="muted" style="font-size:12.5px">${esc(pel)}</div>` : ''}</div>`; }).join('') || '<div class="muted" style="font-size:12.5px">Tidak ada kolom yang ditulis SKM.</div>'}</div>`; }).join('')}
+    ${tidakAda.map(t => `<div class="scard nf"><b>${esc(t.Nama)}</b> <span class="muted">· belum ditemukan${t.TerakhirCek ? '' : ' (belum pernah dicek)'}</span></div>`).join('')}</div>`;
+}
+function dataHpHtml(rows, x, k) {
+  const tampil = rows.filter(r => r.cls || /beda/.test(r.ket)), sama = rows.filter(r => !(r.cls || /beda/.test(r.ket)));
+  const nilai = (f, v) => v === undefined ? '–' : (f === 'NILAI' ? esc(nilaiTampil(v)) : esc(v)) || '<span class="bd">Kosong</span>';
+  return `<div class="hpv">${tampil.map(r => `<div class="scard ${r.cls}" data-sv="${r.f}" data-svv="${esc(r.v0 || '')}"><div class="row" style="gap:6px"><b>${esc(LABEL_SHEET[r.f])}</b><span class="sp"></span><span class="muted" style="font-size:12.5px">${r.ket}</span></div>
+     <div class="sdua"><span class="muted">SKM</span><span>${r.f === 'NILAI' && r.skm ? rp(r.skm) : esc(r.skm) || '<span class="bd">Kosong</span>'}</span>${x.posisi.map((p, i) => `<span class="muted">${esc(p.Nama)}</span><span>${nilai(r.f, r.nil[i])}</span>`).join('')}</div>
+     ${r.akt ? `<div class="row" style="gap:6px;margin-top:6px">${r.akt}</div>` : ''}</div>`).join('')}
+    ${sama.length ? `<details class="ssama"><summary>${ic('check', 's')}${sama.length} kolom sama dengan SKM</summary><dl class="kv">${sama.map(r => `<dt>${esc(LABEL_SHEET[r.f])}</dt><dd>${r.f === 'NILAI' && r.skm ? rp(r.skm) : esc(r.skm) || '<span class="bd">Kosong</span>'}</dd>`).join('')}</dl></details>` : ''}</div>`;
+}
+function pushHp(x) {
+  const baris = r => `<div class="spush"><div class="row" style="gap:6px;font-size:12.5px"><b class="tnum">${esc(waktuPendek(r.Waktu))}</b><span class="muted">${esc(x.nama[r.TargetID] || r.TargetID)} · baris ${esc(r.Baris)}</span><span class="sp"></span>${r.Oleh === 'otomatis' ? '<span class="pill p-dim">otomatis</span>' : esc(namaUser(r.Oleh))}</div>
+    <div style="font-size:12.5px"><b>${esc(labelSheet(r.Field))}</b></div><div class="mono" style="font-size:12.5px"><span class="diff-old">${esc(r.NilaiLama) || 'Kosong'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || 'Kosong'}</span></div></div>`;
+  return `<div class="hpv">${x.push.slice(0, 3).map(baris).join('')}${x.push.length > 3 ? `<details class="slagi"><summary>Lihat ${x.push.length - 3} lagi</summary>${x.push.slice(3).map(baris).join('')}</details>` : ''}</div>`;
 }
 function bindSheetTab(b) {
   const root = document.getElementById('sheet-root'), kid = b.k.KontrakID, x = S.su[kid] || { notif: [] }, q = s => root.querySelectorAll(s);
   const m = root.querySelector('#sMuat'); if (m) m.onclick = () => { delete S.su[kid]; segarkanSheet(kid); muatSheetKontrak(kid, true); };
-  q('[data-ssalin]').forEach(bt => bt.onclick = () => { const [f, nid] = bt.dataset.ssalin.split('|'), tr = bt.closest('tr'), v = tr.dataset.svv;
+  q('[data-ssalin]').forEach(bt => bt.onclick = () => { const [f, nid] = bt.dataset.ssalin.split('|'), tr = bt.closest('[data-svv]'), v = tr.dataset.svv;
     if (!salinKeSkm(kid, f, v, true)) return; toast(LABEL_SHEET[f] + ' disalin dari sheet: ' + v);
     const n = nid && x.notif.find(z => z.NotifID === nid); if (n) putusNotif(n, 'SALIN'); else segarkanSheet(kid); });
   q('[data-stidak]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const n = x.notif.find(z => z.NotifID === bt.dataset.stidak); if (n) return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap.')); }));
@@ -239,7 +263,7 @@ function otomatisKartu(G) {
   const ringkas = t ? (t.catatan ? t.catatan : `${t.dicek || 0} sheet dicek, ${t.diupdate || 0} di-update, ${t.sel || 0} sel${t.ms ? ', ' + dtk(t.ms) : ''}`) : 'belum pernah jalan';
   // v5.0.4: tata letak rapi & teks dipersingkat — kepala (judul, saklar, tombol), baris status, lalu 3 kolom sama lebar
   const brk = o.aktif && o.dalamJam ? berikut : o.aktif ? 'saat jam aktif' : '—';
-  return `<div class="card oto"><div class="oto-h"><h2>Sinkron otomatis</h2>
+  return `<div class="card oto" data-fold="g-oto" data-fsum="${o.aktif ? `Berikutnya ${esc(brk)} · terakhir ${esc(t ? waktuPendek(t.waktu) : '—')} · ${esc(String(o.jam || '').replace('-', '–'))}${o.hari === 'KERJA' ? ' Senin–Jumat' : ' setiap hari'}` : 'Mati · Cek/Update manual tetap bisa'}"><div class="oto-h"><h2>Sinkron otomatis</h2>
     <label class="sw ${o.aktif ? '' : 'off'}" style="cursor:${kelola ? 'pointer' : 'default'}"><input type="checkbox" id="otoAktif" ${o.aktif ? 'checked' : ''} ${kelola ? '' : 'disabled'} hidden><i></i>${o.aktif ? 'Aktif' : 'Mati'}</label><span class="sp"></span>
     ${kelola ? `<button class="btn sm" id="otoJalan">${ic('sync', 's')}Jalankan sekarang</button>` : ''}</div>
    <div class="oto-st"><span><small>Berikutnya</small><b>${esc(brk)}</b></span><span><small>Terakhir</small><b>${esc(t ? waktuPendek(t.waktu) : '—')}</b></span><span class="oto-rk"><small>Hasil terakhir</small><b>${esc(ringkas)}</b></span></div>

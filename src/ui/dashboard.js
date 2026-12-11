@@ -13,7 +13,7 @@ const kendBatas = () => Number(D.cfg.KENDALA_BATAS_HARI) || 14;
 const bastLewat = b => KD.bastOpen(b, D.ref).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
 const PARSIAL_IMPORT = 'BAST parsial (dari data lama)';
 const parsialImport = b => KD.hidup(b.bast).some(x => String(x.Keterangan).indexOf(PARSIAL_IMPORT) === 0);
-function goKontrak(patch) { Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
+function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
 
 /* ---------------- Dashboard (§10) ---------------- */
 /** v5.0.0 · batang per tahap (menggantikan lintasan orbit). Kelas .pnode + data-tahap tetap dipakai (klik → daftar kontrak tahap itu). */
@@ -221,7 +221,7 @@ function viewPerhatian() {
     return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${g.rows.length}</span></button><span class="sp"></span>${atas}${lnk}</div>
      <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll" checked>Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin">Salin ke SKM untuk yang dicentang</button></div>` : ''}
       ${rows.map(r => `<div class="attn pr" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" ${r.dl.beda ? '' : 'checked'} aria-label="Pilih">` : ''}
-        <div class="pm"><span class="mono">${esc(r.no)}</span>${r.kid ? copyNo(r.no) : ''}<b>${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>
+        <div class="pm"><span class="nol"><span class="mono">${esc(r.no)}</span>${r.kid ? copyNo(r.no) : ''}</span><b title="${esc(r.cust)}">${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>
         <div class="pp">${r.kid && g.id !== 'sync' ? (r.pic ? `${avatarPic(r.pic, 1)}${esc(r.pic)}` : '<span class="bd">Belum ada PIC</span>') : ''}</div><div class="pa">${aksiPerhatian(g.id, r)}</div></div>`).join('')}
       ${g.rows.length > PP_LIMA ? `<button class="btn sm ghost pmore" data-more="${g.id}">${semua ? 'Tampilkan ' + PP_LIMA + ' saja' : 'Lihat ' + (g.rows.length - PP_LIMA) + ' lagi'}</button>` : ''}</div></section>`;
   };
@@ -279,7 +279,7 @@ function openPalette() {
     ['import', 'Import data lama (sheet FF)', 'dl', null, 'kontrak.import'], ['beranda', 'Dashboard', 'dash'], ['kontrak', 'Kontrak', 'doc', null, 'kontrak.lihat'], ['perhatian', 'Perlu Perhatian', 'warn', null, 'kontrak.lihat'],
     ['gsheet', 'Google Sheet (sinkron)', 'sync', null, 'sinkron.jalankan'], ['pengaturan', 'Tahap & aturan', 'gear', null, 'pengaturan.kelola'], ['users', 'Users', 'users', null, 'user.kelola'], ['sistem', 'Sistem', 'db', null, 'user.kelola'],
     ['laporan', 'Laporan pengurusan kontrak', 'chart', null, 'export'], ['__export', 'Export kontrak ke Excel', 'dl', () => { if (S.page !== 'kontrak') go('kontrak'); bukaExportModal(); }, 'export'],
-    ['__backup', 'Backup database sekarang', 'db', () => backupSekarang(null), 'user.kelola']].filter(c => !c[4] || can(c[4]));
+    ['__backup', 'Backup database sekarang', 'db', () => backupSekarang(null), 'user.kelola'], ['__beres', 'Beres-beres data (lengkapi kontrak satu per satu)', 'edit', () => bukaBeres(), 'kontrak.update']].filter(c => !c[4] || can(c[4]));
   const pick = () => { const it = items[idx]; if (!it) return; close(); if (it.type === 'k') { if (S.page !== 'kontrak' && S.page !== 'perhatian' && S.page !== 'beranda') go('kontrak'); openDrawer(it.id); } else if (it.type === 'lama') bukaLama(it.id); else if (it.type === 'antr') bukaAntrianModal(it.a); else if (it.fn) it.fn(); else go(it.id); };
   const cariLama = s => {
     clearTimeout(palT);
@@ -318,3 +318,117 @@ function openPalette() {
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
 });
+
+/* ---------- v5.4.0 (7A–7B): Beres-beres data · satu kontrak per layar, hanya kolom yang masih kosong ---------- */
+const BB_NAMA = { PIC: 'PIC', Customer: 'Customer', EndCustomer: 'End customer', NilaiKontrak: 'Nilai kontrak', Segment: 'Segment', Populasi: 'Populasi', OrderInternal: 'SO/MI', JumlahLokasi: 'Jumlah lokasi', TahunProject: 'Tahun project', JenisDok: 'Jenis dok' };
+/** Kolom yang masih kosong untuk kontrak ini (PIC hanya untuk pemegang Atur PIC). */
+function kolomBeres(b, o) {
+  const kur = can('kontrak.update') && o.lengkap ? KD.fieldKurang(b, D.cfg).filter(f => f !== 'PIC' && BB_NAMA[f]) : [];
+  if (o.pic && can('pic.atur') && !b.k.PIC) kur.unshift('PIC');
+  return kur;
+}
+function antreBeres(o) {
+  const ag = b => { const h = agingKontrak(b); return h === null || h === undefined ? -1 : h; };
+  return semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && b.k.StatusKontrak !== 'CLOSE' && (!o.mine || (S.me.alias && b.k.PIC === S.me.alias)) && kolomBeres(b, o).length)
+    .sort(o.urut === 'lama' ? (a, b) => ag(b) - ag(a) : (a, b) => (Number(b.k.NilaiKontrak) || 0) - (Number(a.k.NilaiKontrak) || 0));
+}
+function bukaBeres() {
+  if (!can('kontrak.update') && !can('pic.atur')) { toast('Akun ini tidak punya izin mengubah kontrak.', true); return; }
+  if (!D.siap) { toast('Data masih dimuat. Coba lagi sebentar.'); return; }
+  const o = S.bbOpsi || (S.bbOpsi = { pic: can('pic.atur'), lengkap: can('kontrak.update'), mine: false, urut: 'nilai' });
+  if (!can('pic.atur')) o.pic = false; if (!can('kontrak.update')) o.lengkap = false;
+  const d = document.createElement('div'); d.className = 'scrim bbs';
+  d.innerHTML = '<div class="modal bbm" role="dialog" aria-modal="true" aria-label="Beres-beres data"></div>';
+  document.getElementById('overlay-root').appendChild(d);
+  const m = d.querySelector('.bbm'), st = { d, m, o, q: null, i: 0, isi: 0, lewat: 0 };
+  d._close = () => { if (st.q && st.i < st.q.length) { st.i = st.q.length; bbRender(st); return; } d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
+  d.addEventListener('click', e => { if (e.target === d) d._close(); });
+  bbRender(st);
+}
+function bbRender(st) {
+  const { m, o } = st;
+  if (!st.q) {   // 7A · pilihan awal
+    const n = antreBeres(o).length, nPic = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && b.k.StatusKontrak !== 'CLOSE' && !b.k.PIC).length;
+    const nLk = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && b.k.StatusKontrak !== 'CLOSE' && KD.fieldKurang(b, D.cfg).some(f => f !== 'PIC')).length;
+    m.innerHTML = `<h3>Beres-beres data ${tip('Satu kontrak per layar, hanya kolom yang masih kosong. Tiap simpan = perubahan biasa: masuk Log dan dikirim ke sheet unit saat Update. Kolom yang dibiarkan kosong tidak disentuh.')}</h3>
+     <div class="bbf"><div class="lbl">Kerjakan</div>
+      ${can('pic.atur') ? `<label class="row bbck"><input type="checkbox" class="chk" id="bbPic" ${o.pic ? 'checked' : ''}> Kontrak tanpa PIC <span class="pill p-dim">${nPic}</span></label>` : ''}
+      ${can('kontrak.update') ? `<label class="row bbck"><input type="checkbox" class="chk" id="bbLk" ${o.lengkap ? 'checked' : ''}> Data kontrak belum lengkap <span class="pill p-dim">${nLk}</span></label>` : ''}</div>
+     <div class="bbf"><div class="lbl">Lingkup</div><div class="seg"><button type="button" data-bbmine="0" class="${o.mine ? '' : 'on'}">Semua</button>${S.me.alias ? `<button type="button" data-bbmine="1" class="${o.mine ? 'on' : ''}">Milik saya</button>` : ''}</div></div>
+     <div class="bbf"><div class="lbl">Urutan</div><div class="seg"><button type="button" data-bburut="nilai" class="${o.urut === 'nilai' ? 'on' : ''}">Nilai terbesar dulu</button><button type="button" data-bburut="lama" class="${o.urut === 'lama' ? 'on' : ''}">Paling lama dulu</button></div></div>
+     <div class="acts"><span class="muted" style="font-size:12.5px;margin-right:auto">${n} kontrak (dihitung sekali)</span><button type="button" class="btn" id="bbBatal">Batal</button><button type="button" class="btn pri" id="bbMulai" ${n ? '' : 'disabled'}>Mulai ${ic('chevR', 's')}</button></div>`;
+    const ul = () => bbRender(st);
+    const cp = m.querySelector('#bbPic'), cl = m.querySelector('#bbLk');
+    if (cp) cp.onchange = () => { o.pic = cp.checked; ul(); }; if (cl) cl.onchange = () => { o.lengkap = cl.checked; ul(); };
+    m.querySelectorAll('[data-bbmine]').forEach(b => b.onclick = () => { o.mine = b.dataset.bbmine === '1'; ul(); });
+    m.querySelectorAll('[data-bburut]').forEach(b => b.onclick = () => { o.urut = b.dataset.bburut; ul(); });
+    m.querySelector('#bbBatal').onclick = () => st.d._close();
+    m.querySelector('#bbMulai').onclick = () => { st.q = antreBeres(o).map(b => b.k.KontrakID); st.i = 0; bbRender(st); };
+    setTimeout(() => { const b = m.querySelector('#bbMulai'); if (b && !b.disabled) b.focus(); }, 30);
+    return;
+  }
+  // lewati kontrak yang sudah lengkap sejak daftar dihitung (mis. diisi orang lain / sinkron)
+  while (st.i < st.q.length && !(kontrak(st.q[st.i]) && kolomBeres(kontrak(st.q[st.i]), o).length)) st.i++;
+  if (st.i >= st.q.length) {
+    m.innerHTML = `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>Selesai</h3><p class="muted">${st.isi} kontrak dilengkapi, ${st.lewat} dilewati. Yang dilewati tetap ada di Perlu Perhatian.</p>
+     <div class="acts"><button type="button" class="btn pri" id="bbTutup">Tutup</button></div></div>`;
+    st.d._close = () => { st.d.classList.add('closing'); setTimeout(() => st.d.remove(), 200); };
+    m.querySelector('#bbTutup').onclick = st.d._close; setTimeout(() => m.querySelector('#bbTutup').focus(), 30);
+    if (typeof perbaruiBadge === 'function') perbaruiBadge();
+    return;
+  }
+  const b = kontrak(st.q[st.i]), k = b.k, kol = kolomBeres(b, o), pct = Math.round(st.i / st.q.length * 100), h = agingKontrak(b);
+  const fld = f => {
+    const L = `<div class="lbl">${esc(BB_NAMA[f])}</div>`;
+    if (f === 'PIC') return `<div class="bbf">${L}<div class="opts" data-opt="PIC">${picList().map(p => `<button type="button" class="chipf" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`;
+    if (f === 'Segment') return `<div class="bbf">${L}<div class="opts" data-opt="Segment">${aktifRef(D.ref.segment).map(x => `<button type="button" class="chipf" data-v="${esc(x.Kode)}" title="${esc(x.Label || x.Kode)}">${esc(x.Kode)}</button>`).join('')}</div></div>`;
+    if (f === 'NilaiKontrak') return `<div class="bbf">${L}<div class="row" style="flex-wrap:nowrap;gap:8px"><span class="muted">Rp</span><input class="inp tnum" data-in="NilaiKontrak" inputmode="numeric" placeholder="mis. 250.000.000" style="max-width:240px"></div></div>`;
+    if (f === 'OrderInternal') return `<div class="bbf">${L}<div class="row" style="gap:8px"><div class="seg" data-jo><button type="button" class="on" data-v="SO">SO</button><button type="button" data-v="MI">MI</button></div><input class="inp mono" data-in="SO" placeholder="Nomor SO/MI" style="max-width:220px"><label class="row bbck" style="font-size:12.5px"><input type="checkbox" class="chk" data-in="SOBelum"> belum terbit</label></div></div>`;
+    if (f === 'EndCustomer') return `<div class="bbf">${L}<input class="inp" data-in="EndCustomer" maxlength="120" placeholder="Nama end customer" style="max-width:340px">${k.NamaPelanggan ? `<div style="margin-top:6px"><button type="button" class="chipf" data-sama="EndCustomer" data-v="${esc(k.NamaPelanggan)}">Sama dengan pelanggan: ${esc(k.NamaPelanggan)}</button></div>` : ''}</div>`;
+    if (f === 'Customer') return `<div class="bbf">${L}<input class="inp" data-in="NamaPelanggan" maxlength="120" placeholder="Nama customer (direct)" style="max-width:340px">${k.EndCustomer ? `<div style="margin-top:6px"><button type="button" class="chipf" data-sama="NamaPelanggan" data-v="${esc(k.EndCustomer)}">Sama dengan end customer: ${esc(k.EndCustomer)}</button></div>` : ''}</div>`;
+    if (f === 'TahunProject') { const th = String(new Date().getFullYear()); return `<div class="bbf">${L}<div class="row" style="gap:8px"><input class="inp tnum" data-in="TahunProject" maxlength="4" inputmode="numeric" placeholder="${th}" style="max-width:120px"><button type="button" class="chipf" data-sama="TahunProject" data-v="${th}">${th}</button><button type="button" class="chipf" data-sama="TahunProject" data-v="${Number(th) - 1}">${Number(th) - 1}</button></div></div>`; }
+    if (f === 'JumlahLokasi') return `<div class="bbf">${L}<input class="inp tnum" data-in="JumlahLokasi" type="number" min="1" style="max-width:140px"></div>`;
+    const uniq = [...new Set(semuaKontrak().map(x => x.k[f]).filter(Boolean))].sort().slice(0, 12);
+    return `<div class="bbf">${L}<input class="inp" data-in="${f}" maxlength="120" style="max-width:240px">${uniq.length ? `<div class="opts" style="margin-top:6px">${uniq.map(v => `<button type="button" class="chipf" data-sama="${f}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}</div>`;
+  };
+  const sdh = [['Pelanggan', k.NamaPelanggan], ['End customer', k.EndCustomer], ['UIC', k.UIC], ['PIC', k.PIC], ['Segment', k.Segment], ['Nilai', k.NilaiKontrak ? rp(k.NilaiKontrak) : ''], ['Tahun', k.TahunProject],
+    ['SO/MI', KD.hidup(b.order).map(x => KD.teksOrder(x)).join(', ') || (KD.bool(k.SOBelum) ? 'belum terbit' : '')]].filter(x => KD.t(x[1]));
+  m.innerHTML = `<div class="row bbtop"><b>${st.i + 1} dari ${st.q.length}</b><span class="muted">kontrak</span><span class="sp"></span><span class="muted">${st.isi} dilengkapi · ${st.lewat} dilewati</span><button type="button" class="btn sm ghost" id="bbKeluar">Keluar (Esc)</button></div>
+   <div class="lbar" style="margin:6px 0 14px"><i style="width:${Math.max(3, pct)}%"></i></div>
+   <form class="bbw" id="bbForm" autocomplete="off"><div class="bbl">
+     <div class="mono muted" style="font-size:12.5px;overflow-wrap:anywhere">${esc(k.NoKontrak)} · ${esc(k.KontrakID)}</div><div class="bbn">${esc(custName(k))}</div><div class="muted" style="font-size:13px">${esc(k.JudulKontrak)}</div>
+     <div class="row" style="gap:6px;margin:8px 0 4px">${KD.hidup(b.bast).length ? tahapPill(k.TahapKontrak) + ageChip(h) : '<span class="pill p-dim">Belum ada BAST</span>'}</div>
+     <div class="lbl" style="color:var(--warn);margin-top:10px">Masih kosong</div>${kol.map(fld).join('')}
+     <div class="bberr" id="bbErr" hidden></div>
+     <div class="row" style="margin-top:14px"><button type="button" class="btn" id="bbLewati">Lewati</button><span class="sp"></span><button type="submit" class="btn pri" id="bbSimpan">Simpan &amp; lanjut ↵</button></div></div>
+    <div class="bbr"><div class="lbl" style="color:var(--mute)">Sudah terisi</div><dl class="kv">${sdh.map(([a, v]) => `<dt>${a}</dt><dd>${esc(v)}</dd>`).join('') || '<dd class="muted">—</dd>'}</dl>
+     <button type="button" class="btn sm ghost" id="bbDetail" style="margin-top:8px">Buka detail kontrak</button></div></form>`;
+  const $m = s => m.querySelector(s);
+  m.querySelectorAll('.opts[data-opt]').forEach(op => op.onclick = e => { const x = e.target.closest('[data-v]'); if (!x) return; const on = !x.classList.contains('on'); op.querySelectorAll('.chipf').forEach(c => c.classList.remove('on')); x.classList.toggle('on', on); });
+  m.querySelectorAll('[data-sama]').forEach(x => x.onclick = () => { const i = m.querySelector(`[data-in="${x.dataset.sama}"]`); if (i) { i.value = x.dataset.v; i.focus(); } });
+  const jo = $m('[data-jo]'); if (jo) jo.onclick = e => { const x = e.target.closest('button'); if (!x) return; jo.querySelectorAll('button').forEach(c => c.classList.toggle('on', c === x)); };
+  const nil = $m('[data-in="NilaiKontrak"]'); if (nil) nil.oninput = () => { const dgt = nil.value.replace(/\D/g, ''); nil.value = dgt ? Number(dgt).toLocaleString('id-ID') : ''; };
+  const sb = $m('[data-in="SOBelum"]'); if (sb) sb.onchange = () => { $m('[data-in="SO"]').disabled = sb.checked; };
+  const lanjut = () => { st.i++; bbRender(st); };
+  $m('#bbKeluar').onclick = () => st.d._close();
+  $m('#bbLewati').onclick = () => { st.lewat++; lanjut(); };
+  $m('#bbDetail').onclick = () => { const kid = k.KontrakID; st.d.classList.add('closing'); setTimeout(() => st.d.remove(), 200); openDrawer(kid); };
+  $m('#bbForm').onsubmit = e => {
+    e.preventDefault();
+    const f = {}, val = n => { const i = m.querySelector(`[data-in="${n}"]`); return i && !i.disabled ? i.value.trim() : ''; };
+    let pic = null, so = '';
+    m.querySelectorAll('.opts[data-opt]').forEach(op => { const x = op.querySelector('.chipf.on'); if (!x) return; if (op.dataset.opt === 'PIC') pic = x.dataset.v; else f[op.dataset.opt] = x.dataset.v; });
+    ['NamaPelanggan', 'EndCustomer', 'TahunProject', 'JumlahLokasi', 'Populasi', 'JenisDok'].forEach(n => { const v = val(n); if (v) f[n] = v; });
+    const nv = val('NilaiKontrak').replace(/\D/g, ''); if (nv) f.NilaiKontrak = nv;
+    if (sb && sb.checked) f.SOBelum = 'TRUE'; else if (val('SO')) { const j = (jo && jo.querySelector('.on') || {}).dataset; so = (j && j.v === 'MI' && !/^MI\b/i.test(val('SO')) ? 'MI ' : '') + val('SO'); }
+    if (pic === null && !Object.keys(f).length && !so) { st.lewat++; toast('Tidak ada yang diisi, dianggap dilewati.'); lanjut(); return; }
+    const err = $m('#bbErr'), isi = [];
+    try {
+      if (Object.keys(f).length) { jalankanOp('kontrak.ubah', k.KontrakID, { f }, { lempar: true }); Object.keys(f).forEach(x => isi.push(x === 'SOBelum' ? 'SO/MI belum terbit' : (KD.LABEL[x] || x))); }
+      if (so) { jalankanOp('order.daftar', k.KontrakID, { teks: so }, { lempar: true }); isi.push('SO/MI'); }
+      if (pic !== null) { jalankanOp('kontrak.pic', k.KontrakID, { PIC: pic }, { lempar: true }); isi.push('PIC ' + pic); }
+    } catch (x) { err.hidden = false; err.textContent = x.message || String(x); return; }
+    st.isi++; toast('Tersimpan: ' + isi.join(', ') + '.'); lanjut();
+  };
+  setTimeout(() => { const first = m.querySelector('input:not([type=checkbox]), .opts .chipf'); if (first) first.focus(); }, 30);
+}

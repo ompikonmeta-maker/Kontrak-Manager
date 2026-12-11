@@ -446,11 +446,11 @@ div.spinner::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 
 /* ---------- v5.4.0 · rapikan tampilan (Mockup UI3) ---------- */
 /* ikon ⓘ: penjelasan cara kerja; kotak penjelasan satu (fixed) supaya tidak terpotong */
-.tip{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--dim);color:var(--mute);font:italic 700 11px/1 Georgia,'Times New Roman',serif;
-  cursor:help;vertical-align:middle;flex:none;margin-left:4px;user-select:none;letter-spacing:0;transition:color .15s,border-color .15s;position:relative;top:-1px}
+.tip{display:inline-block;box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--dim);color:var(--mute);font:600 11px/15px var(--font);text-align:center;font-style:normal;
+  cursor:help;vertical-align:middle;flex:none;margin-left:4px;user-select:none;letter-spacing:0;text-transform:none;transition:color .15s,border-color .15s;position:relative;top:-1px;padding:0}
 .tip:hover,.tip.open{border-color:var(--tealink);color:var(--tealink)}
 .tip .pop{display:none}
-h1 .tip{width:20px;height:20px;font-size:12px}
+h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 .tippop{position:fixed;z-index:90;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:400 12.5px/1.5 var(--font);
   box-shadow:var(--sh);pointer-events:auto;text-align:left;letter-spacing:0;text-transform:none;white-space:normal}
 .tippop b{font-weight:600}
@@ -472,7 +472,7 @@ h1 .tip{width:20px;height:20px;font-size:12px}
 .gdot.crit,.grp .bar.crit{background:var(--crit)}.gdot.warn,.grp .bar.warn{background:var(--warn)}.gdot.info,.grp .bar.info{background:var(--info)}
 .grp.shut .gb{display:none}
 .grp .gb{padding:0 12px 12px}
-.grp .pr{display:grid;grid-template-columns:4px auto minmax(0,1.2fr) minmax(0,2fr) 130px auto;grid-template-areas:"bar ck pm pt pp pa";gap:12px;align-items:center;
+.grp .pr{display:grid;grid-template-columns:4px auto minmax(0,1.2fr) minmax(0,2fr) 130px 128px;grid-template-areas:"bar ck pm pt pp pa";gap:12px;align-items:center;
   padding:9px 10px 9px 0;border-radius:12px;background:none;border:0;border-top:1px solid var(--line);font-size:13px;margin:0}
 .grp .pr:first-of-type{border-top:0}
 .grp .pr:hover{background:var(--soft);transform:none;box-shadow:none}
@@ -481,10 +481,12 @@ h1 .tip{width:20px;height:20px;font-size:12px}
 .grp .pr .pm{grid-area:pm;min-width:0;display:flex;flex-direction:column}
 .grp .pr .pm .mono{overflow-wrap:anywhere;color:var(--mute)}
 .grp .pr .pm b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.grp .pr .pm .iconbtn{display:none}
+.grp .pr .pm .nol{display:flex;align-items:center;gap:2px;min-width:0;font-size:12.5px}
+.grp .pr .pm .nol .iconbtn{opacity:.55;flex:none}.grp .pr:hover .pm .nol .iconbtn{opacity:1}
 .grp .pr .pt{grid-area:pt;min-width:0;color:var(--mute)}.grp .pr .pt b{color:var(--ink)}
 .grp .pr .pp{grid-area:pp;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;min-width:0}
-.grp .pr .pa{grid-area:pa;display:flex;justify-content:flex-end;color:var(--mute)}
+.grp .pr .pa{grid-area:pa;display:flex;justify-content:flex-end;color:var(--mute);min-width:0}
+.grp .pr .pa select{max-width:100%}
 .grp .pmore{margin:6px 0 0 8px}
 .okline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--mute);padding:4px 6px}
 .okline span{display:inline-flex;align-items:center;gap:4px}.okline svg{color:var(--ok)}
@@ -501,3 +503,178 @@ h1 .tip{width:20px;height:20px;font-size:12px}
 .lbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.lbar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
 .tindak .ql li{grid-template-columns:10px minmax(0,1fr) auto}
 .tindak .ql .qn{font-size:17px;font-weight:600}
+/* detail kontrak (4A–4D) */
+.dhero{display:contents}
+.dmini{display:none}
+.dmore{font-weight:700}
+.dsrc{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:12px;background:var(--warnbg);color:var(--ink);padding:8px 12px;font:inherit;font-size:12.5px;text-align:left;cursor:pointer;margin-top:4px}
+.dsrc>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsrc svg{flex:none;color:var(--warn)}
+.dsrc:hover{filter:brightness(.97)}
+.svst{font-size:12.5px;color:var(--mute);margin-top:6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.svst .ok-t{color:var(--ok);font-weight:600}
+.svst kbd{font-size:11.5px}
+.of>span .tip{width:15px;height:15px;font-size:10px;line-height:12px;top:-1px;margin-left:2px}
+.drawer .tl .e[title]{cursor:default}
+/* 8A · HP: bar kecil 48 px menempel, kepala ikut tergulir, tab menempel, menu bawah disembunyikan */
+@media (max-width:760px){
+  body:has(#sheet-root .drawer) .bnav{display:none}
+  .drawer{display:block;overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}
+  .drawer .dhead{display:contents}
+  .drawer .dtop{position:sticky;top:0;z-index:4;height:48px;flex-wrap:nowrap;padding:0 6px 0 4px;background:var(--card);border-bottom:1px solid var(--line);gap:2px}
+  .drawer .dkeys{display:none}
+  .drawer .dmini{display:block;opacity:0;transition:opacity .15s;font-size:13px;font-weight:600;margin-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .drawer.scrolled .dmini{opacity:1}
+  .drawer .dnum{margin-left:auto;white-space:nowrap}
+  .drawer .dsp{display:none}
+  .drawer .dtop .btn{white-space:nowrap}
+  .drawer .dhero{display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px;background:var(--card)}
+  .drawer .dhero>.note{margin-top:0!important}
+  .drawer .dtitle{gap:10px}
+  .drawer .dtitle>div:first-child{flex:1 1 100%!important}
+  .drawer .dtitle .of{min-width:0!important;width:100%;margin-top:6px!important}
+  .drawer .dtitle h2{font-size:20px}
+  .drawer .dtabs{position:sticky;top:48px;z-index:3;background:var(--card);padding:0 8px;border-bottom:1px solid var(--line)}
+  .drawer .dbody{overflow:visible;padding:16px 12px calc(40px + env(safe-area-inset-bottom,0px))}
+}
+/* tabel Kontrak (6A–6B) + PIC sekaligus (7C) */
+.ths{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ths .ar{color:var(--dim);font-size:12px}.ths.on{color:var(--ink);font-weight:600}.ths.on .ar{color:var(--tealink)}
+.ths:hover{color:var(--ink)}
+@media (min-width:761px){
+  .kt-wrap{overflow-x:clip}
+  .kt-wrap thead th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+}
+.ksorttx{font-size:12.5px}
+#kqMore svg{width:14px;height:14px;vertical-align:-2px}
+.bulk .bmode{flex:none}
+.bulk .brata{display:inline-flex;gap:6px;flex-wrap:wrap}
+.bulk .bprev{font-size:12.5px}
+.bulk.top:not(.idle){border-radius:22px;flex-wrap:wrap;row-gap:8px}
+.bulk.top:not(.idle) .seg{background:rgba(255,255,255,.12)}
+.bulk.top:not(.idle) .seg button{color:#cfe0ee}
+.bulk.top:not(.idle) .seg button.on{background:#22C3B5;color:#062320;box-shadow:none}
+.bulk.top:not(.idle) .chipf{background:rgba(255,255,255,.1);color:#fff;border-color:transparent}
+.bulk.top:not(.idle) .chipf.on{background:#22C3B5;color:#062320}
+.bulk.top:not(.idle) .bprev{color:#cfe0ee}
+/* Beres-beres data (7A–7B) */
+.bbm{width:min(880px,100%);gap:12px}
+.bbm h3{margin:0;display:flex;align-items:center;gap:4px}
+.bbm .lbl{font-size:12.5px;font-weight:600;color:var(--tealink);margin-bottom:6px}
+.bbm .bbf{margin-top:12px}
+.bbm .bbck{gap:8px;font-size:13.5px;margin-top:4px;flex-wrap:nowrap;cursor:pointer}
+.bbm .opts{display:flex;flex-wrap:wrap;gap:6px}
+.bbm .opts .chipf,.bbm [data-sama]{border-style:solid}
+.bbm .bbtop{font-size:13px;gap:8px}
+.bbw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin:0}
+.bbw .bbl,.bbw .bbr{background:var(--soft);border-radius:var(--r);padding:16px}
+.bbw .bbr{align-self:start}
+.bbw .bbn{font-size:19px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.bbw .kv{margin:4px 0 0}
+.bberr{margin-top:10px;background:var(--critbg);color:var(--crit);border-radius:10px;padding:8px 12px;font-size:12.5px}
+.bbdone{text-align:center;padding:12px 8px}
+.bbdone .ok{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:var(--okbg);color:var(--ok)}
+.bbdone .ok svg{width:28px;height:28px}
+.bbdone .acts{justify-content:center}
+@media (max-width:760px){
+  .bbs{align-items:flex-end;padding:0}
+  .bbm{border-radius:22px 22px 0 0;max-height:92vh;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .bbw{grid-template-columns:minmax(0,1fr)}
+}
+/* Laporan (5A–5D) */
+.lp-bar{gap:8px}
+.lp-stamp{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;white-space:nowrap}
+#lpF .bdg{margin-left:2px}
+.lp-fpanel{border-top:1px solid var(--line);padding-top:12px}
+.lp-load{display:flex;gap:14px;align-items:center;min-height:120px;padding:24px}
+.lp-cat{font-size:12.5px;margin:0}
+.lp-g2 .lp-wide{grid-column:1/-1}
+.lp-g2 .card h2 small{font-weight:400;margin-left:6px}
+.chart .bv{font-size:12px;fill:var(--ink);font-family:var(--font);font-weight:600}
+details.arti summary{cursor:pointer;font-weight:600;font-size:15px}
+.printonly{display:none}
+@media print{.printonly{display:inline-flex}details.arti:not([open]) dl{display:block}}
+.pushrow.main{display:grid}   /* v5.4.0: bentrok dengan kelas tata letak .main */
+@media (max-width:760px){.bast{overflow-x:auto}.bast .otrack{min-width:540px}}
+/* 8B · tab Sheet unit di HP: kartu */
+.hpv{display:none}
+@media (max-width:760px){
+  .dsk{display:none}
+  .hpv{display:flex;flex-direction:column;gap:10px}
+  .sposh{flex-wrap:wrap}.sposh .skirim{order:5;flex:1 1 100%;justify-content:center;min-height:44px}
+  .scard{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .scard.nf{background:var(--soft);font-size:13px;flex-direction:row;flex-wrap:wrap;gap:4px}
+  .scard .sch{display:flex;flex-direction:column}.scard .sch .muted{font-size:12.5px}
+  .sblk{border-top:1px solid var(--line);padding-top:8px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+  .sblk.luar{background:var(--warnbg);border-radius:10px;border-top:0;padding:8px 10px}
+  .sdua{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:12.5px;overflow-wrap:anywhere}
+  .scard.beda{background:var(--warnbg)}.scard.saran{background:var(--infobg)}
+  .ssama{background:var(--okbg);border-radius:12px;padding:10px 12px;font-size:13px}
+  .ssama summary{cursor:pointer;color:var(--ok);font-weight:600;display:flex;gap:6px;align-items:center}
+  .ssama .kv{margin-top:8px}
+  .spush{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+  .slagi summary{cursor:pointer;color:var(--tealink);font-weight:600;font-size:13px;padding:4px 2px}
+  .slagi .spush{margin-top:8px}
+}
+/* 8C · tabel jadi kartu di HP (label sel dari judul kolom, diisi app.js) */
+.rxb,.fchev,.fsum{display:none}
+@media screen and (max-width:760px){
+  table.t.stk,table.t.stk>tbody{display:block;width:100%}
+  table.t.stk>thead{display:none}
+  table.t.stk>tbody>tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:12px 2px;border-top:1px solid var(--line);position:relative}
+  table.t.stk>tbody>tr:first-child{border-top:0}
+  table.t.stk>tbody>tr>td{grid-column:1/-1;display:block;position:relative;padding:0 0 0 40%;border:0;text-align:left;min-width:0;max-width:none!important;overflow-wrap:anywhere;background:none;font-size:13px}
+  table.t.stk>tbody>tr>td::before{content:attr(data-l);position:absolute;left:0;top:1px;width:37%;color:var(--mute);font:500 12.5px/1.35 var(--font);text-align:left;overflow-wrap:anywhere}
+  table.t.stk>tbody>tr>td[data-l=""]{padding-left:0}
+  table.t.stk>tbody>tr>td.l2{min-height:34px}
+  table.t.stk>tbody>tr>td.kosong{display:none}
+  table.t.stk>tbody>tr>td[data-l=""]::before{content:none}
+  table.t.stk>tbody>tr>td.ttl{padding-left:0;font-size:14px}
+  table.t.stk>tbody>tr>td.ttl::before{content:none}
+  table.t.stk>tbody>tr>td.lead{grid-column:1;grid-row:1;padding:0}
+  table.t.stk>tbody>tr>td.lead::before{content:none}
+  table.t.stk>tbody>tr>td.lead~td.ttl{grid-column:2;grid-row:1}
+  table.t.stk>tbody>tr>td.pojok{position:absolute;top:6px;right:0;padding:0}
+  table.t.stk>tbody>tr:has(>td.pojok)>td.ttl,table.t.stk>tbody>tr.rkb>td.ttl{padding-right:44px}
+  table.t.stk>tbody>tr.rkb:not(.rx)>td.rkx{display:none}
+  table.t.stk .inp{width:100%!important;max-width:100%!important}
+  table.t.stk>tbody>tr.stk-full{display:block;padding:8px 0}
+  table.t.stk>tbody>tr.stk-full>td{display:block;padding:8px 2px;border:0}
+  table.t.stk>tbody>tr.stk-full>td:empty{display:none}
+  table.t.stk>tbody>tr>td,table.t.stk>tbody>tr:hover>td{background:none!important}
+  table.t.stk>tbody>tr{padding-left:8px;padding-right:8px;border-radius:12px}
+  table.t.stk>tbody>tr>td.pojok,table.t.stk>tbody>tr .rxb{right:4px}
+  table.t.stk>tbody>tr.sel,table.t.stk>tbody>tr.grow.open{background:var(--tealbg)}
+  table.t.stk>tbody>tr.click:active{background:var(--soft)}
+  .rxb{display:grid;position:absolute;top:6px;right:0;width:36px;height:36px}
+  .rxb svg{transition:transform .2s var(--ease)}
+  tr.rx .rxb svg{transform:rotate(180deg)}
+  .tbl-wrap:has(>table.stk){overflow:visible}
+  .matrix td:first-child,.matrix th:first-child{position:sticky;left:0;z-index:1;background:var(--card);min-width:150px;box-shadow:1px 0 0 var(--line)}
+}
+/* 8D · kartu bisa dilipat di HP (data-fold; diingat per perangkat) */
+@media (max-width:760px){
+  [data-fold]>.fh{cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  [data-fold]>h2.fh{margin-bottom:0}
+  [data-fold]:not(.fshut)>h2.fh{margin-bottom:12px}
+  .fchev{display:grid;place-items:center;width:30px;height:30px;margin:-4px 0 -4px -6px;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer;flex:none}
+  .fchev svg{transition:transform .2s var(--ease)}
+  [data-fold].fshut .fchev svg{transform:rotate(-90deg)}
+  .fsum{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;padding-left:30px}
+  [data-fold]:not(.fshut)>.fsum{display:none}
+  [data-fold].fshut>*:not(.fh):not(.fsum){display:none!important}
+  .oto[data-fold].fshut{gap:0}
+}
+/* 8F · kepala halaman HP satu baris; tab halaman turun ke baris kedua, tidak terpotong */
+@media (max-width:760px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h tr" "c c";align-items:center;gap:2px 8px;padding:0 0 14px}
+  .top .ttl{display:contents}
+  .top h1{grid-area:h;font-size:20px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+  .top .crumb{grid-area:c;margin-top:2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .tr{grid-area:tr;flex-wrap:nowrap;gap:6px}
+  .top .iconbtn,.cmdk,.me{width:40px;height:40px}
+  .cmdk .sgo{width:32px;height:32px}
+  .me .av{width:32px;height:32px}
+  .tabs{flex-wrap:wrap;overflow:visible}
+  .tabs a{padding:10px 12px}
+}

@@ -99,7 +99,9 @@ function prefUi_(username) {
   var x = null;
   try { x = JSON.parse(PropertiesService.getScriptProperties().getProperty('UIPREF_' + username) || 'null'); } catch (e) { x = null; }
   x = x || {};
-  return { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined, x: x.x && typeof x.x === 'object' ? x.x : {} };
+  var o = { tema: x.tema === 'dark' ? 'dark' : 'light', kunci: x.kunci === true, ada: !!x.tema || x.kunci !== undefined };
+  if (x.x && typeof x.x === 'object' && Object.keys(x.x).length) o.x = x.x;   // hanya bila ada isinya
+  return o;
 }
 /** v5.4.0 · pilihan tampilan kecil per akun (banner "Mengerti", grup dilipat, pilihan laporan terakhir). Nilai: true/false/angka/teks pendek; null = hapus. */
 function gabungPrefX_(lama, baru) {
@@ -188,9 +190,11 @@ var AKSI = {
   /** v5.0.0 · simpan tema (light/dark) dan menu dikunci untuk akun ini; v5.4.0: + x (pilihan tampilan kecil). Tidak dicatat di Log. */
   'ui.pref': { saatWajibGanti: true, fn: function (ctx) {
     var p = ctx.payload || {}, lama = prefUi_(ctx.user.Username);
-    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci, x: gabungPrefX_(lama.x, p.x) };
+    var baru = { tema: p.tema === 'dark' || p.tema === 'light' ? p.tema : lama.tema, kunci: typeof p.kunci === 'boolean' ? p.kunci : lama.kunci }, xx = gabungPrefX_(lama.x, p.x);
+    if (Object.keys(xx).length) baru.x = xx;
     PropertiesService.getScriptProperties().setProperty('UIPREF_' + ctx.user.Username, JSON.stringify(baru));
-    return { pref: { tema: baru.tema, kunci: baru.kunci, ada: true, x: baru.x } };
+    var out = { tema: baru.tema, kunci: baru.kunci, ada: true }; if (baru.x) out.x = baru.x;
+    return { pref: out };
   } },
 
   logout: { saatWajibGanti: true, fn: function (ctx) {
