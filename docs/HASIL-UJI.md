@@ -444,3 +444,10 @@ bagian simpan yang dikunci dipersingkat.
 - Koreksi rev 4: "penuhin aja sampai batas garis yg ditunjuk garis merah [batas form]. dan kucing kuning kenapa jadi overlap aneh" → **rev 5**:
   kucing turun sampai batas form (tanpa abu-abu di bawah), skala 1; kuning tegak di tepi kanan, kumis keluar ke tepi layar (tidak menimpa teal);
   teal mengintip di celah bawah antara navy & oranye (satu mata tertutup oranye).
+- Koreksi rev 5: "masih terlalu rapi dan tidak natural … posisi mereka random, ada yg liat dari pinggir ada yg muncul dari bulu kucing yg lain,
+  ada keliatan dikit ilang … kita cuma tau mereka ada dan teridentifikasi melalui warna aja. gerakan mereka natural" → **rev 6**: mockup hidup.
+  "Mesin kerumunan" (`kerumunan()` di `mockup/ui2.html`, akan dipindah ke app.js saat build): tiap kucing digantung seperti bandul
+  (translate(ax PIV) rotate(r) translate(0 L)), gerak pegas, tindakan acak sendiri (lihat / intip pinggir / nongol dikit / ngumpet / dorong),
+  urutan depan-belakang berganti saat sembunyi, kedip acak, mata ke tulisan, tiap huruf memancing yang sembunyi; minimal 2 kucing kelihatan
+  (kecuali saat password); bulu belakang 6 potong warna sama menutup sisa ruang. Demo A bisa dicoba (otomatis / tombol).
+  Dicek: 90 tangkapan 12 dtk, tidak ada celah abu-abu yang terlihat.
