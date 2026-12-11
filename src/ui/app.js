@@ -67,10 +67,12 @@ const MENGERTI = {
   perhatian: 'Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.',
   antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
 };
+// v5.5.0 (6B/11K): banner cukup 1 kalimat; penjelasan lengkap di ⓘ
+const MENGERTI_PENDEK = { perhatian: 'Aging terus bertambah; batas hanya menentukan kapan kontrak muncul di sini.', antrian: 'Nomor kontrak FF di sheet unit yang belum ada di SKM.' };
 const mengertiTeks = id => typeof MENGERTI[id] === 'function' ? MENGERTI[id]() : MENGERTI[id] || '';
 function bannerMengerti(id, isi) {
   if (S.ux['m:' + id]) return '';
-  return `<div class="note info mengerti" data-bn="${id}">${ic('info', 's')}<span class="tx">${isi || mengertiTeks(id)}</span><button class="btn sm" data-mengerti="${id}">Mengerti</button></div>`;
+  return `<div class="note info mengerti" data-bn="${id}">${ic('info', 's')}<span class="tx">${isi || (MENGERTI_PENDEK[id] ? esc(MENGERTI_PENDEK[id]) + ' ' + tip(mengertiTeks(id)) : mengertiTeks(id))}</span><button class="btn sm" data-mengerti="${id}">Mengerti</button></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-mengerti]'); if (!b) return;

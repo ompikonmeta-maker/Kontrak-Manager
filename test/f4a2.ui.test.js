@@ -36,7 +36,7 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('tr[data-k]');
     assert.doesNotMatch(await page.textContent('thead'), /UPDATE SI/, 'F4b.1: kolom UPDATE SI tidak tampil di tabel Kontrak');
     // PIC & UIC sekaligus
-    assert.match(await page.textContent('.bulk.top'), /Centang kontrak/);
+    assert.equal(await page.$('.bulk.top'), null, 'v5.5.0: bar pilih baru muncul setelah ada yang dicentang');
     await page.click('.rowchk[data-id="K-000001"]'); await page.click('.rowchk[data-id="K-000002"]');
     await page.selectOption('#bulkPic', 'Edo'); await page.click('#bulkGo');
     await page.click('.rowchk[data-id="K-000003"]'); await page.selectOption('#bulkUic', 'COMM-ENS'); await page.click('#bulkUicGo');
