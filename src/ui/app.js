@@ -306,147 +306,319 @@ function gantiTema(e) {
 const cycleTheme = gantiTema;
 
 /* ---------------- login (v5: empat kucing mengikuti kursor) & ganti password ---------------- */
+/* v5.3.0 · kucing berbulu (Mockup UI2 rev 10). Tiap kucing = gambar bulu (canvas, digambar SEKALI per halaman, dipakai lewat <use>)
+   + wajah vektor di atasnya. Satuan: titik asal di tengah bawah badan, y negatif = ke atas. Urutan: navy, teal, oranye, kuning.
+   Laptop (dan HP sebelum keyboard naik): berdiri, pegas berlapis (mata → kepala → badan), napas, kedip, lirikan, geleng, loncat.
+   HP keyboard naik: berjajar mengintip dari balik garis atas form, mata ke bawah ke tulisan. */
 const KUCING = [
-  { fill: '#0F2A4A', d: 'M128 340V62l24 26h62l24-26v278z', eyes: [[163, 124], [197, 124]], ink: '#ffffff', mouth: [180, 146], sk: 13 },
-  { fill: '#22C3B5', d: 'M216 340V168l15 18h40l15-18v172z', eyes: [[238, 216], [264, 216]], white: 1, ink: '#0F2A4A', mouth: [251, 238], sk: 8 },
-  { fill: '#ff8a4c', d: 'M30 340a130 125 0 0 1 260 0z', ears: 'M78 252l10-56 42 32zM190 228l42-32 10 56z', eyes: [[136, 282], [184, 282]], ink: '#13243a', mouth: [160, 303], sk: 4 },
-  { fill: '#f6cf22', d: 'M300 340V232a39 39 0 0 1 78 0v108z', ears: 'M304 222l6-44 26 20zM342 198l26-20 6 44z', eyes: [[356, 240]], ink: '#13243a', whisk: [368, 257], sk: 7 }];
-const MULUT = { idle: (x, y) => `M${x - 5} ${y}h10`, sad: (x, y) => `M${x - 7} ${y + 3}q7-7 14 0`, happy: (x, y) => `M${x - 7} ${y - 2}q7 8 14 0`, shy: (x, y) => `M${x - 3} ${y}h6`, peek: (x, y) => `M${x - 4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0` };
-function kucingSvg() {
-  return KUCING.map(c => {
-    const eyes = c.eyes.map(([x, y]) => `<g class="op">${c.white ? `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/><circle class="pp" cx="${x}" cy="${y}" r="4.5" fill="#13243a"/>` : `<circle cx="${x}" cy="${y}" r="5.2" fill="${c.ink}"/>`}</g><path class="ce" d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/><path class="hp" d="M${x - 6} ${y + 2}q6-9 12 0" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"/><path class="al" d="M${x - 7} ${y - 11}l12 ${x < (c.mouth || c.whisk)[0] ? 4 : -4}" stroke="${c.ink}" stroke-width="2.4" stroke-linecap="round"/>`).join('');
-    const m = c.mouth ? `<path class="m" data-x="${c.mouth[0]}" data-y="${c.mouth[1]}" d="${MULUT.idle(c.mouth[0], c.mouth[1])}" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '';
-    const w = c.whisk ? `<path d="M${c.whisk[0]} ${c.whisk[1]}h44M${c.whisk[0]} ${c.whisk[1] + 8}l38 5" stroke="#13243a" stroke-width="2.6" stroke-linecap="round"/>` : '';
-    return `<g class="cat"><path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g class="ft"><g class="fx">${eyes}${m}${w}</g></g></g>`;
-  }).join('');
+  { id: 'navy', base: '#1b3152', w: 112, h: 258, ear: 30, earW: 34, x: 188, eyeY: -194, ex: 22, er: 16, nose: '#f0894a', ink: '#eef3fa', kumis: 'rgba(238,243,250,.85)', inner: '#2c4a74', sk: 9, seed: 11, flare: .05, pk: 1 },
+  { id: 'teal', base: '#1fb0a2', w: 76, h: 160, ear: 21, earW: 24, x: 292, eyeY: -118, ex: 14, er: 11.5, nose: '#0e5f57', ink: '#0b3936', kumis: 'rgba(8,48,44,.5)', inner: '#64d2c6', sk: 7, seed: 23, flare: .06, pk: 1 },
+  { id: 'oranye', base: '#f2731f', w: 228, h: 150, ear: 33, earW: 40, x: 150, eyeY: -100, ex: 33, er: 18.5, nose: '#a63d1b', ink: '#3a1906', kumis: 'rgba(58,25,6,.45)', inner: '#f6ad84', sk: 4, seed: 37, flare: .12, eA: .74 },
+  { id: 'kuning', base: '#f0bf2c', w: 84, h: 156, ear: 23, earW: 26, x: 368, eyeY: -110, ex: 15, er: 12.5, nose: '#b7602a', ink: '#3a2806', kumis: 'rgba(58,40,6,.45)', inner: '#f8d987', sk: 6, seed: 53, flare: .06 }];
+KUCING.forEach(c => { c.noseY = c.eyeY + c.er * 1.45; c.my = c.noseY + c.er * .62 * .62; c.mw = c.er * .34; });
+const D2R = Math.PI / 180;
+const acakBenih = seed => { let x = seed % 2147483647 || 7; return () => (x = x * 16807 % 2147483647) / 2147483647; };
+const camWarna = (h, f) => { const n = parseInt(h.slice(1), 16), t = f < 0 ? 0 : 255, a = Math.abs(f); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (t - v) * a)).join(',')})`; };
+// garis luar badan: sisi agak melebar ke bawah, kepala superelips, telinga = tonjolan segitiga di pojok kepala
+function garisKucing(c) {
+  const hw = c.w / 2, A = Math.min(c.h * .45, hw * 1.1), cy = -c.h + A, n = 2.6, bot = 8, P = [];
+  const sx = y => { const s = Math.min(1, Math.max(0, (y - cy) / -cy)); return hw * (1 + .05 * Math.sin(Math.PI * s) + c.flare * s * s); };
+  const eA = c.eA || .62, dl = c.earW / 2 / ((hw + A) / 2), hb = sx(bot), rb = Math.min(16, hw * .3);
+  for (let y = bot - rb; y > cy; y -= 2) P.push([-sx(y), y, 0]);
+  for (let k = 0; k <= 180; k++) {
+    const t = Math.PI * (1 - k / 180), ct = Math.cos(t), st = Math.sin(t);
+    let x = hw * Math.sign(ct) * Math.abs(ct) ** (2 / n), y = cy - A * Math.abs(st) ** (2 / n), e = 0;
+    for (const sg of [-1, 1]) { const u = Math.abs(t - (Math.PI / 2 - sg * eA)) / dl; if (u < 1) { const b = c.ear * (1 - u ** 1.25) ** 1.25, dx = sg * .4, L = Math.hypot(dx, 1); x += dx / L * b; y -= b / L; e = Math.max(e, (1 - u) ** 1.5); } }
+    P.push([x, y, e]);
+  }
+  for (let y = cy + 2; y < bot - rb; y += 2) P.push([sx(y), y, 0]);
+  for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI / 2; P.push([hb - rb + rb * Math.cos(a), bot - rb + rb * Math.sin(a), 0]); }
+  for (let x = hb - rb - 3; x > -(hb - rb); x -= 3) P.push([x, bot, 0]);
+  for (let k = 0; k <= 8; k++) { const a = Math.PI / 2 + k / 8 * Math.PI / 2; P.push([-(hb - rb) + rb * Math.cos(a), bot - rb + rb * Math.sin(a), 0]); }
+  return P;
 }
-/* v5.2.0 · login HP (Mockup UI2 rev 9): keyboard naik → kucing turun ke balik garis tepi atas form lalu berebut mengintip.
-   Tiap kucing tegak, diputar pada titik di bawah garis (P = KR_VH + 180): translate(ax P) rotate(r) translate(0 -L); ax, L, r digerakkan pegas.
-   Tiap kucing memilih tindakan acak sendiri (lihat / intip pinggir / nongol dikit / ngumpet / dorong teman). Password: semua diam, mata tertutup. */
-const KR_VW = 360, KR_VH = 205, D2R = Math.PI / 180;
-// per kucing (urutan KUCING): pangkal badan, x saat berdiri (titik awal), tempat diam saat password [x muka, y muka]
-const KR = [{ base: [128, 238], x0: 156, tenang: [168, 88] }, { base: [216, 286], x0: 199, tenang: [236, 150] },
-  { base: [30, 290], x0: 141, tenang: [92, 182] }, { base: [300, 378], x0: 255, tenang: [301, 156] }];
-function kucingKerumunan() {
-  return KUCING.map((c, i) => {
-    const ex = c.eyes.reduce((a, e) => a + e[0], 0) / c.eyes.length, ey = c.eyes[0][1], b = KR[i].base;
-    const mata = c.eyes.map(([x, y]) => `<g class="mo">${c.white ? `<circle cx="${x}" cy="${y}" r="9" fill="#fff"/><circle class="pp" cx="${x}" cy="${y}" r="4.5" fill="#13243a"/>` : `<circle cx="${x}" cy="${y}" r="5.2" fill="${c.ink}"/>`}</g><path class="mt" d="M${x - 6} ${y}h12" stroke="${c.ink}" stroke-width="3" stroke-linecap="round" style="display:none"/>`).join('');
-    const m = c.mouth ? `<path class="m" d="${MULUT.idle(c.mouth[0], c.mouth[1])}" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '';
-    const w = c.whisk ? `<path d="M${c.whisk[0]} ${c.whisk[1]}h44M${c.whisk[0]} ${c.whisk[1] + 8}l38 5" stroke="#13243a" stroke-width="2.6" stroke-linecap="round"/>` : '';
-    return `<g class="hc" data-i="${i}"><g transform="translate(${-ex} ${-ey})"><rect x="${b[0]}" y="330" width="${b[1] - b[0]}" height="420" fill="${c.fill}"/><path d="${c.d}" fill="${c.fill}"/>${c.ears ? `<path d="${c.ears}" fill="${c.fill}"/>` : ''}<g class="mk">${mata}${m}${w}</g></g></g>`;
-  }).join('');
-}
-/** Jalankan kerumunan di svg (viewBox 0 0 KR_VW KR_VH). st = { mood: 'idle'|'shy'|'peek', caret: [x,y] dalam satuan svg, typedAt }. */
-function kerumunan(svg, st) {
-  const VW = KR_VW, VH = KR_VH, P = VH + 180, R = Math.random, now0 = performance.now();
-  svg.innerHTML = kucingKerumunan();
-  const diam = () => st.mood === 'shy' || st.mood === 'peek';
-  const cats = KUCING.map((c, i) => {
-    const x0 = { ax: KR[i].x0, L: P - 60 - R() * 25, r: 0 }, el = svg.querySelector(`.hc[data-i="${i}"]`);
-    return { i, c, hw: (KR[i].base[1] - KR[i].base[0]) / 2, el, mk: el.querySelector('.mk'), pp: [...el.querySelectorAll('.pp')], mo: [...el.querySelectorAll('.mo')], mt: [...el.querySelectorAll('.mt')], m: el.querySelector('.m'),
-      x: x0, v: { ax: 0, L: 0, r: 0 }, t: { ...x0 }, z: i, k: 20 + R() * 16, zt: .5 + R() * .22, kf: 1, ph: R() * 6.3, act: 'masuk',
-      until: now0 + 120 + i * 110 + R() * 260, kedip: now0 + 900 + R() * 2500, tutup: null };
-  });
-  const muka = o => [o.x.ax + o.x.L * Math.sin(o.x.r * D2R), P - o.x.L * Math.cos(o.x.r * D2R)];
-  const sembunyi = o => { const [fx, fy] = muka(o); return fy > VH + 8 || fx < -o.hw * .55 || fx > VW + o.hw * .55; };
-  const susun = () => cats.slice().sort((a, b) => a.z - b.z).forEach(o => svg.appendChild(o.el));
-  const acak = w => { let x = R() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) { x -= w[k]; if (x <= 0) return k; } return 'lihat'; };
-  // arahkan kucing supaya mukanya di (fx, Y) dengan kemiringan r
-  const set = (o, fx, Y, r) => { r = Math.max(-55, Math.min(55, r)); const L = (P - Y) / Math.cos(r * D2R); o.t = { ax: fx - L * Math.sin(r * D2R), L, r }; };
-  const yLihat = () => 98 + R() * 72, yIntip = () => 108 + R() * 62, yUmpet = () => VH + 85 + R() * 40;
-  function mulai(o, now) {
-    // password: semua diam di tempatnya (susunan seperti berdiri, lebih rendah), mata tertutup; ikon mata: navy & teal naik sedikit, mata terbuka
-    if (diam()) { const [tx, ty] = KR[o.i].tenang, buka = st.mood === 'peek' && o.i < 2; o.z = o.i; susun();
-      set(o, tx + (R() - .5) * 8, ty - (buka ? 30 : 0) + (R() - .5) * 6, (R() - .5) * 4); o.kf = 1; o.act = 'diam'; o.until = Infinity; return; }
-    const ketik = now - (st.typedAt || 0) < 1600, lain = cats.filter(q => q !== o && !sembunyi(q));
-    const tampak = cats.filter(q => q !== o && ['lihat', 'dorong', 'intip', 'masuk'].includes(q.act)).length;
-    let a = acak(ketik ? { lihat: .5, intip: .14, dikit: .1, ngumpet: .07, dorong: .19 } : { lihat: .3, intip: .22, dikit: .17, ngumpet: .19, dorong: .12 });
-    if ((a === 'ngumpet' || a === 'dikit') && tampak < 2) a = 'lihat';   // minimal 2 kucing selalu kelihatan
-    if (a === 'dorong' && !lain.length) a = 'lihat';
-    if (sembunyi(o)) { const zs = cats.map(q => q.z), lo = Math.min(...zs), hi = Math.max(...zs); o.z = R() < .55 ? hi + 1 : lo - 1 + R() * (hi - lo + 2); susun(); }   // muncul lagi di depan atau di belakang
-    const cepat = ketik ? .65 : 1; o.kf = 1; o.act = a;
-    if (a === 'lihat') { const tx = st.caret ? st.caret[0] : VW / 2; set(o, R() < .5 ? tx + (R() - .5) * 160 : 15 + R() * (VW - 30), yLihat(), (R() - .5) * 18); o.until = now + (900 + R() * 1600) * cepat; }
-    else if (a === 'intip') { const sd = R() < .5 ? -1 : 1; set(o, sd < 0 ? o.hw * (R() * .5 - .25) : VW - o.hw * (R() * .5 - .25), yIntip(), -sd * (18 + R() * 22)); o.until = now + 1000 + R() * 1500; }
-    else if (a === 'dikit') { set(o, 15 + R() * (VW - 30), VH - 4 + R() * 12, (R() - .5) * 14); o.until = now + 800 + R() * 1100; }
-    else if (a === 'ngumpet') {
-      if (o.i === 0 || o.i === 2 || R() < .7) set(o, o.t.ax + o.t.L * Math.sin(o.t.r * D2R), yUmpet(), (R() - .5) * 20);   // navy & oranye hanya turun
-      else { const sd = R() < .5 ? -1 : 1; set(o, sd < 0 ? -o.hw - 40 : VW + o.hw + 40, yIntip(), -sd * (30 + R() * 12)); }
-      o.until = now + 500 + R() * 1200;
-    } else {   // dorong teman terdekat sampai temannya bergeser
-      const j = lain.sort((p, q) => Math.abs(muka(p)[0] - muka(o)[0]) - Math.abs(muka(q)[0] - muka(o)[0]))[0], [jx, jy] = muka(j), sg = jx >= muka(o)[0] ? 1 : -1;
-      set(o, jx + (R() - .5) * 30, Math.min(VH - 15, jy + (R() - .5) * 24), sg * (6 + R() * 10)); o.kf = 1.9;
-      j.v.ax += sg * (100 + R() * 90); j.t.ax += sg * (35 + R() * 45); j.v.r += sg * (20 + R() * 25); j.until = Math.max(j.until, now + 300);
-      o.until = now + 550 + R() * 450;
+// bulu: helai pendek mengikuti arah tumbuh (dari wajah ke luar, di badan ke bawah), tepi berbulu lembut. S = piksel per satuan, rapat = kerapatan helai
+function gambarBulu(c, S, rapat) {
+  const P = garisKucing(c), pad = 10; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  const W = x1 - x0, H = y1 - y0, cv = document.createElement('canvas'); cv.width = Math.ceil(W * S); cv.height = Math.ceil(H * S);
+  const g = cv.getContext('2d'); g.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); g.lineCap = 'round';
+  const path = new Path2D(); P.forEach(([x, y], i) => i ? path.lineTo(x, y) : path.moveTo(x, y)); path.closePath();
+  const R = acakBenih(c.seed), fz = Math.min(1.1, Math.max(.75, Math.sqrt(c.w * c.h) / 170));
+  const Lx = -c.w * .22, Ly = -c.h * .86, DL = Math.hypot(c.w, c.h), lit = (x, y) => 1 - Math.min(1, Math.hypot(x - Lx, y - Ly) / (DL * .85));
+  const garisan = (arr, col, al, lw) => { if (!arr.length) return; g.strokeStyle = col; g.globalAlpha = al; g.lineWidth = lw; g.beginPath(); for (let q = 0; q < arr.length; q += 6) { g.moveTo(arr[q], arr[q + 1]); g.quadraticCurveTo(arr[q + 2], arr[q + 3], arr[q + 4], arr[q + 5]); } g.stroke(); };
+  g.save(); g.clip(path);
+  g.fillStyle = c.base; g.fillRect(x0, y0, W, H);
+  let gr = g.createRadialGradient(Lx, Ly, 0, Lx, Ly, DL * .95);
+  gr.addColorStop(0, 'rgba(255,255,255,.3)'); gr.addColorStop(.42, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.34)');
+  g.fillStyle = gr; g.fillRect(x0, y0, W, H);
+  const mY = c.noseY + c.er * .5; gr = g.createRadialGradient(0, mY, 0, 0, mY, c.er * 2.3);
+  gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x0, y0, W, H);
+  for (const sg of [-1, 1]) {   // telinga bagian dalam
+    const e = P.filter(p => p[2] > .28 && Math.sign(p[0]) === sg); if (e.length < 3) continue;
+    const mx = e.reduce((a, p) => a + p[0], 0) / e.length, my = e.reduce((a, p) => a + p[1], 0) / e.length;
+    g.beginPath(); e.forEach((p, i) => { const x = mx + (p[0] - mx) * .58, y = my + (p[1] - my) * .58 + c.ear * .1; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.closePath(); g.globalAlpha = .8; g.fillStyle = c.inner; g.fill(); g.globalAlpha = 1;
+  }
+  const Fy = c.eyeY + c.er * .7, B = Array.from({ length: 8 }, () => []), N = Math.round(W * H / 2.4 * rapat);
+  for (let k = 0; k < N; k++) {
+    const x = x0 + R() * W, y = y0 + R() * H; let vx = x, vy = y - Fy; const d = Math.hypot(vx, vy) || 1; vx /= d; vy /= d;
+    const wd = Math.min(1, Math.max(0, (y - Fy) / (c.h * .5))) * .8;
+    vx = vx * (1 - wd) + Math.sign(x) * .22 * wd; vy = vy * (1 - wd) + wd;
+    const a = Math.atan2(vy, vx) + (R() - .5) * .5 + .42 * Math.sin(x * .12 + y * .07) + .28 * Math.sin(y * .05 - x * .045);
+    const len = (2.2 + R() * 3.6) * fz * (d < c.er * 2.4 ? .6 : 1), ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len, bd = (R() - .5) * len * .6;
+    const L = lit(x, y), r = R(), b = r < .34 - L * .16 ? 0 : r < .6 ? 1 : r < .9 - (1 - L) * .22 ? 2 : 3;
+    B[b * 2 + (R() < .55 ? 0 : 1)].push(x, y, (x + ex) / 2 - Math.sin(a) * bd, (y + ey) / 2 + Math.cos(a) * bd, ex, ey);
+  }
+  const wB = [[camWarna(c.base, -.3), .4], [camWarna(c.base, -.12), .42], [camWarna(c.base, .18), .42], [camWarna(c.base, .4), .42]];
+  B.forEach((arr, j) => garisan(arr, wB[j >> 1][0], wB[j >> 1][1], (j & 1 ? .45 : .75) * fz));
+  g.globalAlpha = 1;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 6 * S; const ring = new Path2D(); ring.rect(x0 - 80, y0 - 80, W + 160, H + 160); ring.addPath(path); g.fillStyle = '#000'; g.fill(ring, 'evenodd'); g.restore();
+  g.restore();
+  const n = P.length, nrm = P.map((p, i) => { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; return [ty / l, -tx / l]; });
+  const T = Array.from({ length: 6 }, () => []);
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .8)), [nx, ny] = nrm[i], e = a[2];
+    for (let s = 0; s < m; s++) {
+      const x = a[0] + (b[0] - a[0]) * s / m, y = a[1] + (b[1] - a[1]) * s / m, bawah = y > 2;
+      for (let rep = 0; rep < 2; rep++) {
+        let dx = nx, dy = ny + (ny > -.5 ? .55 : .1); const l0 = Math.hypot(dx, dy) || 1; dx /= l0; dy /= l0;
+        const an = Math.atan2(dy, dx) + (R() - .5) * .55, len = (bawah ? 1.4 : 1.8 + R() * 2.4) * fz * (1 + e * .45) * (rep ? 1.2 : .8);
+        const st = 1 + R() * 2.2, sx0 = x - nx * st, sy0 = y - ny * st, ex = x + Math.cos(an) * len, ey = y + Math.sin(an) * len, bd = (R() - .5) * len * .5;
+        const L = lit(x, y), sh = L > .55 ? 0 : L > .3 ? 1 : 2;
+        T[sh * 2 + rep].push(sx0, sy0, (sx0 + ex) / 2 - Math.sin(an) * bd, (sy0 + ey) / 2 + Math.cos(an) * bd, ex, ey);
+      }
     }
   }
-  let last = now0, raf = 0, hidup = true;
-  function gambar(o, t, now) {
-    const ns = diam() ? 0 : 1, ax = o.x.ax + ns * (3 * Math.sin(t * .8 + o.ph) + 2 * Math.sin(t * 1.9 + o.ph * 2)), r = o.x.r + ns * 1.4 * Math.sin(t * 1.1 + o.ph), L = o.x.L + ns * 2.5 * Math.sin(t * 1.6 + o.ph);
-    o.el.setAttribute('transform', `translate(${ax.toFixed(1)} ${P}) rotate(${r.toFixed(2)}) translate(0 ${(-L).toFixed(1)})`);
-    if (now > o.kedip + 140) o.kedip = now + 1800 + R() * 3500;
-    const pejam = st.mood === 'shy' || (st.mood === 'peek' && o.i >= 2), tutup = pejam || now > o.kedip;
-    if (tutup !== o.tutup) { o.tutup = tutup; o.mo.forEach(e => e.style.display = tutup ? 'none' : ''); o.mt.forEach(e => e.style.display = tutup ? '' : 'none'); if (o.m) o.m.setAttribute('d', MULUT[pejam ? 'shy' : 'idle'](o.c.mouth[0], o.c.mouth[1])); }
-    // mata ke tulisan yang diketik (arah layar diputar ke arah gambar kucing)
-    const T = st.caret || [VW / 2, VH + 95], ex = ax + L * Math.sin(r * D2R), ey = P - L * Math.cos(r * D2R);
-    let dx = T[0] - ex, dy = T[1] - ey; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-    const cr = Math.cos(r * D2R), sr = Math.sin(r * D2R), lx = dx * cr + dy * sr, ly = -dx * sr + dy * cr;
-    o.mk.setAttribute('transform', `translate(${(lx * 3.5).toFixed(2)} ${(ly * 3).toFixed(2)})`);
-    o.pp.forEach(e => e.setAttribute('transform', `translate(${(lx * 3).toFixed(2)} ${(ly * 3).toFixed(2)})`));
-  }
-  function langkah(now) {
-    if (!hidup || !svg.isConnected) { hidup = false; return; }
-    const dt = Math.min(.033, (now - last) / 1000), t = now / 1000; last = now;
-    // yang terlalu dekat saling dorong (diukur dekat garis form); saat password tidak
-    if (!diam()) for (let a = 0; a < cats.length; a++) for (let b = a + 1; b < cats.length; b++) {
-      const p = cats[a], q = cats[b], yd = VH - 40, d = (q.x.ax - (yd - P) * Math.tan(q.x.r * D2R)) - (p.x.ax - (yd - P) * Math.tan(p.x.r * D2R)), m = (p.hw + q.hw) * .62;
-      if (Math.abs(d) < m) { const g = 26 * (m - Math.abs(d)) * (d >= 0 ? 1 : -1) * dt; p.v.ax -= g; q.v.ax += g; }
+  const wT = [camWarna(c.base, .04), camWarna(c.base, -.14), camWarna(c.base, -.3)];
+  T.forEach((arr, j) => garisan(arr, wT[j >> 1], j & 1 ? .55 : .95, (j & 1 ? .45 : .8) * fz));
+  return { url: cv.toDataURL('image/png'), x: x0, y: y0, w: W, h: H };
+}
+// definisi bersama (gradasi mata, klip kelopak, gambar bulu) di luar #root supaya tidak hilang saat render ulang
+const BULU = { janji: null, ms: 0 };
+function siapBulu() {
+  if (BULU.janji) return BULU.janji;
+  document.body.insertAdjacentHTML('beforeend', `<svg id="kdefs" width="0" height="0" style="position:absolute;left:-9px;top:0" aria-hidden="true"><defs><radialGradient id="eyeW" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f4f3ef"/><stop offset="1" stop-color="#d6d8de"/></radialGradient>${KUCING.map(c => [-1, 1].map(sg => `<clipPath id="cl-${c.id}${sg}"><ellipse cx="${sg * c.ex}" cy="${c.eyeY}" rx="${c.er}" ry="${c.er * 1.04}"/></clipPath>`).join('')).join('')}</defs></svg>`);
+  BULU.janji = (async () => {
+    const t0 = performance.now(), hp = layarHP(), dpr = window.devicePixelRatio || 1, defs = document.querySelector('#kdefs defs');
+    const S = hp ? Math.min(2, Math.max(1.3, dpr * .8)) : Math.min(2.6, Math.max(1.3, dpr * 1.3));   // HP: lebih ringan (diukur: ±0,75 dtk di CPU 4× lebih lambat)
+    for (const c of KUCING) {
+      await new Promise(r => setTimeout(r, 0));   // satu kucing per giliran supaya halaman tidak macet
+      let isi;
+      try { const b = gambarBulu(c, S, hp ? .7 : 1); isi = `<image id="fur-${c.id}" href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none"/>`; }
+      catch (e) { isi = `<path id="fur-${c.id}" d="M${garisKucing(c).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="${c.base}"/>`; }   // tanpa canvas: bentuk polos
+      defs.insertAdjacentHTML('beforeend', isi);
     }
-    const tenang = diam();
-    cats.forEach(o => {
-      if (now >= o.until) mulai(o, now);
-      // pegas; saat password diredam penuh lalu dikunci di tempat (benar-benar diam)
-      for (const key of ['ax', 'L', 'r']) { const k = o.k * o.kf, a = k * (o.t[key] - o.x[key]) - 2 * (tenang ? 1 : o.zt) * Math.sqrt(k) * o.v[key]; o.v[key] += a * dt; o.x[key] += o.v[key] * dt;
-        if (tenang && Math.abs(o.t[key] - o.x[key]) < .6 && Math.abs(o.v[key]) < 2) { o.x[key] = o.t[key]; o.v[key] = 0; } }
-      gambar(o, t, now);
-    });
-    raf = requestAnimationFrame(langkah);
-  }
-  const statis = now => cats.forEach(o => { mulai(o, now); o.x = { ...o.t }; o.until = Infinity; o.tutup = null; gambar(o, 0, now); });   // "kurangi gerakan": diam di posisi acak
-  susun();
-  if (REDUCED) statis(now0); else raf = requestAnimationFrame(langkah);
-  return {
-    ketuk() { const now = performance.now(); st.typedAt = now; if (diam()) return; const s = cats.filter(o => sembunyi(o) || o.act === 'dikit'); if (s.length && R() < .6) s[Math.floor(R() * s.length)].until = now + R() * 220; },
-    ubah() { const now = performance.now(); if (REDUCED) { statis(now); return; } cats.forEach(o => { o.until = Math.min(o.until, now + 80 + R() * 450); o.tutup = null; }); },
-    // keyboard turun: kucing naik ke posisi berdiri, lalu kerumunan berhenti
-    keluar(cb) { cats.forEach(o => { o.t = { ax: KR[o.i].x0, L: P - 60, r: 0 }; o.kf = 2.4; o.until = Infinity; }); setTimeout(() => { hidup = false; cancelAnimationFrame(raf); if (cb) cb(); }, REDUCED ? 0 : 430); },
-    stop() { hidup = false; cancelAnimationFrame(raf); }
+    BULU.ms = Math.round(performance.now() - t0);
+    document.documentElement.classList.add('bulu');
+  })();
+  return BULU.janji;
+}
+// ===== wajah (vektor di atas bulu) =====
+function mulutKucing(c, md) {
+  const w = c.mw, y = c.my;
+  if (md === 'happy') return [`M${-w * 1.25} ${y + w * .15}Q0 ${y + w * 2.6} ${w * 1.25} ${y + w * .15}Z`, '#5b1f22'];
+  if (md === 'sad') return [`M${-w * 1.05} ${y + w * 1.2}Q0 ${y - w * .1} ${w * 1.05} ${y + w * 1.2}`, 'none'];
+  if (md === 'peek') return [`M${-w * .42} ${y + w * .75}a${w * .42} ${w * .42} 0 1 0 ${w * .84} 0a${w * .42} ${w * .42} 0 1 0 ${-w * .84} 0`, '#5b1f22'];
+  const k = md === 'shy' ? .7 : 1;
+  return [`M0 ${y}v${w * .45 * k}M${-w * k} ${y + w * .3 * k}q${w * k * .5} ${w * k * .8} ${w * k} 0q${w * k * .5} ${w * k * .8} ${w * k} 0`, 'none'];
+}
+function kucingG(c) {
+  const er = c.er, ry = er * 1.04, pr = er * .38, ny = c.noseY, nw = er * .62, nh = nw * .62, ink = c.ink, sw = Math.max(1.4, er * .16);
+  const mata = [-1, 1].map(sg => { const x = sg * c.ex, y = c.eyeY, lo = y - er * .45, li = y - er * .05, xa = x - er - 3, xb = x + er + 3, [ya, yb] = sg < 0 ? [lo, li] : [li, lo];
+    return `<g class="eo"><ellipse cx="${x}" cy="${y + 1.4}" rx="${er + 2.4}" ry="${ry + 2.4}" fill="rgba(0,0,0,.2)"/><ellipse cx="${x}" cy="${y}" rx="${er}" ry="${ry}" fill="url(#eyeW)" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`
+      + `<g class="pp"><circle cx="${x}" cy="${y}" r="${pr}" fill="#16171c"/><circle cx="${x - pr * .38}" cy="${y - pr * .4}" r="${pr * .32}" fill="#fff"/></g>`
+      + `<g clip-path="url(#cl-${c.id}${sg})"><path class="lid" transform="translate(0 ${-er * 1.35})" d="M${xa} ${y - er - 6}H${xb}V${yb}L${xa} ${ya}Z" fill="${camWarna(c.base, -.1)}" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/></g></g>`
+      + `<path class="tt" d="M${x - er * .78} ${y - 1}q${er * .78} ${er * .62} ${er * 1.56} 0" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" fill="none" opacity="0"/>`
+      + `<path class="sn" d="M${x - er * .78} ${y + er * .32}q${er * .78} ${-er} ${er * 1.56} 0" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" fill="none" opacity="0"/>`
+      + `<path class="al" d="M${x + sg * er * .75} ${y - er - 8}L${x - sg * er * .4} ${y - er - 3}" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" opacity="0"/>`; }).join('');
+  const hidung = `<path d="M${-nw / 2} ${ny}Q0 ${ny - nh * .4} ${nw / 2} ${ny}Q${nw * .14} ${ny + nh} 0 ${ny + nh}Q${-nw * .14} ${ny + nh} ${-nw / 2} ${ny}Z" fill="${c.nose}"/><ellipse cx="${-nw * .14}" cy="${ny + nh * .22}" rx="${nw * .14}" ry="${nh * .14}" fill="rgba(255,255,255,.5)"/>`;
+  const K = Math.min(58, Math.max(30, c.w * .44)), kx = nw * .95, ky = c.my + 1;
+  const kumis = [-1, 1].map(sg => `<path d="M${sg * kx} ${ky - 2}q${sg * K * .5} -4 ${sg * K} -6M${sg * kx} ${ky + 1}l${sg * K} 1M${sg * kx} ${ky + 4}q${sg * K * .5} 4 ${sg * K * .92} 9" stroke="${c.kumis}" stroke-width="1.1" stroke-linecap="round" fill="none"/>`).join('');
+  return `<g class="kt" data-k="${c.id}"><g class="ln"><use href="#fur-${c.id}"/><g class="mk">${mata}${hidung}<path class="m" d="${mulutKucing(c, 'idle')[0]}" stroke="${ink}" stroke-width="${Math.max(1.3, er * .11)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${kumis}</g></g></g>`;
+}
+const atK = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.setAttribute(k, v); } };
+// pegas: K kekakuan, Z redaman (1 = tanpa memantul). "Kurangi gerakan": langsung ke tujuan
+function pegasK(o, k, T, K, Z, dt) { if (REDUCED) { o[k] = T; o['v' + k] = 0; return; } const v = o['v' + k] || 0, nv = v + (K * (T - o[k]) - 2 * Z * Math.sqrt(K) * v) * dt; o['v' + k] = nv; o[k] += nv * dt; }
+function siapkanK(o) {
+  const g = o.g, all = s => [...g.querySelectorAll(s)], now = performance.now();
+  Object.assign(o, { ln: g.querySelector('.ln'), mk: g.querySelector('.mk'), m: g.querySelector('.m'), eo: all('.eo'), pp: all('.pp'), lid: all('.lid'), tt: all('.tt'), sn: all('.sn'), al: all('.al'),
+    open: 1, sad: 0, lx: 0, ly: .3, fx: 0, fy: .3, lean: 0, sq: 0, sqT: 0, hy: 0, vy: 0, sh: 0, ph: Math.random() * 6.3, kedip: now + 800 + Math.random() * 3000, tutupS: 0, glAt: now + 2000 + Math.random() * 4000, gl: null, mm: null });
+  return o;
+}
+function mukaK(o, mood, dt, now) {
+  const c = o.c, md = mood === 'peek' ? (c.pk ? 'peek' : 'shy') : mood;
+  if (md !== o.mm) { o.mm = md; const [d, f] = mulutKucing(c, md); o.m.setAttribute('d', d); o.m.setAttribute('fill', f); }
+  if (!REDUCED && now > o.kedip) { o.tutupS = now + 110; o.kedip = now + (Math.random() < .2 ? 300 : 2300 + Math.random() * 4300); }
+  const pejam = md === 'shy' || md === 'happy';
+  pegasK(o, 'open', pejam || now < o.tutupS ? 0 : 1, 900, .9, dt);
+  const op = Math.max(.03, Math.min(1.04, o.open));
+  o.eo.forEach(e => atK(e, 'transform', `translate(0 ${(c.eyeY * (1 - op)).toFixed(2)}) scale(1 ${op.toFixed(3)})`));
+  const tt = md === 'happy' ? 0 : Math.max(0, Math.min(1, (.42 - o.open) / .3)), sn = md === 'happy' ? Math.max(0, Math.min(1, (.6 - o.open) / .4)) : 0;
+  o.tt.forEach(e => atK(e, 'opacity', tt.toFixed(2))); o.sn.forEach(e => atK(e, 'opacity', sn.toFixed(2)));
+  pegasK(o, 'sad', md === 'sad' ? 1 : 0, 110, 1, dt);
+  const sd = Math.max(0, Math.min(1, o.sad));
+  o.lid.forEach(e => atK(e, 'transform', `translate(0 ${(-(1 - sd) * c.er * 1.35).toFixed(2)})`)); o.al.forEach(e => atK(e, 'opacity', sd.toFixed(2)));
+  const pl = Math.hypot(o.lx, o.ly), pk = pl > 1.05 ? 1.05 / pl : 1;
+  o.pp.forEach(p => atK(p, 'transform', `translate(${(o.lx * pk * c.er * .42).toFixed(2)} ${(o.ly * pk * c.er * .42).toFixed(2)})`));
+  atK(o.g, 'data-mata', md === 'happy' ? 'senang' : pejam ? 'tutup' : 'buka');
+}
+// satu jam (requestAnimationFrame) untuk semua panggung; berhenti sendiri bila panggung sudah hilang dari halaman
+const JAM = { set: new Set(), raf: 0, t: 0 };
+function jalanJam(E) { JAM.set.add(E); if (!JAM.raf) { JAM.t = 0; JAM.raf = requestAnimationFrame(detakJam); } }
+function detakJam(now) {
+  const dt = Math.min(.033, Math.max(.001, (now - (JAM.t || now)) / 1000)); JAM.t = now;
+  JAM.set.forEach(E => { if (E.mati || !E.svg.isConnected) { E.mati = true; JAM.set.delete(E); return; } if (E.svg.clientWidth) E.step(dt, now); });
+  JAM.raf = JAM.set.size ? requestAnimationFrame(detakJam) : 0;
+}
+// ===== berdiri =====
+function berdiriK(svg, opt) {
+  svg.innerHTML = KUCING.map(kucingG).join('');
+  const gs = svg.querySelectorAll(':scope > .kt');
+  const cats = KUCING.map((c, i) => { const o = siapkanK({ c, X: c.x, Y: 340, g: gs[i], i }); o.g.setAttribute('transform', `translate(${o.X} ${o.Y})`); return o; });
+  const E = { svg, mood: 'idle', terus: false,
+    step(dt, now) {
+      if (opt.moodFn) E.mood = opt.moodFn();
+      const m = svg.getScreenCTM(); if (!m) return;
+      const t = now / 1000, md = E.mood, sepi = opt.sepi ? opt.sepi(now) : true;
+      atK(svg, 'data-mood', md);
+      cats.forEach((o, i) => {
+        const c = o.c, ey = o.Y + c.eyeY, sx = m.a * o.X + m.c * ey + m.e, sy = m.b * o.X + m.d * ey + m.f;
+        const T = (opt.look && opt.look(o, i, md)) || [sx + 140, sy + 160];
+        const dx = T[0] - sx, dy = T[1] - sy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 320);
+        let ux = dx / d * k, uy = dy / d * k, sk = c.sk;
+        if (md === 'idle' && sepi && !REDUCED) {   // kursor diam: sesekali melirik ke tempat lain
+          if (o.gl && now > o.gl.until) { o.gl = null; o.glAt = now + 2500 + Math.random() * 5000; }
+          if (!o.gl && now > o.glAt) { const a = Math.random() * 6.28; o.gl = { until: now + 700 + Math.random() * 1100, ux: Math.cos(a) * .9, uy: Math.sin(a) * .6 }; }
+          if (o.gl) { ux = o.gl.ux; uy = o.gl.uy; }
+        } else o.gl = null;
+        if (md === 'shy' || (md === 'peek' && !c.pk)) { ux = md === 'shy' ? -1 : -.8; uy = md === 'shy' ? -.35 : -.2; }
+        if (md === 'sad') { ux *= .3; uy = .7; }
+        if (md === 'peek' && c.pk) sk *= 1.4;
+        if (md === 'happy') { ux *= .3; uy = -.2; }
+        pegasK(o, 'lx', ux, 300, .85, dt); pegasK(o, 'ly', uy, 300, .85, dt);
+        pegasK(o, 'fx', ux, 70, .72, dt); pegasK(o, 'fy', uy, 70, .72, dt);
+        pegasK(o, 'lean', -ux * sk, 32, .5, dt);
+        pegasK(o, 'sh', 0, 420, .14, dt);
+        const h = o.hop;   // loncat: ancang-ancang (mendekam) → melar saat naik → mendarat empuk
+        if (h && !REDUCED) {
+          if (h.f === 0 && now >= h.t0) { h.f = 1; o.sqT = -.1; h.t1 = now + 120; }
+          else if (h.f === 1 && now >= h.t1) { h.f = 2; o.vy = 310; o.sqT = .07; }
+          else if (h.f === 2) { o.vy -= 1550 * dt; o.hy += o.vy * dt; if (o.vy < 0) o.sqT = .02;
+            if (o.hy <= 0) { o.hy = 0; o.vy = 0; o.vsq = (o.vsq || 0) - 2.4; o.sqT = 0; if (E.terus) { h.f = 0; h.t0 = now + 140 + Math.random() * 220; } else o.hop = null; } }
+        } else { o.hop = null; o.hy = 0; o.sqT = md === 'sad' ? -.03 : 0; }
+        pegasK(o, 'sq', o.sqT, 380, .45, dt);
+        const br = REDUCED ? 0 : .011 * Math.sin(t * 1.9 + o.ph);
+        atK(o.ln, 'transform', `translate(0 ${(-o.hy).toFixed(2)}) skewX(${o.lean.toFixed(2)}) scale(${(1 - o.sq * .55 - br * .4).toFixed(4)} ${(1 + o.sq + br).toFixed(4)})`);
+        atK(o.mk, 'transform', `translate(${(o.fx * Math.min(9, c.er * .6) + o.sh).toFixed(2)} ${(o.fy * Math.min(7, c.er * .45)).toFixed(2)})`);
+        mukaK(o, md, dt, now);
+      });
+    },
+    loncat(terus) { E.terus = !!terus; const now = performance.now(); cats.forEach((o, i) => { if (!o.hop) o.hop = { f: 0, t0: now + i * 75 }; }); },
+    geleng() { if (REDUCED) return; cats.forEach((o, i) => { o.vsh = (o.vsh || 0) + (i % 2 ? -1 : 1) * (120 + Math.random() * 40); }); }
   };
+  jalanJam(E); return E;
 }
-// keyboard di HP: kotak isian disentuh = keyboard dianggap naik (.kb); keluar dari kotak isian = turun
-const KB = { cr: null, st: { mood: 'idle', caret: null, typedAt: 0 } };
+// ===== mengintip dari garis (HP, keyboard naik): garis = tepi bawah panggung = tepi atas form; titik putar di bawah garis =====
+const KR_VW = 360, KR_VH = 205, KR_PIV = KR_VH + 40;
+const SLOT = [{ i: 0, x: 56, s: .7 }, { i: 2, x: 150, s: .56 }, { i: 1, x: 250, s: .8 }, { i: 3, x: 314, s: .78 }];
+const pilihAcak = w => { let s = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) { s -= w[k]; if (s <= 0) return k; } return 'lihat'; };
+/** st = { mood: 'idle'|'shy'|'peek'|'sad' }; opt.caret() = titik tulisan di layar; opt.moodFn() = suasana sekarang. */
+function intipK(svg, st, opt) {
+  svg.innerHTML = SLOT.map(p => kucingG(KUCING[p.i])).join('');
+  const gs = svg.querySelectorAll(':scope > .kt'), now0 = performance.now(), urut = SLOT.map((p, j) => j).sort(() => Math.random() - .5);
+  const cats = SLOT.map((p, j) => { const c = KUCING[p.i], o = siapkanK({ c, g: gs[j], X: p.x, S: p.s });
+    o.yr = KR_VH - p.s * (c.er * 1.04 + 5); o.yh = KR_VH + 8 + p.s * (c.h + c.ear + c.eyeY);
+    Object.assign(o, { y: o.yh, tilt: 0, dx: 0, t: { y: o.yh, tilt: 0, dx: 0 }, k: 70, z: .5, act: 'masuk', until: now0 + urut.indexOf(j) * 120 + Math.random() * 120, ly: 1, fy: .8 });
+    o.g.setAttribute('transform', `translate(${p.x} ${o.yh}) scale(${p.s}) translate(0 ${-c.eyeY})`);
+    return o; });
+  function mulai(o, now, paksa) {
+    const md = st.mood, R = Math.random;
+    if (md !== 'idle') { const buka = md === 'peek' && o.c.pk; o.t = { y: o.yr - (buka ? 12 : 0), tilt: 0, dx: 0 }; o.k = 48; o.z = .95; o.act = 'diam'; o.until = Infinity; return; }
+    const a = paksa || pilihAcak({ lihat: .46, naik: .16, miring: .2, dip: cats.some(q => q !== o && q.act === 'dip') ? 0 : .11, bob: .07 });
+    o.k = 62 + R() * 22; o.z = .5; o.act = a;
+    if (a === 'lihat') { o.t = { y: o.yr + (R() - .5) * 6, tilt: (R() - .5) * 7, dx: (R() - .5) * 10 }; o.until = now + 1400 + R() * 1800; }
+    else if (a === 'naik') { o.t = { y: o.yr - 13 - R() * 14, tilt: (R() - .5) * 10, dx: (R() - .5) * 8 }; o.until = now + 900 + R() * 1000; }
+    else if (a === 'miring') { const sg = o.X < 100 ? 1 : o.X > 300 ? -1 : R() < .5 ? -1 : 1;   // yang di pinggir hanya miring ke dalam
+      o.t = { y: o.yr - R() * 6, tilt: sg * (9 + R() * 8), dx: sg * 4 }; o.until = now + 1000 + R() * 1100; }
+    else if (a === 'dip') { o.t = { y: o.yr + o.S * o.c.er * 1.3, tilt: (R() - .5) * 4, dx: o.t.dx }; o.until = now + 600 + R() * 800; }
+    else { o.t = { y: o.yr - 9, tilt: o.t.tilt * .5, dx: o.t.dx }; o.k = 140; o.until = now + 260; o.next = 'lihat'; }
+  }
+  const E = { svg, st,
+    step(dt, now) {
+      if (opt.moodFn && E.aktif) { const md = opt.moodFn(); if (md !== st.mood) { st.mood = md; E.ubah(); } }
+      const m = svg.getScreenCTM(); if (!m) return;
+      const t = now / 1000, md = st.mood, hidup = md === 'idle' && !REDUCED, C = opt.caret && opt.caret();
+      let cx = KR_VW / 2, cy = KR_VH + 95; if (C) { const v = m.inverse(); cx = v.a * C[0] + v.c * C[1] + v.e; cy = v.b * C[0] + v.d * C[1] + v.f; }
+      atK(svg, 'data-mood', md);
+      cats.forEach(o => {
+        if (now >= o.until) { const p = o.next; o.next = null; mulai(o, now, p); }
+        for (const k of ['y', 'tilt', 'dx']) pegasK(o, k, o.t[k], o.k, o.z, dt);
+        const gerak = hidup && o.act !== 'masuk' && o.act !== 'keluar';
+        const y = o.y + (gerak ? 1.1 * Math.sin(t * 1.8 + o.ph) : 0), tilt = o.tilt + (gerak ? .9 * Math.sin(t * 1.25 + o.ph * 1.7) : 0), X = o.X + o.dx;
+        atK(o.g, 'transform', `translate(${X.toFixed(2)} ${KR_PIV}) rotate(${tilt.toFixed(2)}) translate(0 ${(y - KR_PIV).toFixed(2)}) scale(${o.S}) translate(0 ${-o.c.eyeY})`);
+        const dx = cx - X, dy = cy - y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 120), r = -tilt * D2R;
+        let ux = dx / d * k, uy = dy / d * k; [ux, uy] = [ux * Math.cos(r) - uy * Math.sin(r), ux * Math.sin(r) + uy * Math.cos(r)];
+        pegasK(o, 'lx', ux, 300, .85, dt); pegasK(o, 'ly', uy, 300, .85, dt);
+        pegasK(o, 'fx', ux * .7, 70, .72, dt); pegasK(o, 'fy', uy * .7, 70, .72, dt);
+        atK(o.mk, 'transform', `translate(${(o.fx * Math.min(7, o.c.er * .45)).toFixed(2)} ${(o.fy * Math.min(5, o.c.er * .32)).toFixed(2)})`);
+        mukaK(o, md, dt, now);
+      });
+    },
+    aktif: true,
+    ketuk() { const now = performance.now(); if (st.mood !== 'idle' || Math.random() > .55) return; const c = cats.filter(o => o.act !== 'naik' && o.act !== 'masuk' && o.act !== 'keluar'); if (c.length) { const o = c[Math.floor(Math.random() * c.length)]; o.until = now; o.next = 'naik'; } },
+    ubah() { const now = performance.now(); cats.forEach(o => { if (o.act !== 'masuk' && o.act !== 'keluar') o.until = now + Math.random() * 180; }); },
+    // keyboard turun: semua tenggelam ke balik garis, lalu berhenti
+    keluar(cb) { E.aktif = false; cats.forEach(o => { o.t = { y: o.yh + 10, tilt: 0, dx: o.dx }; o.k = 120; o.z = .9; o.until = Infinity; o.act = 'keluar'; }); setTimeout(() => { E.mati = true; if (cb) cb(); }, REDUCED ? 0 : 400); },
+    stop() { E.mati = true; }
+  };
+  jalanJam(E); return E;
+}
+// ===== kaitan dengan halaman login / ganti password =====
 const layarHP = () => matchMedia('(max-width:760px)').matches;
+const KC = { mx: innerWidth * .8, my: innerHeight * .45, gerak: 0, mood: 'idle', ketik: 0, E: null };
+const KB = { cr: null, st: { mood: 'idle' } };
+addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; KC.gerak = performance.now(); }, { passive: true });
+addEventListener('input', e => { if (e.target && e.target.id === 'lu') KC.ketik = performance.now(); });
+addEventListener('resize', () => { if (KB.cr && !layarHP()) kbSet(false); });
+const ukurKanvas = document.createElement('canvas').getContext('2d');
+const lebarTeks = (el, s) => { try { ukurKanvas.font = getComputedStyle(el).font; return ukurKanvas.measureText(s).width; } catch (e) { return s.length * 8.6; } };
+function moodLogin() {
+  if (KC.mood === 'sad' || KC.mood === 'happy') return KC.mood;
+  const f = document.activeElement, p = $('#lp');
+  if (f && f.tagName === 'INPUT' && f.type === 'password') return 'shy';   // login & ganti password: tutup mata
+  return p && p.type === 'text' && p.value ? 'peek' : 'idle';
+}
+function lihatLogin(o, i, md) {
+  const u = $('#lu'), p = $('#lp');
+  if (md === 'peek' && p) { const r = p.getBoundingClientRect(); return [r.left + r.width * .4, r.top + r.height / 2]; }
+  if (u && document.activeElement === u && performance.now() - KC.ketik < 1500) { const r = u.getBoundingClientRect(); return [r.left + Math.min(r.width - 8, lebarTeks(u, u.value)), r.top + r.height / 2]; }
+  if (!KC.gerak) { const f = u || $('.lgn-form .u'); if (f) { const r = f.getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height / 2]; } }
+  return [KC.mx, KC.my];
+}
+function mulaiKucing() {
+  const svg = document.getElementById('lcats'); if (!svg) return;
+  siapBulu();
+  KC.E = berdiriK(svg, { moodFn: moodLogin, look: lihatLogin, sepi: now => now - KC.gerak > 3500 && now - KC.ketik > 1500 });
+}
+function kucingSedih() { KC.mood = 'sad'; if (KC.E) KC.E.geleng(); }
+// keyboard di HP: kotak isian disentuh = keyboard dianggap naik (.kb); keluar dari kotak isian = turun
 const moodKerumunan = () => { const p = $('#lp'); return p && document.activeElement === p ? (p.type === 'password' ? 'shy' : 'peek') : 'idle'; };
-function caretKerumunan() {
-  const svg = document.getElementById('lcrowd'), f = document.activeElement; if (!svg || !f || (f.id !== 'lu' && f.id !== 'lp')) return;
-  const m = svg.getScreenCTM(), r = f.getBoundingClientRect(); if (!m || !r.width) return;
-  const q = new DOMPoint(r.left + Math.min(r.width - 8, f.value.length * 8.6), r.top + r.height / 2).matrixTransform(m.inverse());
-  KB.st.caret = [q.x, q.y];
+function caretLayar() {
+  const f = document.activeElement; if (!f || (f.id !== 'lu' && f.id !== 'lp')) return null;
+  const r = f.getBoundingClientRect(); if (!r.width) return null;
+  return [r.left + Math.min(r.width - 8, lebarTeks(f, f.type === 'password' ? '•'.repeat(f.value.length) : f.value)), r.top + r.height / 2];
 }
 function kbSet(on, cb) {
   const lg = document.querySelector('.lgn'), svg = document.getElementById('lcrowd'), selesai = () => { if (cb) cb(); };
   if (!lg || !svg) { selesai(); return; }
   if (on && layarHP()) {
-    if (!KB.cr) { lg.classList.add('kb'); if (KC.mood === 'sad') KC.mood = 'idle'; scrollTo(0, 0); KB.st.mood = moodKerumunan(); caretKerumunan(); KB.cr = kerumunan(svg, KB.st); }
+    if (!KB.cr) { lg.classList.add('kb'); if (KC.mood === 'sad') KC.mood = 'idle'; scrollTo(0, 0); KB.st.mood = moodKerumunan(); siapBulu(); KB.cr = intipK(svg, KB.st, { caret: caretLayar, moodFn: moodKerumunan }); }
     selesai(); return;
   }
   const c = KB.cr; if (!c) { selesai(); return; }
-  KB.cr = null; c.keluar(() => { if (!KB.cr) lg.classList.remove('kb'); antreKucing(); selesai(); });
-}
-function ikutKerumunan() {   // dipanggil tiap kali fokus / isian / ikon mata / ukuran layar berubah
-  if (!KB.cr) return;
-  if (!layarHP()) { kbSet(false); return; }
-  const md = moodKerumunan(); if (md !== KB.st.mood) { KB.st.mood = md; KB.cr.ubah(); }
-  caretKerumunan();
+  KB.cr = null; c.keluar(() => { if (!KB.cr) lg.classList.remove('kb'); selesai(); });
 }
 if (window.visualViewport) {   // keyboard ditutup tanpa keluar dari kotak isian (mis. tombol kembali di Android) → kucing berdiri lagi
   const vv = window.visualViewport; let tinggi = vv.height, susut = false;
@@ -456,42 +628,8 @@ if (window.visualViewport) {   // keyboard ditutup tanpa keluar dari kotak isian
     else if (susut && vv.height > tinggi * .9) { susut = false; const a = document.activeElement; if (a && a.blur) a.blur(); kbSet(false); }
   });
 }
-const KC = { mx: innerWidth * .8, my: innerHeight * .45, mood: 'idle', raf: 0, ketik: 0, kt: 0 };
-function aimKucing() {
-  KC.raf = 0;
-  ikutKerumunan();
-  const svg = document.getElementById('lcats'), pass = $('#lp'), user = $('#lu'); if (!svg || !pass) return;
-  const f = document.activeElement;
-  if (KC.mood !== 'sad' && KC.mood !== 'happy') KC.mood = (f === pass && pass.type === 'password') ? 'shy' : (pass.type === 'text' && pass.value) ? 'peek' : 'idle';
-  svg.classList.toggle('sad', KC.mood === 'sad');
-  // v5.0.5: lihat ke tulisan username hanya saat mengetik (1,5 dtk); selain itu ikuti kursor
-  let tx = KC.mx, ty = KC.my;
-  if (f === user && Date.now() - KC.ketik < 1500) { const r = user.getBoundingClientRect(); tx = r.left + Math.min(r.width - 8, user.value.length * 8.6); ty = r.top + r.height / 2; }
-  if (KC.mood === 'peek') { const r = pass.getBoundingClientRect(); tx = r.left + r.width * .4; ty = r.top + r.height / 2; }
-  svg.querySelectorAll('.cat').forEach((g, i) => {
-    const c = KUCING[i], r = g.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .25;
-    const dx = tx - cx, dy = ty - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 320), pk = i < 2;
-    let ux = dx / d * k, uy = dy / d * k, sk = c.sk;
-    if (KC.mood === 'shy') { ux = -1; uy = -.35; } if (KC.mood === 'sad') { ux *= .3; uy = .7; }
-    if (KC.mood === 'peek' && pk) { ux = 1; uy = .15; sk *= 1.4; } if (KC.mood === 'peek' && !pk) { ux = -.8; uy = -.2; }
-    const shut = KC.mood === 'shy' || (KC.mood === 'peek' && !pk), joy = KC.mood === 'happy';
-    g.querySelectorAll('.op').forEach(e => e.style.display = shut || joy ? 'none' : '');
-    g.querySelectorAll('.ce').forEach(e => e.style.display = shut ? '' : 'none');
-    g.querySelectorAll('.hp').forEach(e => e.style.display = joy ? '' : 'none');
-    g.querySelectorAll('.pp').forEach(p => p.setAttribute('transform', `translate(${ux * 4} ${uy * 4})`));
-    const m = g.querySelector('.m'); if (m) m.setAttribute('d', MULUT[KC.mood === 'peek' && !pk ? 'shy' : KC.mood](+m.dataset.x, +m.dataset.y));
-    g.querySelector('.ft').style.transform = `translate(${ux * 9}px,${uy * 7}px)`;
-    if (!REDUCED) g.style.transform = `skewX(${-ux * sk}deg)`;
-  });
-}
-const antreKucing = () => { if (!KC.raf) KC.raf = requestAnimationFrame(aimKucing); };
-addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; if (document.getElementById('lcats')) antreKucing(); });
-addEventListener('input', e => { if (!e.target || e.target.id !== 'lu') return; KC.ketik = Date.now(); antreKucing(); clearTimeout(KC.kt); KC.kt = setTimeout(antreKucing, 1550); });
-['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => { if (document.getElementById('lcats')) antreKucing(); }));
-addEventListener('resize', () => { if (document.getElementById('lcats')) antreKucing(); });
-function kucingSedih() { const svg = document.getElementById('lcats'); if (!svg) return; KC.mood = 'sad'; svg.classList.remove('sad'); void svg.getBBox(); antreKucing(); }
 
-const panggung = kr => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${kucingSvg()}</svg>${kr ? `<svg class="crowd" id="lcrowd" viewBox="0 0 ${KR_VW} ${KR_VH}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>` : ''}</div>`;
+const panggung = kr => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>${kr ? `<svg class="crowd" id="lcrowd" viewBox="0 0 ${KR_VW} ${KR_VH}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>` : ''}</div>`;
 function viewLogin() {
   const e = S.loginErr, salah = e && e.kind !== 'info' ? (e.field || 'p') : '';
   return `<div class="lgn">${panggung(true)}<div class="lgn-side"><form class="lgn-form" id="lform" novalidate>
@@ -513,8 +651,9 @@ function magnet(btn) {
 function bindLogin() {
   KC.mood = S.loginErr && S.loginErr.kind !== 'info' ? 'sad' : 'idle';
   if (KB.cr) { KB.cr.stop(); KB.cr = null; }
+  mulaiKucing();
   // HP: tanpa fokus otomatis (keyboard tidak naik sendiri; kucing tetap berdiri, wajah cemberut tetap terlihat setelah salah)
-  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el && !layarHP()) el.focus(); antreKucing(); }, 50);
+  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el && !layarHP()) el.focus(); }, 50);
   ['#lu', '#lp'].forEach(id => {
     $(id).addEventListener('focus', () => kbSet(true));
     $(id).addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (!a || ['lu', 'lp', 'leye'].indexOf(a.id) < 0) kbSet(false); }, 120));
@@ -522,8 +661,8 @@ function bindLogin() {
   $('#leye').addEventListener('pointerdown', e => { if (KB.cr) e.preventDefault(); });   // keyboard tetap terbuka saat ikon mata ditekan
   $('#lgTheme').onclick = e => gantiTema(e);
   const pass = $('#lp');
-  $('#leye').onclick = () => { const t = pass.type === 'password'; pass.type = t ? 'text' : 'password'; $('#leye').setAttribute('aria-label', t ? 'Sembunyikan password' : 'Tampilkan password'); antreKucing(); };
-  ['#lu', '#lp'].forEach(id => $(id).addEventListener('input', () => { if (KC.mood === 'sad') KC.mood = 'idle'; if (KB.cr) KB.cr.ketuk(); antreKucing(); }));
+  $('#leye').onclick = () => { const t = pass.type === 'password'; pass.type = t ? 'text' : 'password'; $('#leye').setAttribute('aria-label', t ? 'Sembunyikan password' : 'Tampilkan password'); };
+  ['#lu', '#lp'].forEach(id => $(id).addEventListener('input', () => { if (KC.mood === 'sad') KC.mood = 'idle'; if (KB.cr) KB.cr.ketuk(); }));
   magnet($('#lbtn'));
   $('#lform').onsubmit = async ev => {
     ev.preventDefault();
@@ -540,7 +679,7 @@ function bindLogin() {
         // HP: keyboard turun dulu (kucing berdiri), lalu loncat-loncat sampai layar logo muncul
         const hp = layarHP(); if (hp) { const a = document.activeElement; if (a && a.blur) a.blur(); await new Promise(res => kbSet(false, res)); }
         const nt = $('.lgn-form .note'); if (nt) nt.remove();   // pesan salah dari percobaan sebelumnya tidak ikut tampil saat berhasil
-        KC.mood = 'happy'; svg.classList.add('happy'); antreKucing(); await new Promise(res => setTimeout(res, hp ? 1150 : 550));
+        KC.mood = 'happy'; if (KC.E) KC.E.loncat(hp); await new Promise(res => setTimeout(res, hp ? 1150 : 750));   // laptop: sekali loncat; HP: loncat-loncat
       }
       KC.mood = 'idle';
       go(r.user.wajibGanti ? 'ganti' : 'beranda');
@@ -574,6 +713,7 @@ function viewGanti() {
   </form></div></div>`;
 }
 function bindGanti() {
+  KC.mood = 'idle'; mulaiKucing();
   const upd = () => {
     S.pw1 = $('#pw1').value; S.pw2 = $('#pw2').value; if ($('#pw0')) S.pwLama = $('#pw0').value;
     $('#rules').innerHTML = rulesHtml(); $('#gsave').disabled = !pwRules().every(x => x[0]);

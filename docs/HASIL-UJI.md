@@ -501,3 +501,15 @@ bagian simpan yang dikunci dipersingkat.
     loncat-loncat.
   - Dicek Playwright (1280 & 400 px, terang & gelap): tanpa error, tanpa geser samping.
 
+### v5.3.0 — kucing berbulu (11 Des 2026)
+- Pengguna: "build" (untuk Mockup UI2 rev 10).
+- Dibangun dari rev 10 ke `src/ui/app.js` (menggantikan `KUCING` lama, `aimKucing`, `kerumunan`) + `src/ui/ui5.css`. Penyesuaian saat build:
+  kucing tepi di HP digeser ke dalam (navy x 56, kuning x 314) dan hanya miring ke dalam, supaya tidak terpotong tepi layar; kepadatan bulu
+  di HP diturunkan (skala ≤ 2, rapat .7) supaya cepat. Mockup ikut disesuaikan.
+- Tes: 2 tes login lama (v5.2) diganti "UI v5.3: login HP" dan "UI v5.3: login laptop" (bulu PNG ×4, mata ikut kursor, malu ×4 tutup,
+  intip navy/teal buka, salah cemberut + geleng, berhasil loncat → layar logo). `npm test`: 187 tes, 186 lulus; 1 gagal = UI F1 (timing
+  saat suite penuh), diulang sendirian 3× → lulus.
+- Waktu gambar bulu (Chromium, diukur di app hasil build): laptop 1366 px DPR 1 = 244 ms; 1440 px DPR 2 = 475 ms; HP 390 px DPR 3 + CPU
+  diperlambat 4× = 1020 ms; DPR 2 + CPU 6× = 1276 ms. Gerak di HP (CPU 4×) ±60 fps. **Belum diukur di HP sungguhan.** Selama bulu
+  digambar, form login sudah bisa dipakai; kucing muncul pelan setelah siap.
+- Panduan uji v5: H2, H3, H4, H17 diperbarui; langkah baru **H23 Kucing berbulu (v5.3.0)**.
