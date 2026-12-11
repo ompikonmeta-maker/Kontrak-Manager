@@ -513,3 +513,12 @@ bagian simpan yang dikunci dipersingkat.
   diperlambat 4× = 1020 ms; DPR 2 + CPU 6× = 1276 ms. Gerak di HP (CPU 4×) ±60 fps. **Belum diukur di HP sungguhan.** Selama bulu
   digambar, form login sudah bisa dipakai; kucing muncul pelan setelah siap.
 - Panduan uji v5: H2, H3, H4, H17 diperbarui; langkah baru **H23 Kucing berbulu (v5.3.0)**.
+
+### Uji pengguna v5.3.0 (11 Des 2026) — LULUS SEMUA
+- Laporan pengguna (akun Gmail FF): H1 Pasang v5.3.0 OK · H2 Halaman login OK · H3 Login salah OK · H4 Layar logo setelah login OK ·
+  H5 Menu kiri tertutup OK · H6 Menu kiri hover OK · H7 Kunci menu OK · H8 Tema gelap OK · H9 Pilihan per akun OK · H10 Beranda OK ·
+  H11 Beranda tim & kualitas OK · H12 Kontrak tab & filter OK · H13 Kontrak 40 per halaman OK · H14 Detail kontrak OK ·
+  H15 Halaman lain OK · H16 HP OK · **H17 Login di HP (kucing mengintip) OK** · H18 Perangkat lain OK · H19 VIEWER / MASTER OK ·
+  H20 Cetak OK · H21 Kecepatan OK · H22 Perbaikan review (v5.2.1) OK · **H23 Kucing berbulu (v5.3.0) OK**.
+- Hasil: 23/23 OK. Tampilan v5 (v5.0.0–v5.3.0) termasuk login HP dan perbaikan review v5.2.1 dinyatakan lulus.
+- Catatan: pengguna tidak melaporkan lama munculnya bulu di HP atau merek HP; tidak ada keluhan patah-patah/lambat (H17, H21 OK).
