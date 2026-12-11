@@ -1,0 +1,755 @@
+<title>Mockup UI4 rapikan lanjutan</title>
+<meta name="claude:search" content="Mockup bernomor revisi 1 untuk merapikan lanjutan aplikasi Status-Kontrak Manager: satu skala warna aging, angka kontrak dan BAST yang cocok, satu format tanggal, pola simpan otomatis, Dashboard, detail kontrak, Laporan, Google Sheet, pengaturan dengan input terstruktur, dan tampilan HP dengan menu bawah berlabel. Tiap bagian punya kotak tampilan sekarang sebagai pembanding, plus daftar pertanyaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: mockup untuk disetujui pengguna, tenang, rapi seperti aplikasinya
+   IDEA papan cerita bernomor: tiap usul digambar dengan komponen aplikasi asli, kotak "Sekarang" sebagai pembanding
+   PICTURE skala aging 3 warna, grafik tahap per kontrak, dan dua bingkai HP 360 px
+   COLOUR warna aplikasi: alas abu #eef1f4, kartu putih, navy #0F2A4A, teal #22C3B5; hijau/kuning/merah status
+   TYPE Poppins
+   LAYOUT laptop: bagian bernomor, sub-bagian 1–2 kolom; HP: satu kolom, bingkai HP di atas catatan */
+:root{color-scheme:light dark;--out:light-dark(#e2e6ea,#060b11);--bg:light-dark(#eef1f4,#0c141e);--card:light-dark(#fff,#131d2a);--soft:light-dark(#f1f4f7,#1a2636);--line:light-dark(#e2e7ec,#233244);--line2:light-dark(#cfd8e1,#2f4157);--ink:light-dark(#13243a,#e6ecf3);--mute:light-dark(#5f6f83,#93a1b3);--dim:light-dark(#8a97a8,#6f7e91);--navy:light-dark(#0F2A4A,#22C3B5);--btnink:light-dark(#fff,#062320);--teal:#22C3B5;--tealink:light-dark(#0b8579,#4fd8cb);--tealbg:light-dark(#dcf4f1,#11383a);--ok:light-dark(#1d7f52,#5fd394);--okbg:light-dark(#ddf2e5,#14301f);--warn:light-dark(#8a5d00,#f0c45f);--warnbg:light-dark(#fbedcc,#382c10);--crit:light-dark(#c0392b,#ff8d81);--critbg:light-dark(#fbe1dd,#3d1c19);--info:light-dark(#2c5aa8,#9ab6f2);--infobg:light-dark(#e2eaf9,#18264a);--stale:light-dark(#f1c66e,#d9a93e);--blue:light-dark(#8fbde3,#6f9fcf);--scrim:light-dark(rgba(9,22,38,.34),rgba(0,0,0,.55));--sh:light-dark(0 18px 50px rgba(15,42,74,.18),0 18px 50px rgba(0,0,0,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--out);color:var(--ink);font:14px/1.5 Poppins,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{max-width:1280px;margin:0 auto;padding-block:clamp(22px,3.5vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 6px;max-width:80ch;font-size:15px}.lead b{color:var(--ink)}
+.rev{display:inline-block;background:var(--navy);color:var(--btnink);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.no{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--teal);color:#06302c;font-weight:700;font-size:13px;flex:none}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.jump a{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 4px;color:var(--ink);text-decoration:none;font-weight:500;font-size:13px}
+.jump a .no{min-width:24px;height:24px;font-size:12px;padding:0 7px}
+.sec{scroll-margin-top:12px}
+h2.vh{font-size:24px;letter-spacing:-.01em;margin:46px 0 4px;display:flex;align-items:center;gap:12px}
+.sec>p.cap{margin:0 0 14px 42px;color:var(--mute);max-width:85ch}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;align-items:start}
+.subs.one{grid-template-columns:minmax(0,1fr)}
+.sub{display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sh h3{margin:0;font-size:16.5px}
+.sh .no{min-width:38px;height:26px;font-size:12.5px;background:var(--navy);color:var(--btnink)}
+.sub>p{margin:0;color:var(--mute);font-size:13.5px}.sub>p b{color:var(--ink)}
+.frame{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:16px;position:relative;overflow:hidden}
+.now{border:1.5px dashed var(--line2);border-radius:16px;padding:10px 14px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.now>b:first-child{display:inline-block;background:var(--line);color:var(--ink);border-radius:99px;padding:0 10px;font-size:11.5px;margin-right:6px}
+.now s{color:var(--dim)}.now ul{margin:6px 0 0;padding-left:18px}
+/* komponen aplikasi */
+.card{background:var(--card);border-radius:18px;padding:16px 18px}
+.card h4{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+.ph{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
+.muted{color:var(--mute)}.mono{font-size:12px;color:var(--mute)}
+.btn{min-height:36px;padding:5px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--soft);border-color:var(--line2)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:var(--btnink)}.btn.sm{min-height:30px;padding:3px 12px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--tealink)}.btn.dang{color:var(--crit)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.p-t{background:var(--tealbg);color:var(--tealink)}.p-t::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-crit{background:var(--critbg);color:var(--crit)}.p-info{background:var(--infobg);color:var(--info)}
+.chipf{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.chipf b{color:var(--mute)}.chipf.on{background:var(--navy);color:var(--btnink);border-color:var(--navy)}.chipf.on b{color:inherit}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;border-radius:99px;padding:4px 14px;font-size:12.5px;font-weight:500;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,42,74,.12)}
+.inp{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:14px;width:100%}
+select.inp{width:auto}
+.lbl{font-size:12px;font-weight:600;color:var(--tealink);display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.bd{font-style:italic;color:var(--dim)}
+.stamp{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.ok-t{color:var(--ok);font-weight:600}
+/* ikon info */
+.tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--dim);color:var(--mute);font:700 10.5px/1 Georgia,serif;font-style:italic;background:none;cursor:help;padding:0;flex:none;vertical-align:middle}
+.tip:hover,.tip.open{border-color:var(--tealink);color:var(--tealink)}
+.pop{display:none;position:absolute;z-index:20;top:24px;left:-10px;width:min(270px,70vw);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font:400 12.5px/1.45 Poppins,sans-serif;font-style:normal;text-align:left;box-shadow:var(--sh);cursor:default}
+.tip.r .pop{left:auto;right:-10px}
+.tip:hover .pop,.tip:focus-visible .pop,.tip.open .pop{display:block}
+/* beranda */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px}.kpi .t{font-size:12.5px;font-weight:500}.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.01em}.kpi .s{font-size:12px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.vb{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:12px;border-bottom:1px solid var(--line)}
+.vb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.vb i{display:block;width:100%;max-width:46px;background:var(--line);border-radius:8px 8px 0 0}
+.vb i.on{background:repeating-linear-gradient(135deg,var(--navy) 0 5px,color-mix(in srgb,var(--navy) 75%,var(--card)) 5px 9px)}
+.vb em{font-style:normal;font-size:10.5px;font-weight:600;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:0 6px;white-space:nowrap}
+.vbl{display:flex;gap:8px;font-size:10.5px;color:var(--mute);text-align:center;margin-top:4px}.vbl span{flex:1}
+.donut{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--teal) 0 29%,var(--blue) 0 52%,var(--stale) 0 100%);display:grid;place-items:center;flex:none}
+.donut div{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.2;color:var(--mute)}.donut b{font-size:19px;color:var(--ink);display:block}
+.lg{display:grid;gap:4px;font-size:12.5px;flex:1}.lg div{display:flex;gap:8px;align-items:center}.lg i{width:9px;height:9px;border-radius:50%}.lg b{margin-left:auto}
+/* banner */
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--infobg);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:13px}
+.note .tx{flex:1}
+/* perlu perhatian */
+.grp{background:var(--card);border-radius:18px;margin-top:10px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;flex-wrap:wrap}
+.gh .chev{transition:transform .2s;color:var(--mute)}.grp.shut .chev{transform:rotate(-90deg)}
+.gh .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.gh h5{margin:0;font-size:14.5px}
+.grp.shut .gb{display:none}
+.gb{padding:0 12px 12px}
+.pr{display:grid;grid-template-columns:4px minmax(0,1.3fr) minmax(0,2fr) 110px 150px;gap:12px;align-items:center;padding:8px 8px 8px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer;transition:opacity .25s}
+.pr:hover{background:var(--soft)}
+.pr .bar{height:30px;border-radius:4px}
+.pr .pm b{display:block;font-size:13.5px}.pr .pa{text-align:right}
+.pr.gone{opacity:0;pointer-events:none}
+.more{margin:8px 0 0 12px}
+.ok-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:10px}
+.navpil{display:inline-flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:500}
+.navpil .cnt{background:var(--critbg);color:var(--crit);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+/* tiga peran */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.role{background:var(--card);border-radius:18px;padding:14px 16px;border-top:4px solid var(--teal)}
+.role h4{margin:0 0 2px;font-size:15px}.role p{margin:0 0 8px;color:var(--mute);font-size:12.5px}.role ul{margin:0;padding-left:18px;font-size:13px}
+.ni{display:flex;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:13px}.ni .d{width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:7px;flex:none}.ni.rd .d{background:transparent}
+.ql{list-style:none;margin:8px 0 0;padding:0}.ql li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}.ql li .d{width:9px;height:9px;border-radius:50%}.ql li b{margin-left:auto;font-size:17px}
+.prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+/* laci */
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.drawer{position:relative;margin-left:clamp(0px,14%,160px);background:var(--card);border-radius:22px;box-shadow:var(--sh)}
+.dh{padding:14px 18px 0}.dtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.kb{border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:10.5px}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:none;display:inline-grid;place-items:center;cursor:pointer;color:var(--ink)}.ib:hover{background:var(--soft)}
+.menu{position:absolute;right:16px;top:52px;z-index:15;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh);padding:6px;min-width:210px;display:none}
+.menu.open{display:block}.menu button{display:flex;width:100%;border:0;background:none;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:13px;gap:8px;align-items:center}.menu button:hover{background:var(--soft)}
+.dtitle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:16px;margin-top:8px}
+.tabs{display:flex;gap:4px;align-items:center;margin-top:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer}.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.dbody{background:var(--bg);border-radius:0 0 22px 22px;padding:14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.step{display:flex;gap:4px;margin-top:10px}.step div{flex:1;text-align:center;font-size:10.5px;color:var(--mute);overflow-wrap:anywhere;line-height:1.25}.step i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-size:11px;background:var(--card)}
+.step .dn i{background:var(--teal);border-color:var(--teal);color:#fff}.step .cu i{border-color:var(--navy);color:var(--ink);font-weight:700}.step .cu{color:var(--ink);font-weight:600}
+.svst{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.hl{list-style:none;margin:0;padding:0}.hl li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.hl .w{color:var(--mute);font-size:12px}
+.code{font-size:10.5px;font-weight:600;background:var(--soft);border-radius:6px;padding:1px 6px;color:var(--mute)}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:var(--card);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;font-size:13.5px;transition:.25s;z-index:99;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:0;background:none;color:var(--teal);font-weight:700;cursor:pointer;padding:4px 6px}
+/* laporan */
+.bars2{display:flex;align-items:flex-end;gap:22px;height:150px;border-bottom:1px solid var(--line);padding:0 10px}
+.bars2 div{display:flex;gap:4px;align-items:flex-end;height:100%}.bars2 i{width:26px;border-radius:6px 6px 0 0;background:var(--navy)}.bars2 i.s{background:var(--teal)}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card)}
+.t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t .n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.tot td{font-weight:700}
+.loader{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;padding:18px}
+.wave{width:34px;height:34px;border-radius:10px;background:linear-gradient(0deg,var(--teal) 50%,var(--soft) 50%);background-size:100% 200%;animation:fill 1.4s ease-in-out infinite}
+@keyframes fill{0%{background-position:0 0}50%{background-position:0 100%}100%{background-position:0 0}}
+details.arti summary{cursor:pointer;font-weight:600;font-size:14px}
+/* tabel kontrak */
+.kt{max-height:430px;overflow:auto;border-radius:14px;background:var(--card)}
+.kt thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+.kt th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.kt th button .ar{opacity:.35;font-size:10px}.kt th button.on{color:var(--ink)}.kt th button.on .ar{opacity:1}
+.kt td .cn{display:block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--mute)}.kt td .cn b{color:var(--ink);font-weight:600}
+.kt td .k{font-weight:600;font-size:13px;white-space:nowrap}
+.ag{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.dd{position:relative;display:inline-block}.dd .menu{top:34px;left:0;right:auto}
+/* beres-beres */
+.wz{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.fld{padding:12px 0;border-top:1px solid var(--line)}.fld:first-child{border-top:0}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.done{text-align:center;padding:28px 12px}
+.bulk{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--navy);color:var(--btnink);border-radius:16px;padding:10px 14px;margin-top:10px}
+.bulk .seg{background:color-mix(in srgb,var(--btnink) 18%,transparent)}.bulk .seg button{color:var(--btnink)}.bulk .seg button.on{background:var(--card);color:var(--ink)}
+.bulk select{background:var(--card);color:var(--ink);border:0;border-radius:99px;padding:5px 10px}
+.bulk .chipf{background:transparent;color:var(--btnink);border-color:color-mix(in srgb,var(--btnink) 40%,transparent)}.bulk .chipf.on{background:var(--card);color:var(--ink)}
+.bulk .btn{background:var(--card);color:var(--ink);border:0}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;background:var(--card);border-radius:18px;padding:16px 18px;align-items:start}
+.q .no{min-width:40px;height:26px;font-size:12.5px}
+.q p{margin:2px 0 0}.q small{color:var(--mute)}
+.tbl{overflow-x:auto;background:var(--card);border-radius:18px;padding:6px 8px}
+.tg{display:inline-grid;place-items:center;height:22px;padding:0 8px;border-radius:99px;background:var(--navy);color:var(--btnink);font:700 11.5px/1 Poppins,sans-serif;vertical-align:middle;flex:none}
+a{color:var(--tealink)}a.btn{text-decoration:none}
+#t1e td:first-child{white-space:nowrap}
+.pr .pp{white-space:nowrap}
+.gh .gt{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.exp{position:static;display:block;width:auto;max-width:420px;box-shadow:none;margin-top:6px}
+/* 8 tampilan HP */
+:root{--bez:light-dark(#1d2735,#3a4b61)}
+.prow{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.prow .notes{flex:1 1 300px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--mute)}
+.prow .notes b{color:var(--ink)}
+.pts{margin:0;padding-left:20px;display:grid;gap:6px}
+.phone{position:relative;width:360px;max-width:100%;flex:none;border:8px solid var(--bez);border-radius:38px;background:var(--bg);overflow:hidden;box-shadow:var(--sh);font-size:13px}
+.sbar{display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 22px;font-size:11px;font-weight:600;background:var(--card)}
+.scr{height:620px;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain;scrollbar-width:thin}
+.scr.pg{padding:12px 12px 96px}
+.mnav{position:absolute;left:10px;right:10px;bottom:10px;height:54px;border-radius:99px;background:light-dark(#0F2A4A,#0a1420);display:flex;align-items:center;justify-content:space-around;color:#c9d6e6;z-index:8;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.mnav span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.mnav span.on{background:var(--teal);color:#06302c}
+.mbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:2px;height:48px;padding:0 6px;background:var(--card);border-bottom:1px solid var(--line)}
+.mbar .mt{flex:1;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;padding-left:2px}
+.mbar.on .mt{opacity:1}
+.mbar .cnt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;padding:0 2px;white-space:nowrap}
+.ib.s{width:30px;height:30px}
+.mc .step{gap:2px}.mc .step div{font-size:9.5px;overflow-wrap:normal;word-break:normal}
+.mbar .menu{top:44px;right:6px;min-width:190px}
+.dhero{background:var(--card);padding:4px 16px 14px;display:flex;flex-direction:column;gap:7px}
+.dhero .dn{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.shn{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:12px;background:var(--warnbg);color:var(--warn);padding:8px 10px;font-size:12.5px;font-weight:500;cursor:pointer;text-align:left}.shn span{margin-left:auto;font-weight:700;white-space:nowrap}
+.mtabs{position:sticky;top:48px;z-index:5;display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+.mtabs button{flex:1;border:0;background:none;padding:10px 4px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer;display:inline-flex;gap:5px;justify-content:center;align-items:center;white-space:nowrap}
+.mtabs button.on{color:var(--ink);border-color:var(--ink)}
+.mbody{padding:12px;display:flex;flex-direction:column;gap:10px;min-height:560px}
+.mc{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mc>.row>b:first-child{font-size:14px}
+.xs{font-size:11.5px}
+.wide{width:100%;justify-content:center}
+.kv2{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);gap:6px 10px;margin:0;font-size:13px}.kv2 dt{color:var(--mute)}.kv2 dd{margin:0;overflow-wrap:anywhere}
+.sf,.dc{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.sf.luar,.dc.beda{background:var(--warnbg);border:0;border-radius:12px;padding:8px 10px;margin-inline:-4px}
+.dc.saran{background:var(--infobg);border:0;border-radius:12px;padding:8px 10px;margin-inline:-4px}
+.cmp{display:grid;grid-template-columns:68px minmax(0,1fr);gap:3px 10px;margin:0;font-size:13px}.cmp dt{color:var(--mute);font-size:12px;padding-top:1px}.cmp dd{margin:0;overflow-wrap:anywhere}.cmp small{display:block;color:var(--mute);font-size:11.5px}
+.samarow{display:flex;gap:8px;align-items:center;width:100%;border:0;background:var(--okbg);color:var(--ok);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:500;cursor:pointer;text-align:left}
+.samarow .chev{margin-left:auto;transition:transform .2s;display:grid}.samarow[aria-expanded=true] .chev{transform:rotate(180deg)}
+.rt{list-style:none;margin:0;padding:0}.rt li{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:2px}.rt li:first-child{border-top:0;padding-top:0}
+.df{font-size:12px}.df s{color:var(--dim)}
+.phead{display:flex;align-items:center;gap:6px;margin-bottom:12px}.phead .pt{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.15;display:flex;align-items:center;gap:6px}.phead .cr{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rib{width:32px;height:32px;border-radius:50%;background:var(--card);display:inline-grid;place-items:center;flex:none;position:relative}.rib svg{width:16px;height:16px}.rib.av{background:var(--navy);color:var(--btnink);font-weight:600;font-size:12px}.rib i{position:absolute;top:-4px;right:-4px;background:var(--crit);color:#fff;font:700 9.5px/15px Poppins,sans-serif;min-width:15px;border-radius:99px;font-style:normal;text-align:center}
+.ucd{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px;cursor:pointer}
+.ucd .av2{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--soft);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ok)}.ucd.off .av2{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--line2);color:var(--dim)}
+.ucd .ln{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute)}
+.fold{background:var(--card);border-radius:16px;margin-top:10px}
+.fold>.fh{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;width:100%;border:0;background:none;text-align:left}
+.fold .fs{font-size:12px;color:var(--mute);padding:0 14px 12px 40px;margin-top:-8px}
+.fold .fb{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.fold.shut .fb{display:none}.fold:not(.shut) .fs{display:none}
+.fold .chev{transition:transform .2s;color:var(--mute);display:grid}.fold.shut .chev{transform:rotate(-90deg)}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--teal);position:relative;flex:none;border:0;cursor:pointer;padding:0}.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.sw.off{background:var(--line2)}.sw.off::after{right:19px}
+.ob{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:12.5px}.ob>b:first-child{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.g2x{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:5px}.trow:first-child{border-top:0}
+.trow .exp2{display:none;flex-direction:column;gap:8px;background:var(--soft);border-radius:12px;padding:10px}.trow.open .exp2{display:flex}
+.xb{border:0;background:var(--soft);border-radius:99px;width:30px;height:30px;cursor:pointer;flex:none;color:var(--mute);display:grid;place-items:center;transition:transform .2s;padding:0}.trow.open .xb{transform:rotate(180deg)}
+.ord{display:flex;flex-direction:column;flex:none}.ord button{border:0;background:none;padding:0 4px;height:18px;cursor:pointer;color:var(--mute);display:grid;place-items:center}.ord button:disabled{opacity:.25;cursor:default}.ord svg{width:15px;height:15px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bdg{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--mute)}.bdg.w{background:var(--tealbg);color:var(--tealink)}
+.cr2{display:flex;align-items:baseline;gap:10px;font-size:20px;font-weight:700;flex-wrap:wrap}.cr2 span{font-size:13px;font-weight:400;color:var(--mute)}
+.pola{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pola.k{background:var(--tealbg);color:var(--tealink)}.pola.b{background:var(--infobg);color:var(--info)}.pola.t{background:var(--soft);color:var(--mute)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 10px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;flex:none;text-align:left}}
+@media(max-width:760px){
+ .pr{grid-template-columns:4px minmax(0,1fr) auto;row-gap:2px}.pr .pt{grid-column:2/4}.pr .pp{grid-column:2}.pr .pa{grid-column:3;grid-row:1}
+ .dtitle,.dbody,.wz{grid-template-columns:minmax(0,1fr)}.drawer{margin-left:0}
+ .sec>p.cap{margin-left:0}
+}
+/* ---------- UI4 ---------- */
+.scale{display:flex;height:16px;border-radius:99px;overflow:hidden;font-size:0}
+.scale span{display:block}.scale .s1{background:var(--ok)}.scale .s2{background:var(--warn)}.scale .s3{background:var(--crit)}
+.scl{position:relative;height:18px;font-size:11.5px;color:var(--mute);margin-top:4px}.scl span{position:absolute;top:0;white-space:nowrap}.scl span:first-child{left:0}
+.ag.a1{background:var(--okbg);color:var(--ok)}.ag.a2{background:var(--warnbg);color:var(--warn)}.ag.a3{background:var(--critbg);color:var(--crit)}
+.cfgrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.cfgrow:first-of-type{border-top:0}
+.cfgrow.off{opacity:.6}
+.vb2{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.vb2>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.vb2 .ba{height:140px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border-bottom:1px solid var(--line)}
+.vb2 .ba b{font-size:12.5px}
+.vb2 .ba i{display:block;width:100%;max-width:40px;background:color-mix(in srgb,var(--navy) 55%,var(--card));border-radius:7px 7px 0 0}
+.vb2>div>span{font-size:10.5px;color:var(--mute);text-align:center;line-height:1.25;padding-top:6px;overflow-wrap:anywhere}
+.vb2 .cl .ba i{background:repeating-linear-gradient(135deg,var(--line2) 0 4px,var(--soft) 4px 8px)}
+.vb2 .sepv{flex:0 0 1px;width:1px;background:var(--line2)}
+.ktabs2{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.ktabs2 span{padding:6px 2px;border-bottom:2px solid transparent}.ktabs2 span.on{color:var(--ink);border-color:var(--ink);font-weight:500}.ktabs2 b{font-weight:600;background:var(--soft);border-radius:99px;padding:0 7px;margin-left:4px;font-size:11.5px}
+.svs{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.sp2{width:10px;height:10px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--tealink);animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.chipx{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:500}.chipx i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.hb{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.hb>div{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:12.5px}
+.hb>div span{line-height:1.25}.hb>div b{text-align:right;font-variant-numeric:tabular-nums}
+.hb i{display:block;height:14px;border-radius:0 6px 6px 0;min-width:4px}
+.hb i.t{background:var(--teal)}.hb i.k{background:var(--warn)}.hb i.g{background:var(--line2)}
+.hb.sm>div{grid-template-columns:minmax(0,118px) minmax(0,1fr) 22px;gap:8px;font-size:11.5px}
+.hb .cl{border-top:1px dashed var(--line2);padding-top:7px}
+.lgd{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lgd.t{background:var(--teal)}.lgd.k{background:var(--warn)}.lgd.g{background:var(--line2)}
+.st2 div{max-width:90px}
+.tabs.sm2{margin-top:6px;border-bottom:0}.tabs.sm2 button{font-size:12.5px;padding:5px 10px}
+.bars3{display:flex;align-items:flex-end;gap:26px;height:140px;border-bottom:1px solid var(--line);padding:0 10px;margin-top:22px}
+.bars3>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;gap:3px}
+.bars3 i{width:30px;border-radius:6px 6px 0 0;background:var(--navy)}.bars3 span{font-size:11px;color:var(--mute);position:absolute;bottom:-18px}
+.bars3 em{font-style:normal;font-size:10.5px;font-weight:600;background:var(--infobg);color:var(--info);border-radius:99px;padding:0 7px;white-space:nowrap;position:absolute;top:-20px}
+.bars3 .imp i{background:repeating-linear-gradient(135deg,var(--navy) 0 5px,color-mix(in srgb,var(--navy) 60%,var(--card)) 5px 9px)}
+.skel{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,var(--soft) 0%,var(--line) 50%,var(--soft) 100%);background-size:200% 100%;animation:sk 1.4s ease-in-out infinite}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.skel,.sp2{animation:none}}
+.tg2{margin:12px 0 6px}.no2{display:inline-grid;place-items:center;height:20px;padding:0 8px;border-radius:99px;background:var(--navy);color:var(--btnink);font:700 11px/1 Poppins,sans-serif}
+.mk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kp{background:var(--card);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;gap:1px}.kp span{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp b{font-size:18px;letter-spacing:-.01em}
+.mnav2{position:absolute;left:8px;right:8px;bottom:8px;height:60px;border-radius:22px;background:light-dark(#0F2A4A,#0a1420);display:flex;align-items:center;justify-content:space-around;color:#c9d6e3;padding:0 4px}
+.mnav2 span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;padding:5px 6px;border-radius:14px;min-width:54px}
+.mnav2 span i{font-style:normal;font-size:16px;line-height:1.2;position:relative}
+.mnav2 span i em{position:absolute;top:-6px;left:12px;font-style:normal;font-size:9.5px;font-weight:700;background:var(--crit);color:#fff;border-radius:99px;padding:0 5px;line-height:15px}
+.mnav2 span.on{background:var(--teal);color:#06302c;font-weight:600}
+.mtab3{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.mtab3 span{flex:none;padding:6px 12px;border-radius:99px;background:var(--card);font-size:12px;font-weight:500;white-space:nowrap}.mtab3 span.on{background:var(--navy);color:var(--btnink)}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chiprow .chipf{font-size:11.5px;padding:3px 10px}
+.kc2{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tbl td .cn{display:block;font-size:12.5px;color:var(--mute)}.tbl td .k{display:block;font-weight:600}
+.mnav2::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-10px;height:10px;background:var(--bg)}
+.kno{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style>
+<div class="band">
+ <span class="rev">Mockup UI4 · rev 1 · 11 Des 2026</span>
+ <h1>Rapikan lanjutan: angka, warna, tanggal, dan HP</h1>
+ <p class="lead">Semua temuan <b>bagian C</b> dari review UX putaran 2 (v5.4.0). Tiap bagian diberi <b>nomor</b>. Sebut nomornya saat memberi koreksi, mis. "1B ganti warna", "11E tanpa label".</p>
+ <p class="lead">Kotak bergaris putus-putus = <b>tampilan sekarang</b>. Contoh angka = contoh dari review, bukan data asli. Tidak ada data yang dibuang (sesuai jawaban Q11 sebelumnya). <b>Hanya Code.gs</b> yang nanti diganti; script penerima &amp; database tetap.</p>
+ <nav class="jump" aria-label="Lompat ke bagian">
+  <a href="#s1"><span class="no">1</span>Satu skala aging</a><a href="#s2"><span class="no">2</span>Angka yang cocok</a><a href="#s3"><span class="no">3</span>Konsistensi</a>
+  <a href="#s4"><span class="no">4</span>Dashboard</a><a href="#s5"><span class="no">5</span>Kontrak &amp; detail</a><a href="#s6"><span class="no">6</span>Perhatian &amp; Antrian</a>
+  <a href="#s7"><span class="no">7</span>Laporan</a><a href="#s8"><span class="no">8</span>Google Sheet</a><a href="#s9"><span class="no">9</span>Tahap &amp; aturan</a>
+  <a href="#s10"><span class="no">10</span>Wizard, Users, Sistem</a><a href="#s11"><span class="no">11</span>Tampilan HP</a><a href="#s12"><span class="no">12</span>Banner Google</a><a href="#sq"><span class="no">Q</span>Pertanyaan</a>
+ </nav>
+
+<!-- ============ 1 ============ -->
+<section class="sec" id="s1">
+ <h2 class="vh"><span class="no">1</span>Satu skala warna aging</h2>
+ <p class="cap">Review #1.4 + H6. Sekarang ada 3 skala: tabel (merah = lewat batas tahap), donut (7/14/30 hari dari Config), kartu HP (v5.4.1 sudah ikut tabel). Usul: <b>satu skala dari batas tahap</b>. Merah hanya untuk "lewat batas".</p>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">1A</span><h3>Skalanya</h3></div>
+   <p>Dihitung dari <b>batas tahap</b> BAST yang paling lama (Tahap &amp; aturan, mis. 14 hari). Kendala aktif memakai batas kendala (14 hari).</p>
+   <div class="frame"><div class="card">
+    <div class="scale"><span class="s1" style="flex:75">Aman</span><span class="s2" style="flex:25">Mendekati</span><span class="s3" style="flex:30">Lewat batas</span></div>
+    <div class="scl"><span>0 hari</span><span style="left:57.7%;transform:translateX(-100%)">¾ batas · 11 hari</span><span style="left:76.9%;padding-left:4px">batas · 14 hari</span></div>
+    <table class="t" style="margin-top:22px"><thead><tr><th>Warna</th><th>Arti</th><th>Contoh (batas 14 hari)</th></tr></thead><tbody>
+     <tr><td><span class="ag a1">5 hari</span></td><td>Aman: kurang dari ¾ batas</td><td>0–10 hari</td></tr>
+     <tr><td><span class="ag a2">12 hari</span></td><td>Mendekati batas: ¾ batas sampai batas</td><td>11–14 hari</td></tr>
+     <tr><td><span class="ag a3">18 hari</span></td><td><b>Lewat batas</b>: masuk Perlu Perhatian</td><td>15 hari ke atas</td></tr>
+    </tbody></table>
+   </div></div>
+   <div class="now"><b>Sekarang</b>Tabel: merah bila lewat batas tahap, selain itu warna 7/14/30. Donut: Fresh ≤7, Warm ≤14, Stale ≤30, Cold &gt;30. Jadi 18 hari bisa merah di tabel tapi kuning di donut.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">1B</span><h3>Tabel, kartu HP, detail: warna sama</h3></div>
+   <p>Angka aging selalu memakai 3 warna di atas. Ada ⓘ di judul kolom Aging: "Hijau aman · kuning mendekati batas · merah lewat batas tahap".</p>
+   <div class="frame"><div class="tbl"><table class="t"><thead><tr><th>Kontrak</th><th>Tahap</th><th>Aging <span class="tip r" tabindex="0">i<span class="pop">Hijau aman · kuning mendekati batas · merah lewat batas tahap (Tahap &amp; aturan).</span></span></th></tr></thead><tbody>
+    <tr><td><span class="k">TEL.280/LG.270/2022</span></td><td><span class="pill p-t">Kompulir Eviden</span></td><td><span class="ag a3">18 hari</span></td></tr>
+    <tr><td><span class="k">KL.0118/TSAT/2026</span></td><td><span class="pill p-t">Drafting Dokumen</span></td><td><span class="ag a2">12 hari</span></td></tr>
+    <tr><td><span class="k">KL.0131/TSAT/2026</span></td><td><span class="pill p-t">Sirkulir Dokumen</span></td><td><span class="ag a1">3 hari</span></td></tr>
+   </tbody></table></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">1C</span><h3>Donut "Umur di tahap" ikut skala</h3></div>
+   <p>Donut jadi 3 potong (Aman / Mendekati / Lewat batas). Klik potong → daftar kontrak. "Belum ada BAST" pindah jadi catatan di bawah donut (lihat 4B).</p>
+   <div class="frame"><div class="card"><h4>Umur di tahap <span class="muted" style="font-weight:400;font-size:12.5px">· 21 kontrak ber-BAST</span></h4>
+    <div class="row" style="margin-top:12px;gap:18px;flex-wrap:nowrap">
+     <div class="donut" style="background:conic-gradient(var(--ok) 0 52%,var(--warn) 0 71%,var(--crit) 0 100%)"><div><span><b>21</b>kontrak</span></div></div>
+     <div class="lg"><div><i style="background:var(--ok)"></i>Aman<b>11</b></div><div><i style="background:var(--warn)"></i>Mendekati batas<b>4</b></div><div><i style="background:var(--crit)"></i>Lewat batas<b>6</b></div></div>
+    </div>
+    <p class="muted xs" style="margin:10px 0 0">86 kontrak belum ada BAST (tidak masuk donut).</p></div></div>
+   <div class="now"><b>Sekarang</b>4 potong Fresh/Warm/Stale/Cold dari Config <span class="mono">AGING_BATAS 7,14,30</span>; legenda memuat "Tanpa BAST berjalan 86" yang tidak ada di donut.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">1D</span><h3>Config: satu angka saja</h3></div>
+   <p><span class="mono">AGING_BATAS</span> (7,14,30) tidak dipakai lagi untuk warna. Diganti satu angka: <b>Mendekati batas mulai</b> = 75% dari batas tahap. Baris lama tetap ada (tidak dibuang), diberi tanda "tidak dipakai lagi". Lihat Q1.</p>
+   <div class="frame"><div class="card"><div class="cfgrow"><div><b>Mendekati batas mulai</b><div class="muted xs">persen dari batas tahap / kendala</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" style="width:84px" value="75" inputmode="numeric"><span class="muted">%</span></div></div>
+    <div class="cfgrow off"><div><b>Batas Fresh/Warm/Stale</b> <span class="pill">tidak dipakai lagi</span><div class="muted xs">dulu untuk warna donut</div></div><span class="mono">7, 14, 30</span></div></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="sec" id="s2">
+ <h2 class="vh"><span class="no">2</span>Angka yang cocok antar halaman</h2>
+ <p class="cap">Review #1.7 + #1.8. Angka tidak salah, tapi satuannya beda (kontrak vs BAST) dan tidak tertulis. Usul: satuan selalu tertulis, dan rincian bisa dilihat tanpa hover.</p>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">2A</span><h3>Dashboard: per tahap = per kontrak</h3></div>
+   <p>Judul menyebut satuan. Batang <b>Takeout</b> dipisah garis dan ditulis "CLOSE bulan ini" karena artinya beda (kontrak yang selesai bulan ini, bukan yang sedang di tahap itu).</p>
+   <div class="frame"><div class="card"><h4>Kontrak OPEN per tahap <span class="muted" style="font-weight:400;font-size:12.5px">· dihitung per kontrak</span></h4>
+    <div class="vb2">
+     <div><p class="ba"><b>3</b><i style="height:30%"></i></p><span>Kompulir Eviden</span></div><div><p class="ba"><b>8</b><i style="height:80%"></i></p><span>Drafting Dokumen</span></div><div><p class="ba"><b>2</b><i style="height:20%"></i></p><span>Draft Review Customer</span></div><div><p class="ba"><b>5</b><i style="height:50%"></i></p><span>Sirkulir Dokumen</span></div><div><p class="ba"><b>2</b><i style="height:20%"></i></p><span>Menunggu Kontrak Penyediaan</span></div><div><p class="ba"><b>1</b><i style="height:10%"></i></p><span>BAST Done</span></div>
+     <div class="sepv"></div><div class="cl"><p class="ba"><b>4</b><i style="height:40%"></i></p><span>Takeout · CLOSE bulan ini</span></div>
+    </div></div></div>
+   <div class="now"><b>Sekarang</b>Judul tanpa satuan; batang Takeout (4) tampak sama dengan batang lain; Pengaturan menulis Takeout 0 (BAST OPEN) → terlihat bertentangan.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">2B</span><h3>Tahap &amp; aturan: per BAST</h3></div>
+   <p>Kolom ganti nama <b>"BAST berjalan"</b> + ⓘ: "Satu kontrak bisa punya beberapa BAST. Jumlah di Dashboard dihitung per kontrak." Baris total di bawah.</p>
+   <div class="frame"><div class="tbl"><table class="t"><thead><tr><th>Tahap</th><th class="n">BAST berjalan <span class="tip r" tabindex="0">i<span class="pop">Satu kontrak bisa punya beberapa BAST. Grafik Dashboard dihitung per kontrak, jadi angkanya bisa lebih kecil.</span></span></th></tr></thead><tbody>
+    <tr><td>Kompulir Eviden</td><td class="n">5</td></tr><tr><td>Drafting Dokumen</td><td class="n">9</td></tr><tr><td>Draft Review Customer</td><td class="n">2</td></tr><tr><td>Sirkulir Dokumen</td><td class="n">5</td></tr><tr><td>Menunggu Kontrak Penyediaan</td><td class="n">2</td></tr><tr><td>BAST Done</td><td class="n">1</td></tr><tr><td>Takeout <span class="pill">penutup</span></td><td class="n muted">—</td></tr>
+    <tr class="tot"><td>Total</td><td class="n">24 BAST · 21 kontrak</td></tr></tbody></table></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">2C</span><h3>Tab Kontrak: rincian terlihat</h3></div>
+   <p>Bila ada kontrak sebagian selesai, muncul satu baris kecil di bawah tab (bukan hanya saat hover).</p>
+   <div class="frame"><div class="card"><div class="ktabs2"><span class="on">OPEN <b>107</b></span><span>CLOSE <b>5</b></span><span>Semua <b>111</b></span><span>Diarsipkan <b>5</b></span></div>
+    <p class="muted xs" style="margin:8px 0 0">1 kontrak sebagian BAST-nya selesai: dihitung di OPEN dan CLOSE, sekali di Semua (107 + 5 − 1 = 111). Diarsipkan tidak masuk Semua.</p></div></div>
+   <div class="now"><b>Sekarang</b>Keterangan yang sama hanya muncul sebagai tooltip saat kursor di atas tab (v5.2.1). Di HP tidak terlihat.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">2D</span><h3>Laporan: "Kontrak terdaftar" dirinci</h3></div>
+   <p>Kartu memakai baris kecil yang menjumlah sampai pas.</p>
+   <div class="frame"><div class="kpi" style="max-width:300px"><div class="t">Kontrak terdaftar</div><div class="v">116</div><div class="s">107 OPEN · 6 CLOSE · 1 CANCEL · 2 diarsipkan lain</div></div></div>
+   <div class="now"><b>Sekarang</b>"116 terdaftar" tanpa rincian; 107 + 6 + 1 ≠ 116 sehingga pembaca bingung. Rincian persis (sisa 2 dari mana) dihitung saat build dari data asli.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="sec" id="s3">
+ <h2 class="vh"><span class="no">3</span>Konsistensi di semua halaman</h2>
+ <p class="cap">Review §2 (P2) nomor 1–10, kecuali nomor 7 ("Nilai Push") yang sudah dibereskan di v5.4.1.</p>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">3A</span><h3>Satu format tanggal</h3></div>
+   <p>Tiga bentuk saja, dipakai di semua halaman (tabel, riwayat, Log, Users, Sheet unit, ringkasan).</p>
+   <div class="frame"><div class="tbl"><table class="t"><thead><tr><th>Jenis</th><th>Baru</th><th>Sekarang (contoh)</th></tr></thead><tbody>
+    <tr><td>Tanggal</td><td><b>11 Des 2026</b></td><td class="muted">01/01/2026 · 2026-12-07</td></tr>
+    <tr><td>Tanggal + jam</td><td><b>7 Des, 09:21</b> (tahun ditulis bila beda tahun)</td><td class="muted">2026-12-07 09:21 · 07/12 14:48</td></tr>
+    <tr><td>Hari ini / kemarin</td><td><b>Hari ini 17:50</b> · <b>Kemarin 14:48</b></td><td class="muted">11/12 17:50</td></tr>
+    <tr><td>Salam Dashboard</td><td>Jumat, 11 Desember 2026 (tetap)</td><td class="muted">sama</td></tr>
+   </tbody></table></div></div>
+   <div class="now"><b>Sekarang</b>5 gaya. Export xlsx tetap memakai tanggal asli (bisa diurutkan di Excel); yang berubah hanya tampilan di layar.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3B</span><h3>Satu pola simpan: otomatis + tanda</h3></div>
+   <p>Tahap, Kendala, Referensi, Config, jadwal Sistem: <b>tersimpan otomatis</b> saat keluar dari kotak / memilih. Di judul kartu selalu ada tanda status. Teks panjang (Update detil) tetap seperti sekarang.</p>
+   <div class="frame"><div class="card"><div class="row"><h4>Tahapan BAST/BAA</h4><span class="sp"></span><span class="svs"><span class="sp2"></span>Menyimpan…</span></div>
+    <div class="row" style="margin-top:10px"><h4 style="font-weight:500">Config · Keamanan</h4><span class="sp"></span><span class="ok-t xs">Tersimpan ✓ 17:52</span></div>
+    <div class="row" style="margin-top:10px"><h4 style="font-weight:500">Kendala</h4><span class="sp"></span><span class="xs" style="color:var(--crit)">Gagal menyimpan · <a href="#" onclick="return false">Coba lagi</a></span></div></div></div>
+   <div class="now"><b>Sekarang</b>Detail: otomatis. Config: tombol Simpan per baris. Sistem: "Simpan jadwal". Tahap/Kendala/Referensi: tersimpan tanpa tanda apa pun.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3C</span><h3>Huruf besar/kecil</h3></div>
+   <p>Judul &amp; label tampilan: huruf kalimat ("Jam aktif / kapan diproses", "Update SI", "Jenis customer"). <b>Nama yang Anda ketik</b> (label kendala "AO_SID NOK", "CANCEL") <b>tidak diubah</b> otomatis; di Tahap &amp; aturan muncul saran kecil "Tulis seperti kalimat?" yang bisa diabaikan. Lihat Q3.</p>
+   <div class="frame"><div class="card"><div class="row" style="gap:6px"><span class="pill p-warn">AO_SID NOK</span><span class="pill p-warn">CANCEL</span><span class="pill p-warn">Revisi Kontrak</span></div>
+    <p class="xs muted" style="margin:8px 0 0">↳ Tahap &amp; aturan › Kendala: <b>2 label huruf besar semua.</b> <a href="#" onclick="return false">Ubah jadi "Ao sid nok", "Cancel"?</a> · <a href="#" onclick="return false">Biarkan</a></p></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3D</span><h3>Kendala di tabel Kontrak lebih terlihat</h3></div>
+   <p>Kendala aktif tampil sebagai chip oranye dengan ikon ⚠ di bawah tahap (sama dengan chip "Ada kendala").</p>
+   <div class="frame"><div class="tbl"><table class="t"><tbody><tr><td><span class="k">KL.0091/TSAT/2026</span><span class="cn">Bank Sumsel Babel</span></td><td><span class="pill p-t">Drafting Dokumen</span><div style="margin-top:4px"><span class="pill p-warn">⚠ Revisi Dokumen · 5 hari</span></div></td></tr></tbody></table></div></div>
+   <div class="now"><b>Sekarang</b>Teks gelap polos di bawah tahap, mudah terlewat.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3E</span><h3>Tombol tema jelas</h3></div>
+   <p>Ikon menunjukkan <b>mode tujuan</b>; tooltip "Ganti ke mode gelap" / "Ganti ke mode terang".</p>
+   <div class="frame"><div class="row"><span class="rib" title="Ganti ke mode gelap">☾</span><span class="xs muted">Tooltip: "Ganti ke mode gelap"</span></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3F</span><h3>Perlu Perhatian: judul = kontrak, kode jadi kalimat</h3></div>
+   <p>Baris dimulai nomor kontrak + pelanggan (tebal). Kode mesin diganti kalimat. Ikon salin di samping nama sheet dihapus; salin nomor kontrak ada di menu ⋯.</p>
+   <div class="frame"><div class="grp"><div class="gb" style="padding-top:8px">
+    <div class="pr" style="grid-template-columns:4px minmax(0,1.4fr) minmax(0,2fr) auto"><span class="bar" style="background:var(--warn)"></span><div class="pm"><b>KL.0003/TSAT/2026</b><span class="muted xs">Bank Danamon Indonesia</span></div><div class="pt">UIC di sheet bukan FF (Mansol baris 387: BILLCO)</div><div class="pa"><button class="btn sm">Tinjau</button></div></div>
+    <div class="pr" style="grid-template-columns:4px minmax(0,1.4fr) minmax(0,2fr) auto"><span class="bar" style="background:var(--info)"></span><div class="pm"><b>KL.0118/TSAT/2026</b><span class="muted xs">DBS Sumber Wangi A</span></div><div class="pt">Nilai UIC di sheet belum diterjemahkan ("SO FF 2")</div><div class="pa"><button class="btn sm">Terjemahkan</button></div></div>
+   </div></div></div>
+   <div class="now"><b>Sekarang</b>Judul tebal "PINDAH_UIC" / "TANPA_TERJEMAH"; nomor kontrak tenggelam di kalimat; ada ikon salin di samping nama sheet.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3G</span><h3>Referensi mulai dari tab pertama</h3></div>
+   <p>Referensi selalu terbuka di <b>UIC</b> (tab pertama). Sub-tab memakai gaya yang sama dengan tab induk (garis bawah), lebih kecil.</p>
+   <div class="frame"><div class="card"><div class="tabs" style="margin-top:0"><button>Tahap</button><button>Kendala</button><button class="on">Referensi</button><button>Config</button></div>
+    <div class="tabs sm2"><button class="on">UIC</button><button>Segment</button><button>Populasi</button><button>Jenis dokumen</button></div></div></div>
+   <div class="now"><b>Sekarang</b>Terbuka di sub-tab ke-3 (Populasi); sub-tab bergaya tombol pil, beda dengan tab induk.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">3H</span><h3>Waktu: "Dicek" vs "Terakhir menulis", satu penanda segar</h3></div>
+   <p>Google Sheet &amp; Dashboard memakai dua kata yang sama artinya di mana-mana. Penanda kesegaran data hanya satu (chip di kepala halaman).</p>
+   <div class="frame"><div class="card"><div class="row" style="gap:8px"><b>Mansol</b><span class="muted xs">Dicek hari ini 17:50 · tak berubah</span><span class="muted xs">|</span><span class="muted xs">Terakhir menulis hari ini 13:20</span></div>
+    <div class="row" style="margin-top:10px"><span class="chipx"><i></i>Data terbaru · 1 menit lalu</span><span class="muted xs">(tulisan "Data 18:01" di Dashboard dihapus)</span></div></div></div>
+   <div class="now"><b>Sekarang</b>"Terakhir 17:50" (cek) vs "Update terakhir 13:20" (tulis); Dashboard menampilkan 3 waktu (Cek, Update, Dilihat) + 2 penanda segar ("Data terbaru · baru saja" dan "Data 18:01").</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="sec" id="s4">
+ <h2 class="vh"><span class="no">4</span>Dashboard</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">4A</span><h3>Batang tahap: angka tertulis, tanpa sorot awal</h3></div>
+   <p>Angka selalu di atas batang. Tidak ada batang yang disorot saat halaman dibuka; sorot hanya saat kursor / klik. Batang mode terang lebih gelap (navy pucat) agar tidak terlihat seperti tombol mati. Lihat 2A untuk contoh.</p>
+   <div class="now"><b>Sekarang</b>Batang "Kompulir Eviden" disorot sejak awal; angka hanya muncul saat hover; batang abu sangat pucat di mode terang.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">4B</span><h3>Donut: legenda = isi donut</h3></div>
+   <p>Lihat 1C. "Belum ada BAST 86" jadi catatan kecil di bawah donut, tidak di legenda.</p>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">4C</span><h3>Update SI: batang mendatar, label utuh, legenda</h3></div>
+   <p>Label di kiri tidak terpotong (boleh 2 baris). Warna dijelaskan: <b>teal = tahap</b>, <b>oranye = kendala</b>, abu = belum diproses.</p>
+   <div class="frame"><div class="card"><h4>Update SI <span class="muted" style="font-weight:400;font-size:12.5px">· kontrak OPEN</span></h4>
+    <div class="hb">
+     <div><span>Kompulir Eviden</span><i class="t" style="width:62%"></i><b>31</b></div>
+     <div><span>Drafting Dokumen</span><i class="t" style="width:44%"></i><b>22</b></div>
+     <div><span>Sedang dikonfirmasi ke staf AM</span><i class="k" style="width:20%"></i><b>10</b></div>
+     <div><span>BAST DONE tanggal 27/11/2026</span><i class="t" style="width:10%"></i><b>5</b></div>
+     <div><span>Belum diproses</span><i class="g" style="width:86%"></i><b>43</b></div>
+    </div>
+    <div class="row xs muted" style="margin-top:8px;gap:14px"><span><i class="lgd t"></i>Tahap</span><span><i class="lgd k"></i>Kendala</span><span><i class="lgd g"></i>Belum diproses</span></div></div></div>
+   <div class="now"><b>Sekarang</b>Label terpotong ("Sedang dikonfirmasi ke st…", "BAST DONE tanggal 27/11/2…"); warna tanpa legenda.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">4D</span><h3>Tim per PIC &amp; Status sinkron: tanpa ruang kosong</h3></div>
+   <p>Kedua kartu tingginya mengikuti isi; Status sinkron pindah ke kolom yang sama dengan Update SI bila isinya pendek, sehingga tidak ada lubang di bawah.</p>
+   <div class="now"><b>Sekarang</b>Kartu ditarik setinggi tetangga, banyak ruang kosong di bawah.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="sec" id="s5">
+ <h2 class="vh"><span class="no">5</span>Kontrak &amp; detail kontrak</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">5A</span><h3>Bar pilih muncul setelah ada yang dicentang</h3></div>
+   <p>Laptop: bar "Centang kontrak untuk atur PIC / UIC sekaligus" disembunyikan sampai ada yang dicentang (seperti di HP). Petunjuknya pindah ke ⓘ di kolom centang. Panel Filter dapat tombol <b>Reset</b>. Isi mentah "(blank)" dari impor ditampilkan "Kosong".</p>
+   <div class="frame"><div class="card"><div class="row"><b>Filter</b><span class="sp"></span><button class="btn sm ghost">Reset</button><button class="btn sm pri">Selesai</button></div>
+    <div class="g2x" style="margin-top:10px"><label><span class="lbl">Tahap</span><select class="inp" style="width:100%"><option>Semua</option></select></label><label><span class="lbl">PIC</span><select class="inp" style="width:100%"><option>Anjar</option></select></label></div></div></div>
+   <div class="now"><b>Sekarang</b>Bar pilih selalu tampil (makan 1 baris); Filter tanpa Reset di dalam panel (Reset ada di luar, setelah chip); "(blank)" tampil apa adanya.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">5B</span><h3>Stepper: label pendek + tooltip</h3></div>
+   <p>Label tahap maksimal 2 baris; bila lebih panjang dipendekkan dengan "…" dan nama lengkap muncul saat kursor/sentuh. "BAST Takeout / BAST Sertim AR" → "Takeout".</p>
+   <div class="frame"><div class="card"><div class="step st2">
+    <div class="dn"><i>✓</i>Kompulir Eviden</div><div class="cu"><i>2</i>Drafting Dokumen</div><div><i>3</i>Draft Review Customer</div><div><i>4</i>Sirkulir Dokumen</div><div title="Menunggu Kontrak Penyediaan"><i>5</i>Menunggu Kontrak…</div><div><i>6</i>BAST Done</div><div title="BAST Takeout / BAST Sertim AR"><i>7</i>Takeout</div></div></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">5C</span><h3>Kelengkapan: chip bisa diklik</h3></div>
+   <p>"Kelengkapan 5/6 · SO/MI" → klik chip <b>SO/MI</b> = gulir ke kotak SO/MI + garis oranye di kotak yang kosong.</p>
+   <div class="frame"><div class="card"><div class="row" style="gap:6px"><span class="xs muted">Kelengkapan 5/6</span><button class="pill p-warn" style="border:0;cursor:pointer">SO/MI ↓</button></div>
+    <div style="margin-top:10px"><span class="lbl">SO/MI</span><input class="inp" style="border:2px solid var(--warn)" placeholder="Belum diisi"></div></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">5D</span><h3>Penjelasan DIRECT/INDIRECT → ⓘ</h3></div>
+   <p>Kotak biru 3 baris dihapus; isinya pindah ke ⓘ di samping "Jenis customer".</p>
+   <div class="frame"><div class="card"><span class="lbl">Jenis customer <span class="tip" tabindex="0">i<span class="pop">DIRECT: kontrak langsung dengan pelanggan. INDIRECT: lewat pihak lain (mis. TREG) — End customer = pengguna akhir.</span></span></span><div class="seg"><button>DIRECT</button><button class="on">INDIRECT</button></div></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">5E</span><h3>Riwayat "putus notif" jadi kalimat</h3></div>
+   <p>Kode (PINDAH_UIC → IKUTI) diganti kalimat; teks panjang dipotong dengan "selengkapnya".</p>
+   <div class="frame"><div class="card"><ul class="hl"><li><span class="w">Hari ini 14:02</span><span><b>Admin</b> memilih <b>ikuti sheet</b>: kontrak dipindah ke UIC BILLCO (Mansol baris 387). Catatan: "dikonfirmasi PIC Anjar…" <a href="#" onclick="return false">selengkapnya</a></span></li></ul></div></div>
+   <div class="now"><b>Sekarang</b>"PINDAH_UIC → IKUTI · bantu (PIC Anjar)" terpotong tanpa cara membaca sisanya.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">5F</span><h3>Riwayat tahap ringkas</h3></div>
+   <p>Bila hanya 1 baris, kartu "Riwayat tahap" jadi satu baris di bawah stepper: "Masuk Drafting Dokumen 7 Des · 4 hari". Lebih dari 1 → daftar seperti sekarang.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="sec" id="s6">
+ <h2 class="vh"><span class="no">6</span>Perlu Perhatian &amp; Antrian</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">6A</span><h3>Aksi per baris: posisi &amp; gaya sama</h3></div>
+   <p>Semua grup: satu tombol kecil bergaris di ujung kanan baris (Atur PIC, Lengkapi, Isi nama, Tinjau). Pilihan PIC muncul setelah tombol diklik (menu), tidak lagi dropdown lebar yang memotong nama.</p>
+   <div class="frame"><div class="grp"><div class="gb" style="padding-top:8px">
+    <div class="pr" style="grid-template-columns:4px minmax(0,1.4fr) minmax(0,2fr) auto"><span class="bar" style="background:var(--crit)"></span><div class="pm"><b>KL.0201/TSAT/2026</b><span class="muted xs">PT Mitra Sejahtera</span></div><div class="pt">Belum ada PIC</div><div class="pa"><button class="btn sm">Atur PIC ▾</button></div></div>
+    <div class="pr" style="grid-template-columns:4px minmax(0,1.4fr) minmax(0,2fr) auto"><span class="bar" style="background:var(--info)"></span><div class="pm"><b>KL.0207/TSAT/2026</b><span class="muted xs">Belum diisi</span></div><div class="pt">Data belum lengkap: Customer, SO/MI</div><div class="pa"><button class="btn sm">Lengkapi</button></div></div>
+   </div></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">6B</span><h3>Antrian: status berwarna, aksi di ⋯</h3></div>
+   <p>Chip status berbeda warna. "Kembalikan ke Antrian" pindah ke menu ⋯ tiap baris. Banner jadi 1 kalimat + ⓘ.</p>
+   <div class="frame"><div class="card">
+    <div class="note"><span class="tx">Nomor kontrak FF di sheet unit yang belum ada di SKM. <span class="tip" tabindex="0">i<span class="pop">Diambil saat Cek / Update dari baris yang kolom filternya FF atau SO-FF. Daftarkan, aliaskan ke kontrak yang ada, atau tandai bukan FF.</span></span></span></div>
+    <div class="row" style="margin-top:10px;gap:6px"><span class="pill" style="background:var(--soft)">Diabaikan</span><span class="pill p-warn">Bukan FF</span><span class="pill p-ok">Didaftarkan</span><span class="sp"></span><button class="ib s" aria-label="Menu">⋯</button></div></div></div>
+   <div class="now"><b>Sekarang</b>Tiga status semua abu; link "Kembalikan ke Antrian" di setiap baris; banner 2 baris penuh istilah.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="sec" id="s7">
+ <h2 class="vh"><span class="no">7</span>Laporan</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">7A</span><h3>Kolom kosong hilang, tanpa catatan</h3></div>
+   <p>Kolom yang isinya "—" semua (Rata hari, Lama) disembunyikan di semua tabel, tanpa catatan "Kolom … disembunyikan". Kolom kembali sendiri saat ada isinya.</p>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">7B</span><h3>Kalimat periode yang jelas</h3></div>
+   <p>Bila periode belum punya kontrak selesai: "<b>Belum ada kontrak selesai di 2026.</b> Rata-rata lama muncul setelah ada." (tanpa tanggal 01/01/2027).</p>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">7C</span><h3>Kartu KPI 3 + 3, semua bersubjudul</h3></div>
+   <div class="frame"><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="kpi"><div class="t">Kontrak terdaftar</div><div class="v">116</div><div class="s">lihat 2D</div></div><div class="kpi"><div class="t">Masuk</div><div class="v">99</div><div class="s">di 2026</div></div><div class="kpi"><div class="t">BAST Done</div><div class="v">6</div><div class="s">BAST selesai di 2026</div></div>
+    <div class="kpi"><div class="t">Selesai (CLOSE)</div><div class="v">6</div><div class="s">kontrak</div></div><div class="kpi"><div class="t">Nilai selesai</div><div class="v">Rp 0</div><div class="s">kontrak CLOSE di 2026</div></div><div class="kpi"><div class="t">Keluar dari FF</div><div class="v">1</div><div class="s">CANCEL / pindah unit</div></div></div></div>
+   <div class="now"><b>Sekarang</b>4 + 2 (2 slot kosong); "BAST Done" tanpa subjudul; "Rp 0 jt" (sudah jadi "Rp 0" di v5.4.1).</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">7D</span><h3>Grafik bulanan: sumbu pas + tanda impor awal</h3></div>
+   <p>Sumbu Y berhenti di angka bulat terdekat di atas nilai tertinggi (99 → 100). Bulan berisi data hasil impor diberi tanda "impor awal" supaya tidak dikira lonjakan.</p>
+   <div class="frame"><div class="card"><div class="bars3"><div><i style="height:8%"></i><span>Okt</span></div><div><i style="height:12%"></i><span>Nov</span></div><div class="imp"><em>impor awal</em><i style="height:99%"></i><span>Des</span></div></div><p class="xs muted" style="margin:26px 0 0">Sumbu: 0 · 25 · 50 · 75 · 100</p></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">7E</span><h3>Kendala: "arsip" tidak di kolom angka</h3></div>
+   <p>Baris kendala penutup (CANCEL, Kontrak Perpanjangan) menulis angka di "Selesai" seperti yang lain; status "berakhir di arsip" jadi chip di kolom nama.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="sec" id="s8">
+ <h2 class="vh"><span class="no">8</span>Google Sheet</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">8A</span><h3>Riwayat sinkron digabung</h3></div>
+   <p>Putaran berurutan tanpa perubahan digabung jadi satu baris. Kolom Target disembunyikan bila hanya 1 sheet.</p>
+   <div class="frame"><div class="card"><ul class="rt">
+    <li><div class="row" style="gap:6px"><span class="pill p-t">UPDATE</span><span class="muted xs">otomatis</span><span class="sp"></span><span class="stamp">Hari ini 13:20</span></div><div class="xs">6 sel ditulis · cocok 99</div></li>
+    <li><div class="row" style="gap:6px"><span class="pill">CEK</span><span class="muted xs">otomatis</span><span class="sp"></span><span class="stamp">Hari ini 13:35–17:50</span></div><div class="xs muted">11 putaran tanpa perubahan</div></li></ul></div></div>
+   <div class="now"><b>Sekarang</b>Belasan baris identik "0 ditulis"; kolom Target diulang walau hanya 1 sheet.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">8B</span><h3>Detail target rapat</h3></div>
+   <p>Mode tab / Tab dipakai / File dalam 2 kolom berjarak kecil. "Hasil terakhir" &amp; "Update terakhir" tidak diulang (sudah di baris atas).</p>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">8C</span><h3>Chip alarm berwarna &amp; bisa diklik</h3></div>
+   <div class="frame"><div class="row"><button class="pill p-crit" style="border:0;cursor:pointer">⚠ 3 alarm ›</button><span class="xs muted">klik → daftar alarm sheet ini</span></div></div>
+   <div class="now"><b>Sekarang</b>Chip "Ada alarm" abu-abu, tidak bisa diklik.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="sec" id="s9">
+ <h2 class="vh"><span class="no">9</span>Tahap &amp; aturan</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">9A</span><h3>Kotak label lebar</h3></div>
+   <p>Kotak label tahap/kendala mengisi sisa lebar baris; teks panjang tidak terpotong ("Menunggu Kontrak Penyediaan" utuh).</p>
+   <div class="frame"><div class="card"><div class="row" style="flex-wrap:nowrap"><span class="mono">5</span><input class="inp" value="Menunggu Kontrak Penyediaan"><span class="xs muted" style="white-space:nowrap">batas</span><input class="inp" style="width:64px" value="14"></div></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">9B</span><h3>Config: input sesuai jenis, dikelompokkan</h3></div>
+   <p>Angka → kotak angka; daftar → centang / pilihan; kode tahap → dropdown. Dikelompokkan: <b>Keamanan, Aging, Dokumen tagih, Sinkron, Tampilan</b>. Tersimpan otomatis (3B). Nilai salah ditolak dengan pesan jelas sebelum tersimpan.</p>
+   <div class="frame"><div class="card"><h4>Aging</h4>
+    <div class="cfgrow"><div><b>Batas kendala</b><div class="muted xs">hari sebelum kendala masuk Perlu Perhatian</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" style="width:84px" value="14"><span class="muted">hari</span></div></div>
+    <div class="cfgrow"><div><b>Tahap awal kontrak baru</b></div><select class="inp"><option>Kompulir Eviden</option><option>Drafting Dokumen</option></select></div>
+    <h4 style="margin-top:12px">Dokumen tagih</h4>
+    <div class="cfgrow"><div><b>Kolom wajib "data lengkap"</b></div><div class="row" style="gap:6px"><span class="chipf on">Customer</span><span class="chipf on">Nilai</span><span class="chipf on">SO/MI</span><span class="chipf">Segment</span><span class="chipf on">PIC</span></div></div></div></div>
+   <div class="now"><b>Sekarang</b>Satu tabel teks bebas: "7,14,30", daftar field dipisah koma, kode "DRAFTING". Salah ketik = rusak.</div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">9C</span><h3>Catatan Kendala → ⓘ</h3></div>
+   <p>Paragraf 3 baris di bawah tabel Kendala pindah ke ⓘ di judul (seperti Tahap di v5.4.0).</p>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">9D</span><h3>Config memuat: kerangka tabel</h3></div>
+   <p>Selama ±8 detik memuat, tampil kerangka baris abu yang bergerak halus (bukan halaman kosong + spinner).</p>
+   <div class="frame"><div class="card"><div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:90%"></div></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="sec" id="s10">
+ <h2 class="vh"><span class="no">10</span>Wizard Beres-beres, Users, Sistem</h2>
+ <div class="subs">
+  <div class="sub">
+   <div class="sh"><span class="no">10A</span><h3>Wizard: pilihan yang jelas</h3></div>
+   <p>"Lingkup" hanya tampil bila ada 2 pilihan (akun punya Alias PIC). "105 kontrak (dihitung sekali)" → "<b>105 kontrak (tanpa dobel)</b>". Pilihan SO/MI terpilih: latar navy + ✓.</p>
+   <div class="frame"><div class="card"><span class="lbl">SO/MI</span><div class="opts"><span class="chipf on">✓ SO</span><span class="chipf">MI</span><span class="chipf">Belum terbit</span></div><p class="xs muted" style="margin:10px 0 0">105 kontrak (tanpa dobel)</p></div></div>
+  </div>
+  <div class="sub">
+   <div class="sh"><span class="no">10B</span><h3>Users &amp; Sistem</h3></div>
+   <p>Users: tanggal format 3A; chip filter bernilai 0 diredupkan. Sistem: email pemilik ditulis sekali; nama tab database diberi label manusia di samping nama aslinya.</p>
+   <div class="frame"><div class="tbl"><table class="t"><thead><tr><th>Tab</th><th class="n">Baris</th></tr></thead><tbody>
+    <tr><td>Info versi <span class="mono">_Meta</span></td><td class="n">12</td></tr><tr><td>Daftar UIC <span class="mono">Ref_UIC</span></td><td class="n">9</td></tr><tr><td>Notifikasi <span class="mono">Notifikasi</span></td><td class="n">418</td></tr></tbody></table></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="sec" id="s11">
+ <h2 class="vh"><span class="no">11</span>Tampilan HP</h2>
+ <p class="cap">Review §4 (H1–H5 + kurang nyaman). Contoh di bingkai HP 360 px. H4, H6, H7, tombol × Pencarian, petunjuk keyboard sudah dibereskan di v5.4.1.</p>
+ <div class="prow">
+  <div class="phone"><div class="sbar"><span>17:50</span><span>●●●</span></div><div class="scr pg">
+   <div class="phead"><div class="pt">Selamat sore</div><span class="sp"></span><span class="rib">⌕</span><span class="rib av">A</span></div>
+   <div class="tg2"><span class="no2">11G</span></div>
+   <div class="mk2">
+    <div class="kp"><span>Kontrak OPEN</span><b>107</b></div><div class="kp"><span>Nilai OPEN</span><b>Rp 12,4 M</b></div><div class="kp"><span>Lewat batas</span><b style="color:var(--crit)">6</b></div><div class="kp"><span>Perlu tindakan</span><b>110</b></div>
+   </div>
+   <div class="tg2"><span class="no2">11A</span></div>
+   <div class="mc"><b>Kontrak OPEN per tahap</b>
+    <div class="hb sm"><div><span>Kompulir Eviden</span><i class="t" style="width:37%"></i><b>3</b></div><div><span>Drafting Dokumen</span><i class="t" style="width:100%"></i><b>8</b></div><div><span>Draft Review Customer</span><i class="t" style="width:25%"></i><b>2</b></div><div><span>Sirkulir Dokumen</span><i class="t" style="width:62%"></i><b>5</b></div><div><span>Menunggu Kontrak Penyediaan</span><i class="t" style="width:25%"></i><b>2</b></div><div><span>BAST Done</span><i class="t" style="width:12%"></i><b>1</b></div><div class="cl"><span>Takeout · CLOSE bulan ini</span><i class="g" style="width:50%"></i><b>4</b></div></div></div>
+   <div class="tg2"><span class="no2">11C</span></div>
+   <div class="mc"><b>Umur di tahap</b><div class="row" style="flex-wrap:nowrap"><div class="donut" style="width:86px;height:86px;background:conic-gradient(var(--ok) 0 52%,var(--warn) 0 71%,var(--crit) 0 100%)"><div style="width:54px;height:54px"><span><b style="font-size:16px">21</b></span></div></div>
+    <div class="lg" style="font-size:12px"><div><i style="background:var(--ok)"></i>Aman<b>11</b></div><div><i style="background:var(--warn)"></i>Mendekati<b>4</b></div><div><i style="background:var(--crit)"></i>Lewat batas<b>6</b></div></div></div></div>
+   <div class="tg2"><span class="no2">11B</span></div>
+   <div class="mc"><b>Status sinkron</b><div><b style="font-size:13px">Mansol</b><div class="xs muted">Dicek hari ini 17:50 · tak berubah</div><div class="xs muted">Terakhir menulis hari ini 13:20</div></div></div>
+  </div>
+  <div class="mnav2"><span class="on"><i>▦</i>Beranda</span><span><i>▤</i>Kontrak</span><span><i>⚠<em>110</em></i>Perhatian</span><span><i>▥</i>Laporan</span><span><i>⋯</i>Lainnya</span></div>
+  </div>
+  <div class="notes">
+   <p><span class="tg">11A</span> <b>Grafik tahap mendatar</b>: label di kiri, utuh, tidak tumpang tindih.</p>
+   <p><span class="tg">11B</span> <b>Status sinkron</b>: waktu di bawah nama sheet, tidak terpotong.</p>
+   <p><span class="tg">11C</span> <b>Legenda donut 1 kolom</b>, angka di dalam kartu.</p>
+   <p><span class="tg">11E</span> <b>Menu bawah dengan label kecil + badge</b> angka Perlu Perhatian (110).</p>
+   <p><span class="tg">11F</span> <b>Judul halaman 1 baris</b>: di kepala hanya Cari + akun. Tema &amp; lonceng pindah ke menu <b>Lainnya</b> (lonceng tetap ada titik merah bila ada kabar baru, di tombol Lainnya). Salam pendek "Selamat sore".</p>
+   <p><span class="tg">11G</span> <b>Kartu ringkasan 2 kolom</b> tanpa ikon besar, judul 1 baris; 4 kartu (kartu ke-5 "Nilai CLOSE bulan ini" pindah ke bawah grafik). Lihat Q5.</p>
+   <p><span class="tg">11H</span> <b>Tim per PIC</b>: label "Aging" dan "Update 7 hari" masing-masing satu baris. <b>Update SI</b>: batang mendatar dengan label utuh (4C).</p>
+  </div>
+ </div>
+
+ <div class="prow" style="margin-top:26px">
+  <div class="phone"><div class="sbar"><span>17:51</span><span>●●●</span></div><div class="scr pg">
+   <div class="phead"><div class="pt">Kontrak</div><span class="sp"></span><span class="rib">⌕</span><span class="rib av">A</span></div>
+   <div class="tg2"><span class="no2">11I</span></div>
+   <div class="mtab3"><span class="on">OPEN 107</span><span>CLOSE 5</span><span>Semua 111</span><span>Diarsipkan 5</span></div>
+   <input class="inp" style="margin-top:8px" placeholder="Cari nomor, SO/MI, pelanggan">
+   <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm">⊕ Tambah</button><button class="btn sm">⬆ Upload</button><button class="btn sm">⬇ Export</button><button class="btn sm">Filter</button></div>
+   <div class="chiprow"><span class="chipf">Lewat batas <b>6</b></span><span class="chipf">Ada kendala <b>9</b></span><span class="chipf">Tanpa PIC <b>14</b></span><span class="chipf">Lainnya ▾</span></div>
+   <div class="tg2"><span class="no2">11J</span></div>
+   <div class="kc2"><div class="row" style="flex-wrap:nowrap"><span class="kno">TEL.280/LG.270/DR7-1140000/2022</span><span class="sp"></span><span class="ag a3">18 hari</span></div>
+    <div class="xs"><b>Bank Sumsel Babel</b> <span class="muted">· Pengadaan layanan Astinet</span></div>
+    <div class="row" style="gap:6px"><span class="pill p-t">Kompulir Eviden</span><span class="pill">Anjar</span><span class="sp"></span><b class="xs" style="white-space:nowrap">Rp 140 jt</b></div></div>
+   <div class="kc2"><div class="row" style="flex-wrap:nowrap"><span class="kno">KL.0118/TSAT/2026</span><span class="sp"></span><span class="ag a2">12 hari</span></div>
+    <div class="xs"><b>DBS Sumber Wangi A</b> <span class="muted">· Kosong</span></div>
+    <div class="row" style="gap:6px"><span class="pill p-t">Drafting Dokumen</span><span class="pill p-warn">⚠ Revisi Dokumen</span><span class="sp"></span><b class="xs">Rp 85 jt</b></div></div>
+   <div class="tg2"><span class="no2">11D</span></div>
+   <div class="mc"><div class="row"><b style="font-size:13px">Tahap 2 dari 7</b><span class="sp"></span><span class="xs muted">batas 14 hari</span></div><div class="prog"><i style="width:28%"></i></div><div class="row"><span class="pill p-t">Drafting Dokumen</span><span class="ag a2">12 hari</span><span class="sp"></span><button class="btn sm">Ubah tahap</button></div>
+    <details class="xs"><summary class="muted" style="cursor:pointer">Lihat 7 tahap</summary><ol style="margin:6px 0 0;padding-left:18px"><li>Kompulir Eviden ✓</li><li><b>Drafting Dokumen</b></li><li>Draft Review Customer</li><li>Sirkulir Dokumen</li><li>Menunggu Kontrak Penyediaan</li><li>BAST Done</li><li>Takeout</li></ol></details></div>
+  </div>
+  <div class="mnav2"><span><i>▦</i>Beranda</span><span class="on"><i>▤</i>Kontrak</span><span><i>⚠<em>110</em></i>Perhatian</span><span><i>▥</i>Laporan</span><span><i>⋯</i>Lainnya</span></div>
+  </div>
+  <div class="notes">
+   <p><span class="tg">11I</span> <b>Kontrak</b>: tab status bisa digeser dengan tanda pudar di kanan (terlihat ada lanjutan). Placeholder pendek "Cari nomor, SO/MI, pelanggan". Tombol <b>berlabel</b> (Tambah, Upload, Export). Chip cepat membungkus ke baris kedua, tidak tersembunyi di kanan.</p>
+   <p><span class="tg">11J</span> <b>Kartu kontrak</b>: nomor kontrak 1 baris (dipotong "…" di tengah bila sangat panjang, nomor lengkap di detail); label "OPEN" tidak ditulis di tab OPEN; nilai di baris tahap, rata kanan; kendala aktif sebagai chip oranye.</p>
+   <p><span class="tg">11D</span> <b>Stepper di HP</b>: "Tahap 2 dari 7" + garis progres + tahap sekarang; 7 tahap lengkap dibuka dengan "Lihat 7 tahap". Tidak ada gulir samping / dua scrollbar.</p>
+   <p><span class="tg">11K</span> <b>Perlu Perhatian</b>: banner "Aging tidak pernah berhenti…" jadi 1 baris + ⓘ (setelah "Mengerti" hilang). Nama pelanggan tidak terpotong karena aksi jadi tombol kecil (6A).</p>
+   <p><span class="tg">11L</span> <b>Laporan Kendala</b> 1 baris per jenis: "Revisi Dokumen · 3 dibuka · 2 selesai · 1 aktif". Tab periode digeser dengan tanda pudar ("Pilih bulan" tidak terpotong).</p>
+   <p><span class="tg">11M</span> <b>Gulir cepat</b> di Perlu Perhatian: isi bawah sudah digambar sebelum terlihat (tidak kosong sebentar). Belum bisa dipastikan sebabnya tanpa HP asli; akan diukur saat build.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="sec" id="s12">
+ <h2 class="vh"><span class="no">12</span>Banner "created by a Google Apps Script user"</h2>
+ <div class="subs one"><div class="sub">
+  <p>Banner abu ini dipasang Google di atas setiap aplikasi Apps Script yang dibuka lewat link <span class="mono">/exec</span>. <b>Tidak bisa dihapus dari kode SKM.</b> Satu-satunya cara: buka SKM dari halaman Google Sites (SKM disematkan di dalamnya). Ini <b>opsional</b> dan di luar Code.gs; bila Anda mau, saya buatkan panduan langkah demi langkah terpisah. Lihat Q6.</p>
+ </div></div>
+</section>
+
+<!-- ============ Q ============ -->
+<section class="sec" id="sq">
+ <h2 class="vh"><span class="no">Q</span>Pertanyaan</h2>
+ <div class="subs one">
+  <div class="q"><span class="no">Q1</span><div><b>Skala aging (1A, 1D)</b><p>"Mendekati batas" mulai dari <b>75%</b> batas tahap? Atau angka lain (mis. 50%)?</p><small>Usul: 75%.</small></div></div>
+  <div class="q"><span class="no">Q2</span><div><b>Format tanggal (3A)</b><p>"11 Des 2026" / "7 Des, 09:21" / "Hari ini 17:50" — setuju?</p><small>Usul: setuju. Export xlsx tetap tanggal asli.</small></div></div>
+  <div class="q"><span class="no">Q3</span><div><b>Label huruf besar (3C)</b><p>Biarkan seperti yang Anda ketik + saran kecil, atau SKM otomatis menampilkan huruf kalimat?</p><small>Usul: biarkan + saran (data Anda tidak diubah diam-diam).</small></div></div>
+  <div class="q"><span class="no">Q4</span><div><b>Simpan otomatis di Tahap/Kendala/Referensi/Config (3B)</b><p>Setuju tanpa tombol Simpan? Perubahan tetap masuk Log dan bisa dikembalikan dari Log.</p><small>Usul: setuju.</small></div></div>
+  <div class="q"><span class="no">Q5</span><div><b>Kepala halaman HP (11F, 11G)</b><p>Tema &amp; lonceng pindah ke menu Lainnya, dan kartu ringkasan jadi 4 (2 kolom)?</p><small>Usul: setuju. Alternatif: lonceng tetap di kepala, hanya tema yang pindah.</small></div></div>
+  <div class="q"><span class="no">Q6</span><div><b>Google Sites (12)</b><p>Perlu panduan menyematkan SKM di Google Sites untuk menghilangkan banner?</p><small>Opsional; tidak mengubah Code.gs.</small></div></div>
+ </div>
+ <p class="lead" style="margin-top:18px">Balas dengan nomor (mis. "1B ok, 3C otomatis saja, Q5 lonceng tetap"), lalu tulis <b>build</b> bila sudah setuju.</p>
+</section>
+</div>
+<script>
+{
+document.addEventListener('click', e => { const t = e.target.closest('.tip'); document.querySelectorAll('.tip.open').forEach(x => { if (x !== t) x.classList.remove('open'); }); if (t) t.classList.toggle('open'); });
+}
+</script>

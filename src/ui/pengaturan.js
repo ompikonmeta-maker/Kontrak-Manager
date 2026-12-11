@@ -1,4 +1,4 @@
-/* ================= F2 · Pengaturan: tahap, kendala, Nilai Push, referensi, config (§5.1, §5.2, §5.5) ================= */
+/* ================= F2 · Pengaturan: tahap, kendala, referensi, config (§5.1, §5.2, §5.5) ================= */
 S.set = { tab: 'tahap', draft: null, refJenis: 'populasi', cfg: null };
 // F4a.2: tab Nilai Push disembunyikan (UPDATE SI = kendala atau tahap; update detil). Data aturan lama tetap tersimpan.
 const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['config', 'Config']];
