@@ -459,3 +459,10 @@ bagian simpan yang dikunci dipersingkat.
   turun kebawah untuk melihat2" → **rev 8**: dua varian berdampingan. **A** terbalik dari atas (rev 7). **B** baru: tegak, titik putar di bawah
   garis form (P = VH+180), dari posisi berdiri turun lalu mengintip dari balik garis; ngumpet = turun penuh, nongol dikit = telinga saja;
   tanpa pengisi ruang. Demo hidup menggerakkan A & B bersamaan; bingkai 2A–5A, 2B–5B, lalu 1, 6, 7 (sama).
+- Koreksi rev 8: "lebih suka dengan posisi normal daripada kebalik. saat isi password mereka diam dan tutup mata. saat bisa login mereka
+  loncat2. saat salah pasword mereka diam tapi muka cemberut" → **rev 9** (URL sama): hanya varian B (tegak dari bawah garis form), varian A
+  dibuang dari halaman. Password: semua kucing naik pelan ke tempat tetap (`TENANG`, susunan seperti berdiri tapi lebih rendah: oranye depan,
+  navy di belakang lebih tinggi), diam total tanpa goyang, mata tertutup; ketikan tidak memancing gerak. Ikon mata: navy & teal naik ±30 dan
+  membuka mata, tetap diam. Masuk salah: keyboard turun, berdiri, diam, cemberut + pesan merah. Masuk berhasil: berdiri, loncat-loncat
+  bergantian (CSS `loncat` .56 dtk, mati bila "kurangi gerakan"). Bingkai 1–7 + demo D (otomatis: … → Masuk salah → password lagi → Masuk berhasil).
+  Dicek Playwright: tanpa error; bingkai 4 posisi sama persis dalam 1,4 dtk (diam); keempat kucing terlihat saat password.
