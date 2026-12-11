@@ -720,8 +720,44 @@ details.arti summary{cursor:pointer;font-weight:600;font-size:15px}
 .sileg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12.5px;color:var(--mute)}
 .sileg span{display:inline-flex;align-items:center;gap:6px}
 .sileg i{width:10px;height:10px;border-radius:3px}
+/* 3B · tanda simpan otomatis */
+.svst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mute);white-space:nowrap;margin-right:4px}
+.svst svg.i{width:14px;height:14px}
+.svst.ok{color:var(--ok)}.svst.bad{color:var(--crit)}.svst.wait{color:var(--warn)}
+.lnkb{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+/* 3C · saran huruf kalimat */
+.saran{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:12px;padding:8px 12px;margin:4px 0 12px}
+.saran svg.i{width:15px;height:15px;flex:none}.saran>span{flex:1 1 240px;min-width:0}
+/* 3G · sub-tab kecil, gaya sama dengan tab induk */
+.dtabs.sm{margin:6px 0 4px;border-bottom:1px solid var(--line)}
+.dtabs.sm button{padding:8px 12px;font-size:12.5px}
+/* 9A · kotak label lebar */
+.inp.setlbl{width:100%;min-width:200px}
+.ttot td{border-top:1.5px solid var(--line2)}
+/* 9B · Config dikelompokkan */
+.cfgg,.cfgsk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start}
+.cfgr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cfgr:first-of-type{border-top:0}
+.cfgr.wide{grid-template-columns:minmax(0,1fr)}
+.cfgr.old{opacity:.7}
+.cfgl b{font-weight:600;font-size:13.5px}.cfgl small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.cfgv{justify-self:end;text-align:right;min-width:0}.cfgr.wide .cfgv{justify-self:stretch;text-align:left}
+.cfgv select.inp{width:auto;max-width:100%}
+.cfgn{display:inline-flex;align-items:center;gap:8px}.cfgn .inp{width:84px;text-align:right}
+.cfgm{display:flex;flex-wrap:wrap;gap:6px}
+.cfgc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer;user-select:none}
+.cfgc input{position:absolute;opacity:0;pointer-events:none}
+.cfgc.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.cfgc:focus-within{outline:2.5px solid var(--teal);outline-offset:2px}
+.cfge{color:var(--crit);font-size:12.5px;margin-top:4px}
+/* 9D · kerangka saat memuat */
+.sk{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--barc) 0,var(--soft) 50%,var(--barc) 100%);background-size:200% 100%;animation:skg 1.3s linear infinite}
+.skr{display:grid;grid-template-columns:1fr auto;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+@keyframes skg{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 @media screen and (max-width:760px){
   .only-hp{display:flex!important}
+  .cfgr{grid-template-columns:minmax(0,1fr)}.cfgv{justify-self:start;text-align:left}
   .hbars.only-hp{display:flex!important;flex-direction:column}
   .only-dsk{display:none!important}
   .hbsi .hb{grid-template-columns:minmax(0,1fr) minmax(0,36%) 28px}
