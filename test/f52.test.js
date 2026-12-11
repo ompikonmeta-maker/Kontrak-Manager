@@ -86,5 +86,5 @@ test('Config RATA_MULAI: migrasi skema 11 menambah baris 2027-01-01; validasi ta
   assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '11');
   assert.equal(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '2027-13-45' }).kode, 'VALIDASI');
   ok(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '2026-06-01' }));
-  assert.equal(g.ctx.APP.VERSI, '5.4.1');
+  assert.equal(g.ctx.APP.VERSI, '5.5.0');
 });

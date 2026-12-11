@@ -52,7 +52,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.match(await page.textContent('.top h1'), /^Selamat (pagi|siang|sore|malam), Admin awal/);
     assert.equal(await page.$eval('[data-dmine].on', b => b.dataset.dmine), 'false');
     assert.equal(await page.$eval('.kpi .v', e => e.textContent), '6');
-    assert.equal(await page.$$eval('.pnode', e => e.length), 6);
+    assert.equal(await page.$$eval('.vchart .pnode', e => e.length), 6);   // v5.5.0: versi HP (.hbt) terpisah
     await tunggu(page, () => document.querySelector('#timTbl .spark'));
     assert.ok(await page.$('[data-dpic="Edo"]'));
     assert.ok(await page.$('[data-dpic="__none"]'), 'baris tanpa PIC');
@@ -63,7 +63,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.equal(await page.$$eval('tr[data-k]', e => e.length), 2);
     assert.equal(await page.evaluate(() => S.kf.quick), 'nopic');
     await page.click('[data-go="beranda"]'); await page.waitForSelector('.pnode');
-    await page.click('.pnode[data-tahap="KOMPULIR"]'); await page.waitForSelector('tr[data-k]');
+    await page.click('.vchart .pnode[data-tahap="KOMPULIR"]'); await page.waitForSelector('tr[data-k]');
     assert.equal(await page.evaluate(() => S.kf.tahap), 'KOMPULIR');
 
     // --- Perlu Perhatian: badge, kelompok, atur PIC cepat

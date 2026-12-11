@@ -185,6 +185,9 @@ const PAGES = {
   log: { title: () => 'Log audit', crumb: 'Catatan teknis semua aksi (hanya ditambah)', izin: 'log.semua', nav: 'sistem' }
 };
 const SOON = [];
+/** v5.5.0 (11E/11F): label pendek bottom nav HP; salam pendek di HP (nama disembunyikan). */
+const BNAV_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', laporan: 'Laporan' };
+function judulHp(title) { const sl = salam() + ', '; return String(title).indexOf(sl) === 0 ? esc(salam()) + `<span class="hpx">, ${esc(String(title).slice(sl.length))}</span>` : esc(title); }
 function salam() { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'; }
 
 function render() {
@@ -284,7 +287,7 @@ function shell(title, crumb, info) {
    </div></aside>
    <div class="main">
     <header class="top">
-     <div class="ttl"><h1>${esc(title)}${info ? ' ' + tip(info) : ''}</h1><div class="crumb">${esc(crumb)}</div></div>
+     <div class="ttl"><h1>${judulHp(title)}${info ? ' ' + tip(info) : ''}</h1><div class="crumb">${esc(crumb)}</div></div>
      <div class="tr">
       ${can('kontrak.lihat') ? `<button class="cmdk" id="palBtn" aria-label="Cari (Ctrl+K)"><span>Cari kontrak, perintah…</span><kbd>Ctrl K</kbd><i class="sgo">${ic('search')}</i></button>` : ''}
       <button class="syncchip" id="syncChip" hidden aria-live="polite" title="Cara data tersimpan"></button>
@@ -295,7 +298,7 @@ function shell(title, crumb, info) {
     </header>
     <main class="content" id="content"></main>
    </div></div>
-   <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="dot" data-dot="perhatian" hidden></span>' : ''}</button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}</button></nav>
+   <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="bbadge" data-cnt="perhatian" hidden></span>' : ''}<small>${BNAV_PENDEK[h] || l}</small></button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}<small>Lainnya</small></button></nav>
   </div>`;
 }
 let railT = null, railHov = false, railDiam = null;   // v5.0.2: status hover disimpan di luar elemen, jadi tetap terbuka saat pindah menu (shell digambar ulang)
@@ -820,7 +823,7 @@ function viewUsers() {
   const rows = list.filter(f[2]).filter(u => !q || (u.username + ' ' + u.nama + ' ' + u.alias).toLowerCase().includes(q));
   return `<div class="card" style="display:flex;flex-direction:column;gap:14px">
    <div class="row"><div class="search">${ic('search', 's')}<input id="uq" placeholder="Cari username, nama, alias PIC…" aria-label="Cari user" value="${esc(S.uq)}"></div><span class="sp"></span><button class="btn pri" id="addUser">${ic('add', 's')}Tambah user</button></div>
-   <div class="row">${UF.map(([k, l, t]) => `<button class="chipf ${S.uf === k ? 'on' : ''}" data-uf="${k}">${l} <b>${list.filter(t).length}</b></button>`).join('')}</div>
+   <div class="row">${UF.map(([k, l, t]) => { const n = list.filter(t).length; return `<button class="chipf ${S.uf === k ? 'on' : ''} ${n || S.uf === k ? '' : 'c0'}" data-uf="${k}">${l} <b>${n}</b></button>`; }).join('')}</div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>User ${tip('Username bebas (NIK, nama, atau apa pun) dan menjadi ID tetap. Cincin avatar: hijau aktif, kuning wajib ganti password, merah terkunci, abu-abu nonaktif.')}</th><th>Alias PIC</th><th>Role</th><th>Status</th><th>Login terakhir</th><th style="width:48px"></th></tr></thead><tbody>
    ${rows.map(u => `<tr class="click" data-row="${esc(u.username)}"><td><div class="row" style="flex-wrap:nowrap;gap:12px">${ava(u)}<div style="min-width:0"><b>${esc(u.nama)}</b>${u.username === S.me.username ? ' <span class="pill p-acc" style="font-size:12.5px;padding:0 7px">Anda</span>' : ''}<div class="mono dim" style="font-size:12.5px">${esc(u.username)}</div></div></div></td>
     <td>${u.alias ? `<span class="pill p-dim">${esc(u.alias)}</span>` : '<span class="dim">—</span>'}</td><td>${rbadge(u.role)}${(u.izinTambahan || []).length ? `<div style="margin-top:4px">${u.izinTambahan.map(i => `<span class="pill p-info" style="font-size:12.5px;padding:0 7px" title="Izin tambahan di luar role">+ ${esc(labelIzin(i))}</span>`).join(' ')}</div>` : ''}</td><td>${stPill(u)}</td>
@@ -1113,10 +1116,15 @@ function bindLog() {
 }
 
 /* ---------------- sistem ---------------- */
+/** v5.5.0 (10B): label manusia untuk nama tab database. */
+const TAB_LABEL = { _Meta: 'Info versi', Users: 'Akun pengguna', Ref_Role: 'Role & izin', Config: 'Pengaturan', Kontrak: 'Kontrak', KontrakAlias: 'Nomor lama kontrak', Indeks: 'Indeks semua kontrak',
+  BAST: 'BAST', RiwayatTahap: 'Riwayat tahap', Kendala: 'Kendala', Ref_Tahap: 'Daftar tahap', Ref_Kendala: 'Daftar kendala', Ref_NilaiPush: 'Nilai Push', Ref_JenisDok: 'Jenis dokumen',
+  Ref_UIC: 'Daftar UIC', Ref_Segment: 'Daftar segment', Ref_Populasi: 'Daftar populasi', Ref_DokTagih: 'Dokumen tagih', OrderInternal: 'SO/MI', Target: 'Sheet unit (target)', TargetKolom: 'Kolom sheet unit',
+  TargetNilai: 'Terjemahan nilai', Antrian: 'Antrian', JejakSel: 'Jejak sel', Notifikasi: 'Notifikasi', DataUnit: 'Data unit' };
 function viewSistem() {
   const I = S.sistem, daftar = I.db.akses || [], akses = daftar.length;
-  return `<div class="grid g2">
-   <div class="card" data-fold="s-db" data-fsum="${esc(I.db.nama)} · ${akses} akun · skema v${esc(I.skemaDb)}"><h2>${ic('db', 's')} Database</h2><dl class="kv"><dt>File</dt><dd class="mono">${esc(I.db.nama)}</dd><dt>Pemilik</dt><dd>${esc(I.akunFF) || 'akun FF'}</dd><dt>Akses file</dt><dd>${akses <= 2 ? '<span class="pill p-ok">aman</span>' : '<span class="pill p-crit">terlalu banyak</span>'} <span class="muted" style="font-size:12px">${akses} akun</span><div class="mono dim" style="font-size:12.5px;margin-top:4px">${daftar.map(esc).join('<br>')}</div></dd><dt>Versi aplikasi</dt><dd>${esc(I.app.versi)} (${esc(I.app.fase)})</dd><dt>Versi skema</dt><dd>v${esc(I.skemaDb)}</dd><dt>Dibuat</dt><dd>${esc(I.dibuat)}</dd></dl></div>
+  return `<div class="grid g2 sysg">
+   <div class="card" data-fold="s-db" data-fsum="${esc(I.db.nama)} · ${akses} akun · skema v${esc(I.skemaDb)}"><h2>${ic('db', 's')} Database</h2><dl class="kv"><dt>File</dt><dd class="mono">${esc(I.db.nama)}</dd><dt>Pemilik</dt><dd>${esc(I.akunFF) || 'akun FF'}</dd><dt>Akses file</dt><dd>${akses <= 2 ? '<span class="pill p-ok">aman</span>' : '<span class="pill p-crit">terlalu banyak</span>'} <span class="muted" style="font-size:12px">${akses} akun</span>${daftar.filter(x => x !== I.akunFF).length ? `<div class="mono dim" style="font-size:12.5px;margin-top:4px">${daftar.filter(x => x !== I.akunFF).map(esc).join('<br>')}</div>` : ''}</dd><dt>Versi aplikasi</dt><dd>${esc(I.app.versi)} (${esc(I.app.fase)})</dd><dt>Versi skema</dt><dd>v${esc(I.skemaDb)}</dd><dt>Dibuat</dt><dd>${esc(wkt(I.dibuat) || I.dibuat)}</dd></dl></div>
    <div class="card" data-fold="s-sehat" data-fsum="Periksa database, skema, admin, role, config, akses file"><h2>${ic('check', 's')} Pemeriksaan kesehatan<span class="sp"></span><button class="btn sm" id="health">Jalankan</button></h2><div id="hres"><div class="muted" style="font-size:13px">Klik <b>Jalankan</b> untuk memeriksa database, skema, admin, role, config, dan akses file.</div></div></div>
    <div class="card" data-fold="s-arsip" data-fsum="Pemicu ${I.arsip.pemicu ? 'terpasang' : 'belum terpasang'} · terakhir ${esc(I.arsip.terakhir ? wkt(I.arsip.terakhir) : 'belum pernah')}"><h2>${ic('log', 's')} Arsip tahunan ${tip('Kontrak CLOSE lebih dari ' + esc(I.arsip.setelahHari) + ' hari dipindah ke file SKM_ARSIP_&lt;tahun&gt; tiap bulan. Tetap bisa dicari dan dibuka kembali dari menu Kontrak.')}</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
      <dt>Pindah setelah</dt><dd>${esc(I.arsip.setelahHari)} hari sejak CLOSE</dd><dt>Terakhir jalan</dt><dd>${esc(I.arsip.terakhir) || '<span class="muted">belum pernah</span>'}</dd>
@@ -1124,8 +1132,8 @@ function viewSistem() {
     ${can('pengaturan.kelola') ? `<div class="row" style="margin-top:12px">${I.arsip.pemicu ? '' : '<button class="btn sm pri" id="arsPemicu">Pasang pemicu arsip</button>'}<button class="btn sm" id="arsJalan">Jalankan pindah arsip sekarang</button></div>` : ''}</div>
    <div id="bkSlot" style="grid-column:1/-1">${viewBackup()}</div>
    ${can('log.semua') ? `<div class="card" data-fold="s-log" data-fsum="Catatan teknis semua aksi, per tahun"><h2>${ic('log', 's')} Log audit ${tip('Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file SKM_LOG_&lt;tahun&gt; sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab Riwayat setiap kontrak.')}<span class="sp"></span><button class="btn sm" data-go2="log">Buka log audit</button></h2></div>` : ''}
-   <div class="card" data-fold="s-tab" data-fsum="${I.db.tabs.length} tab · ${I.db.tabs.reduce((a, t) => a + (Number(t.baris) || 0), 0).toLocaleString('id-ID')} baris data"><h2>Tab di database ${tip('Tab baru ditambahkan otomatis oleh migrasi. Log ada di file SKM_LOG_&lt;tahun&gt;; kontrak lama di SKM_ARSIP_&lt;tahun&gt;.')}</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Tab</th><th class="num">Baris data</th></tr></thead><tbody>${I.db.tabs.map(t => `<tr><td class="mono">${esc(t.tab)}</td><td class="num">${t.baris}</td></tr>`).join('')}</tbody></table></div></div>
-   <div class="card" data-fold="s-mig" data-fsum="${I.riwayat.length ? 'Terakhir v' + esc(I.riwayat[I.riwayat.length - 1].dari) + ' → v' + esc(I.riwayat[I.riwayat.length - 1].ke) + ' · ' + esc(String(I.riwayat[I.riwayat.length - 1].waktu).slice(0, 16)) : 'Belum ada'}"><h2>Riwayat migrasi ${tip('Migrasi hanya menambah tab/kolom, tidak pernah menghapus data.')}</h2><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">${esc(e.waktu)}</span><span><b>v${e.dari} → v${e.ke}</b> · ${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc(e.langkah.join(' · '))}</span></span></div>`).join('')}</div></div>
+   <div class="card" data-fold="s-tab" data-fsum="${I.db.tabs.length} tab · ${I.db.tabs.reduce((a, t) => a + (Number(t.baris) || 0), 0).toLocaleString('id-ID')} baris data"><h2>Tab di database ${tip('Tab baru ditambahkan otomatis oleh migrasi. Log ada di file SKM_LOG_&lt;tahun&gt;; kontrak lama di SKM_ARSIP_&lt;tahun&gt;.')}</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Tab</th><th class="num">Baris data</th></tr></thead><tbody>${I.db.tabs.map(t => `<tr><td>${TAB_LABEL[t.tab] ? esc(TAB_LABEL[t.tab]) + ' ' : ''}<span class="mono dim" style="font-size:12px">${esc(t.tab)}</span></td><td class="num">${t.baris}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="card" data-fold="s-mig" data-fsum="${I.riwayat.length ? 'Terakhir v' + esc(I.riwayat[I.riwayat.length - 1].dari) + ' → v' + esc(I.riwayat[I.riwayat.length - 1].ke) + ' · ' + esc(wkt(I.riwayat[I.riwayat.length - 1].waktu)) : 'Belum ada'}"><h2>Riwayat migrasi ${tip('Migrasi hanya menambah tab/kolom, tidak pernah menghapus data.')}</h2><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">${esc(e.waktu)}</span><span><b>v${e.dari} → v${e.ke}</b> · ${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc(e.langkah.join(' · '))}</span></span></div>`).join('')}</div></div>
    <div class="card" style="grid-column:1/-1" data-fold="s-cfg" data-fsum="${I.config.length} pengaturan"><h2>Config</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Key</th><th>Nilai</th><th>Arti</th><th></th></tr></thead><tbody>${I.config.map(c => `<tr><td class="mono" style="font-size:12px">${esc(c.key)}</td><td><input class="inp" data-cfg="${esc(c.key)}" value="${esc(c.nilai)}" aria-label="${esc(c.key)}" style="max-width:240px" ${can('pengaturan.kelola') ? '' : 'disabled'}></td><td class="muted" style="font-size:12.5px">${esc(c.ket)}</td><td>${can('pengaturan.kelola') ? `<button class="btn sm" data-cfgsave="${esc(c.key)}">Simpan</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
   </div>`;
 }

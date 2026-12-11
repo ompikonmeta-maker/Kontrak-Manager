@@ -44,7 +44,7 @@ test('UI F4b.1: tanggal BAST Done & serah terima AR, Update detil kosong, peneri
     await page.click('.modal [data-a="1"]');
     await page.waitForFunction(() => !D.antre.length && kontrak('K-000001').k.StatusKontrak === 'CLOSE', null, { timeout: 15000 });
     assert.equal(g.tab('Kontrak')[0].KendalaUmum, 'BAST serah terima AR tanggal 16/12/2026 oleh Facrul');
-    assert.match(await page.textContent('.drawer'), /Serah terima AR tanggal 16\/12\/2026 · penerima Facrul/);
+    assert.match(await page.textContent('.drawer'), /Serah terima AR tanggal 16 Des 2026 · penerima Facrul/);
     if (OUT) { await page.waitForTimeout(500); await page.screenshot({ path: OUT + 'f4b1-kartu.png' }); }
     // nama penerima dikosongkan → Perlu Perhatian
     await page.click('.drawer [data-editb]'); await page.waitForSelector('.modal #bPen');

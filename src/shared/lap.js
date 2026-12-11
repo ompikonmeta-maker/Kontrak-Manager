@@ -166,10 +166,12 @@ var LAP = (function () {
     if (bd && penutup) tahap.forEach(function (x) { if (x.kode === KD.KODE_BAST_DONE) x.label = x.label + ' → ' + (penutup.Label.split('/').pop().trim() || penutup.Label); });
 
     // grafik
-    var kg = kelompok(per), seri = { per: kg.per, label: [], masuk: [], selesai: [] };
+    var kg = kelompok(per), seri = { per: kg.per, label: [], masuk: [], selesai: [], impor: [] };
     kg.kel.forEach(function (g) {
       var di = function (d) { return !!d && d >= g.dari && d <= g.sampai && d <= akhir; };
       seri.label.push(g.label); seri.masuk.push(masuk.filter(function (o) { return di(o.masuk); }).length); seri.selesai.push(selesai.filter(function (o) { return di(o.selesai); }).length);
+      // v5.5.0 (7D): jumlah kontrak masuk di kelompok ini yang berasal dari impor awal (sebelum RATA_MULAI)
+      seri.impor.push(mulaiRata ? masuk.filter(function (o) { return di(o.masuk) && o.masuk < mulaiRata; }).length : 0);
     });
 
     // per kelompok (PIC, segment, …)
@@ -214,7 +216,12 @@ var LAP = (function () {
         rataLama: rata(lama), medianLama: median(lama), kendalaBuka: kBuka, kendalaSelesai: kSelesai, kendalaRata: rata(kLama),
         keluar: keluar.length, nilaiKeluar: sum(keluar), keluarPer: Object.keys(kelPer).map(function (x) { return kelPer[x]; }).sort(function (a, b) { return b.n - a.n; }),
         batal: batal.length, nilaiBatal: sum(batal), mulaiRata: mulaiRata, nRata: lama.length,
-        closeTanpaSertim: fakta.filter(function (o) { return o.closeTanpa && o.closeTanpa <= akhir; }).length, totalKontrak: fakta.length
+        closeTanpaSertim: fakta.filter(function (o) { return o.closeTanpa && o.closeTanpa <= akhir; }).length, totalKontrak: fakta.length,
+        // v5.5.0 (2D): rincian kontrak terdaftar menurut status sekarang — jumlahnya selalu = totalKontrak
+        terdaftar: fakta.reduce(function (a, o) {
+          var st = s(o.k.StatusKontrak), bt = o.keluarJenis === 'BATAL' || (o.keluarJenis === 'KENDALA' && o.keluarKendala === 'CANCEL');
+          a[st === 'CANCEL' || bt ? 'cancel' : st === 'CLOSE' ? 'close' : bool(o.k.Arsip) ? 'arsip' : 'open']++; return a;
+        }, { open: 0, close: 0, cancel: 0, arsip: 0 })
       },
       seri: seri, tahap: tahap, kendala: kendala,
       pic: per2(function (k) { return k.PIC; }, '(tanpa PIC)'), segment: per2(function (k) { return k.Segment; }, '(kosong)'),
@@ -237,7 +244,7 @@ var LAP = (function () {
     var tabs = [{ nama: 'Ringkasan', aoa: ring, lebar: [34, 18, 50] }];
     tabs.push({ nama: L.seri.per === 'bulan' ? 'Per bulan' : 'Per minggu', aoa: [[L.seri.per === 'bulan' ? 'Bulan' : 'Minggu mulai', 'Masuk', 'Selesai']].concat(L.seri.label.map(function (l, i) { return [l, L.seri.masuk[i], L.seri.selesai[i]]; })), lebar: [16, 10, 10] });
     tabs.push({ nama: 'Per tahap', aoa: [['Tahap', 'Jumlah dilewati', 'Rata-rata hari', 'Lewat batas', 'Batas (hari)']].concat(L.tahap.map(function (x) { return [x.label, x.n, v(x.rata), x.lewat, x.batas]; })), lebar: [36, 16, 14, 12, 12] });
-    tabs.push({ nama: 'Kendala', aoa: [['Kendala', 'Dibuka', 'Selesai', 'Rata-rata hari', 'Masih aktif']].concat(L.kendala.map(function (x) { return [x.label, x.buka, x.selesai, x.arsip ? 'arsip' : v(x.rata), x.arsip ? '' : x.aktif]; })), lebar: [30, 10, 10, 14, 12] });
+    tabs.push({ nama: 'Kendala', aoa: [['Kendala', 'Dibuka', 'Selesai', 'Rata-rata hari', 'Masih aktif']].concat(L.kendala.map(function (x) { return [x.label + (x.arsip ? ' (berakhir di arsip)' : ''), x.buka, x.selesai || 0, v(x.rata), x.aktif || 0]; })), lebar: [30, 10, 10, 14, 12] });
     var kel = function (nama, l, kol) { return { nama: nama, aoa: [[kol, 'Masuk', 'Selesai', 'Nilai selesai (Rp)', 'Rata lama (hari)', 'Kendala dibuka', 'OPEN akhir periode']].concat(l.map(function (x) { return [x.nama, x.masuk, x.selesai, rp(x.nilai), v(x.rata), x.kendala, x.open]; })), lebar: [30, 10, 10, 18, 14, 14, 16] }; };
     tabs.push(kel('Per PIC', L.pic, 'PIC'), kel('Per segment', L.segment, 'Segment'), kel('Per populasi', L.populasi, 'Populasi'), kel('Per jenis customer', L.jenisCustomer, 'Jenis customer'), kel('10 customer teratas', L.customer, 'Customer'));
     var kk = ['ID', 'No. Kontrak', 'Customer', 'End Customer', 'Judul', 'PIC', 'Segment', 'Populasi', 'Nilai (Rp)', 'Tgl masuk'], dk = function (r) { return [r.kid, r.no, r.cust, r.end, r.judul, r.pic, r.seg, r.pop, rp(r.nilai), tg(r.masuk)]; };

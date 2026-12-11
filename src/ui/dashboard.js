@@ -107,7 +107,7 @@ function viewDash() {
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
   return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim SI'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div></div>
-  <div class="kpis">
+  <div class="kpis bkpis">
    ${kpi('Kontrak OPEN', open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc')}
    ${kpi('BAST OPEN', bastOpen.toLocaleString('id-ID'), 'termasuk BAST/BAA parsial', 'flag')}
    ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart')}
@@ -117,7 +117,7 @@ function viewDash() {
   <div class="g2v">
    <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST OPEN paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas aging tahap itu. Takeout = kontrak CLOSE bulan ini.')}</h3><small class="muted">dihitung per kontrak</small></div>
      <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
-    ${tahapBars(AK)}</div>
+    ${tahapBars(AK)}<div class="only-hp bclose"><span>Close ${esc(new Date().toLocaleDateString('id-ID', { month: 'long' }))}</span><b class="tnum" ${closeN ? 'style="color:var(--ok)"' : ''}>${closeN.toLocaleString('id-ID')} kontrak</b></div></div>
    <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan. ' + TIP_AGING + ' Kuning mulai ' + agingPersen() + '% dari batas tahap. Klik potong atau legenda untuk melihat kontraknya.')}</h3><small class="muted">kontrak ber-BAST</small></div></div>${agingDonut(open)}</div>
   </div>
   <div class="g2w">
@@ -273,7 +273,7 @@ function aturPicUndo(kid, baru) {
   return true;
 }
 function perbaruiBadge() {
-  const c = document.querySelector('[data-cnt="perhatian"]'); if (c) { const n = jumlahPerhatian(); c.hidden = !n; c.textContent = n > 999 ? '999+' : n; }
+  const cs = document.querySelectorAll('[data-cnt="perhatian"]'); if (cs.length) { const n = jumlahPerhatian(); cs.forEach(c => { c.hidden = !n; c.textContent = n > 999 ? '999+' : n > 99 && c.classList.contains('bbadge') ? '99+' : n; }); }
   const a = document.querySelector('[data-cnt="antrian"]'); if (a) { const n = D.antrianBaru || 0; a.hidden = !n; a.textContent = n > 999 ? '999+' : n; }
 }
 
@@ -366,9 +366,9 @@ function bbRender(st) {
      <div class="bbf"><div class="lbl">Kerjakan</div>
       ${can('pic.atur') ? `<label class="row bbck"><input type="checkbox" class="chk" id="bbPic" ${o.pic ? 'checked' : ''}> Kontrak tanpa PIC <span class="pill p-dim">${nPic}</span></label>` : ''}
       ${can('kontrak.update') ? `<label class="row bbck"><input type="checkbox" class="chk" id="bbLk" ${o.lengkap ? 'checked' : ''}> Data kontrak belum lengkap <span class="pill p-dim">${nLk}</span></label>` : ''}</div>
-     <div class="bbf"><div class="lbl">Lingkup</div><div class="seg"><button type="button" data-bbmine="0" class="${o.mine ? '' : 'on'}">Semua</button>${S.me.alias ? `<button type="button" data-bbmine="1" class="${o.mine ? 'on' : ''}">Milik saya</button>` : ''}</div></div>
+     ${S.me.alias ? `<div class="bbf"><div class="lbl">Lingkup</div><div class="seg"><button type="button" data-bbmine="0" class="${o.mine ? '' : 'on'}">Semua</button><button type="button" data-bbmine="1" class="${o.mine ? 'on' : ''}">Milik saya</button></div></div>` : ''}
      <div class="bbf"><div class="lbl">Urutan</div><div class="seg"><button type="button" data-bburut="nilai" class="${o.urut === 'nilai' ? 'on' : ''}">Nilai terbesar dulu</button><button type="button" data-bburut="lama" class="${o.urut === 'lama' ? 'on' : ''}">Paling lama dulu</button></div></div>
-     <div class="acts"><span class="muted" style="font-size:12.5px;margin-right:auto">${n} kontrak (dihitung sekali)</span><button type="button" class="btn" id="bbBatal">Batal</button><button type="button" class="btn pri" id="bbMulai" ${n ? '' : 'disabled'}>Mulai ${ic('chevR', 's')}</button></div>`;
+     <div class="acts"><span class="muted" style="font-size:12.5px;margin-right:auto">${n} kontrak (tanpa dobel)</span><button type="button" class="btn" id="bbBatal">Batal</button><button type="button" class="btn pri" id="bbMulai" ${n ? '' : 'disabled'}>Mulai ${ic('chevR', 's')}</button></div>`;
     const ul = () => bbRender(st);
     const cp = m.querySelector('#bbPic'), cl = m.querySelector('#bbLk');
     if (cp) cp.onchange = () => { o.pic = cp.checked; ul(); }; if (cl) cl.onchange = () => { o.lengkap = cl.checked; ul(); };
@@ -398,7 +398,7 @@ function bbRender(st) {
     if (f === 'PIC') return `<div class="bbf">${L}<div class="opts" data-opt="PIC">${picList().map(p => `<button type="button" class="chipf" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`;
     if (f === 'Segment') return `<div class="bbf">${L}<div class="opts" data-opt="Segment">${aktifRef(D.ref.segment).map(x => `<button type="button" class="chipf" data-v="${esc(x.Kode)}" title="${esc(x.Label || x.Kode)}">${esc(x.Kode)}</button>`).join('')}</div></div>`;
     if (f === 'NilaiKontrak') return `<div class="bbf">${L}<div class="row" style="flex-wrap:nowrap;gap:8px"><span class="muted">Rp</span><input class="inp tnum" data-in="NilaiKontrak" inputmode="numeric" placeholder="mis. 250.000.000" style="max-width:240px"></div></div>`;
-    if (f === 'OrderInternal') return `<div class="bbf">${L}<div class="row" style="gap:8px"><div class="seg" data-jo><button type="button" class="on" data-v="SO">SO</button><button type="button" data-v="MI">MI</button></div><input class="inp mono" data-in="SO" placeholder="Nomor SO/MI" style="max-width:220px"><label class="row bbck" style="font-size:12.5px"><input type="checkbox" class="chk" data-in="SOBelum"> belum terbit</label></div></div>`;
+    if (f === 'OrderInternal') return `<div class="bbf">${L}<div class="row" style="gap:8px"><div class="seg bbjo" data-jo><button type="button" class="on" data-v="SO">SO</button><button type="button" data-v="MI">MI</button></div><input class="inp mono" data-in="SO" placeholder="Nomor SO/MI" style="max-width:220px"><label class="row bbck" style="font-size:12.5px"><input type="checkbox" class="chk" data-in="SOBelum"> belum terbit</label></div></div>`;
     if (f === 'EndCustomer') return `<div class="bbf">${L}<input class="inp" data-in="EndCustomer" maxlength="120" placeholder="Nama end customer" style="max-width:340px">${k.NamaPelanggan ? `<div style="margin-top:6px"><button type="button" class="chipf" data-sama="EndCustomer" data-v="${esc(k.NamaPelanggan)}">Sama dengan pelanggan: ${esc(k.NamaPelanggan)}</button></div>` : ''}</div>`;
     if (f === 'Customer') return `<div class="bbf">${L}<input class="inp" data-in="NamaPelanggan" maxlength="120" placeholder="Nama customer (direct)" style="max-width:340px">${k.EndCustomer ? `<div style="margin-top:6px"><button type="button" class="chipf" data-sama="NamaPelanggan" data-v="${esc(k.EndCustomer)}">Sama dengan end customer: ${esc(k.EndCustomer)}</button></div>` : ''}</div>`;
     if (f === 'TahunProject') { const th = String(new Date().getFullYear()); return `<div class="bbf">${L}<div class="row" style="gap:8px"><input class="inp tnum" data-in="TahunProject" maxlength="4" inputmode="numeric" placeholder="${th}" style="max-width:120px"><button type="button" class="chipf" data-sama="TahunProject" data-v="${th}">${th}</button><button type="button" class="chipf" data-sama="TahunProject" data-v="${Number(th) - 1}">${Number(th) - 1}</button></div></div>`; }

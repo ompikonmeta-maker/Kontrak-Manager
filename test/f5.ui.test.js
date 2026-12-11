@@ -40,10 +40,14 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     // 1 · menu Laporan → Buat laporan tahunan
     await page.click('[data-go="laporan"]'); await page.waitForSelector('.lp-kpis', { timeout: 20000 });   // v5.4.0: langsung dibuat saat dibuka
     const kpi = await page.$$eval('.lp-kpis .kpi', els => els.map(e => e.querySelector('.l').textContent + '=' + e.querySelector('.v').textContent));
-    assert.ok(kpi.includes('Kontrak terdaftar=3'), kpi.join(' | ')); assert.ok(kpi.includes('Kontrak CLOSE=1'), kpi.join(' | '));
-    assert.ok(kpi.includes('Kontrak CANCEL=1'), kpi.join(' | ')); assert.ok(kpi.includes('BAST Done=1'), kpi.join(' | '));
+    assert.ok(kpi.includes('Masuk=3'), kpi.join(' | ')); assert.ok(kpi.includes('Selesai (CLOSE)=1'), kpi.join(' | '));
+    assert.ok(kpi.includes('Keluar dari FF=1'), kpi.join(' | ')); assert.ok(kpi.includes('BAST Done=1'), kpi.join(' | '));
+    // v5.5.0 (2D): rincian terdaftar menjumlah pas
+    const tdf = await page.$eval('.lp-kpis .kpi', e => [e.querySelector('.v').textContent, e.querySelector('.s').textContent]);
+    assert.equal(tdf[1].match(/\d+/g).reduce((a, x) => a + +x, 0), +tdf[0], 'rincian terdaftar = total: ' + tdf.join(' / '));
     // v5.4.0: kartu Rata-rata disembunyikan bila belum ada data (rata-rata mulai RATA_MULAI 2027) → 6 kartu + catatan
-    assert.equal(kpi.length, 6, 'v5.4.0: 6 kartu tanpa Rata-rata'); assert.ok(kpi.some(x => /^Kontrak OPEN=1$/.test(x)) && kpi.some(x => /^Nilai kontrak CLOSE=Rp 1 jt$/.test(x)) && !kpi.some(x => /^Rata-rata/.test(x)), kpi.join(' | '));
+    assert.equal(kpi.length, 6, 'v5.5.0: 3 + 3 kartu'); assert.ok(kpi.some(x => /^Nilai selesai=Rp 1 jt$/.test(x)) && !kpi.some(x => /^Rata-rata/.test(x)), kpi.join(' | '));
+    assert.match(await page.textContent('.lp-cat'), /Rata-rata lama muncul setelah ada/);
     assert.ok(await page.$('.lp-cat'), 'catatan rata-rata belum ada data');
     assert.match(await page.textContent('.lp-doc h2'), new RegExp('Laporan Tahunan ' + th));
     const nBln = await page.$$eval('#lpCh rect.hit', r => r.length);   // v5.4.0: grafik mulai bulan pertama ada data

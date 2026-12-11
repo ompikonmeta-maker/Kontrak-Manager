@@ -104,7 +104,7 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     await tunggu(page, () => /Billcom Telkomsat 2026/.test(document.querySelector('#content').textContent));
     assert.match(await page.textContent('#content'), /Update ditahan: KOLOM_BERUBAH/);
     await page.click('[data-go="perhatian"]'); await page.waitForSelector('.attn');
-    assert.match(await page.textContent('#content'), /Target error \/ sel diubah di luar SKM[\s\S]*KOLOM_BERUBAH/);
+    assert.match(await page.textContent('#content'), /Sheet unit: perlu dicek[\s\S]*Judul kolom di sheet berubah/);
     // --- detail kontrak: posisi di sheet unit
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('tr[data-k="K-000001"]');
     await page.click('tr[data-k="K-000001"]'); await page.waitForSelector('.drawer');

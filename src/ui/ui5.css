@@ -793,3 +793,67 @@ details.more[open] summary{display:none}
 /* 11D · ringkasan stepper di HP */
 .ostm{flex-direction:column;gap:8px;margin-top:4px}
 .ostbar{height:4px;border-radius:4px;background:var(--barc);overflow:hidden}.ostbar i{display:block;height:100%;background:var(--teal);border-radius:4px}
+/* v5.5.0 bagian 7: Laporan */
+.lp-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.lp-rata b{color:var(--ink)}
+#lpCh text.imp{fill:var(--warn,#b26a00);font-weight:600}
+.lp-kend .lpar{font-size:11px;margin-left:4px;white-space:nowrap}
+/* v5.5.0 4D: kartu Tim per PIC / Status sinkron setinggi isinya */
+.g2w{align-items:start}
+/* v5.5.0 10A: pilihan SO/MI terpilih jelas */
+.bbjo button.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.bbjo button.on::before{content:"✓ "}
+/* v5.5.0 10B: chip filter bernilai 0 diredupkan */
+.chipf.c0{opacity:.5}
+/* v5.5.0 bagian 11: tampilan HP — blok terakhir supaya menang atas aturan di atasnya */
+.bnav button small{display:none}
+.bbadge{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ff8d81;color:#2a0905;font:700 10.5px/18px var(--font);text-align:center;border:2px solid #0F2A4A}
+.bclose{display:none}
+.lpkl{display:none}
+@media screen and (max-width:760px){
+  .only-hp{display:flex!important}
+  .only-dsk{display:none!important}
+  .only-hpi{display:inline}
+  .swkt .sep{display:none}
+  .hpx{display:none}
+  /* 11E: menu bawah berlabel + badge */
+  .bnav{padding:5px 6px;border-radius:22px}
+  .bnav button{flex:1 1 0;width:auto;height:54px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .bnav button small{display:block;font:500 10.5px/1 var(--font);white-space:nowrap}
+  .bnav button svg.i{width:19px;height:19px}
+  /* 11F: kepala 1 baris: Cari + lonceng + akun; tema pindah ke Lainnya */
+  .top{flex-wrap:nowrap;align-items:center}
+  .top .ttl{min-width:0;flex:1 1 auto}
+  .top .ttl h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .crumb{display:none}
+  .top .tr{flex:none;gap:6px}
+  #themeBtn{display:none}
+  .bellbtn{display:grid!important}
+  /* 11G: kartu ringkasan 2 kolom, tanpa ikon besar, kartu Close pindah ke bawah grafik */
+  .bkpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bkpis>.kpi:nth-child(5){display:none}
+  .bkpis>:last-child{grid-column:auto}
+  .bkpis .kpi{padding:14px}
+  .bkpis .kpi .ic{display:none}
+  .bkpis .kpi .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .bkpis .kpi .v{margin-top:6px;font-size:22px}
+  .bclose{justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+  /* 11H: label Tim satu baris */
+  #timTbl th{white-space:nowrap}
+  /* 11I: tab status geser + pudar kanan; tombol berlabel; chip membungkus */
+  .ktabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+  .ktools .btn .t2{display:inline}
+  .ktools .btn.ico{width:auto;padding:0 12px}
+  .ktools{gap:6px}
+  .ktools .btn{height:38px;padding:0 10px;font-size:12.5px;gap:5px}
+  .ktools .btn svg.i{width:14px;height:14px}
+  .qk{flex-wrap:wrap;overflow:visible}
+  /* 7C/11L: Laporan */
+  .lp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .lp-bar .seg{overflow-x:auto;scrollbar-width:none;max-width:100%;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .lp-bar .seg button{flex:none;white-space:nowrap}
+  .lpkl{flex-direction:column;gap:8px;font-size:13.5px}
+  .lpkl>div{padding:8px 0;border-bottom:1px solid var(--line)}
+  .lpkl>div:last-child{border-bottom:0}
+}
+.sysg{align-items:start}

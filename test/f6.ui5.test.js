@@ -264,8 +264,8 @@ test('UI v5.2.1: Esc tutup notif, huruf pertama cari tidak hilang, angka Perlu P
     await page.fill('#lu', 'admin'); await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');
     await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 }); await page.waitForSelector('.dn .dc');
     // donut: yang dihitung kontrak ber-BAST; sisanya tertulis
-    assert.match(await page.textContent('.dn .dc'), /^1\s*kontrak ber-BAST$/);
-    assert.match(await page.textContent('.lgd2'), /Tanpa BAST berjalan\s*1/);
+    assert.match(await page.textContent('.dn .dc'), /^1\s*kontrak$/);
+    assert.match(await page.textContent(".dnote"), /1 kontrak belum ada BAST/);   // v5.5.0: catatan di bawah donut
     // kotak cari: klik lalu langsung ketik → huruf pertama masuk
     await page.click('#palBtn'); await page.keyboard.type('KL.0002');
     assert.equal(await page.inputValue('#palq'), 'KL.0002');
@@ -287,10 +287,10 @@ test('UI v5.2.1: Esc tutup notif, huruf pertama cari tidak hilang, angka Perlu P
     assert.equal(await page.$eval('.nav .sec', e => getComputedStyle(e).display), 'flex');
     // aging: lewat batas tahap = merah (a-cold), walau di bawah batas umum
     assert.equal(await page.evaluate(() => { const h = document.createElement('div'); h.innerHTML = ageChip(18, 14); return h.firstChild.className; }), 'age a-cold');
-    assert.equal(await page.evaluate(() => { const h = document.createElement('div'); h.innerHTML = ageChip(10, 14); return h.firstChild.className; }), 'age a-warm');
+    assert.equal(await page.evaluate(() => { const h = document.createElement('div'); h.innerHTML = ageChip(11, 14); return h.firstChild.className; }), 'age a-stale');   // v5.5.0: kuning mulai 75% batas (11 dari 14)
     // status sinkron: jam terakhir dilihat otomatis (tanpa perubahan) ikut tampil
     const kartu = await page.evaluate(() => { D.targets = [{ TargetID: 'X', Nama: 'Unit A', Aktif: true, StatusTerakhir: 'OK', TerakhirCek: '2026-12-11 07:06:00', TerakhirUpdate: '2026-12-11 07:06:00', DilihatOtomatis: '2026-12-11 10:50:00', HasilOtomatis: 'LEWAT' }]; const h = document.createElement('div'); h.innerHTML = syncKartu(); return h.textContent; });
-    assert.match(kartu, /Cek 11\/12 07:06\s*Update 11\/12 07:06\s*Dilihat 11\/12 10:50 · tak berubah/);
+    assert.match(kartu, /Dicek (Hari ini|Kemarin|11 Des,) 10:50 · tak berubah[\s\S]*Terakhir menulis (Hari ini|Kemarin|11 Des,) 07:06/);   // v5.5.0: format 3A
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

@@ -41,7 +41,7 @@ test('setup: membuat database, tab skema v2, isi awal, admin awal; Sheet1 bawaan
   assert.equal(g.triggers.filter(t => t.fn === 'sinkronOtomatis' && t.menit === 15).length, 1, 'F4b: pemicu sinkron otomatis tiap 15 menit');
   assert.match(pwAdmin, /^[A-Za-z0-9]{3}-[A-Za-z0-9]{3}-[A-Za-z0-9]{3}$/);
   assert.deepEqual(g.tab('Ref_Role').map(r => [r.Role, r.Izin.split(',').length]), [['ADMIN', 13], ['STAFF', 5], ['VIEWER', 3]]);
-  assert.equal(g.tab('Config').length, 23);
+  assert.equal(g.tab('Config').length, 24);   // v5.5.0: + AGING_MENDEKATI_PERSEN
   const admin = g.tab('Users')[0];
   assert.equal(admin.Username, 'admin');
   assert.equal(admin.WajibGantiPassword, 'TRUE');
