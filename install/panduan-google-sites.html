@@ -1,0 +1,99 @@
+<title>Panduan Google Sites SKM</title>
+<meta name="claude:search" content="Panduan langkah demi langkah untuk menyematkan web app Status-Kontrak Manager di Google Sites. Berisi biaya, pengaruh ke kecepatan buka, langkah bernomor, uji coba dengan checklist, dan cara membatalkan. Halaman panduan bergaya kartu bernomor.">
+<style>
+/* VOICE work · IDEA lembar petunjuk kerja bernomor · PICTURE alur 3 kotak (Sites → bingkai → SKM)
+   COLOUR putih/navy, teal SKM, kuning untuk "belum pasti" · TYPE system sans · LAYOUT satu kolom 760px, kartu bernomor */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0c141e);--card:light-dark(#fff,#131d2a);--soft:light-dark(#f1f4f7,#1a2636);--line:light-dark(#e2e7ec,#233244);--ink:light-dark(#13243a,#e6ecf3);--mute:light-dark(#5f6f83,#93a1b3);--navy:light-dark(#0F2A4A,#22C3B5);--teal:light-dark(#0e8f84,#22C3B5);--warn:light-dark(#8a5a00,#f3c25c);--warnbg:light-dark(#fff4dc,#2b2210);--ok:light-dark(#137a43,#5fd39a);--okbg:light-dark(#e3f6ea,#10281b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border-radius:18px;padding:20px 22px;margin:14px 0;border:1px solid var(--line)}
+.card h2{font-size:19px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
+.no{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--navy);color:light-dark(#fff,#062320);font:700 13px system-ui;flex:none}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ans div{background:var(--soft);border-radius:14px;padding:14px}
+.ans b{display:block;font-size:22px;letter-spacing:-.01em}
+.ans small{color:var(--mute)}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.flow span{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600}
+.flow i{color:var(--mute);font-style:normal}
+ol.st{margin:0;padding-left:22px}ol.st li{margin:8px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.warn{background:var(--warnbg);color:var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0}
+.warn b{color:var(--warn)}
+.okb{background:var(--okbg);border-radius:14px;padding:12px 14px;margin:10px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.chk{list-style:none;padding:0;margin:0}.chk li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.chk li:last-child{border-bottom:0}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.ver{color:var(--mute);font-size:13px}
+@media(max-width:600px){.card{padding:16px}table{font-size:13px}th,td{padding:7px 4px}}
+</style>
+<div class="wrap">
+ <div class="ver">Status-Kontrak Manager · panduan opsional · rev 1 (v5.5.0)</div>
+ <h1>SKM di dalam Google Sites</h1>
+ <p class="lead">SKM ditampilkan di dalam halaman Google Sites supaya banner abu-abu Apps Script di atas aplikasi tidak terlihat. Code.gs, script penerima, dan database tidak berubah.</p>
+ <div class="flow"><span>Google Sites (halaman Anda)</span><i>→ bingkai →</i><span>SKM (Web app URL yang sama)</span></div>
+
+ <div class="card"><h2><span class="no">A</span>Jawaban singkat</h2>
+  <div class="ans">
+   <div><small>Biaya</small><b>Gratis</b><small>Google Sites termasuk akun Gmail biasa &amp; Workspace. Tidak perlu domain, tidak perlu hosting.</small></div>
+   <div><small>Waktu buka</small><b>Tidak lebih cepat</b><small>Malah sedikit lebih lambat: halaman Sites dimuat dulu, baru SKM di dalamnya.</small></div>
+   <div><small>Yang didapat</small><b>Tampilan bersih</b><small>Banner Apps Script disembunyikan, alamat lebih pendek &amp; mudah diingat.</small></div>
+  </div>
+ </div>
+
+ <div class="card"><h2><span class="no">B</span>Kenapa tidak lebih cepat</h2>
+  <p style="margin-top:0">Waktu buka SKM sekarang habis untuk 3 hal: (1) Google menyiapkan Apps Script, (2) mengirim Code.gs (±1,26 MB, termasuk huruf), (3) mengambil data kontrak. Ketiganya tetap sama di dalam Sites. Sites hanya menambah satu lapis halaman di luarnya.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Cara buka</th><th>Lapisan yang dimuat</th><th>Perkiraan</th></tr></thead>
+   <tbody>
+    <tr><td>Web app URL langsung (sekarang)</td><td>Apps Script → SKM</td><td>sama dengan sekarang</td></tr>
+    <tr><td>Lewat Google Sites</td><td>Sites → Apps Script → SKM</td><td>± 0,5–2 detik lebih lama di buka pertama <b>(perkiraan, belum diukur)</b></td></tr>
+   </tbody></table></div>
+  <p style="margin-bottom:0">Setelah terbuka, kerja di dalam SKM (pindah halaman, simpan, sinkron) <b>sama cepatnya</b>, karena semuanya tetap berjalan di SKM. Angka pasti bisa Anda ukur sendiri di langkah <b>E</b>.</p>
+ </div>
+
+ <div class="card"><h2><span class="no">C</span>Belum pasti (jujur)</h2>
+  <div class="warn"><b>Belum saya coba di akun FF.</b> Dokumentasi Google tidak bisa saya buka dari sini, jadi poin ini dari pengetahuan umum dan harus dibuktikan dengan uji di langkah E:
+   <ol class="st">
+    <li><b>Bingkai ditolak?</b> Biasanya web app Apps Script bisa disematkan di Google Sites tanpa ubahan. Bila yang muncul "refused to connect" / kotak kosong, SKM perlu satu baris tambahan di Code.gs (izin tampil dalam bingkai). Itu patch kecil dari saya, bukan dari Anda.</li>
+    <li><b>Login ulang.</b> Browser (terutama Safari/iPhone dan Chrome terbaru) memisahkan penyimpanan untuk aplikasi di dalam bingkai. Akibatnya: login di Sites <b>terpisah</b> dari login di URL langsung, dan di iPhone mungkin diminta login lebih sering.</li>
+    <li><b>HP.</b> Di dalam bingkai, menu bawah &amp; gulir bisa terasa kurang enak (gulir di dalam gulir). Untuk HP, URL langsung kemungkinan tetap lebih nyaman.</li>
+    <li><b>Siapa yang bisa membuka.</b> Untuk akun Gmail biasa, pilihan "hanya orang tertentu" di Sites belum saya pastikan. Tidak apa-apa: walau halaman Sites terbuka untuk umum, <b>isi SKM tetap dikunci login SKM</b>.</li>
+   </ol></div>
+ </div>
+
+ <div class="card"><h2><span class="no">D</span>Langkah membuat (± 10 menit)</h2>
+  <ol class="st">
+   <li>Login ke <b>akun Gmail FF</b>. Buka <span class="mono">sites.google.com</span> → klik <b>+ (Kosong / Blank)</b>.</li>
+   <li>Ganti nama situs (kiri atas) jadi <b>Status-Kontrak Manager</b>. Judul halaman boleh dihapus supaya SKM dapat ruang penuh.</li>
+   <li>Buka editor Apps Script SKM → <b>Deploy → Manage deployments</b> → salin <b>Web app URL</b> (berakhir <span class="mono">/exec</span>). Jangan pakai URL <span class="mono">/dev</span>.</li>
+   <li>Di Sites, panel kanan → <b>Insert</b> → <b>Embed</b> → tab <b>By URL</b> → tempel URL → pilih <b>Whole page</b> → <b>Insert</b>.</li>
+   <li>Tarik sudut kotak sematan sampai <b>selebar halaman</b> dan setinggi mungkin (SKM punya gulir sendiri di dalamnya).</li>
+   <li>Klik <b>Preview</b> (ikon layar) → cek laptop &amp; HP. Lalu <b>Publish</b> → isi alamat, mis. <span class="mono">skm-ff</span> → alamat jadi <span class="mono">sites.google.com/view/skm-ff</span>.</li>
+   <li>Bagikan alamat Sites ke tim. URL langsung lama <b>tetap berfungsi</b>; boleh dipakai berdampingan.</li>
+  </ol>
+  <div class="okb"><b>Setiap update SKM</b> (Deploy → New version pada deployment yang sama): Sites <b>tidak perlu diubah</b>, karena Web app URL tidak berganti.</div>
+ </div>
+
+ <div class="card"><h2><span class="no">E</span>Uji coba &amp; ukur (kirim hasilnya: "S1 OK/GAGAL …")</h2>
+  <ul class="chk">
+   <li><input type="checkbox" id="s1"><label for="s1"><b>S1 · Tampil.</b> Buka alamat Sites di laptop. SKM tampil (bukan kotak kosong / "refused to connect"). Banner abu-abu Apps Script tidak terlihat.</label></li>
+   <li><input type="checkbox" id="s2"><label for="s2"><b>S2 · Login.</b> Login, buka Beranda, Kontrak, Laporan, simpan satu perubahan kecil. Semua jalan seperti biasa.</label></li>
+   <li><input type="checkbox" id="s3"><label for="s3"><b>S3 · Waktu buka.</b> Pakai stopwatch HP, 3 kali masing-masing: dari tekan Enter sampai angka Beranda tampil. (a) URL langsung, (b) alamat Sites. Kirim 6 angkanya.</label></li>
+   <li><input type="checkbox" id="s4"><label for="s4"><b>S4 · Muat ulang.</b> Tutup tab, buka lagi alamat Sites. Masih login atau diminta login lagi?</label></li>
+   <li><input type="checkbox" id="s5"><label for="s5"><b>S5 · HP.</b> Buka alamat Sites di HP. Menu bawah terlihat? Gulir lancar? Bandingkan dengan URL langsung.</label></li>
+   <li><input type="checkbox" id="s6"><label for="s6"><b>S6 · Unduh.</b> Laporan → Unduh xlsx, dan Kontrak → Export. File terunduh?</label></li>
+  </ul>
+ </div>
+
+ <div class="card"><h2><span class="no">F</span>Membatalkan</h2>
+  <p style="margin:0">Cukup berhenti memakai alamat Sites, atau di Sites: <b>Publish ▾ → Unpublish</b>. SKM dan datanya tidak tersentuh sama sekali.</p>
+ </div>
+</div>
