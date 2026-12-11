@@ -75,7 +75,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.match(isi, /K-000001-B1 di Kompulir Eviden sudah \d+ hari/);
     assert.match(isi, /Kontrak tanpa PIC/);
     const kid = await page.$eval('[data-ppic]', s => s.dataset.ppic);
-    await page.selectOption(`[data-ppic="${kid}"]`, 'Baim');
+    await page.click(`[data-ppic="${kid}"]`); await page.click('.menu [role=menuitem]:has-text("Baim")');   // v5.5.0: tombol Atur PIC ▾ → menu
     await tunggu(page, () => !D.antre.length);
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === kid).PIC, 'Baim');
     await page.click('[data-pmine="true"]');

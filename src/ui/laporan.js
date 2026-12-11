@@ -60,7 +60,7 @@ function lpHasil() {
   const adaRata = R.rataLama !== null && R.rataLama !== undefined && R.rataLama !== '';
   return `<div class="lp-doc" style="display:flex;flex-direction:column;gap:16px">
    <div class="row lp-head"><div style="min-width:0;flex:1 1 320px"><h2 style="margin:0;font-size:20px;letter-spacing:-.02em">${esc(L.judul)}</h2>
-     <div class="muted" style="font-size:12.5px">${esc(KD.tglTampil(L.dari))} – ${esc(KD.tglTampil(L.akhir))}${L.berjalan ? ' (periode berjalan)' : ''}${aktifF.length ? '' : ' · semua PIC'}${L.arsipDibaca && L.arsipDibaca.length ? ' · termasuk arsip ' + esc(L.arsipDibaca.join(', ')) : ''}</div>
+     <div class="muted" style="font-size:12.5px">${esc(tglId(L.dari))} – ${esc(tglId(L.akhir))}${L.berjalan ? ' (periode berjalan)' : ''}${aktifF.length ? '' : ' · semua PIC'}${L.arsipDibaca && L.arsipDibaca.length ? ' · termasuk arsip ' + esc(L.arsipDibaca.join(', ')) : ''}</div>
      ${aktifF.length ? `<div class="row lp-pills" style="gap:6px;margin-top:6px">${aktifF.map(([k, l]) => `<button type="button" class="afc noprint" data-lprm="${k}" title="Hapus filter ini">${l}: ${esc(lpNama(L.filter[k]))} ${ic('x', 's')}</button><span class="pill p-dim printonly">${l}: ${esc(lpNama(L.filter[k]))}</span>`).join('')}</div>` : ''}</div>
      <button class="btn sm noprint" id="lpCetak">${ic('doc', 's')}Cetak / PDF</button><button class="btn sm ton noprint" id="lpUnduh">${ic('dl', 's')}Unduh xlsx</button></div>
    <div class="kpis lp-kpis">
@@ -69,10 +69,10 @@ function lpHasil() {
     ${kpi('BAST Done', nf(R.bastDone), '')}
     ${kpi('Kontrak CLOSE', nf(R.selesai), R.persenSelesai !== null ? R.persenSelesai + '% dari terdaftar' : '')}
     ${kpi('Kontrak CANCEL', nf(R.batal), R.batal ? rpShort(R.nilaiBatal) : '')}
-    ${adaRata ? kpi('Rata-rata pengurusan BAST', hr(R.rataLama), 'masuk → Sertim AR · median ' + hr(R.medianLama) + (R.mulaiRata ? ' · dari ' + nf(R.nRata) + ' kontrak masuk ≥ ' + KD.tglTampil(R.mulaiRata) : '')) : ''}
+    ${adaRata ? kpi('Rata-rata pengurusan BAST', hr(R.rataLama), 'masuk → Sertim AR · median ' + hr(R.medianLama) + (R.mulaiRata ? ' · dari ' + nf(R.nRata) + ' kontrak masuk ≥ ' + tglId(R.mulaiRata) : '')) : ''}
     ${kpi('Nilai kontrak CLOSE', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', R.selesai ? rp(R.nilaiSelesai) : '')}
    </div>
-   ${adaRata ? '' : `<p class="muted lp-cat">Rata-rata lama pengurusan muncul setelah ada kontrak selesai${R.mulaiRata ? ' yang masuk sejak ' + esc(KD.tglTampil(R.mulaiRata)) : ''} di periode ini.</p>`}
+   ${adaRata ? '' : `<p class="muted lp-cat">Rata-rata lama pengurusan muncul setelah ada kontrak selesai${R.mulaiRata ? ' yang masuk sejak ' + esc(tglId(R.mulaiRata)) : ''} di periode ini.</p>`}
    ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak CLOSE belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
    ${lpKartu(L, p)}
    ${lpDaftar(L)}
@@ -82,7 +82,7 @@ function lpHasil() {
     <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung CLOSE.</dd>
     <dt>BAST Done</dt><dd>Jumlah BAST dengan tanggal BAST Done di periode itu.</dd>
     <dt>Kontrak OPEN</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
-    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari masuk SKM sampai Sertim AR, hanya kontrak yang selesai di periode itu${L.ringkas.mulaiRata ? ' dan masuk SKM mulai ' + esc(KD.tglTampil(L.ringkas.mulaiRata)) + ' (Config RATA_MULAI; data sebelumnya hasil import)' : ''}. Rata-rata per tahap &amp; kendala memakai aturan yang sama.</dd>
+    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari masuk SKM sampai Sertim AR, hanya kontrak yang selesai di periode itu${L.ringkas.mulaiRata ? ' dan masuk SKM mulai ' + esc(tglId(L.ringkas.mulaiRata)) + ' (Config RATA_MULAI; data sebelumnya hasil import)' : ''}. Rata-rata per tahap &amp; kendala memakai aturan yang sama.</dd>
     <dt>Keluar dari FF</dt><dd>Diarsipkan bukan karena selesai: CANCEL, pindah unit, dobel (digabung), kontrak perpanjangan. Tidak dihitung selesai.</dd></dl></details></div>
   </div>`;
 }
@@ -119,14 +119,14 @@ function lpTabelKel(list, judul, denganKendala) {
 }
 function lpTahap(L) {
   const ada = L.tahap.filter(x => x.n), max = Math.max(1, ...ada.map(x => x.rata || 0));
-  if (!ada.length) return '<div class="muted" style="font-size:13px">' + (L.ringkas.mulaiRata && L.dari < L.ringkas.mulaiRata ? 'Rata-rata hari dihitung untuk kontrak yang masuk SKM mulai ' + esc(KD.tglTampil(L.ringkas.mulaiRata)) + '.' : 'Belum ada perpindahan tahap di periode ini.') + '</div>';
+  if (!ada.length) return '<div class="muted" style="font-size:13px">' + (L.ringkas.mulaiRata && L.dari < L.ringkas.mulaiRata ? 'Rata-rata hari dihitung untuk kontrak yang masuk SKM mulai ' + esc(tglId(L.ringkas.mulaiRata)) + '.' : 'Belum ada perpindahan tahap di periode ini.') + '</div>';
   return `<div class="hb">${ada.map(x => `<span title="${esc(x.label)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.label)}</span><div><div class="bar" style="width:${Math.max(2, (x.rata || 0) / max * 100)}%"></div></div><span class="val">${hr(x.rata)}${x.lewat ? ` <span class="muted" style="font-weight:500;font-size:12.5px" title="lewat batas ${x.batas} hari">· ${x.lewat} lewat</span>` : ''}</span>`).join('')}</div>`;
 }
 const LP_DAFTAR = [['selesai', 'Selesai'], ['masuk', 'Masuk'], ['open', 'OPEN akhir periode'], ['keluar', 'Keluar dari FF']];
 function lpDaftar(L) {
   const p = S.lp, list = L.daftar[p.daftar] || [], tampil = p.semua ? list : list.slice(0, 50), klik = can('kontrak.lihat');
-  const kol = { selesai: ['Sertim AR', r => esc(KD.tglTampil(r.tgl)), 'Lama', r => hr(r.lama)], masuk: ['Masuk', r => esc(KD.tglTampil(r.masuk)), 'Status', r => esc(r.status)],
-    open: ['Tahap', r => esc(labelTahap(r.tahap)), 'Umur', r => hr(r.umur)], keluar: ['Tanggal', r => esc(KD.tglTampil(r.tgl)), 'Jenis', r => esc(r.jenis)] }[p.daftar];
+  const kol = { selesai: ['Sertim AR', r => esc(tglId(r.tgl)), 'Lama', r => hr(r.lama)], masuk: ['Masuk', r => esc(tglId(r.masuk)), 'Status', r => esc(r.status)],
+    open: ['Tahap', r => esc(labelTahap(r.tahap)), 'Umur', r => hr(r.umur)], keluar: ['Tanggal', r => esc(tglId(r.tgl)), 'Jenis', r => esc(r.jenis)] }[p.daftar];
   return `<div class="card"><h2>Daftar kontrak ${tip((klik ? 'Klik baris untuk membuka detail kontrak (kontrak di arsip juga bisa). ' : '') + 'Daftar lengkap ada di file xlsx.')}<span class="sp"></span><span class="seg noprint" role="group" aria-label="Daftar">${LP_DAFTAR.map(([k, l]) => `<button type="button" data-lpd="${k}" class="${p.daftar === k ? 'on' : ''}">${l} <b class="tnum">${nf((L.daftar[k] || []).length)}</b></button>`).join('')}</span></h2>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Kontrak</th><th>PIC</th><th class="num">Nilai</th><th>${kol[0]}</th><th class="num">${kol[2]}</th></tr></thead><tbody>
    ${tampil.map(r => { const bisa = klik && (r.pic || can('pic.atur'));   // v4.9.1: kontrak tanpa PIC tidak bisa dibuka user tanpa Atur PIC
@@ -250,12 +250,12 @@ function viewBackup() {
   return `<div class="card" style="grid-column:1/-1;${t && !t.ok ? 'border-color:var(--crit)' : ''}" id="bkCard"><h2>${ic('db', 's')} Backup database <span class="pill ${st[0]}">${st[1]}</span></h2>
    <div class="grid g2">
     <div style="display:flex;flex-direction:column;gap:12px"><dl class="kv" style="font-size:13px">
-      <dt>Terakhir</dt><dd>${t ? `${esc(String(t.waktu).slice(0, 16))} · ${t.jenis === 'MANUAL' ? 'manual' : 'otomatis'}${t.oleh ? ' · ' + esc(t.oleh) : ''}${t.ok ? ' · <span class="mono" style="font-size:12.5px">' + esc(t.nama) + '</span>' : `<div style="color:var(--crit);font-size:12.5px">${esc(t.pesan || '')}</div>`}` : '<span class="muted">belum pernah</span>'}</dd>
+      <dt>Terakhir</dt><dd>${t ? `${esc(wkt(t.waktu))} · ${t.jenis === 'MANUAL' ? 'manual' : 'otomatis'}${t.oleh ? ' · ' + esc(t.oleh) : ''}${t.ok ? ' · <span class="mono" style="font-size:12.5px">' + esc(t.nama) + '</span>' : `<div style="color:var(--crit);font-size:12.5px">${esc(t.pesan || '')}</div>`}` : '<span class="muted">belum pernah</span>'}</dd>
       <dt>Berikutnya</dt><dd>${esc(B.berikutnya)}</dd>
       <dt>Pemicu harian</dt><dd>${B.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tiap hari ±' + String(a.jam).padStart(2, '0') + '.00: backup (hari ' + esc(B.labelHari) + '), backup tahunan, laporan tahunan</span>' : B.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan setup di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
       <dt>Folder Drive</dt><dd><span class="mono">SKM_Backup</span> · milik akun FF · tidak dibagikan</dd>
       <dt>Disimpan</dt><dd>${a.simpan} salinan terakhir (manual ikut dihitung)</dd>
-      ${B.pulih ? `<dt>Pulih terakhir</dt><dd>${esc(String(B.pulih.waktu).slice(0, 16))} dari <span class="mono" style="font-size:12.5px">${esc(B.pulih.dari)}</span> oleh ${esc(B.pulih.oleh)}</dd>` : ''}</dl>
+      ${B.pulih ? `<dt>Pulih terakhir</dt><dd>${esc(wkt(B.pulih.waktu))} dari <span class="mono" style="font-size:12.5px">${esc(B.pulih.dari)}</span> oleh ${esc(B.pulih.oleh)}</dd>` : ''}</dl>
      <div class="row"><button class="btn pri sm" id="bkJalan">${ic('db', 's')}Backup sekarang</button>${B.folderUrl ? `<a class="btn sm" href="${esc(B.folderUrl)}" target="_blank" rel="noopener">${ic('link', 's')}Buka folder</a>` : ''}${B.pemicu ? '' : '<button class="btn sm" id="bkPemicu">Pasang pemicu</button>'}</div>
      ${t && !t.ok ? `<div class="note crit">${ic('warn', 's')}<span class="tx">Backup terakhir gagal. Admin mendapat notifikasi; backup otomatis dicoba lagi 1 jam kemudian. Bisa juga klik <b>Backup sekarang</b>.</span></div>` : ''}</div>
     <div style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Jadwal</div>
@@ -267,10 +267,10 @@ function viewBackup() {
    </div>
    <div class="eyebrow" style="margin:18px 0 8px">Daftar salinan <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">· ${B.daftar.length} dari maks. ${a.simpan}</span></div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>File</th><th class="num">Kontrak</th><th class="num">Ukuran</th><th></th></tr></thead><tbody>
-    ${B.daftar.map(b => { const j = JENIS_BACKUP[b.jenis] || ['p-dim', b.jenis]; return `<tr><td class="tnum" style="white-space:nowrap">${esc(String(b.waktu).slice(0, 16))}</td><td><span class="pill ${j[0]}">${j[1]}</span></td><td>${esc(b.oleh === 'otomatis' || b.oleh === 'sistem' ? 'pemicu' : b.oleh)}</td><td class="mono" style="font-size:12.5px">${esc(b.nama)}</td><td class="num">${b.kontrak !== undefined ? nf(b.kontrak) : '—'}</td><td class="num">${ukuranFile(b.ukuran)}</td>
+    ${B.daftar.map(b => { const j = JENIS_BACKUP[b.jenis] || ['p-dim', b.jenis]; return `<tr><td class="tnum" style="white-space:nowrap">${esc(wkt(b.waktu))}</td><td><span class="pill ${j[0]}">${j[1]}</span></td><td>${esc(b.oleh === 'otomatis' || b.oleh === 'sistem' ? 'pemicu' : b.oleh)}</td><td class="mono" style="font-size:12.5px">${esc(b.nama)}</td><td class="num">${b.kontrak !== undefined ? nf(b.kontrak) : '—'}</td><td class="num">${ukuranFile(b.ukuran)}</td>
       <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
    </tbody></table></div>
-   ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(String(x.waktu).slice(0, 10))}</a>`).join('')}</div>` : ''}
+   ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(tglId(x.waktu))}</a>`).join('')}</div>` : ''}
    ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder SKM_Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
    <p class="muted" style="font-size:12px;margin:12px 0 0">Backup = salinan file <span class="mono">SKM_DB</span> (kontrak aktif, Indeks, Users, pengaturan, target, antrian, notifikasi). File arsip tahunan &amp; Log tidak termasuk (dibackup tahunan). Kode rahasia target tidak ikut (tetap di Script Properties). Tercatat di Log sebagai <span class="mono">BACKUP</span>.</p></div>`;
 }
@@ -301,11 +301,11 @@ async function backupSekarang(btn) {
 function pulihkanModal(b) {
   if (!b) return;
   modal('Pulihkan database dari salinan', `<div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px">
-    <div class="note warn">${ic('warn', 's')}<span class="tx">Database aktif diganti dengan salinan <b class="mono">${esc(b.nama)}</b> (${esc(String(b.waktu).slice(0, 16))}).</span></div>
+    <div class="note warn">${ic('warn', 's')}<span class="tx">Database aktif diganti dengan salinan <b class="mono">${esc(b.nama)}</b> (${esc(wkt(b.waktu))}).</span></div>
     <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
      <li>Database sekarang <b>tidak dihapus</b>: dipindah ke folder backup sebagai <span class="mono">…_sebelum_pulih</span> (bisa dipulihkan balik).</li>
      <li>Salinan yang dipilih disalin menjadi <span class="mono">SKM_DB</span> baru; salinannya sendiri tetap utuh.</li>
-     <li>Perubahan sesudah ${esc(String(b.waktu).slice(0, 16))} tidak ada lagi di SKM (Log audit tetap ada). File arsip tahunan &amp; Log tidak berubah.</li>
+     <li>Perubahan sesudah ${esc(wkt(b.waktu))} tidak ada lagi di SKM (Log audit tetap ada). File arsip tahunan &amp; Log tidak berubah.</li>
      <li><b>Semua pengguna dikeluarkan</b>, termasuk Anda, lalu login ulang.</li>
      <li>Sesudahnya, di halaman Google Sheet jalankan <b>Cek saja</b> dulu sebelum Update, karena isi sheet unit bisa lebih baru dari salinan.</li></ol>
     <label class="of" style="margin-top:6px"><span>Ketik PULIHKAN untuk konfirmasi</span><input class="inp mono" id="pkKonf" autocomplete="off" placeholder="PULIHKAN"></label>

@@ -128,7 +128,7 @@ function thSort(k, cls) {
 }
 function aliasHit(b) {
   const a = aliasCocok(b, S.kf.q.trim()); if (!a) return '';
-  return `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(a.NoAsli, S.kf.q.trim())}</span> · ${SUMBER_ALIAS[a.Sumber] || a.Sumber} ${esc(String(a.CreatedAt).slice(0, 16))} oleh ${esc(namaUser(a.CreatedBy))}</span></span>`;
+  return `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(a.NoAsli, S.kf.q.trim())}</span> · ${SUMBER_ALIAS[a.Sumber] || a.Sumber} ${esc(wkt(a.CreatedAt))} oleh ${esc(namaUser(a.CreatedBy))}</span></span>`;
 }
 
 /* ---------- halaman Kontrak (v5: tab status, panel Filter, 40 baris per halaman, kartu di HP) ---------- */
@@ -323,8 +323,8 @@ function arsipSection() {
   return `<div class="card arsres"><h2>${ic('log', 's')} Kontrak lama <small>${h.length} cocok · CLOSE lebih dari ${esc(D.cfg.ARSIP_SETELAH_HARI || '90')} hari, disimpan di arsip per tahun · tetap bisa dibuka &amp; dibuka kembali</small></h2>
    ${h.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Kontrak</th><th>Status</th><th>Arsip</th><th>Close</th><th>PIC</th></tr></thead><tbody>
    ${h.map(r => `<tr class="click" data-lama="${esc(r.KontrakID)}"><td><span class="no">${esc(r.NoKontrak)}</span><span class="sub"><b style="color:var(--fg);font-weight:600">${esc(r.EndCustomer || r.NamaPelanggan || '')}</b> · ${esc(r.JudulKontrak)}</span>
-     ${r.aliasCocok ? `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(r.aliasCocok.NoAsli, q)}</span> · ${SUMBER_ALIAS[r.aliasCocok.Sumber] || r.aliasCocok.Sumber} ${esc(String(r.aliasCocok.CreatedAt).slice(0, 16))} oleh ${esc(namaUser(r.aliasCocok.CreatedBy))}</span></span>` : ''}</td>
-     <td><span class="pill p-dim">${esc(r.StatusKontrak || 'CLOSE')}</span></td><td class="tnum">${esc(String(r.Lokasi).replace('ARSIP_', ''))}</td><td class="tnum muted">${esc(String(r.TglClose).slice(0, 10))}</td><td>${esc(r.PIC)}</td></tr>`).join('')}</tbody></table></div>`
+     ${r.aliasCocok ? `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(r.aliasCocok.NoAsli, q)}</span> · ${SUMBER_ALIAS[r.aliasCocok.Sumber] || r.aliasCocok.Sumber} ${esc(wkt(r.aliasCocok.CreatedAt))} oleh ${esc(namaUser(r.aliasCocok.CreatedBy))}</span></span>` : ''}</td>
+     <td><span class="pill p-dim">${esc(r.StatusKontrak || 'CLOSE')}</span></td><td class="tnum">${esc(String(r.Lokasi).replace('ARSIP_', ''))}</td><td class="tnum muted">${esc(tglId(r.TglClose))}</td><td>${esc(r.PIC)}</td></tr>`).join('')}</tbody></table></div>`
    : '<div class="muted">Tidak ada kontrak lama yang cocok.</div>'}</div>${antrianCariHtml(q)}`;
 }
 let arsT = null;
@@ -351,7 +351,7 @@ function antrianCariHtml(q) {
   return `<div class="card arsres"><h2>${ic('inbox', 's')} Di Antrian · diabaikan / bukan FF <small>${xs.length} cocok · belum jadi kontrak SKM · bisa dikembalikan ke Antrian bila UIC di sheet kembali ke FF</small></h2>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Nomor di sheet</th><th>Status</th><th>Alasan</th><th>Sumber</th><th></th></tr></thead><tbody>
    ${xs.map(a => `<tr><td><span class="no">${tandai(a.NoKontrak, q)}</span>${copyNo(a.NoKontrak)}${a.Cust ? `<span class="sub">${esc(a.Cust)}</span>` : ''}</td><td><span class="pill p-dim">${a.Status === 'BUKAN_FF' ? 'BUKAN FF' : 'DIABAIKAN'}</span></td>
-     <td class="muted" style="font-size:12.5px">${esc(a.Catatan || '—')}<br><span style="font-size:12.5px">${esc(namaUser(a.DiprosesOleh))} · ${esc(String(a.DiprosesPada || '').slice(0, 16))}</span></td><td class="muted" style="font-size:12.5px">${esc(a.NamaTarget)} · tab ${esc(a.Tab)} baris ${esc(a.Baris)}${a.Uic ? ' · UIC ' + esc(a.Uic) : ''}</td>
+     <td class="muted" style="font-size:12.5px">${esc(a.Catatan || '—')}<br><span style="font-size:12.5px">${esc(namaUser(a.DiprosesOleh))} · ${esc(wkt(a.DiprosesPada))}</span></td><td class="muted" style="font-size:12.5px">${esc(a.NamaTarget)} · tab ${esc(a.Tab)} baris ${esc(a.Baris)}${a.Uic ? ' · UIC ' + esc(a.Uic) : ''}</td>
      <td>${can('kontrak.daftar') ? `<button class="btn sm" data-arsantr="${esc(a.AntrianID)}">Kembalikan ke Antrian</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 async function bukaLama(kid) {
@@ -427,11 +427,11 @@ ${KD.bool(k.Arsip) ? `<div class="of" style="min-width:210px;margin-top:8px"><sp
 function aliasBanner(b) {
   const a = aliasCocok(b, S.kf.q.trim()); if (!a) return '';
   return `<div class="note info" style="margin-top:12px">${ic('sync', 's')}<span class="tx">Anda mencari <span class="mono"><b>${esc(a.NoAsli)}</b></span>. Itu <b>nomor lama</b> kontrak ini, sudah ${a.Sumber === 'KOREKSI' ? 'dikoreksi' : 'dicatat'} menjadi <span class="mono"><b>${esc(b.k.NoKontrak)}</b></span>
-   (${SUMBER_ALIAS[a.Sumber] || a.Sumber}, ${esc(String(a.CreatedAt).slice(0, 16))} oleh ${esc(namaUser(a.CreatedBy))})${a.Catatan ? '. Alasan: ' + esc(a.Catatan) : ''}. Sheet unit yang masih memakai nomor lama tetap dikenali sebagai kontrak ini.</span></div>`;
+   (${SUMBER_ALIAS[a.Sumber] || a.Sumber}, ${esc(wkt(a.CreatedAt))} oleh ${esc(namaUser(a.CreatedBy))})${a.Catatan ? '. Alasan: ' + esc(a.Catatan) : ''}. Sheet unit yang masih memakai nomor lama tetap dikenali sebagai kontrak ini.</span></div>`;
 }
 function lamaBanner(b) {
   if (!(S.lama && S.lama.bundle)) return '';
-  return `<div class="note warn" style="margin-top:12px">${ic('log', 's')}<span class="tx"><b>Kontrak lama</b> · tersimpan di arsip ${esc(String(S.lama.lokasi).replace('ARSIP_', ''))} (close ${esc(String(b.k.TglClose).slice(0, 10))}). Hanya bisa dilihat. Bila ada return/revisi, buka kembali: kontrak dipindah ke data aktif dengan ID yang sama, riwayatnya ikut (±5 dtk).</span>
+  return `<div class="note warn" style="margin-top:12px">${ic('log', 's')}<span class="tx"><b>Kontrak lama</b> · tersimpan di arsip ${esc(String(S.lama.lokasi).replace('ARSIP_', ''))} (close ${esc(tglId(b.k.TglClose))}). Hanya bisa dilihat. Bila ada return/revisi, buka kembali: kontrak dipindah ke data aktif dengan ID yang sama, riwayatnya ikut (±5 dtk).</span>
    ${can('kontrak.update') ? `<button class="btn sm pri" id="reopenLama" style="flex:none">Buka kembali (reopen)</button>` : ''}</div>`;
 }
 /* F4a.2 · tab Detail = Proses (atas) + Data kontrak (bawah). Ke sheet unit hanya UIC + UPDATE SI. */
@@ -447,7 +447,7 @@ function statusUpd(k) {
 function kendalaDiBast(b, x, ro) {
   const kd = KD.kendalaUtama(b); if (!kd || kd.BASTID !== x.BASTID) return '';
   const r = D.ref.KD[kd.Jenis] || {}, h = KD.hariSejak(kd.Mulai, D.hariIni), batasK = Number(D.cfg.KENDALA_BATAS_HARI) || 14;
-  return `<div class="kend" style="margin-top:4px"><div style="flex:1;min-width:0"><div class="row"><span class="eyebrow">Kendala</span>${tip('Kenapa tahap tidak jalan. Ganti atau hapus lewat pilihan Kendala di kotak Update detil.')}<b>${esc(r.Label || kd.Jenis)}</b>${ageChip(h, kendBatas())}${h > batasK ? `<span class="pill p-crit">&gt; ${batasK} hari</span>` : ''}<span class="muted" style="font-size:12px">dibuka ${esc(namaUser(kd.DibuatOleh))} ${esc(String(kd.Mulai).slice(0, 10))}</span></div>
+  return `<div class="kend" style="margin-top:4px"><div style="flex:1;min-width:0"><div class="row"><span class="eyebrow">Kendala</span>${tip('Kenapa tahap tidak jalan. Ganti atau hapus lewat pilihan Kendala di kotak Update detil.')}<b>${esc(r.Label || kd.Jenis)}</b>${ageChip(h, kendBatas())}${h > batasK ? `<span class="pill p-crit">&gt; ${batasK} hari</span>` : ''}<span class="muted" style="font-size:12px">dibuka ${esc(namaUser(kd.DibuatOleh))} ${esc(tglId(kd.Mulai))}</span></div>
    </div>${ro ? '' : `<button class="btn sm" data-tutup="${esc(kd.KendalaID)}">${ic('check', 's')}Selesai</button>`}</div>`;
 }
 function dProses(b, ro) {
@@ -457,7 +457,7 @@ function dProses(b, ro) {
     const w = `calc((100% - 100% / ${n}) * ${(Math.max(ci, 0) / Math.max(n - 1, 1)).toFixed(4)})`, from = S.prog[key] || '0px', h = KD.hariSejak(x.TglTahapMulai, D.hariIni);
     const dk = (D.ref.dokTagih.find(d => d.Kode === x.DokTagih) || {}).Label || '';
     return `<div class="bast">
-     <div class="bast-h"><b class="mono">${esc(x.BASTID)}</b><span class="pill ${x.DokTagih === 'BAA' ? 'p-vio' : 'p-dim'}" title="${esc(dk)}">${esc(x.DokTagih)}</span>${close ? '<span class="pill p-ok"><span class="dot"></span>CLOSE</span>' : '<span class="pill p-dim">OPEN</span>'}${Number(x.Siklus) > 1 ? `<span class="pill p-warn">Siklus ${esc(x.Siklus)} · reopen</span>` : ''}${par ? `<span class="pill p-info">${x.CakupanLokasi !== '' ? esc(x.CakupanLokasi) + ' lokasi' : 'lokasi belum diisi'}</span>` : ''}<span class="sp"></span>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="muted" style="font-size:12px">${close ? 'close ' + esc(String(x.TglTahapMulai).slice(0, 10)) : 'di tahap ini · batas ' + (cur.BatasAgingHari || 14) + ' hari'}</span>${ro ? '' : `<button class="btn sm" data-editb="${esc(x.BASTID)}">${ic('edit', 's')}Ubah</button>`}</div>
+     <div class="bast-h"><b class="mono">${esc(x.BASTID)}</b><span class="pill ${x.DokTagih === 'BAA' ? 'p-vio' : 'p-dim'}" title="${esc(dk)}">${esc(x.DokTagih)}</span>${close ? '<span class="pill p-ok"><span class="dot"></span>CLOSE</span>' : '<span class="pill p-dim">OPEN</span>'}${Number(x.Siklus) > 1 ? `<span class="pill p-warn">Siklus ${esc(x.Siklus)} · reopen</span>` : ''}${par ? `<span class="pill p-info">${x.CakupanLokasi !== '' ? esc(x.CakupanLokasi) + ' lokasi' : 'lokasi belum diisi'}</span>` : ''}<span class="sp"></span>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="muted" style="font-size:12px">${close ? 'close ' + esc(tglId(x.TglTahapMulai)) : 'di tahap ini · batas ' + (cur.BatasAgingHari || 14) + ' hari'}</span>${ro ? '' : `<button class="btn sm" data-editb="${esc(x.BASTID)}">${ic('edit', 's')}Ubah</button>`}</div>
      <div class="otrack" style="--half:calc(100% / ${n} / 2)"><div class="rail"></div><div class="prog" data-key="${esc(key)}" data-w="${w}" style="width:${from}"></div>
       ${tl.map((t, i) => `<button class="ost ${t.Penutup ? 'closer' : ''} ${i < ci ? 'done' : ''} ${i === ci ? 'cur' : ''}" data-b="${esc(x.BASTID)}" data-t="${esc(t.Kode)}" ${ro || close ? 'disabled' : ''} title="${i === ci ? 'Tahap sekarang' : close ? 'BAST sudah close' : 'Pindah ke ' + esc(t.Label)}"><span class="d">${i < ci ? '✓' : i + 1}</span><span class="l">${esc(t.Label)}</span></button>`).join('')}</div>
      ${tglBastHtml(x, ro)}${kendalaDiBast(b, x, ro)}
@@ -501,7 +501,7 @@ function dData(b, ro) {
     <dl class="kv"><dt>ID</dt><dd class="mono">${esc(k.KontrakID)}</dd><dt>No. kontrak</dt><dd class="mono" style="font-size:12px">${esc(k.NoKontrak)}</dd><dt>Tahun project</dt><dd>${esc(k.TahunProject) || '—'}</dd><dt>Segment</dt><dd>${esc(k.Segment) || '—'}</dd><dt>Nilai</dt><dd class="tnum">${rp(k.NilaiKontrak)}</dd>
      <dt>SO / MI</dt><dd class="mono" style="font-size:12px">${soTeks ? esc(soTeks) : KD.bool(k.SOBelum) ? '<span class="pill p-dim">belum ditemukan</span>' : '<span class="muted">—</span>'}</dd>
      ${parsialK(b) ? `<dt>Jumlah lokasi</dt><dd>${esc(k.JumlahLokasi) || '<span class="muted">tidak diisi</span>'} <span class="muted">· parsial</span></dd>` : ''}
-     <dt>Nomor lama</dt><dd>${(b.alias || []).length ? b.alias.map(a => `<div style="margin-bottom:6px"><span class="mono" style="font-size:12px">${esc(a.NoAsli)}</span><div class="muted" style="font-size:12.5px">${SUMBER_ALIAS[a.Sumber] || a.Sumber} · ${esc(String(a.CreatedAt).slice(0, 16))} · ${esc(namaUser(a.CreatedBy))}${a.Catatan ? ' · ' + esc(a.Catatan) : ''}</div></div>`).join('') : '<span class="muted">—</span>'}</dd></dl></div>
+     <dt>Nomor lama</dt><dd>${(b.alias || []).length ? b.alias.map(a => `<div style="margin-bottom:6px"><span class="mono" style="font-size:12px">${esc(a.NoAsli)}</span><div class="muted" style="font-size:12.5px">${SUMBER_ALIAS[a.Sumber] || a.Sumber} · ${esc(wkt(a.CreatedAt))} · ${esc(namaUser(a.CreatedBy))}${a.Catatan ? ' · ' + esc(a.Catatan) : ''}</div></div>`).join('') : '<span class="muted">—</span>'}</dd></dl></div>
    <div class="card"><h2>Customer</h2>
     <dl class="kv"><dt>Customer</dt><dd>${k.NamaPelanggan ? esc(k.NamaPelanggan) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>End customer</dt><dd>${k.EndCustomer ? esc(k.EndCustomer) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>Jenis customer</dt><dd>${custPill(k)}</dd><dt>Dokumen tagih usulan</dt><dd>${KD.dokDefault(jc(k), D.cfg)} <span class="muted">· bisa diganti per BAST</span></dd></dl>
     <div class="note info" style="margin-top:12px">${ic('person', 's')}<span class="tx"><b>DIRECT</b> bila customer = end customer, <b>INDIRECT</b> bila berbeda (huruf besar/kecil, spasi, tanda baca, "PT", "Tbk", "Persero" diabaikan). Selama salah satunya kosong: <b>BELUM TERDEFINISI</b>.</span></div></div></div>`;
@@ -510,8 +510,8 @@ function dRiwayat(b) {
   const r = S.riw[b.k.KontrakID];
   if (!r || !r.log) return '<div class="loading"><div class="spinner"></div>Memuat riwayat…</div>';
   const riw = r.riwayat.slice().sort((x, y) => (x.Masuk < y.Masuk ? 1 : -1));
-  return `<div class="grid g2"><div class="card"><h2>Riwayat tahap <small>${riw.length} perpindahan</small></h2><div class="tl">${riw.map(e => `<div class="e"><span class="b"></span><span class="w">${esc(String(e.Masuk).slice(0, 16))}</span><span><b>${esc(String(e.BASTID).replace(b.k.KontrakID + '-', ''))}</b> masuk <b>${esc(labelTahap(e.KodeTahap))}</b>${Number(e.Siklus) > 1 ? ` · siklus ${esc(e.Siklus)}` : ''} · ${esc(namaUser(e.Oleh))}${e.Keterangan ? `<br><span class="muted" style="font-size:12px">${esc(e.Keterangan)}</span>` : ''}</span></div>`).join('') || '<div class="muted">Belum ada.</div>'}</div></div>
-   <div class="card"><h2>Log perubahan <small>${r.bulan ? '3 bulan terakhir' : ''}</small></h2><div class="tl">${r.log.map(l => `<div class="e" title="${esc(l.aksi)}"><span class="b"></span><span class="w">${esc(String(l.waktu).slice(0, 16))}</span><span><b>${esc(namaUser(l.user))}</b> ${kalimatLog(l, b.k.KontrakID)}${l.catatan ? `<br><span class="muted" style="font-size:12.5px">${esc(l.catatan)}</span>` : ''}</span></div>`).join('') || '<div class="muted">Belum ada log dalam 3 bulan terakhir.</div>'}</div></div></div>`;
+  return `<div class="grid g2"><div class="card"><h2>Riwayat tahap <small>${riw.length} perpindahan</small></h2><div class="tl">${riw.map(e => `<div class="e"><span class="b"></span><span class="w">${esc(wkt(e.Masuk))}</span><span><b>${esc(String(e.BASTID).replace(b.k.KontrakID + '-', ''))}</b> masuk <b>${esc(labelTahap(e.KodeTahap))}</b>${Number(e.Siklus) > 1 ? ` · siklus ${esc(e.Siklus)}` : ''} · ${esc(namaUser(e.Oleh))}${e.Keterangan ? `<br><span class="muted" style="font-size:12px">${esc(e.Keterangan)}</span>` : ''}</span></div>`).join('') || '<div class="muted">Belum ada.</div>'}</div></div>
+   <div class="card"><h2>Log perubahan <small>${r.bulan ? '3 bulan terakhir' : ''}</small></h2><div class="tl">${r.log.map(l => `<div class="e" title="${esc(l.aksi)}"><span class="b"></span><span class="w">${esc(wkt(l.waktu))}</span><span><b>${esc(namaUser(l.user))}</b> ${kalimatLog(l, b.k.KontrakID)}${l.catatan ? `<br><span class="muted" style="font-size:12.5px">${esc(l.catatan)}</span>` : ''}</span></div>`).join('') || '<div class="muted">Belum ada log dalam 3 bulan terakhir.</div>'}</div></div></div>`;
 }
 /* v5.4.0 (4D): log perubahan dengan kalimat biasa; kode aksi tetap ada di title (dan di Sistem › Log) */
 function kalimatLog(l, kid) {
@@ -646,8 +646,8 @@ function pindahTahap(b, bastId, ke) {
 function tglBastHtml(x, ro) {
   if (!x.TglBastDone && !x.TglSertimAR) return '';
   const close = KD.bastClose(x, D.ref);
-  return `<div class="row" style="gap:6px 14px;font-size:12.5px;margin:6px 0 2px">${x.TglBastDone ? `<span><b>BAST Done</b> tanggal ${esc(KD.tglTampil(x.TglBastDone))}</span>` : ''}
-    ${x.TglSertimAR || close ? `<span><b>Serah terima AR</b> tanggal ${esc(KD.tglTampil(x.TglSertimAR)) || '—'} · penerima ${x.PenerimaAR ? `<b>${esc(x.PenerimaAR)}</b>` : '<span style="color:var(--warn);font-weight:700">belum diisi</span>'}</span>` : ''}
+  return `<div class="row" style="gap:6px 14px;font-size:12.5px;margin:6px 0 2px">${x.TglBastDone ? `<span><b>BAST Done</b> tanggal ${esc(tglId(x.TglBastDone))}</span>` : ''}
+    ${x.TglSertimAR || close ? `<span><b>Serah terima AR</b> tanggal ${esc(tglId(x.TglSertimAR)) || '—'} · penerima ${x.PenerimaAR ? `<b>${esc(x.PenerimaAR)}</b>` : '<span style="color:var(--warn);font-weight:700">belum diisi</span>'}</span>` : ''}
     ${ro ? '' : `<button class="btn sm ghost" data-editb="${esc(x.BASTID)}" style="padding:2px 10px">${ic('edit', 's')}Ubah</button>`}</div>`;
 }
 /** Nama penerima AR yang pernah dipakai (saran isian). */

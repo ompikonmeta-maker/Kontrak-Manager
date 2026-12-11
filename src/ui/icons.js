@@ -65,3 +65,27 @@ IC.edit="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1
 IC.block="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z";
 IC.home="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z";
 IC.key="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z";
+/* v5.5.0 (Mockup UI4 3A) · satu format tanggal di layar: "11 Des 2026" · "7 Des, 09:21" · "Hari ini 17:50" / "Kemarin 14:48".
+   Export xlsx tetap memakai tanggal asli. Masukan: "yyyy-mm-dd[ hh:mm[:ss]]", "dd/mm/yyyy", atau milidetik. */
+const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function urai_(x) {
+  if (x === null || x === undefined || x === '') return null;
+  if (typeof x === 'number') { const d = new Date(x); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), j: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }; }
+  const s = String(x).trim(); let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  if (m) return { y: +m[1], m: +m[2], d: +m[3], j: m[4] ? m[4] + ':' + m[5] : '' };
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
+  if (m) return { y: +m[3], m: +m[2], d: +m[1], j: m[4] ? m[4] + ':' + m[5] : '' };
+  return null;
+}
+const hariKe_ = o => Date.UTC(o.y, o.m - 1, o.d) / 864e5;
+/** Tanggal saja → "11 Des 2026". Teks yang tidak dikenali dikembalikan apa adanya. */
+function tglId(x) { const o = urai_(x); return o ? o.d + ' ' + BLN3[o.m - 1] + ' ' + o.y : (x == null ? '' : String(x)); }
+/** Tanggal + jam → "Hari ini 17:50" · "Kemarin 14:48" · "7 Des, 09:21" (tahun ditulis bila beda tahun). Tanpa jam → tglId. */
+function wkt(x) {
+  const o = urai_(x); if (!o) return x ? String(x) : '—';
+  if (!o.j) return tglId(x);
+  const n = new Date(), now = { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }, beda = hariKe_(now) - hariKe_(o);
+  if (beda === 0) return 'Hari ini ' + o.j;
+  if (beda === 1) return 'Kemarin ' + o.j;
+  return o.d + ' ' + BLN3[o.m - 1] + (o.y !== now.y ? ' ' + o.y : '') + ', ' + o.j;
+}
