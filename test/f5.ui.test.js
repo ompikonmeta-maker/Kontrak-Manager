@@ -38,15 +38,16 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     await page.evaluate(y => { S.lp = lpAwal(); S.lp.tahun = +y; }, th);   // tahun server tiruan (jam browser bisa beda)
 
     // 1 · menu Laporan → Buat laporan tahunan
-    await page.click('[data-go="laporan"]'); await page.waitForSelector('#lpBuat');
-    assert.match(await page.textContent('#lpHasil'), /Buat laporan/);
-    await page.click('#lpBuat'); await page.waitForSelector('.lp-kpis');
+    await page.click('[data-go="laporan"]'); await page.waitForSelector('.lp-kpis', { timeout: 20000 });   // v5.4.0: langsung dibuat saat dibuka
     const kpi = await page.$$eval('.lp-kpis .kpi', els => els.map(e => e.querySelector('.l').textContent + '=' + e.querySelector('.v').textContent));
     assert.ok(kpi.includes('Kontrak terdaftar=3'), kpi.join(' | ')); assert.ok(kpi.includes('Kontrak CLOSE=1'), kpi.join(' | '));
     assert.ok(kpi.includes('Kontrak CANCEL=1'), kpi.join(' | ')); assert.ok(kpi.includes('BAST Done=1'), kpi.join(' | '));
-    assert.equal(kpi.length, 7, 'v4.8.1: 7 kartu'); assert.ok(kpi.some(x => /^Kontrak OPEN=1$/.test(x)) && kpi.some(x => /^Nilai kontrak CLOSE=Rp 1 jt$/.test(x)) && kpi.some(x => /^Rata-rata pengurusan BAST=/.test(x)), kpi.join(' | '));
+    // v5.4.0: kartu Rata-rata disembunyikan bila belum ada data (rata-rata mulai RATA_MULAI 2027) → 6 kartu + catatan
+    assert.equal(kpi.length, 6, 'v5.4.0: 6 kartu tanpa Rata-rata'); assert.ok(kpi.some(x => /^Kontrak OPEN=1$/.test(x)) && kpi.some(x => /^Nilai kontrak CLOSE=Rp 1 jt$/.test(x)) && !kpi.some(x => /^Rata-rata/.test(x)), kpi.join(' | '));
+    assert.ok(await page.$('.lp-cat'), 'catatan rata-rata belum ada data');
     assert.match(await page.textContent('.lp-doc h2'), new RegExp('Laporan Tahunan ' + th));
-    assert.equal(await page.$$eval('#lpCh rect.hit', r => r.length), 12, 'grafik tahunan: 12 bulan');
+    const nBln = await page.$$eval('#lpCh rect.hit', r => r.length);   // v5.4.0: grafik mulai bulan pertama ada data
+    assert.ok(nBln >= 1 && nBln <= 12, 'grafik tahunan: 1–12 bulan, dapat ' + nBln);
     assert.match(await page.textContent('.lp-doc'), /KL\.0001\/2026/);                       // daftar selesai
     await foto(page, 'laporan', true);
     await page.click('[data-lpd="keluar"]'); assert.match(await page.textContent('.lp-doc'), /KL\.0002\/2026/);
@@ -55,14 +56,15 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     let [dl] = await Promise.all([page.waitForEvent('download'), page.click('#lpUnduh')]);
     assert.equal(dl.suggestedFilename(), 'SKM_Laporan_' + th + '_Tahunan.xlsx');
     // filter Segment GOS → hanya 1 masuk
-    await page.selectOption('[data-lpf="segment"]', 'GOS'); await page.click('#lpBuat'); await page.waitForSelector('.lp-kpis');
+    await page.click('#lpF'); await page.selectOption('[data-lpf="segment"]', 'GOS'); await page.click('#lpFGo');
+    await page.waitForFunction(() => !S.lp.memuat && /Segment: GOS/.test((document.querySelector('.lp-head') || {}).textContent || ''), null, { timeout: 20000 });
     assert.equal(await page.textContent('.lp-kpis .kpi:first-child .v'), '1');
-    assert.match(await page.textContent('.lp-head'), /Segment GOS/);
+    assert.match(await page.textContent('.lp-head'), /Segment: GOS/);
     // triwulan: tombol Q; periode belum dimulai → pesan
+    await page.click('[data-lprm="segment"]');   // hapus filter lewat pil
     await page.click('[data-lpj="TRIWULAN"]'); await page.waitForSelector('[data-lpq="4"]');
-    await page.selectOption('[data-lpf="segment"]', '');
-    await page.evaluate(() => { S.lp.tahun = S.lp.tahun + 1; }); await page.click('[data-lpq="1"]'); await page.click('#lpBuat');
-    await page.waitForSelector('#lpHasil .note.crit'); assert.match(await page.textContent('#lpHasil'), /belum dimulai/);
+    await page.evaluate(() => { S.lp.tahun = S.lp.tahun + 1; }); await page.click('[data-lpq="1"]');
+    await page.waitForSelector('#lpHasil .note.crit', { timeout: 20000 }); assert.match(await page.textContent('#lpHasil'), /belum dimulai/);
     // klik baris daftar → detail kontrak
     await page.click('[data-lpj="TAHUN"]'); await page.evaluate(y => { S.lp.tahun = +y; }, th); await page.click('#lpBuat'); await page.waitForSelector('.lp-kpis');
     await page.click('[data-lpd="selesai"]'); await page.click('[data-lpk-id="K-000001"]'); await page.waitForSelector('.drawer'); await page.keyboard.press('Escape');

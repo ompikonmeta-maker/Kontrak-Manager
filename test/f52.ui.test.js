@@ -40,7 +40,7 @@ test('UI F5.2: kontrak tanpa PIC tersembunyi untuk MASTER biasa; muncul setelah 
     await foto(page, 'daftar');
 
     // 2 · Perlu Perhatian: tidak ada kartu "Kontrak tanpa PIC"
-    await page.click('[data-go="perhatian"]'); await page.waitForSelector('#content .card');
+    await page.click('[data-go="perhatian"]'); await page.waitForSelector('#content .pplist');
     assert.doesNotMatch(await page.textContent('#content'), /Kontrak tanpa PIC/);
 
     // 3 · admin menunjuk PIC Edo → muncul setelah tarikan

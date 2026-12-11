@@ -276,7 +276,7 @@ test('UI v5.2.1: Esc tutup notif, huruf pertama cari tidak hilang, angka Perlu P
     // Perlu Perhatian: angka di halaman = angka di menu
     await page.click('[data-go="perhatian"]'); await page.waitForSelector('#content .attn');
     const n = await page.evaluate(() => document.querySelector('[data-cnt="perhatian"]').textContent);
-    assert.match(await page.textContent('#content .row .muted'), new RegExp('^' + n + ' hal perlu ditindaklanjuti'));
+    assert.match(await page.textContent('#content .pphit'), new RegExp('^' + n + ' kontrak perlu ditindaklanjuti'));
     // tab Sheet unit: bagian tidak memakai gaya label menu (tidak bertumpuk, tanpa geser samping)
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('tr[data-k]'); await page.click('tr[data-k]');
     await page.click('[data-dtab="sheet"]'); await page.waitForSelector('#dbody .sec h3');

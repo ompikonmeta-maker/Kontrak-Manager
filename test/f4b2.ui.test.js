@@ -35,7 +35,7 @@ test('UI F4b.2: salin nomor, arsip massal, UIC otomatis dari kendala, Kontrak Pe
     await page.click('.modal .btn:has-text("Batal")'); await page.waitForSelector('.modal', { state: 'detached' });
     await page.click('.rowchk[data-id="K-000002"]'); await page.click('.rowchk[data-id="K-000003"]');
     // dobel: Arsipkan di detail → Gabungkan ke kontrak lain
-    await page.click('tr[data-k="K-000002"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #darsip'); await page.click('#darsip');
+    await page.click('tr[data-k="K-000002"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #dmore'); await page.click('#dmore'); await page.click('#darsip');
     await page.waitForSelector('.modal #mGb'); await page.fill('.modal #mGb', 'K-000003'); await page.click('.modal .btn.pri');
     await page.waitForFunction(() => !D.antre.length && KD.bool(kontrak('K-000002').k.Arsip) && kontrak('K-000003').alias.length === 1, null, { timeout: 15000 });
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').JenisArsip, 'DOBEL');

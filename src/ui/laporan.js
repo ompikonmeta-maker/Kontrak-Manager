@@ -153,17 +153,19 @@ function lpGrafik(L) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jumlah kontrak masuk dan selesai per ${s.per}">${h}</svg>`;
 }
 let lpDetikT = null;
+let lpSeq = 0, lpUbahT = null;
 async function buatLaporan() {
+  clearTimeout(lpUbahT); const no = ++lpSeq;   // v5.4.0: hanya hasil permintaan terakhir yang dipakai
   const p = S.lp; p.memuat = true; p.err = ''; p.semua = false; lpRender();
   const mulai = Date.now(); clearInterval(lpDetikT);
   lpDetikT = setInterval(() => { const el = document.getElementById('lpDetik'); if (el) el.textContent = 'Menghitung laporan… ' + Math.round((Date.now() - mulai) / 1000) + ' dtk'; else clearInterval(lpDetikT); }, 1000);
   lpIngat();
-  try { p.L = await call('laporan.buat', { periode: lpPeriode(), filter: p.f }); }
-  catch (e) { p.L = null; p.err = e.pesan || String(e); }
-  finally { clearInterval(lpDetikT); p.memuat = false; }
+  let L = null, err = '';
+  try { L = await call('laporan.buat', { periode: lpPeriode(), filter: p.f }); } catch (e) { err = e.pesan || String(e); }
+  if (no !== lpSeq) return;
+  clearInterval(lpDetikT); p.memuat = false; p.L = L; p.err = err;
   if (S.page === 'laporan') lpRender(true);
 }
-let lpUbahT = null;
 /** v5.4.0: periode/filter berubah → laporan dibuat ulang sendiri (tanpa tombol Buat laporan). */
 function lpUbah(segera) { clearTimeout(lpUbahT); lpRender(true); lpUbahT = setTimeout(() => { if (S.page === 'laporan') buatLaporan(); }, segera ? 0 : 500); }
 function lpRender(semua) {

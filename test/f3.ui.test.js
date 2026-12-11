@@ -57,7 +57,9 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.ok(await page.$('[data-dpic="Edo"]'));
     assert.ok(await page.$('[data-dpic="__none"]'), 'baris tanpa PIC');
     // kualitas data → daftar terfilter
-    await page.click('[data-dq="nopic"]'); await page.waitForSelector('tr[data-k]');
+    // v5.4.0: kartu Perlu tindakan → grup di Perlu Perhatian → Lihat di Kontrak
+    await page.click('[data-pgrp="pic"]'); await page.waitForSelector('[data-grp="pic"]');
+    await page.click('[data-pall="pic"]'); await page.waitForSelector('tr[data-k]');
     assert.equal(await page.$$eval('tr[data-k]', e => e.length), 2);
     assert.equal(await page.evaluate(() => S.kf.quick), 'nopic');
     await page.click('[data-go="beranda"]'); await page.waitForSelector('.pnode');
@@ -69,9 +71,9 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.ok(Number(badge) >= 3, 'badge Perlu Perhatian: ' + badge);
     await page.click('[data-go="perhatian"]'); await page.waitForSelector('.attn');
     const isi = await page.textContent('#content');
-    assert.match(isi, /BAST melewati batas aging tahap/);
+    assert.match(isi, /BAST lewat batas aging tahap/);
     assert.match(isi, /K-000001-B1 di Kompulir Eviden sudah \d+ hari/);
-    assert.match(isi, /Kontrak OPEN tanpa PIC/);
+    assert.match(isi, /Kontrak tanpa PIC/);
     const kid = await page.$eval('[data-ppic]', s => s.dataset.ppic);
     await page.selectOption(`[data-ppic="${kid}"]`, 'Baim');
     await tunggu(page, () => !D.antre.length);

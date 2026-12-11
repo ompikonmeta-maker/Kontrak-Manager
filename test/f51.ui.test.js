@@ -39,7 +39,7 @@ test('UI F5.1: PIC pindah ke MASTER yang mengubah dari detail; arsip terlihat & 
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('tr[data-k="K-000001"]');
     await page.click('tr[data-k="K-000001"] td:nth-child(3)'); await page.waitForSelector('#dupd');
     assert.doesNotMatch(await page.textContent('#sheet-root'), /milik Edo/);
-    await page.fill('#dupd', 'TTD customer sudah'); await page.click('#dupdSave');
+    await page.fill('#dupd', 'TTD customer sudah'); await page.press('#dupd', 'Control+Enter');
     await page.waitForSelector('.toast'); assert.match(await page.textContent('.toast'), /PIC kontrak ini sekarang Anda/);
     assert.equal(await page.$$eval('.toast button', b => b.length), 0, 'T2: tanpa tombol Kembalikan');
     await page.waitForFunction(() => !D.antre.length && !D.kirim);

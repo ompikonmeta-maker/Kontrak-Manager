@@ -562,3 +562,19 @@ bagian simpan yang dikunci dipersingkat.
   (gulir → nomor muncul di bar, ganti tab, baris kuning → tab Sheet unit, Salin ke SKM + Batalkan, baris hijau, Lihat N lagi,
   ganti PIC + Batalkan, ▾ & ▲▼ tahap, lipat kartu + sakelar Aktif, ingatan lipat setelah muat ulang, menu ⋯) dicoba.
 - Perkiraan build: hanya Code.gs. Script penerima & database tidak berubah. Menunggu jawaban Q1–Q12 / koreksi / "build".
+
+## v5.4.0 — dibangun 11 Des 2026 dari Mockup UI3 rev 2 (menunggu uji H1–H32)
+- Pengguna: "Q9: ga papa jalankan dulu aja. warna bisa diganti kemudian / Q10: masih aman, klo ada yg tidak nyaman, kita sesuaikan /
+  Q11: sementara jangan ada dibuang, lanjut dulu / Q12: setuju / build". Q1–Q8 tidak dijawab → ikut usul mockup (Q7 → Bagi rata
+  menurut beban OPEN).
+- Dibangun bagian 1–8 (lihat SPEC catatan v5.4.0). Server: `ui.pref` + `x` (pilihan tampilan kecil per akun), Ringkasan pagi
+  (1 notif per orang per hari; hal Perlu Perhatian dicatat diam). Skema tetap 11. Script penerima tetap v4. Hanya Code.gs.
+- Di luar mockup tapi ikut dirapikan: teks bantu Sistem (Log audit, Arsip tahunan, Tab di database, Riwayat migrasi), Users, Tahapan
+  BAST/BAA, dan paragraf pembuka Google Sheet → ⓘ; "(nama belum diisi)" → "Belum diisi"; "(kosong)" di tab Sheet unit/Google Sheet
+  → "Kosong". Laporan: hanya hasil permintaan terakhir yang dipakai (ganti periode cepat tidak menimpa dengan hasil lama).
+- Tes: 187 (tes lama diperbarui untuk UI baru: tombol Simpan Update detil → Ctrl+Enter, Arsipkan lewat menu ⋯, Laporan langsung
+  dibuat, kartu Perlu tindakan, teks "kontrak perlu ditindaklanjuti"). Dicek Playwright: laptop 1400 px & HP 390 px (Beranda, Kontrak,
+  detail + tab Sheet unit, Perlu Perhatian, Laporan, Google Sheet, Tahap & aturan, Users, Role, Sistem, Log): tanpa error, tanpa geser
+  samping (grafik Laporan di HP digeser di dalam kotaknya sendiri).
+- Belum diukur/diuji: Ringkasan pagi di akun FF (baru jalan besok pagi setelah 07:00), tampilan di HP sungguhan.
+- Panduan uji: H1–H23 lama + H24–H32 baru.

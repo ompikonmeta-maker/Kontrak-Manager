@@ -55,7 +55,7 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
     assert.equal(await page.evaluate(() => document.activeElement.id), 'dupd', 'kursor tetap di kotak saat panel disegarkan');
     await page.keyboard.type(' lokasi');
     assert.match(await page.textContent('#dupdSt'), /Belum disimpan/);
-    await page.click('#dupdSave');
+    await page.press('#dupd', 'Control+Enter');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'dupd', 'tombol Simpan tidak memindah kursor');
     await tunggu(page, () => /Kompulir Eviden; Eviden 18\/24 lokasi/.test(document.querySelector('.drawer .push').textContent));
     await page.selectOption('#dkend', 'KENDALA_CUST');

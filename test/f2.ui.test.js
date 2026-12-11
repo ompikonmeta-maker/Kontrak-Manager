@@ -42,6 +42,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     await page.waitForSelector('.loadov');
     await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 });
     await page.waitForSelector('.kpis');
+    await page.waitForFunction(() => document.querySelector('.kpi .v').textContent === '6', null, { timeout: 5000 }).catch(() => {});   // angka naik ±1 dtk (v5.0.4)
     assert.equal(await page.$eval('.kpi .v', e => e.textContent), '6', 'dashboard menghitung kontrak OPEN');
 
     // daftar kontrak dari data di browser
@@ -65,7 +66,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     assert.match(await page.textContent('.toast'), /keterangan/);
     await page.keyboard.press('Escape'); await page.waitForTimeout(250);
     // F4a.2: Update detil + dropdown Kendala → UPDATE SI "Kendala; Update detil"
-    await page.fill('#dupd', 'PIC cuti'); await page.click('#dupdSave');
+    await page.fill('#dupd', 'PIC cuti'); await page.press('#dupd', 'Control+Enter');
     await page.selectOption('#dkend', 'KENDALA_CUST');
     await tunggu(page, () => D.antre.length === 0 && kontrak('K-000002').k.KendalaUmum === 'Kendala Sisi Customer');
     assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').KendalaUmum, 'Kendala Sisi Customer');
