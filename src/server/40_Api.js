@@ -14,6 +14,7 @@ function doGet() {
 function api(token, aksi, payload) {
   try {
     var A = AKSI[aksi];
+    Repo.label('aksi ' + aksi);
     if (!A) throw Repo.galat('AKSI_TIDAK_DIKENAL', 'Aksi "' + aksi + '" tidak dikenal.');
     var ctx = { payload: payload || {}, token: token };
     if (A.publik) return { ok: true, data: A.fn(ctx) };
@@ -161,28 +162,19 @@ var AKSI = {
   login: { publik: true, fn: function (ctx) {
     wajib_(Repo.siap(), 'Database belum dibuat. Jalankan setup() di editor Apps Script.', 'BELUM_SETUP');
     var uname = Domain.normUsername(ctx.payload.username), pw = String(ctx.payload.password || '');
-    return Repo.kunci(function () {
-      var u = Repo.cari('Users', uname), now = Date.now();
-      var log = function (catatan, hasil) { Repo.tulisLog({ user: uname || '?', aksi: 'LOGIN', entitas: 'Users', id: uname || '?', catatan: catatan, hasil: hasil }); };
-      if (!u || !uname) { log('username tidak dikenal', 'GAGAL'); throw Repo.galat('LOGIN_GAGAL', 'Username atau password salah.'); }
-      if (!Domain.bool(u.Aktif)) { log('akun nonaktif', 'DITOLAK'); throw Repo.galat('AKUN_NONAKTIF', 'Akun ini dinonaktifkan. Hubungi admin FF.'); }
-      var k = Domain.terkunci(u, now);
-      if (k) { log('akun terkunci', 'DITOLAK'); throw Repo.galat('TERKUNCI', 'Akun terkunci sampai ' + jam_(k) + ' karena terlalu banyak salah password. Tunggu, atau minta admin membuka kunci.'); }
-      if (!Auth.cocok(pw, u.Salt, u.PasswordHash)) {
-        var maks = cfgNum_('LOGIN_GAGAL_MAKS', 5), menit = cfgNum_('KUNCI_MENIT', 15), g = Domain.catatGagal(u, now, maks, menit);
-        Repo.ubah('Users', u.Username, { GagalLogin: String(g.GagalLogin), TerkunciSampai: g.TerkunciSampai });
-        log('password salah', 'GAGAL');
-        if (g.terkunci) {
-          Repo.tulisLog({ user: uname, aksi: 'AKUN_TERKUNCI', entitas: 'Users', id: uname, catatan: maks + '× salah, terkunci ' + menit + ' menit' });
-          throw Repo.galat('TERKUNCI', 'Akun terkunci sampai ' + jam_(g.TerkunciSampai) + ' karena ' + maks + ' kali salah password.');
-        }
-        throw Repo.galat('LOGIN_GAGAL', 'Username atau password salah. Sisa ' + g.sisa + ' percobaan sebelum akun dikunci ' + menit + ' menit.');
+    // v5.5.1: password dicek dulu TANPA kunci. Password benar → kunci hanya ditunggu sebentar untuk mencatat login;
+    // bila server sedang dipakai proses lain, login tetap berhasil (catatan "login terakhir" dilewati sekali).
+    // Password salah / akun bermasalah → tetap lewat kunci (hitungan salah password harus tercatat).
+    var u0 = uname ? Repo.cari('Users', uname) : null, benar = !!(u0 && Domain.bool(u0.Aktif) && !Domain.terkunci(u0, Date.now()) && Auth.cocok(pw, u0.Salt, u0.PasswordHash));
+    if (benar) {
+      try { return masukLogin_(uname, pw, 5000); }
+      catch (e) {
+        if (e.kode !== 'SIBUK') throw e;
+        console.warn('Login ' + uname + ' tanpa catatan (kunci dipegang: ' + Repo.pemegangKunci() + ')');
+        return { token: Auth.buatSesi(u0), user: Auth.profil(u0, Domain.petaRole(Repo.semua('Ref_Role'))), app: infoApp_(), katalog: IZIN, pref: prefUi_(u0.Username) };
       }
-      var u2 = Repo.ubah('Users', u.Username, { GagalLogin: '0', TerkunciSampai: '', LoginTerakhir: Repo.sekarang(), PunyaAktivitas: 'TRUE' });
-      log('', 'BERHASIL');
-      var peta = Domain.petaRole(Repo.semua('Ref_Role'));
-      return { token: Auth.buatSesi(u2), user: Auth.profil(u2, peta), app: infoApp_(), katalog: IZIN, pref: prefUi_(u2.Username) };
-    });
+    }
+    return masukLogin_(uname, pw);
   } },
 
   me: { saatWajibGanti: true, fn: function (ctx) { return { user: Auth.profil(ctx.user, ctx.peta), app: infoApp_(), katalog: IZIN }; } },
@@ -442,3 +434,30 @@ var AKSI = {
     return { berubah: true, app: infoApp_() };
   } }
 };
+
+/** Login lewat kunci (mencatat login terakhir, hitungan salah password, log). tunggu = lama menunggu kunci (ms). */
+function masukLogin_(uname, pw, tunggu) {
+  return Repo.kunci(function () {
+
+      var u = Repo.cari('Users', uname), now = Date.now();
+      var log = function (catatan, hasil) { Repo.tulisLog({ user: uname || '?', aksi: 'LOGIN', entitas: 'Users', id: uname || '?', catatan: catatan, hasil: hasil }); };
+      if (!u || !uname) { log('username tidak dikenal', 'GAGAL'); throw Repo.galat('LOGIN_GAGAL', 'Username atau password salah.'); }
+      if (!Domain.bool(u.Aktif)) { log('akun nonaktif', 'DITOLAK'); throw Repo.galat('AKUN_NONAKTIF', 'Akun ini dinonaktifkan. Hubungi admin FF.'); }
+      var k = Domain.terkunci(u, now);
+      if (k) { log('akun terkunci', 'DITOLAK'); throw Repo.galat('TERKUNCI', 'Akun terkunci sampai ' + jam_(k) + ' karena terlalu banyak salah password. Tunggu, atau minta admin membuka kunci.'); }
+      if (!Auth.cocok(pw, u.Salt, u.PasswordHash)) {
+        var maks = cfgNum_('LOGIN_GAGAL_MAKS', 5), menit = cfgNum_('KUNCI_MENIT', 15), g = Domain.catatGagal(u, now, maks, menit);
+        Repo.ubah('Users', u.Username, { GagalLogin: String(g.GagalLogin), TerkunciSampai: g.TerkunciSampai });
+        log('password salah', 'GAGAL');
+        if (g.terkunci) {
+          Repo.tulisLog({ user: uname, aksi: 'AKUN_TERKUNCI', entitas: 'Users', id: uname, catatan: maks + '× salah, terkunci ' + menit + ' menit' });
+          throw Repo.galat('TERKUNCI', 'Akun terkunci sampai ' + jam_(g.TerkunciSampai) + ' karena ' + maks + ' kali salah password.');
+        }
+        throw Repo.galat('LOGIN_GAGAL', 'Username atau password salah. Sisa ' + g.sisa + ' percobaan sebelum akun dikunci ' + menit + ' menit.');
+      }
+      var u2 = Repo.ubah('Users', u.Username, { GagalLogin: '0', TerkunciSampai: '', LoginTerakhir: Repo.sekarang(), PunyaAktivitas: 'TRUE' });
+      log('', 'BERHASIL');
+      var peta = Domain.petaRole(Repo.semua('Ref_Role'));
+      return { token: Auth.buatSesi(u2), user: Auth.profil(u2, peta), app: infoApp_(), katalog: IZIN, pref: prefUi_(u2.Username) };
+  }, tunggu);
+}

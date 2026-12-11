@@ -507,12 +507,26 @@ var Repo = (function () {
   }
 
   // ---------- kunci ----------
+  // v5.5.1: siapa yang memegang kunci dicatat di cache, supaya pesan "sibuk" bisa menyebut penyebabnya
+  var _label = 'lain';
+  function label(x) { _label = String(x || 'lain'); }
+  function pemegangKunci() {
+    try { var o = JSON.parse(cache().get('kunciOleh') || 'null'); if (!o) return ''; var dt = Math.max(0, Math.round((Date.now() - o.t) / 1000));
+      return o.n + ', sudah ' + (dt >= 60 ? Math.floor(dt / 60) + ' menit ' + (dt % 60) + ' detik' : dt + ' detik'); } catch (e) { return ''; }
+  }
+  function tandaiKunci() { try { cache().put('kunciOleh', JSON.stringify({ n: _label, t: Date.now() }), 600); } catch (e) { /* abaikan */ } }
+  function lepasTanda() { try { cache().remove('kunciOleh'); } catch (e) { /* abaikan */ } }
   function kunci(fn, tunggu) {
-    var lock = LockService.getScriptLock();
-    if (!lock.tryLock(tunggu || 20000)) throw galat('SIBUK', 'Server sedang sibuk. Coba lagi beberapa detik lagi.');
+    var lock = LockService.getScriptLock(), sudah = lock.hasLock();
+    if (!lock.tryLock(tunggu || 20000)) {
+      var siapa = pemegangKunci();
+      console.error('Kunci tidak didapat (' + _label + '); dipegang: ' + (siapa || 'tidak diketahui'));
+      throw galat('SIBUK', 'Server sedang sibuk' + (siapa ? ' (sedang dipakai: ' + siapa + ')' : '') + '. Coba lagi beberapa detik lagi.');
+    }
+    if (!sudah) tandaiKunci();
     _memo = {}; _idx = {}; if (typeof Notif !== 'undefined') Notif.lupakan();   // baca ulang dari cache yang sudah diperbarui permintaan lain sebelum kita mendapat kunci
     try { return fn(); }
-    finally { try { flushLog(); } finally { lock.releaseLock(); } }   // log ikut ditulis selagi kunci masih dipegang
+    finally { try { flushLog(); } finally { if (!sudah) lepasTanda(); lock.releaseLock(); } }   // log ikut ditulis selagi kunci masih dipegang
   }
   function nomorBaru(jenis) {
     var k = 'SEQ_' + jenis, n = Number(props().getProperty(k) || 0) + 1;
@@ -635,7 +649,8 @@ var Repo = (function () {
   function pastikanMigrasi() {
     if (!siap()) return false;
     if (Domain.num(props().getProperty('SKEMA_TERPASANG'), 0) >= APP.SKEMA) return false;
-    kunci(function () { if (Domain.num(props().getProperty('SKEMA_TERPASANG'), 0) < APP.SKEMA) migrasi('otomatis'); }, 60000);
+    var lbl = _label; label('migrasi skema otomatis');
+    try { kunci(function () { if (Domain.num(props().getProperty('SKEMA_TERPASANG'), 0) < APP.SKEMA) migrasi('otomatis'); }, 60000); } finally { label(lbl); }
     return true;
   }
 
@@ -675,7 +690,7 @@ var Repo = (function () {
     tulisLog: tulisLog, flushLog: flushLog, logBulan: logBulan, logEntitas: logEntitas, daftarBulanLog: daftarBulanLog,
     arsipPindah: arsipPindah, arsipSemua: arsipSemua, idDb: dbId, tahunFile: tahunFile, gantiDatabase: gantiDatabase, aturLokasi: aturLokasi, arsipAmbil: arsipAmbil, arsipKeluarkan: arsipKeluarkan, idFile: idFile,
     seq: seq, dataSeq: dataSeq, feedTambah: feedTambah, feedAmbil: feedAmbil, snapshot: snapshot, cacheGet: cacheGet, cachePut: cachePut,
-    kunci: kunci, nomorBaru: nomorBaru, config: config, semuaConfig: semuaConfig, meta: meta, setMeta: setMeta,
+    kunci: kunci, label: label, pemegangKunci: pemegangKunci, tandaiKunci: tandaiKunci, lepasTanda: lepasTanda, nomorBaru: nomorBaru, config: config, semuaConfig: semuaConfig, meta: meta, setMeta: setMeta,
     migrasi: migrasi, pastikanMigrasi: pastikanMigrasi, buatDatabase: buatDatabase, infoDatabase: infoDatabase,
     _reset: function () { _ss = null; _memo = {}; _hdr = {}; _max = {}; _logBuf = []; _file = {}; _idx = {}; }
   };

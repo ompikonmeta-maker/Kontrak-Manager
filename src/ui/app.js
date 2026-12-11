@@ -741,7 +741,12 @@ function bindLogin() {
     if (!u || !p) { S.loginErr = { msg: 'Isi username dan password.', kind: 'warn', u, field: !u ? 'u' : 'p' }; render(); return; }
     busy(btn, true, 'Masuk…');
     try {
-      const r = await call('login', { username: u, password: p });
+      // v5.5.1: server sibuk → coba ulang sendiri 2× (tanpa pesan merah dulu)
+      let r = null;
+      for (let i = 0; ; i++) {
+        try { r = await call('login', { username: u, password: p }); break; }
+        catch (e) { if (e.kode !== 'SIBUK' || i >= 2) throw e; busy(btn, true, 'Menunggu server…'); await new Promise(res => setTimeout(res, 2500)); }
+      }
       S.token = r.token; store.set('skm-token', r.token); S.me = r.user; S.app = r.app; S.katalog = r.katalog; S.loginErr = null;
       S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = '';
       pakaiPref(r.pref);

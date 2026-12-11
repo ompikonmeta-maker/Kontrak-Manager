@@ -41,7 +41,7 @@ async function buka(g, user, pw, vp) {
   return { browser, page, errors };
 }
 
-test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.5.0'); });
+test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.5.1'); });
 
 test('Sheet unit: baris ada tapi kolom penanda bukan FF → luarFF (bukan "belum ditemukan"); tetap ada setelah diputus, hilang bila kembali FF', () => {
   const { g, t, unit, id } = siapkan();

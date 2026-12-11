@@ -33,6 +33,7 @@ function statusOtomatis_() {
 function sinkronOtomatis() { return putaranOtomatis_(false); }
 function putaranOtomatis_(paksa) {
   if (!Repo.siap()) return null;
+  Repo.label('sinkron otomatis' + (paksa ? ' (dijalankan manual)' : ''));
   try { Repo.pastikanMigrasi(); } catch (e) { console.error('Migrasi: ' + e.message); }
   var props = PropertiesService.getScriptProperties(), mulai = Date.now(), jalan = Number(props.getProperty('AUTO_JALAN') || 0);
   if (jalan && mulai - jalan < 10 * 60000) return { lewat: 'putaran lain masih berjalan' };
@@ -85,6 +86,7 @@ var WAJIB_KE_SHEET_ = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', Tahu
 function scanHarian_(paksa) {
   var props = PropertiesService.getScriptProperties(), now = Repo.sekarang(), hari = now.slice(0, 10);
   if (!paksa && (props.getProperty('SCAN_HARIAN') === hari || jamWib_().hm < '07:00')) return null;
+  Repo.label('scan pagi Perlu Perhatian');
   return Repo.kunci(function () {
     var m = bundleSemua_(), ref = KD.siapkanRef(refRaw_()), cfg = Repo.semuaConfig(), kendBatas = Domain.num(cfg.KENDALA_BATAS_HARI, 14);
     var nama = {}; Repo.semua('Target').forEach(function (t) { nama[t.TargetID] = t.Nama; });

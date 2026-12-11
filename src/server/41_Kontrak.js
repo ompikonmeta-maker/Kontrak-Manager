@@ -177,6 +177,7 @@ function pindahArsip_(oleh, maks) {
 }
 /** Dijalankan pemicu bulanan (dan lanjutan bila masih ada sisa). */
 function pindahArsipTerjadwal() {
+  Repo.label('pindah arsip bulanan');
   var r = Repo.kunci(function () { return pindahArsip_('pemicu', 300); }, 60000);
   if (r.sisa > 0) ScriptApp.newTrigger('pindahArsipTerjadwal').timeBased().after(60 * 1000).create();
   console.log('Pindah arsip: ' + r.dipindah + ' kontrak, sisa ' + r.sisa);

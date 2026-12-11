@@ -325,6 +325,7 @@ function backupTahunan_() {
 
 /** Handler pemicu harian (±BACKUP_JAM WIB). Aman diulang: tiap tugas mengecek _Meta dulu. */
 function tugasHarian() {
+  Repo.label('tugas harian (backup / laporan tahunan)');
   if (!Repo.siap()) return null;
   try { Repo.pastikanMigrasi(); } catch (e) { console.error('Migrasi: ' + e.message); }
   var out = { waktu: Repo.sekarang() }, a = aturBackup_(), now = new Date(Date.now() + 7 * 3600000), hari = Utilities.formatDate(new Date(), APP.TZ, 'yyyy-MM-dd');

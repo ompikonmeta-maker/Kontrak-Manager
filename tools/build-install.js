@@ -308,13 +308,18 @@ PHASES.f5 = {
 };
 PHASES.ui5 = Object.assign({}, PHASES.f5, {
   judul: 'Instalasi SKM v5', h1: 'Pasang v5: tampilan baru',
-  intro: '<b>v5.5.0</b>: Mockup UI4 — satu skala aging (Aman / Mendekati batas mulai 75% / Lewat batas) di semua tempat, tanggal seragam ("Hari ini 17:50", "11 Des 2026"), Tahap &amp; aturan tersimpan otomatis + Config per kelompok, Perlu Perhatian dengan tombol aksi, Laporan 3 + 3 kartu dengan rincian yang pas, Google Sheet lebih ringkas, tampilan HP (menu bawah berlabel + angka, lonceng tetap di kepala). Hanya Code.gs yang diganti.',
+  intro: '<b>v5.5.1</b>: perbaikan login "Server sedang sibuk" — password benar tetap bisa masuk walau server sedang dipakai proses lain, dan pesan sibuk kini menyebut proses apa yang sedang berjalan. Berisi juga semua isi v5.5.0 (Mockup UI4). Hanya Code.gs yang diganti.',
   pre: `<div class="card warn"><h2>Sebelum mulai</h2><p class="muted" style="margin-top:8px">Pakai <b>akun Gmail khusus FF</b> dan project yang sudah berjalan (v4.9.1 atau v5.0.x). <b>Tidak ada migrasi skema</b> (tetap v11). Izin Google sama dengan sebelumnya. Ukuran Code.gs naik ke ±1,1 MB karena huruf ikut tertanam: menempel di editor bisa butuh beberapa detik.</p></div>
     <div class="card"><h2>Yang harus diganti</h2><div class="checks one">
       <div><i></i><span><b>Code.gs</b>: <b>ya</b> → tempel, jalankan <span class="mono">setup()</span>, New version.</span></div>
       <div><i></i><span><b>appsscript.json</b>: tidak berubah (boleh ditempel ulang, isinya sama).</span></div>
       <div><i></i><span><b>Script penerima di sheet unit</b>: <b>tidak</b> (tetap v4).</span></div>
       <div><i></i><span><b>Database</b>: <b>tidak ada perubahan skema</b> (tetap 11). Satu-satunya isi yang berubah: baris Config <span class="mono">APP_NAMA</span> bila masih nama lama "Status Kontrak Manager" diganti jadi "Status-Kontrak Manager" (bila Anda pernah mengganti nama sendiri, tidak disentuh). Pilihan tema &amp; kunci menu tiap akun disimpan di Script Properties (<span class="mono">UIPREF_username</span>), bukan di database.</span></div></div></div>
+    <div class="card"><h2>Yang baru di v5.5.1 (perbaikan login)</h2><div class="checks">
+      <div><i></i><span><b>Login tidak lagi terhalang</b>: password dicek dulu tanpa antre. Bila server sedang dipakai proses lain (sinkron otomatis, scan pagi, backup, setup), login dengan password benar tetap berhasil</span></div>
+      <div><i></i><span>Pesan <b>"Server sedang sibuk"</b> kini menyebut proses yang sedang berjalan dan sudah berapa lama, mis. "(sedang dipakai: sinkron otomatis, sudah 1 menit 35 detik)". Kirim teks ini bila masih muncul</span></div>
+      <div><i></i><span>Layar login mencoba ulang sendiri 2× ("Menunggu server…") sebelum menampilkan pesan</span></div>
+    </div></div>
     <div class="card"><h2>Yang baru di v5.5.0 (Mockup UI4)</h2><div class="checks">
       <div><i></i><span><b>Aging satu skala</b>: Aman / Mendekati batas (kuning, mulai <span class="mono">AGING_MENDEKATI_PERSEN</span> = 75% dari batas tahap atau batas kendala) / Lewat batas. Donut, tabel, kartu HP, Tim per PIC &amp; chip cepat memakai hitungan yang sama</span></div>
       <div><i></i><span><b>Tanggal seragam</b> di semua halaman: "Hari ini 17:50", "Kemarin", "7 Des, 09:21", "11 Des 2026". Grafik tahap: angka di atas batang, "Takeout · CLOSE bulan ini". Update SI berwarna dengan legenda</span></div>

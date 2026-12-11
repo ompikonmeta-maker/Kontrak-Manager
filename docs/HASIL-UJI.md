@@ -588,7 +588,12 @@ bagian simpan yang dikunci dipersingkat.
 - Pengguna: "1. Paket A gas / 2. Sidebar tetap mendorong konten, tp ya klik jangan ampe meleset dong. Jangan ada overlap, jangan ada yg tertindih.
   Harus smooth dan adaptive. / 3. Setuju / 4. C gas semuanya".
 
-## v5.5.0 — Mockup UI4 di-build, 11 Des 2026 (menunggu uji H37–H44)
+## v5.5.1 — patch login sibuk, 11 Des 2026
+- Laporan pengguna (v5.5.0): HP "Server sedang sibuk. Coba lagi beberapa detik lagi." saat login, desktop berputar > 20 dtk; dicoba lagi tetap gagal. Hanya 1 pengguna, sheet unit dummy.
+- Analisis kode: pesan hanya muncul bila kunci tulis tidak didapat dalam 20 dtk → ada eksekusi lain yang memegang kunci. Perubahan server v5.5.0 kecil (Config) dan tidak bisa menahan kunci. Penyebab pasti belum diketahui (perlu halaman Eksekusi Apps Script).
+- v5.5.1: login password benar tidak lagi butuh kunci; pesan sibuk menyebut pemegang kunci. Menunggu uji: login + bila masih ada pesan sibuk, kirim teks "sedang dipakai: …".
+
+## v5.5.0 — Mockup UI4 di-build, 11 Des 2026 (menunggu uji H38–H45)
 - Semua bagian 1–12 Mockup UI4 (lihat SPEC catatan v5.5.0). Hanya Code.gs; script penerima & database tidak berubah (baris Config AGING_MENDEKATI_PERSEN ditambah otomatis saat pertama disimpan).
 - Belum diukur: gulir cepat Perlu Perhatian di HP asli (11M); sematan di Google Sites (bagian 12, opsional, belum dicoba).
 

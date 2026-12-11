@@ -6,7 +6,8 @@
 function setup() {
   pastikanIzin_();
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(30000)) throw new Error('Ada proses lain yang sedang berjalan. Coba lagi sebentar.');
+  if (!lock.tryLock(30000)) throw new Error('Ada proses lain yang sedang berjalan' + (Repo.pemegangKunci() ? ' (' + Repo.pemegangKunci() + ')' : '') + '. Coba lagi sebentar.');
+  Repo.label('setup()'); Repo.tandaiKunci();
   try {
     var props = PropertiesService.getScriptProperties(), id = props.getProperty('DB_ID');
     if (id) {
@@ -36,7 +37,7 @@ function setup() {
     try { console.log(pasangPemicuHarian_(false) ? 'Pemicu harian dipasang (±' + aturBackup_().jam + '.00: backup mingguan, laporan tahunan).' : 'Pemicu harian sudah ada.'); }
     catch (e) { console.log('Pemicu harian belum bisa dipasang: ' + e.message + ' — jalankan mintaIzin lalu setup() lagi.'); }
     console.log('Selesai (aplikasi v' + APP.VERSI + ', skema v' + APP.SKEMA + '). Buka Web app URL untuk login.');
-  } finally { try { Repo.flushLog(); } finally { lock.releaseLock(); } }
+  } finally { try { Repo.flushLog(); } finally { Repo.lepasTanda(); lock.releaseLock(); } }
 }
 
 /**
