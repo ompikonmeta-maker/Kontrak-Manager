@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { createGas } = require('./helpers/fakegas');
 const { createUnit } = require('./helpers/fakeunit');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* tanpa browser */ }
-const BRIDGE = `<script>window.google={script:{get run(){let s,f;const p=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return h=>{s=h;return p;};if(k==='withFailureHandler')return h=>{f=h;return p;};return(...a)=>{window.__gas(k,JSON.stringify(a)).then(r=>s&&s(JSON.parse(r)),e=>f&&f(e));};}});return p;}}};</script>`;
+const BRIDGE = `<script>/* v5.7.0: tes memakai login mode kucing (form langsung tampil) kecuali diatur lain */try{localStorage.getItem('skm-login-mode')||localStorage.setItem('skm-login-mode','kucing')}catch(e){}window.google={script:{get run(){let s,f;const p=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return h=>{s=h;return p;};if(k==='withFailureHandler')return h=>{f=h;return p;};return(...a)=>{window.__gas(k,JSON.stringify(a)).then(r=>s&&s(JSON.parse(r)),e=>f&&f(e));};}});return p;}}};</script>`;
 const ok = r => { assert.equal(r.ok, true, JSON.stringify(r)); return r.data; };
 const URL = 'https://script.google.com/macros/s/AKfycbMANSOL/exec';
 function siapkan() {
@@ -41,7 +41,7 @@ async function buka(g, user, pw, vp) {
   return { browser, page, errors };
 }
 
-test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.6.1'); });
+test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.7.0'); });
 
 test('Sheet unit: baris ada tapi kolom penanda bukan FF → luarFF (bukan "belum ditemukan"); tetap ada setelah diputus, hilang bila kembali FF', () => {
   const { g, t, unit, id } = siapkan();

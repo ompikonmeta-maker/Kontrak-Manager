@@ -5,7 +5,7 @@ const { createGas } = require('./helpers/fakegas');
 const { createUnit } = require('./helpers/fakeunit');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { chromium = null; }
 
-const BRIDGE = `<script>window.google={script:{get run(){let s,f;const p=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return h=>{s=h;return p;};if(k==='withFailureHandler')return h=>{f=h;return p;};return(...a)=>{window.__gas(k,JSON.stringify(a)).then(r=>s&&s(JSON.parse(r)),e=>f&&f(e));};}});return p;}}};</script>`;
+const BRIDGE = `<script>/* v5.7.0: tes memakai login mode kucing (form langsung tampil) kecuali diatur lain */try{localStorage.getItem('skm-login-mode')||localStorage.setItem('skm-login-mode','kucing')}catch(e){}window.google={script:{get run(){let s,f;const p=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return h=>{s=h;return p;};if(k==='withFailureHandler')return h=>{f=h;return p;};return(...a)=>{window.__gas(k,JSON.stringify(a)).then(r=>s&&s(JSON.parse(r)),e=>f&&f(e));};}});return p;}}};</script>`;
 const URL = 'https://script.google.com/macros/s/AKfycbUNIT_BILLCOM/exec';
 function siapkan() {
   const unit = createUnit({ url: URL, secret: 'rahasia-billcom', nama: 'Billcom Telkomsat 2026', tabs: {

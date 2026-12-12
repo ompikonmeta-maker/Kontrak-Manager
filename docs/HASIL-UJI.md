@@ -616,3 +616,11 @@ bagian simpan yang dikunci dipersingkat.
 - Temuan (4) di browser uji 390 px: kolom yang seharusnya tersembunyi di HP (Tab, Terakhir menulis, Hasil terakhir) ikut tampil karena gaya kartu menimpanya; detail sheet pertama langsung terbuka panjang; tombol ⋮ turun ke baris sendiri. Ketuk untuk melipat sebenarnya jalan.
 - Tes: `test/f561.ui.test.js` (baru), f3.ui & f541 disesuaikan ke klik logo.
 - Belum diuji di akun FF. Langkah uji: H5–H6 (menu kiri, menggantikan langkah hover lama), H9 (Google Sheet HP, menggantikan "menu tidak meleset"), lalu H37–H38 (v5.6.0). Nomor langkah lain tidak bergeser.
+
+## v5.7.0 — warna baru + login tongkat & kucing, 12 Des 2026
+
+- Permintaan: palet mockup UI5 warna rev 4 (terang fog grey/ocean teal/coral, gelap ink navy/mint/hot pink) + halaman login baru dari dua file pengguna (SKM-LOGIN-HANDOFF.md, lumos-login.html), di-build bersama.
+- Tes otomatis: `test/f57.ui.test.js` (baru, 5 tes: versi; isi UI_HTML — hash 7 rekaman, tanpa Freesound/Google Fonts, CSS login terkurung; alur tongkat salah/benar/keluar tanpa request luar; mode & suara diingat + sesi berakhir + HP 360 px; warna terhitung terang & gelap). Tes UI lain memakai mode kucing (BRIDGE set `skm-login-mode`). f6.ui5 & f1.ui disesuaikan (`.lm-note`, kerumunan dibuang).
+- Dicek di Chromium uji (bukan Apps Script): tongkat & kucing di laptop dan HP, login salah lalu benar, tangkapan layar warna terang/gelap.
+- **Belum diverifikasi**: suara & WebGL di dalam iframe Apps Script, iPhone/Safari, kinerja HP asli.
+- Belum diuji di akun FF. Langkah uji yang berubah: H1, H2–H4 (login tongkat), H8 (warna baru), H17 (login HP), H24 (mode kucing + suara). Langkah lain tetap. Masih menunggu juga: v5.5.1 (H39), v5.6.0 (H37–H38), v5.6.1 (H5–H6, H9).

@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createGas } = require('./helpers/fakegas');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { /* tanpa browser */ }
-const BRIDGE = `<script>window.google={script:{get run(){let s,f;const p=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return h=>{s=h;return p;};if(k==='withFailureHandler')return h=>{f=h;return p;};return(...a)=>{window.__gas(k,JSON.stringify(a)).then(r=>s&&s(JSON.parse(r)),e=>f&&f(e));};}});return p;}}};</script>`;
+const BRIDGE = `<script>/* v5.7.0: tes memakai login mode kucing (form langsung tampil) kecuali diatur lain */try{localStorage.getItem('skm-login-mode')||localStorage.setItem('skm-login-mode','kucing')}catch(e){}window.google={script:{get run(){let s,f;const p=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return h=>{s=h;return p;};if(k==='withFailureHandler')return h=>{f=h;return p;};return(...a)=>{window.__gas(k,JSON.stringify(a)).then(r=>s&&s(JSON.parse(r)),e=>f&&f(e));};}});return p;}}};</script>`;
 const ok = r => { assert.equal(r.ok, true, JSON.stringify(r)); return r.data; };
 function siapkan() {
   const g = createGas(); g.ctx.setup();
@@ -16,7 +16,7 @@ function siapkan() {
   return { g, t };
 }
 
-test('v5.5.0: versi & skema tetap', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.6.1'); });
+test('v5.5.0: versi & skema tetap', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.7.0'); });
 
 test('v5.5.0: AGING_MENDEKATI_PERSEN — default 75, batas 50–95, baris Config ditambah bila belum ada', () => {
   const { g, t } = siapkan();

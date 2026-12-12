@@ -6,7 +6,7 @@ const { createGas } = require('./helpers/fakegas');
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) { /* tanpa browser: dilewati */ }
 
-const BRIDGE = `<script>
+const BRIDGE = `<script>/* v5.7.0: tes memakai login mode kucing (form langsung tampil) kecuali diatur lain */try{localStorage.getItem('skm-login-mode')||localStorage.setItem('skm-login-mode','kucing')}catch(e){}
 window.google = { script: { get run() {
   let s = null, f = null;
   const p = new Proxy({}, { get(_, name) {
@@ -47,8 +47,8 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
     // --- login salah lalu benar
     await page.waitForSelector('#lform');
     await page.fill('#lu', 'admin'); await page.fill('#lp', 'salah'); await page.click('#lbtn');
-    await page.waitForSelector('.note.warn');
-    assert.match(await teks(page, '.note.warn'), /Sisa 4 percobaan/);
+    await page.waitForSelector('.lm-note.warn');
+    assert.match(await teks(page, '.lm-note.warn'), /Sisa 4 percobaan/);
     await page.fill('#lp', pwAdmin); await page.click('#lbtn');
 
     // --- wajib ganti password
@@ -142,8 +142,8 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
     // --- sesi habis
     g.clock.tambah(7 * 3600000);
     await page.evaluate(() => go('log'));
-    await page.waitForSelector('#lform .note.info');
-    assert.match(await teks(page, '#lform .note'), /Sesi Anda berakhir/);
+    await page.waitForSelector('#lform .lm-note.info');
+    assert.match(await teks(page, '#lform .lm-note'), /Sesi Anda berakhir/);
 
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

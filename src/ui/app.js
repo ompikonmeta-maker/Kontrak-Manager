@@ -115,7 +115,7 @@ function sesiHabis(pesan) {
   resetData();
   S.me = null; S.token = null; store.set('skm-token', null); closeSheet(true); closeMenu();
   document.getElementById('overlay-root').innerHTML = '';
-  S.loginErr = { msg: esc(pesan || 'Sesi Anda berakhir. Silakan masuk lagi.'), kind: 'info' };
+  S.loginErr = { msg: pesan || 'Sesi Anda berakhir. Silakan masuk lagi.', kind: 'info' };   // v5.7.0: teks biasa (ditulis lewat textContent)
   go('login');
 }
 
@@ -194,7 +194,8 @@ function salam() { const h = new Date().getHours(); return h < 11 ? 'Selamat pag
 
 function render() {
   const root = document.getElementById('root');
-  if (S.page === 'login' || !S.me) { root.innerHTML = viewLogin(); bindLogin(); return; }
+  if (S.page === 'login' || !S.me) { bukaLogin(root); return; }
+  Lumos.tutup();   // v5.7.0: halaman login ditutup → gerak, WebGL & dengkur berhenti
   if (S.page === 'ganti' || S.me.wajibGanti) { S.page = 'ganti'; root.innerHTML = viewGanti(); bindGanti(); return; }
   const P = PAGES[S.page] || PAGES.beranda;
   if (S.page === 'beranda' || S.page === 'perhatian') siapkanLingkup();
@@ -279,7 +280,7 @@ function shell(title, crumb, info) {
   const bn = [['beranda', 'Dashboard', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
   return `<div class="app"><div class="shell">
    <aside class="side ${S.lock ? 'locked open' : railHov ? 'open' : ''}" id="side"><div class="rail" id="rail">
-    <button type="button" class="brand" id="railLogo" aria-controls="side" aria-expanded="false" title="Buka menu">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></button>
+    <button type="button" class="brand" id="railLogo" aria-controls="side" aria-expanded="false" title="Buka menu">${logo('var(--rail)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></button>
     <nav class="nav">${menuList().map(m => typeof m === 'string' ? `<div class="sec"><span>${m}</span></div>` : a(m)).join('')}</nav>
     <div class="rfoot">
      <button class="nb lock ${S.lock ? 'on' : ''}" id="lockBtn" data-full="Kunci menu terbuka" title="${S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka'}">${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span><small class="sl" aria-hidden="true">Kunci</small></button>
@@ -359,7 +360,7 @@ function menuLain() {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
   d.innerHTML = `<div class="bk"></div><div class="bd" role="dialog" aria-label="Menu"><span class="grab"></span>
    <div class="brand" style="display:flex;gap:12px;align-items:center;padding:4px 8px 10px">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL} · v${esc(S.app.versi)}</small></div></div>
-   ${menuList().map(m => typeof m === 'string' ? `<div class="sec" style="padding:0 17px"><span style="opacity:1">${m}</span></div>` : `<button class="nb ${navOn === m[0] ? 'on' : ''}" data-mgo="${m[0]}" style="${navOn === m[0] ? 'background:var(--btn);color:var(--btnink)' : ''}">${ic(m[2])}<span class="lbl" style="opacity:1">${m[1]}</span></button>`).join('')}
+   ${menuList().map(m => typeof m === 'string' ? `<div class="sec" style="padding:0 17px"><span style="opacity:1">${m}</span></div>` : `<button class="nb ${navOn === m[0] ? 'on' : ''}" data-mgo="${m[0]}" style="${navOn === m[0] ? 'background:var(--c2);color:var(--c2ink)' : ''}">${ic(m[2])}<span class="lbl" style="opacity:1">${m[1]}</span></button>`).join('')}
    <div class="rfoot"><button class="nb" data-mtema>${temaIc()}<span class="lbl" style="opacity:1">${S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}</span></button><button class="nb" data-mout>${ic('out')}<span class="lbl" style="opacity:1">Keluar</span></button></div></div>`;
   document.getElementById('overlay-root').appendChild(d);
   const tutup = () => d.remove();
@@ -596,68 +597,11 @@ function berdiriK(svg, opt) {
   };
   jalanJam(E); return E;
 }
-// ===== mengintip dari garis (HP, keyboard naik): garis = tepi bawah panggung = tepi atas form; titik putar di bawah garis =====
-const KR_VW = 360, KR_VH = 205, KR_PIV = KR_VH + 40;
-const SLOT = [{ i: 0, x: 56, s: .7 }, { i: 2, x: 150, s: .56 }, { i: 1, x: 250, s: .8 }, { i: 3, x: 314, s: .78 }];
-const pilihAcak = w => { let s = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) { s -= w[k]; if (s <= 0) return k; } return 'lihat'; };
-/** st = { mood: 'idle'|'shy'|'peek'|'sad' }; opt.caret() = titik tulisan di layar; opt.moodFn() = suasana sekarang. */
-function intipK(svg, st, opt) {
-  svg.innerHTML = SLOT.map(p => kucingG(KUCING[p.i])).join('');
-  const gs = svg.querySelectorAll(':scope > .kt'), now0 = performance.now(), urut = SLOT.map((p, j) => j).sort(() => Math.random() - .5);
-  const cats = SLOT.map((p, j) => { const c = KUCING[p.i], o = siapkanK({ c, g: gs[j], X: p.x, S: p.s });
-    o.yr = KR_VH - p.s * (c.er * 1.04 + 5); o.yh = KR_VH + 8 + p.s * (c.h + c.ear + c.eyeY);
-    Object.assign(o, { y: o.yh, tilt: 0, dx: 0, t: { y: o.yh, tilt: 0, dx: 0 }, k: 70, z: .5, act: 'masuk', until: now0 + urut.indexOf(j) * 120 + Math.random() * 120, ly: 1, fy: .8 });
-    o.g.setAttribute('transform', `translate(${p.x} ${o.yh}) scale(${p.s}) translate(0 ${-c.eyeY})`);
-    return o; });
-  function mulai(o, now, paksa) {
-    const md = st.mood, R = Math.random;
-    if (md !== 'idle') { const buka = md === 'peek' && o.c.pk; o.t = { y: o.yr - (buka ? 12 : 0), tilt: 0, dx: 0 }; o.k = 48; o.z = .95; o.act = 'diam'; o.until = Infinity; return; }
-    const a = paksa || pilihAcak({ lihat: .46, naik: .16, miring: .2, dip: cats.some(q => q !== o && q.act === 'dip') ? 0 : .11, bob: .07 });
-    o.k = 62 + R() * 22; o.z = .5; o.act = a;
-    if (a === 'lihat') { o.t = { y: o.yr + (R() - .5) * 6, tilt: (R() - .5) * 7, dx: (R() - .5) * 10 }; o.until = now + 1400 + R() * 1800; }
-    else if (a === 'naik') { o.t = { y: o.yr - 13 - R() * 14, tilt: (R() - .5) * 10, dx: (R() - .5) * 8 }; o.until = now + 900 + R() * 1000; }
-    else if (a === 'miring') { const sg = o.X < 100 ? 1 : o.X > 300 ? -1 : R() < .5 ? -1 : 1;   // yang di pinggir hanya miring ke dalam
-      o.t = { y: o.yr - R() * 6, tilt: sg * (9 + R() * 8), dx: sg * 4 }; o.until = now + 1000 + R() * 1100; }
-    else if (a === 'dip') { o.t = { y: o.yr + o.S * o.c.er * 1.3, tilt: (R() - .5) * 4, dx: o.t.dx }; o.until = now + 600 + R() * 800; }
-    else { o.t = { y: o.yr - 9, tilt: o.t.tilt * .5, dx: o.t.dx }; o.k = 140; o.until = now + 260; o.next = 'lihat'; }
-  }
-  const E = { svg, st,
-    step(dt, now) {
-      if (opt.moodFn && E.aktif) { const md = opt.moodFn(); if (md !== st.mood) { st.mood = md; E.ubah(); } }
-      const m = svg.getScreenCTM(); if (!m) return;
-      const t = now / 1000, md = st.mood, hidup = md === 'idle' && !REDUCED, C = opt.caret && opt.caret();
-      let cx = KR_VW / 2, cy = KR_VH + 95; if (C) { const v = m.inverse(); cx = v.a * C[0] + v.c * C[1] + v.e; cy = v.b * C[0] + v.d * C[1] + v.f; }
-      atK(svg, 'data-mood', md);
-      cats.forEach(o => {
-        if (now >= o.until) { const p = o.next; o.next = null; mulai(o, now, p); }
-        for (const k of ['y', 'tilt', 'dx']) pegasK(o, k, o.t[k], o.k, o.z, dt);
-        const gerak = hidup && o.act !== 'masuk' && o.act !== 'keluar';
-        const y = o.y + (gerak ? 1.1 * Math.sin(t * 1.8 + o.ph) : 0), tilt = o.tilt + (gerak ? .9 * Math.sin(t * 1.25 + o.ph * 1.7) : 0), X = o.X + o.dx;
-        atK(o.g, 'transform', `translate(${X.toFixed(2)} ${KR_PIV}) rotate(${tilt.toFixed(2)}) translate(0 ${(y - KR_PIV).toFixed(2)}) scale(${o.S}) translate(0 ${-o.c.eyeY})`);
-        const dx = cx - X, dy = cy - y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 120), r = -tilt * D2R;
-        let ux = dx / d * k, uy = dy / d * k; [ux, uy] = [ux * Math.cos(r) - uy * Math.sin(r), ux * Math.sin(r) + uy * Math.cos(r)];
-        pegasK(o, 'lx', ux, 300, .85, dt); pegasK(o, 'ly', uy, 300, .85, dt);
-        pegasK(o, 'fx', ux * .7, 70, .72, dt); pegasK(o, 'fy', uy * .7, 70, .72, dt);
-        atK(o.mk, 'transform', `translate(${(o.fx * Math.min(7, o.c.er * .45)).toFixed(2)} ${(o.fy * Math.min(5, o.c.er * .32)).toFixed(2)})`);
-        mukaK(o, md, dt, now);
-      });
-    },
-    aktif: true,
-    ketuk() { const now = performance.now(); if (st.mood !== 'idle' || Math.random() > .55) return; const c = cats.filter(o => o.act !== 'naik' && o.act !== 'masuk' && o.act !== 'keluar'); if (c.length) { const o = c[Math.floor(Math.random() * c.length)]; o.until = now; o.next = 'naik'; } },
-    ubah() { const now = performance.now(); cats.forEach(o => { if (o.act !== 'masuk' && o.act !== 'keluar') o.until = now + Math.random() * 180; }); },
-    // keyboard turun: semua tenggelam ke balik garis, lalu berhenti
-    keluar(cb) { E.aktif = false; cats.forEach(o => { o.t = { y: o.yh + 10, tilt: 0, dx: o.dx }; o.k = 120; o.z = .9; o.until = Infinity; o.act = 'keluar'; }); setTimeout(() => { E.mati = true; if (cb) cb(); }, REDUCED ? 0 : 400); },
-    stop() { E.mati = true; }
-  };
-  jalanJam(E); return E;
-}
 // ===== kaitan dengan halaman login / ganti password =====
 const layarHP = () => matchMedia('(max-width:760px)').matches;
 const KC = { mx: innerWidth * .8, my: innerHeight * .45, gerak: 0, mood: 'idle', ketik: 0, E: null };
-const KB = { cr: null, st: { mood: 'idle' } };
 addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; KC.gerak = performance.now(); }, { passive: true });
 addEventListener('input', e => { if (e.target && e.target.id === 'lu') KC.ketik = performance.now(); });
-addEventListener('resize', () => { if (KB.cr && !layarHP()) kbSet(false); });
 const ukurKanvas = document.createElement('canvas').getContext('2d');
 const lebarTeks = (el, s) => { try { ukurKanvas.font = getComputedStyle(el).font; return ukurKanvas.measureText(s).width; } catch (e) { return s.length * 8.6; } };
 function moodLogin() {
@@ -679,97 +623,29 @@ function mulaiKucing() {
   KC.E = berdiriK(svg, { moodFn: moodLogin, look: lihatLogin, sepi: now => now - KC.gerak > 3500 && now - KC.ketik > 1500 });
 }
 function kucingSedih() { KC.mood = 'sad'; if (KC.E) KC.E.geleng(); }
-// keyboard di HP: kotak isian disentuh = keyboard dianggap naik (.kb); keluar dari kotak isian = turun
-const moodKerumunan = () => { const p = $('#lp'); return p && document.activeElement === p ? (p.type === 'password' ? 'shy' : 'peek') : 'idle'; };
-function caretLayar() {
-  const f = document.activeElement; if (!f || (f.id !== 'lu' && f.id !== 'lp')) return null;
-  const r = f.getBoundingClientRect(); if (!r.width) return null;
-  return [r.left + Math.min(r.width - 8, lebarTeks(f, f.type === 'password' ? '•'.repeat(f.value.length) : f.value)), r.top + r.height / 2];
-}
-function kbSet(on, cb) {
-  const lg = document.querySelector('.lgn'), svg = document.getElementById('lcrowd'), selesai = () => { if (cb) cb(); };
-  if (!lg || !svg) { selesai(); return; }
-  if (on && layarHP()) {
-    if (!KB.cr) { lg.classList.add('kb'); if (KC.mood === 'sad') KC.mood = 'idle'; scrollTo(0, 0); KB.st.mood = moodKerumunan(); siapBulu(); KB.cr = intipK(svg, KB.st, { caret: caretLayar, moodFn: moodKerumunan }); }
-    selesai(); return;
-  }
-  const c = KB.cr; if (!c) { selesai(); return; }
-  KB.cr = null; c.keluar(() => { if (!KB.cr) lg.classList.remove('kb'); selesai(); });
-}
-if (window.visualViewport) {   // keyboard ditutup tanpa keluar dari kotak isian (mis. tombol kembali di Android) → kucing berdiri lagi
-  const vv = window.visualViewport; let tinggi = vv.height, susut = false;
-  vv.addEventListener('resize', () => {
-    tinggi = Math.max(tinggi, vv.height); if (!KB.cr) { susut = false; return; }
-    if (vv.height < tinggi * .75) susut = true;
-    else if (susut && vv.height > tinggi * .9) { susut = false; const a = document.activeElement; if (a && a.blur) a.blur(); kbSet(false); }
-  });
-}
-
-const panggung = kr => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>${kr ? `<svg class="crowd" id="lcrowd" viewBox="0 0 ${KR_VW} ${KR_VH}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>` : ''}</div>`;
-function viewLogin() {
-  const e = S.loginErr, salah = e && e.kind !== 'info' ? (e.field || 'p') : '';
-  return `<div class="lgn">${panggung(true)}<div class="lgn-side"><form class="lgn-form" id="lform" novalidate>
-   <div class="lgn-mb">${logo('var(--card)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div>
-   <div class="lglogo">${logo('var(--card)')}</div><h1>Selamat datang</h1><p class="lead">Masuk untuk mengelola status kontrak.</p>
-   ${e ? `<div class="note ${e.kind}">${ic(e.kind === 'crit' ? 'lock' : e.kind === 'info' ? 'person' : 'warn', 's')}<span class="tx">${e.msg}</span></div>` : ''}
-   <label class="lf ${salah === 'u' ? 'bad' : ''}"><span>Username</span><input class="u" id="lu" value="${esc(e && e.u || '')}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-   <div class="lf ${salah === 'p' ? 'bad' : ''}"><label for="lp">Password</label><div class="lpw"><input class="u" id="lp" type="password" autocomplete="current-password"><button type="button" class="leye" id="leye" aria-label="Tampilkan password">${ic('eye')}</button></div><small>Lupa password? Minta admin FF untuk mereset.</small></div>
-   <span class="magw"><button class="btn pri lbtn" type="submit" id="lbtn">Masuk</button></span>
-   <div class="lfoot"><span>v${esc(S.app.versi)}</span><button type="button" class="iconbtn" id="lgTheme" aria-label="Ganti tema" title="${temaJudul()}">${temaIc()}</button></div>
-  </form></div></div>`;
-}
-function magnet(btn) {
-  if (REDUCED || !matchMedia('(hover: hover)').matches || !btn) return;
-  const w = btn.parentElement;
-  w.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(); btn.style.transform = `translate(${Math.max(-12, Math.min(12, (e.clientX - r.left - r.width / 2) * .08))}px,${Math.max(-7, Math.min(7, (e.clientY - r.top - r.height / 2) * .35))}px)`; });
-  w.addEventListener('pointerleave', () => { btn.style.transform = ''; });
-}
-function bindLogin() {
-  KC.mood = S.loginErr && S.loginErr.kind !== 'info' ? 'sad' : 'idle';
-  if (KB.cr) { KB.cr.stop(); KB.cr = null; }
-  mulaiKucing();
-  // HP: tanpa fokus otomatis (keyboard tidak naik sendiri; kucing tetap berdiri, wajah cemberut tetap terlihat setelah salah)
-  setTimeout(() => { const u = $('#lu'), el = u && (u.value ? $('#lp') : u); if (el && !layarHP()) el.focus(); }, 50);
-  ['#lu', '#lp'].forEach(id => {
-    $(id).addEventListener('focus', () => kbSet(true));
-    $(id).addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (!a || ['lu', 'lp', 'leye'].indexOf(a.id) < 0) kbSet(false); }, 120));
-  });
-  $('#leye').addEventListener('pointerdown', e => { if (KB.cr) e.preventDefault(); });   // keyboard tetap terbuka saat ikon mata ditekan
-  $('#lgTheme').onclick = e => gantiTema(e);
-  const pass = $('#lp');
-  $('#leye').onclick = () => { const t = pass.type === 'password'; pass.type = t ? 'text' : 'password'; $('#leye').setAttribute('aria-label', t ? 'Sembunyikan password' : 'Tampilkan password'); };
-  ['#lu', '#lp'].forEach(id => $(id).addEventListener('input', () => { if (KC.mood === 'sad') KC.mood = 'idle'; if (KB.cr) KB.cr.ketuk(); }));
-  magnet($('#lbtn'));
-  $('#lform').onsubmit = async ev => {
-    ev.preventDefault();
-    const u = $('#lu').value.trim(), p = $('#lp').value, btn = $('#lbtn');
-    if (!u || !p) { S.loginErr = { msg: 'Isi username dan password.', kind: 'warn', u, field: !u ? 'u' : 'p' }; render(); return; }
-    busy(btn, true, 'Masuk…');
-    try {
-      // v5.5.1: server sibuk → coba ulang sendiri 2× (tanpa pesan merah dulu)
-      let r = null;
-      for (let i = 0; ; i++) {
-        try { r = await call('login', { username: u, password: p }); break; }
-        catch (e) { if (e.kode !== 'SIBUK' || i >= 2) throw e; busy(btn, true, 'Menunggu server…'); await new Promise(res => setTimeout(res, 2500)); }
-      }
-      S.token = r.token; store.set('skm-token', r.token); S.me = r.user; S.app = r.app; S.katalog = r.katalog; S.loginErr = null;
-      S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = '';
-      pakaiPref(r.pref);
-      const svg = document.getElementById('lcats');
-      if (svg && !REDUCED) {
-        // HP: keyboard turun dulu (kucing berdiri), lalu loncat-loncat sampai layar logo muncul
-        const hp = layarHP(); if (hp) { const a = document.activeElement; if (a && a.blur) a.blur(); await new Promise(res => kbSet(false, res)); }
-        const nt = $('.lgn-form .note'); if (nt) nt.remove();   // pesan salah dari percobaan sebelumnya tidak ikut tampil saat berhasil
-        KC.mood = 'happy'; if (KC.E) KC.E.loncat(hp); await new Promise(res => setTimeout(res, hp ? 1150 : 750));   // laptop: sekali loncat; HP: loncat-loncat
-      }
-      KC.mood = 'idle';
-      go(r.user.wajibGanti ? 'ganti' : 'beranda');
-      mulaiData();
-    } catch (e) {
-      S.loginErr = { msg: esc(e.pesan || String(e)), kind: e.kode === 'TERKUNCI' || e.kode === 'AKUN_NONAKTIF' ? 'crit' : 'warn', u, field: 'p' };
-      render(); kucingSedih();
+const panggung = () => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>`;
+/* v5.7.0 · login dua mode (tongkat & kucing), mesin di src/ui/login.js. Selalu gelap; setelah masuk ikut tema akun. */
+async function masukServer(u, p, tunggu) {
+  for (let i = 0; ; i++) {   // v5.5.1: server sibuk → coba ulang sendiri 2× (tanpa pesan merah dulu)
+    try { return Object.assign({ ok: true }, await call('login', { username: u, password: p })); }
+    catch (e) {
+      if (e.kode !== 'SIBUK' || i >= 2) return { ok: false, pesan: e.pesan || String(e), kind: e.kode === 'TERKUNCI' || e.kode === 'AKUN_NONAKTIF' ? 'crit' : 'warn' };
+      tunggu('Menunggu server…'); await new Promise(res => setTimeout(res, 2500));
     }
-  };
+  }
+}
+function selesaiMasuk(r) {
+  S.token = r.token; store.set('skm-token', r.token); S.me = r.user; S.app = r.app; S.katalog = r.katalog; S.loginErr = null;
+  S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = '';
+  pakaiPref(r.pref);   // tema akun DULU, baru layar memuat & halaman
+  KC.mood = 'idle';
+  go(r.user.wajibGanti ? 'ganti' : 'beranda');
+  mulaiData();
+}
+function bukaLogin(root) {
+  const e = S.loginErr; S.loginErr = null;
+  root.innerHTML = Lumos.html({ nama: S.app.nama, sub: SUBJUDUL, versi: S.app.versi, info: !!(e && e.kind === 'info') });
+  Lumos.buka(root.firstElementChild, { login: masukServer, selesai: selesaiMasuk, pesan: e });
 }
 
 function pwRules() {
