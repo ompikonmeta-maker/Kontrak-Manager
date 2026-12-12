@@ -135,7 +135,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </style>
 
 <div class="band">
- <span class="sub">Mockup UI5 · rev 2 · 12 Des 2026</span>
+ <span class="sub">Mockup UI5 · rev 3 · 12 Des 2026</span>
  <h1>Warna baru &amp; menu gelembung</h1>
  <p class="lead">Terang: Fog Grey 60%, Ocean Teal 30%, Coral 10%. Gelap: Ink Navy 60%, Mint 30%, Hot Pink 10%. Rev 2: gelembung dibuang, menu kembali seperti sekarang (item aktif = pil). Rel menu &amp; bar HP memakai warna alas yang dibuat lebih terang, supaya beda dengan halaman. Semua teks di atas warna dicek kontrasnya. Belum ada kode aplikasi yang diubah. Sebut nomor bagian (mis. "2A") untuk koreksi.</p>
 </div>
@@ -157,7 +157,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <tr><td>Rel menu, bar HP</td><td><i class="sw" style="background:#F6F8F9"></i>#F6F8F9 (Fog Grey dinaikkan), ikon Ocean Teal</td></tr>
     <tr><td>Menu aktif, tombol kedua</td><td><i class="sw" style="background:#155E63"></i>#155E63, teks putih</td></tr>
     <tr><td>Tombol utama, angka notif</td><td><i class="sw" style="background:#C94127"></i>Coral tua #C94127, teks putih (Q3: Coral asli #FF6A4D + teks putih terlalu pucat)</td></tr>
-    <tr><td>Sorotan tanpa teks</td><td><i class="sw" style="background:#FF6A4D"></i>Coral asli #FF6A4D: batang grafik, titik "baru"</td></tr>
+    <tr><td>Sorotan tanpa teks</td><td><i class="sw" style="background:#FF6A4D"></i>Coral asli #FF6A4D: batang grafik, titik "baru", isi air logo</td></tr>
    </table>
   </div>
   <div><span class="sub">1B · Gelap</span>
@@ -208,7 +208,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <!-- 6 -->
 <div class="band sec">
  <h2><span class="no">6</span>Pertanyaan</h2>
- <div class="q"><b>Q1 ✓</b>Logo: isi air ikut warna 30% (terang Ocean Teal, gelap Mint).</div>
+ <div class="q"><b>Q1 ✓ (rev 3)</b>Logo: garis = warna 30% (Ocean Teal / Mint), isi air = warna 10% (Coral / Hot Pink), latar = warna rel menu. Lihat logo di 2A, 2B, 2C. Berlaku juga di layar login &amp; layar memuat.</div>
  <div class="q"><b>Q2 ✓</b>Kucing login tidak diubah.</div>
  <div class="q"><b>Q3 ✓</b>Tidak ada teks yang susah dibaca: tombol utama terang = Coral tua + teks putih; gelap = Hot Pink + teks navy. Coral / Pink asli tetap dipakai untuk sorotan tanpa tulisan.</div>
  <div class="q"><b>Q4 ✓</b>Rel = warna alas yang dinaikkan kecerahannya (2A, 2B).</div>
@@ -228,11 +228,14 @@ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 
 add:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 check:'<path d="m5 12 4.5 4.5L19 7"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
-const logo=(fill,stroke)=>`<svg class="rlogo" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 26c0-8 6-14 14-14h18c4 0 8 3 8 7 0-4 4-7 8-7h18c8 0 14 6 14 14v48c0 8-6 14-14 14H24c-8 0-14-6-14-14z" fill="${stroke}"/><path d="M18 58c10-8 20 6 32-2s22 4 32-2v18c0 4-3 6-6 6H24c-3 0-6-2-6-6z" fill="${fill}"/></svg>`;
+let LN=0;const LOGO_D='M16 44 C16 24 46 24 50 42 C54 24 84 24 84 44 V76 Q84 86 74 86 H26 Q16 86 16 76 Z';
+// rev 3: garis logo = warna 30%, isi air = warna 10%, latar = warna rel (bentuk logo asli aplikasi)
+const logo=(isi,garis,latar)=>{const id='lg'+(++LN);return `<svg class="rlogo" viewBox="0 0 100 100" aria-hidden="true" style="background:${latar};border-radius:12px"><defs><clipPath id="${id}"><path d="${LOGO_D}"/></clipPath></defs><g clip-path="url(#${id})"><path d="M-40 56 C-30 50 -20 50 -10 56 C0 62 10 62 20 56 C30 50 40 50 50 56 C60 62 70 62 80 56 C90 50 100 50 110 56 C120 62 130 62 140 56 V120 H-40 Z" fill="${isi}"/></g><path d="${LOGO_D}" fill="none" stroke="${garis}" stroke-width="8" stroke-linejoin="round"/><polygon points="100,50 80,61 100,72" fill="${latar}"/></svg>`};
+const LG=dk=>dk?logo('#FF3D8B','#8EE3C8','#232D4B'):logo('#FF6A4D','#155E63','#F6F8F9');
 const MENU=[['dash','Dash'],['doc','Kontrak'],['warn','Perhatian',1],['inbox','Antrian'],['chart','Laporan'],['sync','GSheet'],'-',['tune','Aturan'],['users','Users'],['shield','Role'],['db','Sistem']];
-const rail=(on,dk)=>`<div class="rail">${logo(dk?'#8EE3C8':'#155E63',dk?'#C9D3E4':'#123B3F')}${MENU.map(m=>m==='-'?'<div class="rsep"></div>':`<div class="rl ${m[0]===on?'on':''}">${ic(m[0])}<small>${m[1]}</small>${m[2]?'<span class="dot"></span>':''}</div>`).join('')}<div class="rsep"></div><div class="rl">${ic('pin')}<small>Kunci</small></div><div class="rl">${ic('out')}<small>Keluar</small></div></div>`;
+const rail=(on,dk)=>`<div class="rail">${LG(dk)}${MENU.map(m=>m==='-'?'<div class="rsep"></div>':`<div class="rl ${m[0]===on?'on':''}">${ic(m[0])}<small>${m[1]}</small>${m[2]?'<span class="dot"></span>':''}</div>`).join('')}<div class="rsep"></div><div class="rl">${ic('pin')}<small>Kunci</small></div><div class="rl">${ic('out')}<small>Keluar</small></div></div>`;
 const FULL={dash:'Dashboard',doc:'Kontrak',warn:'Perlu Perhatian',inbox:'Antrian',chart:'Laporan',sync:'Google Sheet',tune:'Tahap & aturan',users:'Users',shield:'Role & izin',db:'Sistem'};
-const railW=(on,dk)=>`<div class="rail railw"><div style="display:flex;align-items:center;gap:10px;padding:0 6px 10px">${logo(dk?'#8EE3C8':'#155E63',dk?'#C9D3E4':'#123B3F').replace('class="rlogo"','class="rlogo" style="margin:0"')}<b style="font-size:13px;line-height:1.2;color:var(--ink)">Status-Kontrak<br>Manager</b></div>${MENU.map(m=>m==='-'?'<div class="rsep"></div>':`<div class="rlw ${m[0]===on?'on':''}">${ic(m[0])}${FULL[m[0]]}${m[2]?'<span class="cnt">3</span>':''}</div>`).join('')}</div>`;
+const railW=(on,dk)=>`<div class="rail railw"><div style="display:flex;align-items:center;gap:10px;padding:0 6px 10px">${LG(dk).replace('class="rlogo"','class="rlogo" style="margin:0"')}<b style="font-size:13px;line-height:1.2;color:var(--ink)">Status-Kontrak<br>Manager</b></div>${MENU.map(m=>m==='-'?'<div class="rsep"></div>':`<div class="rlw ${m[0]===on?'on':''}">${ic(m[0])}${FULL[m[0]]}${m[2]?'<span class="cnt">3</span>':''}</div>`).join('')}</div>`;
 const kepala=(t,dk)=>`<div class="ph"><h3>${t}</h3><span class="ib">${ic('search')}</span><span class="ib">${ic('bell')}<span class="bdg">3</span></span><span class="av">A</span></div>`;
 const isiDash=()=>`<div class="kp"><div class="k hl"><small>Kontrak OPEN</small><b>128</b></div><div class="k"><small>BAST Done</small><b>42</b></div><div class="k"><small>Selesai</small><b>17</b></div></div>
  <div class="cd"><h4>Kontrak OPEN per tahap</h4><div class="bars"><i style="height:80%"></i><i style="height:55%"></i><i style="height:38%"></i><i style="height:62%"></i><i class="lst" style="height:30%"></i></div></div>`;
