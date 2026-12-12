@@ -602,3 +602,10 @@ bagian simpan yang dikunci dipersingkat.
 - Tes baru `test/f541.test.js` (server: luarFF, isi kosong "-"; UI: menu lewat sekilas tidak membuka, berhenti membuka, membidik tidak menggeser isi,
   diam menutup; panel Filter tidak tertindih; overscroll drawer; pesan Sheet unit; wizard Dihentikan). `test/f4b.ui.test.js` diperbarui (centang default mati), `test/f3.ui.test.js` (menu menutup setelah kursor diam, tunggu 1,2 dtk).
 - `npm test`: **192 lulus, 0 gagal** (putaran pertama f4b2 gagal sekali karena timing saat semua tes berjalan; lulus sendiri dan di putaran ulang).
+
+## v5.6.0 — folder si_SKM + reset, 12 Des 2026
+
+- Permintaan: mulai dari nol dengan data asli; file uji lama dipindah ke folder uji (tidak dihapus); semua file SKM di satu folder bernama `si_SKM`.
+- Tes otomatis: `test/f56.test.js` (5 tes: versi, folder saat setup, rapikan pemasangan lama, resetSKM tidak mengubah apa pun, resetSKMSekarang + setup baru + sesi lama habis).
+- Belum diuji di akun FF. Langkah uji: H37 (folder si_SKM) & H38 (reset). Catatan: pencarian file `SKM_…` lepas memakai `DriveApp.searchFiles` — di tes ditiru kasar, perilaku Drive asli belum diverifikasi.
+- Masih menunggu dari v5.5.1: hasil login (teks "sedang dipakai: …" bila masih sibuk).

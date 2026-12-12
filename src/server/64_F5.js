@@ -1,6 +1,6 @@
 /**
  * F5 · Export xlsx (kontrak, laporan, Log), Laporan pengurusan kontrak, Backup mingguan/manual + pulihkan.
- * Excel dibuat lewat Google Sheet sementara lalu diekspor (xlsxDari_, D18). Backup = salinan file SKM_DB di folder Drive SKM_Backup.
+ * Excel dibuat lewat Google Sheet sementara lalu diekspor (xlsxDari_, D18). Backup = salinan file SKM_DB di folder Drive si_SKM › Backup.
  * Pemicu harian "tugasHarian" (±02.00 WIB): backup mingguan, backup file log/arsip tahun lalu, laporan tahunan otomatis (Januari).
  */
 var HARI_ = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
@@ -123,7 +123,7 @@ function laporanHitung_(p, hariIni) {
   var per = LAP.periode(p.periode || {}, hariIni), f = p.filter || {};
   var filter = { pic: KD.t(f.pic), segment: KD.t(f.segment), populasi: KD.t(f.populasi), customer: KD.t(f.customer) };
   var mulaiRata = KD.t(Repo.semuaConfig().RATA_MULAI);   // v4.9.1
-  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([per, filter, Repo.dataSeq(), Repo.seq(), hariIni, mulaiRata]))).slice(0, 40);
+  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([Repo.idDb(), per, filter, Repo.dataSeq(), Repo.seq(), hariIni, mulaiRata]))).slice(0, 40);
   var c = Repo.cacheGet(key); if (c) { c.dariCache = true; return c; }
   var mulai = Date.now(), d = dataSemua_(Number(per.dari.slice(0, 4))), ref = KD.siapkanRef(refRaw_());
   var L = LAP.hitung(d, ref, { per: per, filter: filter, dibuat: Repo.sekarang(), mulaiRata: mulaiRata });
@@ -167,7 +167,7 @@ AKSI['log.export'] = { izin: 'log.semua', fn: function (ctx) {
 function folderBackup_(kunci, nama, induk) {
   var id = Repo.meta(kunci);
   if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed || !f.isTrashed()) return f; } catch (e) { /* folder hilang: buat lagi */ } }
-  var baru = induk ? induk.createFolder(nama) : DriveApp.createFolder(nama);
+  var baru = (induk || Repo.folderSkm()).createFolder(nama);   // v5.6.0: di dalam folder si_SKM
   Repo.setMeta(kunci, baru.getId());
   return baru;
 }
@@ -177,11 +177,11 @@ function aturBackup_() {
   return { hari: HARI_.indexOf(h) >= 0 ? h : 'MINGGU', jam: Math.max(0, Math.min(23, j)), simpan: Math.max(3, Math.min(30, Domain.num(Repo.config('BACKUP_SIMPAN', '8'), 8))) };
 }
 /**
- * Salin SKM_DB ke folder SKM_Backup. jenis: OTOMATIS | MANUAL. Salinan melebihi BACKUP_SIMPAN → yang paling lama ke Sampah Drive.
+ * Salin SKM_DB ke folder si_SKM › Backup. jenis: OTOMATIS | MANUAL. Salinan melebihi BACKUP_SIMPAN → yang paling lama ke Sampah Drive.
  * Dipanggil di dalam Repo.kunci (tidak ada yang menulis saat disalin).
  */
 function backupJalankan_(jenis, oleh) {
-  var folder = folderBackup_('BACKUP_FOLDER', 'SKM_Backup'), w = Repo.sekarang();
+  var folder = folderBackup_('BACKUP_FOLDER', 'Backup'), w = Repo.sekarang();
   var nama = 'SKM_DB_' + stamp_() + (jenis === 'MANUAL' ? '_manual' : '');
   var file = DriveApp.getFileById(Repo.idDb()).makeCopy(nama, folder);
   var ukuran = 0; try { ukuran = file.getSize(); } catch (e) { ukuran = 0; }
@@ -267,10 +267,10 @@ AKSI['backup.pulihkan'] = { izin: 'user.kelola', ubah: true, fn: function (ctx) 
   var p = ctx.payload || {}, id = String(p.id || ''), daftar = daftarBackup_(), b = daftar.filter(function (x) { return x.id === id; })[0];
   wajib_(String(p.konfirmasi || '').trim().toUpperCase() === 'PULIHKAN', 'Ketik PULIHKAN untuk konfirmasi.');
   wajib_(b, 'Salinan tidak ada di daftar backup.');
-  var folder = folderBackup_('BACKUP_FOLDER', 'SKM_Backup'), w = Repo.sekarang(), lamaId = Repo.idDb(), oleh = ctx.user.Username;
+  var folder = folderBackup_('BACKUP_FOLDER', 'Backup'), w = Repo.sekarang(), lamaId = Repo.idDb(), oleh = ctx.user.Username;
   // _Meta yang harus tetap milik keadaan sekarang: file arsip/log, folder & daftar backup, penomoran
   var simpanMeta = Repo.semua('_Meta').filter(function (m) { return /^(FILE_|BACKUP_|LAPORAN_)/.test(m.Key); }).map(function (m) { return [m.Key, m.Nilai]; });
-  var baru = DriveApp.getFileById(id).makeCopy(APP.NAMA_DB);
+  var baru = DriveApp.getFileById(id).makeCopy(APP.NAMA_DB, Repo.folderSkm());   // v5.6.0: DB hasil pulih langsung di si_SKM
   var namaLama = 'SKM_DB_' + stamp_() + '_sebelum_pulih';
   try { var fl = DriveApp.getFileById(lamaId); fl.setName(namaLama); fl.moveTo(folder); } catch (e) { console.error('DB lama tidak dipindah: ' + e.message); }
   daftar.unshift({ id: lamaId, nama: namaLama, waktu: w, jenis: 'SEBELUM_PULIH', oleh: oleh, ukuran: 0 });
@@ -288,8 +288,8 @@ AKSI['backup.pulihkan'] = { izin: 'user.kelola', ubah: true, fn: function (ctx) 
 } };
 
 // ---------------------------------------------------------------- laporan tahunan otomatis & backup tahunan
-function folderLaporan_() { return folderBackup_('LAPORAN_FOLDER', 'SKM_Laporan'); }
-/** Simpan laporan tahunan sebagai Google Sheet di folder SKM_Laporan + notif admin. Sekali per tahun (_Meta LAPORAN_TAHUNAN_<th>). */
+function folderLaporan_() { return folderBackup_('LAPORAN_FOLDER', 'Laporan'); }
+/** Simpan laporan tahunan sebagai Google Sheet di folder si_SKM › Laporan + notif admin. Sekali per tahun (_Meta LAPORAN_TAHUNAN_<th>). */
 function laporanTahunanOtomatis_(th, paksa) {
   var kunci = 'LAPORAN_TAHUNAN_' + th;
   if (Repo.meta(kunci) && !paksa) return null;
@@ -298,14 +298,14 @@ function laporanTahunanOtomatis_(th, paksa) {
   tulisTabXlsx_(f, tabLaporan_(L));
   try { DriveApp.getFileById(f.getId()).moveTo(folderLaporan_()); } catch (e) { console.error('Laporan tidak dipindah ke folder: ' + e.message); }
   Repo.setMeta(kunci, JSON.stringify({ waktu: Repo.sekarang(), id: f.getId(), nama: f.getName() }));
-  Repo.tulisLog({ user: 'sistem', aksi: 'LAPORAN', entitas: 'Laporan', id: th + '_Tahunan', catatan: 'laporan tahunan otomatis disimpan ke Drive (SKM_Laporan)' });
+  Repo.tulisLog({ user: 'sistem', aksi: 'LAPORAN', entitas: 'Laporan', id: th + '_Tahunan', catatan: 'laporan tahunan otomatis disimpan ke Drive (si_SKM › Laporan)' });
   Notif.kirim({ jenis: 'LAPORAN_SIAP', kunci: 'LAPORAN|' + th, untuk: Notif.izin('user.kelola'), judul: 'Laporan tahunan ' + th + ' siap',
-    pesan: L.ringkas.masuk + ' kontrak masuk, ' + L.ringkas.selesai + ' selesai (Sertim AR), ' + L.ringkas.open + ' masih OPEN. File tersimpan di Drive akun FF: folder SKM_Laporan › ' + f.getName() + '. Bisa juga dibuka & diunduh di menu Laporan.',
+    pesan: L.ringkas.masuk + ' kontrak masuk, ' + L.ringkas.selesai + ' selesai (Sertim AR), ' + L.ringkas.open + ' masih OPEN. File tersimpan di Drive akun FF: folder si_SKM › Laporan › ' + f.getName() + '. Bisa juga dibuka & diunduh di menu Laporan.',
     data: { tahun: th, url: 'https://docs.google.com/spreadsheets/d/' + f.getId() } });
   Notif.simpan();
   return f.getName();
 }
-/** File Log tahun lalu & file arsip yang sudah lengkap disalin sekali ke SKM_Backup/Tahunan. */
+/** File Log tahun lalu & file arsip yang sudah lengkap disalin sekali ke si_SKM › Backup › Tahunan. */
 function backupTahunan_() {
   var th = Number(Utilities.formatDate(new Date(), APP.TZ, 'yyyy')), hari = Utilities.formatDate(new Date(), APP.TZ, 'yyyy-MM-dd'), daftar = [], hasil = [];
   try { daftar = JSON.parse(Repo.meta('BACKUP_TAHUNAN') || '[]'); } catch (e) { daftar = []; }
@@ -314,7 +314,7 @@ function backupTahunan_() {
   var calon = Repo.tahunFile('LOG').filter(function (y) { return Number(y) < th; }).map(function (y) { return 'LOG_' + y; })
     .concat(Repo.tahunFile('ARSIP').filter(function (y) { var batas = new Date(Date.UTC(Number(y) + 1, 0, 1) + tunggu * 864e5).toISOString().slice(0, 10); return hari >= batas; }).map(function (y) { return 'ARSIP_' + y; }));
   calon.filter(function (k) { return !sudah[k]; }).forEach(function (k) {
-    var induk = folderBackup_('BACKUP_FOLDER', 'SKM_Backup'), fd = folderBackup_('BACKUP_FOLDER_TAHUNAN', 'Tahunan', induk);
+    var induk = folderBackup_('BACKUP_FOLDER', 'Backup'), fd = folderBackup_('BACKUP_FOLDER_TAHUNAN', 'Tahunan', induk);
     var c = DriveApp.getFileById(Repo.idFile(k)).makeCopy('SKM_' + k + '_backup_' + hari, fd);
     daftar.push({ kunci: k, nama: 'SKM_' + k, id: c.getId(), waktu: Repo.sekarang() }); hasil.push(k);
     Repo.tulisLog({ user: 'sistem', aksi: 'BACKUP', entitas: 'Backup', id: 'SKM_' + k, catatan: 'backup tahunan (sekali)' });

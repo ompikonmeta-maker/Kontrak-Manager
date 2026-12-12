@@ -38,7 +38,7 @@ var Auth = (function () {
   function detikSesi() { return Math.min(21600, Math.max(600, Domain.num(Repo.config('SESI_JAM', '6'), 6) * 3600)); }
   function buatSesi(user) {
     var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-    CacheService.getScriptCache().put('sesi:' + token, JSON.stringify({ u: user.Username, v: Domain.num(user.SesiVersi, 0) }), detikSesi());
+    CacheService.getScriptCache().put('sesi:' + token, JSON.stringify({ u: user.Username, v: Domain.num(user.SesiVersi, 0), d: Repo.idDb() }), detikSesi());   // d: v5.6.0 sesi terikat database (reset → sesi lama tidak berlaku)
     return token;
   }
   function ambilSesi(token) {

@@ -8,11 +8,12 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.5.1',
+  VERSI: '5.6.0',
   FASE: 'UI5',
   SKEMA: 11,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
-  NAMA_DB: 'SKM_DB'
+  NAMA_DB: 'SKM_DB',
+  NAMA_FOLDER: 'si_SKM'     // v5.6.0: semua file SKM (database, log, arsip, backup, laporan) di folder ini
 };
 
 // Katalog izin: kemampuan yang dicek oleh kode. Pemetaan role → izin ada di tab Ref_Role (data).

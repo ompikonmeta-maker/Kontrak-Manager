@@ -315,6 +315,7 @@ var Repo = (function () {
     if (!buat) return null;
     var f = SpreadsheetApp.create('SKM_' + kunci);
     setMeta('FILE_' + kunci, f.getId());
+    keFolder(f.getId());
     _file[kunci] = f;
     return f;
   }
@@ -654,9 +655,26 @@ var Repo = (function () {
     return true;
   }
 
+  // ---------- v5.6.0: semua file SKM di satu folder Drive "si_SKM" (id di Script Property FOLDER_SKM) ----------
+  /** Folder si_SKM; dibuat di My Drive bila belum ada / sudah di Sampah. */
+  function folderSkm() {
+    var id = props().getProperty('FOLDER_SKM');
+    if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed || !f.isTrashed()) return f; } catch (e) { /* hilang: buat lagi */ } }
+    var baru = DriveApp.createFolder(APP.NAMA_FOLDER);
+    props().setProperty('FOLDER_SKM', baru.getId());
+    console.log('Folder "' + APP.NAMA_FOLDER + '" dibuat di My Drive.');
+    return baru;
+  }
+  /** Pindahkan file (id) ke folder si_SKM. Gagal pindah tidak menggagalkan proses (file tetap bisa dipakai). */
+  function keFolder(id) {
+    try { DriveApp.getFileById(id).moveTo(folderSkm()); return true; }
+    catch (e) { console.error('File ' + id + ' tidak bisa dipindah ke folder ' + APP.NAMA_FOLDER + ': ' + e.message); return false; }
+  }
+
   function buatDatabase() {
     var f = SpreadsheetApp.create(APP.NAMA_DB);
     props().setProperty('DB_ID', f.getId());
+    keFolder(f.getId());
     _ss = f; _memo = {}; _hdr = {}; _max = {}; _idx = {}; _file = {};
     return f;
   }
@@ -686,7 +704,7 @@ var Repo = (function () {
     SKEMA_TAB: SKEMA_TAB, KOL_DATA: KOL_DATA, KOL_LOG: KOL_LOG, BESAR: BESAR, galat: galat, sekarang: sekarang, siap: siap,
     semua: semua, cari: cari, tambah: tambah, tambahBanyak: tambahBanyak, ubah: ubah, hapus: hapus, gantiSemua: gantiSemua, header: header,
     besarBaca: besarBaca, besarSheet: besarSheet, besarBarisKe: besarBarisKe, besarCari: besarCari, besarTulis: besarTulis, besarTambah: besarTambah, besarGantiSemua: besarGantiSemua, besarTulisKolom: besarTulisKolom, lupakan: lupakan,
-    bukaFile: bukaFile, tambahKeFile: tambahKeFile,
+    bukaFile: bukaFile, tambahKeFile: tambahKeFile, folderSkm: folderSkm, keFolder: keFolder,
     tulisLog: tulisLog, flushLog: flushLog, logBulan: logBulan, logEntitas: logEntitas, daftarBulanLog: daftarBulanLog,
     arsipPindah: arsipPindah, arsipSemua: arsipSemua, idDb: dbId, tahunFile: tahunFile, gantiDatabase: gantiDatabase, aturLokasi: aturLokasi, arsipAmbil: arsipAmbil, arsipKeluarkan: arsipKeluarkan, idFile: idFile,
     seq: seq, dataSeq: dataSeq, feedTambah: feedTambah, feedAmbil: feedAmbil, snapshot: snapshot, cacheGet: cacheGet, cachePut: cachePut,

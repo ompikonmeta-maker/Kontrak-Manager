@@ -268,7 +268,7 @@ function viewBackup() {
       <dt>Terakhir</dt><dd>${t ? `${esc(wkt(t.waktu))} · ${t.jenis === 'MANUAL' ? 'manual' : 'otomatis'}${t.oleh ? ' · ' + esc(t.oleh) : ''}${t.ok ? ' · <span class="mono" style="font-size:12.5px">' + esc(t.nama) + '</span>' : `<div style="color:var(--crit);font-size:12.5px">${esc(t.pesan || '')}</div>`}` : '<span class="muted">belum pernah</span>'}</dd>
       <dt>Berikutnya</dt><dd>${esc(B.berikutnya)}</dd>
       <dt>Pemicu harian</dt><dd>${B.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tiap hari ±' + String(a.jam).padStart(2, '0') + '.00: backup (hari ' + esc(B.labelHari) + '), backup tahunan, laporan tahunan</span>' : B.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan setup di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
-      <dt>Folder Drive</dt><dd><span class="mono">SKM_Backup</span> · milik akun FF · tidak dibagikan</dd>
+      <dt>Folder Drive</dt><dd><span class="mono">si_SKM › Backup</span> · milik akun FF · tidak dibagikan</dd>
       <dt>Disimpan</dt><dd>${a.simpan} salinan terakhir (manual ikut dihitung)</dd>
       ${B.pulih ? `<dt>Pulih terakhir</dt><dd>${esc(wkt(B.pulih.waktu))} dari <span class="mono" style="font-size:12.5px">${esc(B.pulih.dari)}</span> oleh ${esc(B.pulih.oleh)}</dd>` : ''}</dl>
      <div class="row"><button class="btn pri sm" id="bkJalan">${ic('db', 's')}Backup sekarang</button>${B.folderUrl ? `<a class="btn sm" href="${esc(B.folderUrl)}" target="_blank" rel="noopener">${ic('link', 's')}Buka folder</a>` : ''}${B.pemicu ? '' : '<button class="btn sm" id="bkPemicu">Pasang pemicu</button>'}</div>
@@ -278,7 +278,7 @@ function viewBackup() {
       <label class="of"><span>Jam</span><select class="inp" id="bkJam">${opsi(Array.from({ length: 24 }, (_, i) => [String(i), String(i).padStart(2, '0') + '.00–' + String(i + 1).padStart(2, '0') + '.00']), String(a.jam))}</select></label></div>
      <label class="of"><span>Simpan berapa salinan</span><input class="inp tnum" id="bkSimpan" type="number" min="3" max="30" value="${a.simpan}"><small>3–30. Lebih dari ini → salinan paling lama ke Sampah Drive (bisa dipulihkan 30 hari).</small></label>
      <div class="row"><span class="sp"></span><button class="btn sm" id="bkJadwal">Simpan jadwal</button></div>
-     <div class="muted" style="font-size:12px">File arsip &amp; log tahun lalu dibackup <b>sekali</b> ke <span class="mono">SKM_Backup/Tahunan</span> (log: awal Januari; arsip: setelah arsip tahun itu lengkap). Tidak ikut dihapus.</div></div>
+     <div class="muted" style="font-size:12px">File arsip &amp; log tahun lalu dibackup <b>sekali</b> ke <span class="mono">si_SKM › Backup › Tahunan</span> (log: awal Januari; arsip: setelah arsip tahun itu lengkap). Tidak ikut dihapus.</div></div>
    </div>
    <div class="eyebrow" style="margin:18px 0 8px">Daftar salinan <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">· ${B.daftar.length} dari maks. ${a.simpan}</span></div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>File</th><th class="num">Kontrak</th><th class="num">Ukuran</th><th></th></tr></thead><tbody>
@@ -286,7 +286,7 @@ function viewBackup() {
       <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
    </tbody></table></div>
    ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(tglId(x.waktu))}</a>`).join('')}</div>` : ''}
-   ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder SKM_Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
+   ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder si_SKM › Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
    <p class="muted" style="font-size:12px;margin:12px 0 0">Backup = salinan file <span class="mono">SKM_DB</span> (kontrak aktif, Indeks, Users, pengaturan, target, antrian, notifikasi). File arsip tahunan &amp; Log tidak termasuk (dibackup tahunan). Kode rahasia target tidak ikut (tetap di Script Properties). Tercatat di Log sebagai <span class="mono">BACKUP</span>.</p></div>`;
 }
 async function muatBackup() {

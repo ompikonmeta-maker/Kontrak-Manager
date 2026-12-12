@@ -188,7 +188,7 @@ test('backup manual & otomatis: salinan di SKM_Backup, maks BACKUP_SIMPAN, jadwa
   const b = ok(g.api(t, 'backup.jalankan', {})).backup;
   assert.match(b.nama, /^SKM_DB_.*_manual$/); assert.equal(b.jenis, 'MANUAL'); assert.equal(b.oleh, 'admin');
   const salin = g.files[b.id]; assert.ok(salin.getSheetByName('Kontrak').data.length >= 2, 'isi SKM_DB tersalin');
-  const folder = g.tab('_Meta').find(m => m.Key === 'BACKUP_FOLDER').Nilai; assert.equal(g.drive[folder].name, 'SKM_Backup'); assert.equal(g.drive[b.id].folder, folder);
+  const folder = g.tab('_Meta').find(m => m.Key === 'BACKUP_FOLDER').Nilai; assert.equal(g.drive[folder].name, 'Backup'); assert.equal(g.drive[b.id].folder, folder);
   for (let i = 0; i < 9; i++) { g.clock.tambah(60000); ok(g.api(t, 'backup.jalankan', {})); }   // 9 menit: sesi masih berlaku
   info = ok(g.api(t, 'backup.info', {}));
   assert.equal(info.daftar.length, 8); assert.equal(Object.keys(g.drive).filter(id => g.drive[id].folder === folder && g.drive[id].trashed).length, 2, '2 salinan paling lama ke Sampah');
@@ -247,7 +247,7 @@ test('laporan tahunan otomatis (Drive SKM_Laporan + notif admin, sekali) & backu
   const { g, t } = skenario(), th = Number(tahun(g));   // sesi baru dari skenario()
   g.baru(); assert.equal(g.ctx.buatLaporanTahunan(th), 'SKM_Laporan_' + th + '_Tahunan');
   const f = g.fileBernama('SKM_Laporan_' + th + '_Tahunan'); assert.ok(f.getSheetByName('Ringkasan') && f.getSheetByName('Per PIC'));
-  const folder = g.tab('_Meta').find(m => m.Key === 'LAPORAN_FOLDER').Nilai; assert.equal(g.drive[folder].name, 'SKM_Laporan'); assert.equal(g.drive[f.id].folder, folder);
+  const folder = g.tab('_Meta').find(m => m.Key === 'LAPORAN_FOLDER').Nilai; assert.equal(g.drive[folder].name, 'Laporan'); assert.equal(g.drive[f.id].folder, folder);
   const n = ok(g.api(t, 'notif.list', {})).list.find(x => x.Jenis === 'LAPORAN_SIAP'); assert.ok(n); assert.match(n.Pesan, /SKM_Laporan/);
   g.baru(); assert.equal(g.ctx.Repo.kunci(() => g.ctx.laporanTahunanOtomatis_(th)), null, 'tidak dibuat dua kali');
   // file Log tahun lalu

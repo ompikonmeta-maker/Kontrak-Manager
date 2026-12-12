@@ -105,6 +105,7 @@ function createGas(opts = {}) {
   const salinSs = (src, name) => { const id = 'ss_' + crypto.randomUUID().slice(0, 8), f = new Spreadsheet(id, name, owner); f.sheets = src.sheets.map(sh => { const c = new Sheet(sh.name); c.data = sh.data.map(r => r ? r.slice() : r); c.maxRows = sh.maxRows; c.maxCols = sh.maxCols; c.frozen = sh.frozen; c.ss = f; return c; }); files[id] = f; return id; };
   const driveObj = id => ({ getId: () => id, getName: () => (files[id] ? files[id].name : drive[id].name), getSize: () => 1024 * 4,
     isTrashed: () => !!drive[id].trashed, setTrashed(b) { drive[id].trashed = b; return this; }, moveTo(f) { drive[id].folder = f.getId(); return this; },
+    getParents() { const ids = [drive[id] && drive[id].folder || 'root']; let i = 0; return { hasNext: () => i < ids.length, next: () => driveObj(ids[i++]) }; },
     setName(n) { if (files[id]) files[id].name = n; drive[id].name = n; return this; },
     createFolder(name) { const fid = 'fd_' + crypto.randomUUID().slice(0, 8); drive[fid] = { name, trashed: false, isFolder: true, folder: id }; return driveObj(fid); },
     makeCopy(name, folder) { if (opts.driveGagal) throw new Error(opts.driveGagal); if (!files[id]) throw new Error('Bukan spreadsheet'); const cid = salinSs(files[id], name); drive[cid] = { name, trashed: false, folder: folder ? folder.getId() : '' }; return driveObj(cid); } });
@@ -153,8 +154,11 @@ function createGas(opts = {}) {
       if (/^https:\/\/script\.google\.com\/macros\//.test(url)) return { getResponseCode: () => 200, getContentText: () => '<!doctype html><title>Google Drive</title>' };
       const isi = 'XLSX:' + url; return { getResponseCode: () => (opts.fetchGagal ? 500 : 200), getBlob: () => ({ getBytes: () => [...Buffer.from(isi)] }) }; } },
     DriveApp: {
-      createFolder(name) { const id = 'fd_' + crypto.randomUUID().slice(0, 8); drive[id] = { name, trashed: false, isFolder: true }; return driveObj(id); },
+      createFolder(name) { const id = 'fd_' + crypto.randomUUID().slice(0, 8); drive[id] = { name, trashed: false, isFolder: true, folder: 'root' }; return driveObj(id); },
       getFolderById: id => { if (!drive[id]) throw new Error('Folder tidak ada'); return driveObj(id); },
+      getRootFolder: () => { drive.root = drive.root || { name: 'My Drive', trashed: false, isFolder: true, folder: '' }; return driveObj('root'); },
+      /** Tiruan kasar: hanya mengenali pencarian spreadsheet (semua file Spreadsheet tiruan yang tidak di Sampah). */
+      searchFiles(q) { const ids = Object.keys(files).filter(id => !(drive[id] && drive[id].trashed)); ids.forEach(id => { drive[id] = drive[id] || { name: files[id].name, trashed: false }; }); let i = 0; return { hasNext: () => i < ids.length, next: () => driveObj(ids[i++]) }; },
       getFileById: id => { if (!files[id] && !drive[id]) throw new Error('File tidak ada'); drive[id] = drive[id] || { name: files[id].name, trashed: false }; return driveObj(id); },
     },
     Session: { getEffectiveUser: () => ({ getEmail: () => owner }), getScriptTimeZone: () => 'Asia/Jakarta' },

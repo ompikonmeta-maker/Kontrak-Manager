@@ -54,7 +54,7 @@ function api(token, aksi, payload) {
 function userSesi_(token) {
   var sesi = Auth.ambilSesi(token);
   var u = Repo.cari('Users', sesi.u);
-  if (!u || !Domain.bool(u.Aktif) || Domain.num(u.SesiVersi, 0) !== sesi.v) {
+  if (sesi.d !== Repo.idDb() || !u || !Domain.bool(u.Aktif) || Domain.num(u.SesiVersi, 0) !== sesi.v) {   // v5.6.0: sesi dari database lain (sebelum reset) → habis
     Auth.hapusSesi(token);
     throw Repo.galat('SESI_HABIS', 'Sesi Anda berakhir. Silakan masuk lagi.');
   }
