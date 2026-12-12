@@ -667,3 +667,7 @@ bagian simpan yang dikunci dipersingkat.
 - Laporan pengguna (Admin): tur "macet" di langkah Upload Excel (layar redup tanpa kartu). Sebab: belum ada kontrak → langkah detail kontrak menunggu baris tabel ±20 dtk. Diperbaiki: langkah detail dilewati bila belum ada kontrak.
 - Otomatis: `npm test` 215/215 lulus (tes baru: database kosong, langkah sesudah Upload Excel muncul < 4 dtk).
 - Uji pengguna: H1 (pasang v5.8.1), H49 — belum.
+
+## Hasil uji pengguna v5.8.1 — 12 Des 2026
+- H1–H53 semua **OK** (termasuk tur H49–H52 dan garis tahap BAST H53).
+- Pertanyaan: tur Admin kurang dari 19 langkah. Jawab: database masih kosong → 2 langkah detail kontrak (Tahap BAST, Kendala & catatan) dilewati sesuai v5.8.1, jadi 17. Setelah ada kontrak kembali 19.
