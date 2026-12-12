@@ -130,12 +130,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ni b{color:var(--ink);font-weight:600}
 .ni small{display:block;color:var(--mute);font-size:12px}
 .stack2{display:flex;flex-direction:column;gap:10px}
+.lo{height:300px;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;color:var(--mute);font-size:13px}
+.lo .rlogo{width:84px;height:84px;margin:0}
+.lo .pb{width:180px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.lo .pb i{display:block;width:62%;height:100%;background:var(--c2)}
 .q{background:var(--pl);border-radius:14px;padding:12px 16px;margin:8px 0;font-size:14.5px}
 .q b{margin-right:6px}
 </style>
 
 <div class="band">
- <span class="sub">Mockup UI5 · rev 3 · 12 Des 2026</span>
+ <span class="sub">Mockup UI5 · rev 4 · 12 Des 2026</span>
  <h1>Warna baru &amp; menu gelembung</h1>
  <p class="lead">Terang: Fog Grey 60%, Ocean Teal 30%, Coral 10%. Gelap: Ink Navy 60%, Mint 30%, Hot Pink 10%. Rev 2: gelembung dibuang, menu kembali seperti sekarang (item aktif = pil). Rel menu &amp; bar HP memakai warna alas yang dibuat lebih terang, supaya beda dengan halaman. Semua teks di atas warna dicek kontrasnya. Belum ada kode aplikasi yang diubah. Sebut nomor bagian (mis. "2A") untuk koreksi.</p>
 </div>
@@ -205,6 +208,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
  <div class="two" id="stat"></div>
 </div>
 
+<!-- 7 -->
+<div class="band sec">
+ <h2><span class="no">7</span>Layar memuat ikut tema pengguna</h2>
+ <p class="lead">Layar logo setelah login memakai tema yang dipilih akun itu: alas Fog Grey / Ink Navy, logo garis 30% + air 10%, tulisan warna redup, garis kemajuan warna 30%. Tema dibaca dari pilihan akun (tersimpan di server), jadi di HP / laptop baru pun langsung benar begitu login. Sebelum login (halaman login) tema mengikuti pilihan terakhir di perangkat itu.</p>
+ <div class="two" id="muat"></div>
+</div>
+
 <!-- 6 -->
 <div class="band sec">
  <h2><span class="no">6</span>Pertanyaan</h2>
@@ -253,6 +263,7 @@ document.getElementById('isi').innerHTML=[['L','4A · Terang'],['D','4B · Gelap
  <div class="cd"><h4>Detail kontrak · KL.0001/2026</h4><div class="trow"><span>Pelanggan</span><b>PT Contoh Jaya</b><span></span></div><div class="trow"><span>Nilai</span><b>Rp 412,5 jt</b><span></span></div><div class="trow"><span>Sheet unit</span><span class="lnk">Buka di Mansol ›</span><span></span></div></div>
  <div class="cd"><h4>Masuk per bulan · Des disorot</h4><div class="bars"><i style="height:40%"></i><i style="height:58%"></i><i style="height:46%"></i><i style="height:70%"></i><i style="height:52%"></i><i class="lst" style="height:64%"></i></div></div>
  </div></div></div>`).join('');
+document.getElementById('muat').innerHTML=[['L','7A · Terang'],['D','7B · Gelap']].map(([t,l])=>`<div><span class="sub">${l}</span><div class="frame ${t}"><div class="lo">${(t==='D'?logo('#FF3D8B','#8EE3C8','#141B2D'):logo('#FF6A4D','#155E63','#E4E8EB'))}<span>Memuat data kontrak</span><div class="pb"><i></i></div></div></div></div>`).join('');
 document.getElementById('stat').innerHTML=[['L','5A · Terang'],['D','5B · Gelap']].map(([t,l])=>`<div><span class="sub">${l}</span><div class="frame ${t}"><div class="stack2">
  <div class="pills"><span class="pill p-ok">${ic('check')}Aman</span><span class="pill p-warn">${ic('warn')}Mendekati batas</span><span class="pill p-crit">${ic('warn')}Lewat batas</span><span class="pill p-info">${ic('info')}Info</span><span class="pill p-acc">Baru</span></div>
  <div class="cd"><h4>Umur di tahap (aging)</h4><div class="age"><i></i><i></i><i></i></div><div class="lg"><span><i style="background:var(--age1)"></i>Aman 60</span><span><i style="background:var(--age2)"></i>Mendekati 30</span><span><i style="background:var(--age3)"></i>Lewat batas 14</span></div></div>
