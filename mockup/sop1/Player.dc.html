@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SOP interaktif SKM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+.hl{transition:left .45s cubic-bezier(.3,0,.2,1),top .45s cubic-bezier(.3,0,.2,1),width .45s cubic-bezier(.3,0,.2,1),height .45s cubic-bezier(.3,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.hl{transition:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; background: #0F1626; padding: 28px; font-family: Poppins, sans-serif; color: #24393C; display: flex; gap: 24px; position: relative">
+<span style="position: absolute; left: 10px; top: 10px; z-index: 5; width: 30px; height: 30px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center">2A</span>
+
+<div style="width: 820px; height: 560px; flex: none; position: relative; overflow: hidden; border-radius: 22px; background: #E4E8EB; align-self: center" aria-label="Layar SKM tiruan" role="img">
+<div style="position: absolute; left: 12px; top: 12px; width: 60px; height: 536px; background: #F6F8F9; border-radius: 18px"></div>
+<sc-for list="{{rail}}" as="r" hint-placeholder-count="12">
+<div style="{{r.gaya}}">{{r.l}}</div>
+</sc-for>
+<div style="position: absolute; left: 90px; top: 22px; font-size: 19px; font-weight: 600">Dashboard</div>
+<div style="position: absolute; left: 470px; top: 16px; width: 200px; height: 40px; border-radius: 99px; background: #FFFFFF; font-size: 11px; color: #7F8E92; display: flex; align-items: center; padding-left: 14px; box-sizing: border-box">Cari kontrak… Ctrl K</div>
+<div style="position: absolute; left: 680px; top: 16px; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF"></div>
+<div style="position: absolute; left: 702px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 9px; font-weight: 700; display: grid; place-items: center">3</div>
+<div style="position: absolute; left: 730px; top: 16px; width: 80px; height: 40px; border-radius: 99px; background: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; gap: 4px; padding-left: 4px; box-sizing: border-box"><span style="width: 32px; height: 32px; border-radius: 50%; background: #155E63; color: #FFFFFF; display: grid; place-items: center">E</span>Edo</div>
+<div style="position: absolute; left: 90px; top: 76px; width: 718px; height: 84px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; font-size: 10px; color: #5E6F73">Kontrak OPEN<div style="font-size: 22px; font-weight: 600; color: #24393C">107</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; font-size: 10px; color: #5E6F73">BAST OPEN<div style="font-size: 22px; font-weight: 600; color: #24393C">21</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; font-size: 10px; color: #5E6F73">Nilai OPEN<div style="font-size: 22px; font-weight: 600; color: #24393C">Rp 40,8 M</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; font-size: 10px; color: #5E6F73">Kendala aktif<div style="font-size: 22px; font-weight: 600; color: #B42318">5</div></div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; font-size: 10px; color: #5E6F73">Close bulan ini<div style="font-size: 22px; font-weight: 600; color: #1E7A4E">4</div></div>
+</div>
+<div style="position: absolute; left: 90px; top: 176px; width: 440px; height: 200px; background: #FFFFFF; border-radius: 16px; padding: 12px 16px; box-sizing: border-box; font-size: 11px; font-weight: 600">Umur di tahap
+<div style="display: flex; align-items: flex-end; gap: 14px; height: 130px; margin-top: 16px">
+<div style="flex: 1; height: 40%; background: #2E8A8F; border-radius: 6px 6px 0 0"></div><div style="flex: 1; height: 90%; background: #C2341F; border-radius: 6px 6px 0 0"></div><div style="flex: 1; height: 55%; background: #E3A42B; border-radius: 6px 6px 0 0"></div><div style="flex: 1; height: 30%; background: #2E8A8F; border-radius: 6px 6px 0 0"></div><div style="flex: 1; height: 20%; background: #8DBFC1; border-radius: 6px 6px 0 0"></div>
+</div></div>
+<div style="position: absolute; left: 546px; top: 176px; width: 262px; height: 200px; background: #FFFFFF; border-radius: 16px; padding: 12px 16px; box-sizing: border-box; font-size: 11px; display: flex; flex-direction: column; gap: 8px"><b style="font-weight: 600">Perlu tindakan</b><div style="display: flex; justify-content: space-between">BAST lewat batas<b>13</b></div><div style="display: flex; justify-content: space-between">Kontrak tanpa PIC<b>89</b></div><div style="display: flex; justify-content: space-between">Data belum lengkap<b>105</b></div><div style="display: flex; justify-content: space-between">Sheet unit perlu dicek<b>5</b></div></div>
+<div style="position: absolute; left: 90px; top: 392px; width: 718px; height: 156px; background: #FFFFFF; border-radius: 16px; padding: 10px 16px; box-sizing: border-box; font-size: 11px">
+<div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr; color: #5E6F73; padding: 4px 0; border-bottom: 1px solid #DDE3E6">Kontrak<span>Tahap</span><span>PIC</span><span>Aging</span></div>
+<div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr; padding: 9px 0; border-bottom: 1px solid #DDE3E6"><b style="font-weight: 600">KL.0012/2026</b><span>Drafting Dokumen</span><span>Edo</span><span style="color: #B42318; font-weight: 600">21 hari</span></div>
+<div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr; padding: 9px 0; border-bottom: 1px solid #DDE3E6"><b style="font-weight: 600">KL.0031/2026</b><span>Sirkulir Dokumen</span><span>Edo</span><span style="color: #9A5B00; font-weight: 600">11 hari</span></div>
+<div style="display: grid; grid-template-columns: 2fr 2fr 1fr 1fr; padding: 9px 0"><b style="font-weight: 600">KL.0044/2026</b><span>Kompulir Eviden</span><span>Alif</span><span style="color: #1E7A4E; font-weight: 600">3 hari</span></div>
+</div>
+<sc-if value="{{laci}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 520px; top: 0; width: 300px; height: 560px; background: #FFFFFF; box-shadow: -12px 0 30px rgba(15,22,38,.18); padding: 18px; box-sizing: border-box; font-size: 11px; display: flex; flex-direction: column; gap: 10px">
+<b style="font-size: 14px; font-weight: 600">KL.0012/2026</b><span style="color: #5E6F73">PT Contoh Nusantara · Edo</span>
+<div style="margin-top: 6px; color: #5E6F73">Tahap BAST</div><div style="height: 34px; border-radius: 10px; background: #EEF1F3; display: flex; align-items: center; padding: 0 10px; font-weight: 600">Drafting Dokumen ▾</div>
+<div style="color: #5E6F73">Kendala</div><div style="height: 34px; border-radius: 10px; background: #FBDDD9; color: #B42318; display: flex; align-items: center; padding: 0 10px; font-weight: 600">Revisi Kontrak · menunggu customer</div>
+<div style="color: #1E7A4E; font-weight: 600">✓ Tersimpan otomatis</div>
+<div style="color: #5E6F73; margin-top: 6px">Riwayat</div><div>Edo memindah ke Drafting · 3 hari lalu</div><div>Alif mencatat kendala · kemarin</div>
+</div>
+</sc-if>
+<div class="hl" style="{{hlGaya}}"></div>
+</div>
+
+<aside style="flex: 1; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<span style="position: absolute; right: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center">2B</span>
+<div role="tablist" aria-label="Pilih role" style="display: flex; gap: 6px; background: #EEF1F3; border-radius: 99px; padding: 4px; margin-right: 34px">
+<sc-for list="{{roles}}" as="ro" hint-placeholder-count="3">
+<button type="button" role="tab" onClick="{{ro.pick}}" style="{{ro.gaya}}">{{ro.l}}</button>
+</sc-for>
+</div>
+<div style="font-size: 12.5px; color: #5E6F73; font-weight: 500">Langkah {{nomor}} dari {{total}}</div>
+<div style="height: 6px; border-radius: 6px; background: #DDE3E6; overflow: hidden"><div style="{{barGaya}}"></div></div>
+<h2 style="margin: 4px 0 0; font-size: 24px; line-height: 1.25; font-weight: 600; color: #123B3F">{{judul}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">{{teks}}</p>
+<div style="background: #FFE3DC; color: #7A2414; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5"><b style="font-weight: 600">Ingat:</b> {{ingat}}</div>
+<div style="margin-top: auto; display: flex; gap: 10px; position: relative">
+<span style="position: absolute; left: -10px; top: -14px; width: 26px; height: 26px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 12px; font-weight: 700; display: grid; place-items: center">2C</span>
+<button type="button" onClick="{{mundur}}" style="height: 48px; padding: 0 20px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; color: #123B3F; font: 600 14px Poppins, sans-serif">Sebelumnya</button>
+<button type="button" onClick="{{maju}}" style="flex: 1; height: 48px; border-radius: 99px; border: 0; background: #C94127; color: #FFFFFF; font: 600 15px Poppins, sans-serif">{{lanjutL}}</button>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #5E6F73"><span>Di SKM: tombol ← → juga bisa</span><a href="SOP-Master.dc.html" style="font-weight: 600">Unduh PDF</a></div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { role: 'master', i: 0 }; }
+renderVals() {
+const R = { dash: [12,56], kontrak: [12,100], perhatian: [12,144], antrian: [12,188], laporan: [12,232], gsheet: [12,276], aturan: [12,330], users: [12,374], sistem: [12,418], panduan: [12,462], keluar: [12,506] };
+const rail = [['Dash','dash'],['Kontrak','kontrak'],['Perhatian','perhatian'],['Antrian','antrian'],['Laporan','laporan'],['GSheet','gsheet'],['Aturan','aturan'],['Users','users'],['Sistem','sistem'],['Panduan','panduan'],['Keluar','keluar']].map(([l, k]) => ({ l, gaya: 'position: absolute; left: 16px; top: ' + (R[k][1] + 12) + 'px; width: 52px; text-align: center; font-size: 9.5px; font-weight: 600; color: #155E63' }));
+const r = k => ({ x: 14, y: R[k][1], w: 56, h: 40 });
+const S = {
+admin: [
+['Cek lonceng tiap pagi', 'Angka merah di lonceng = kejadian baru: data diubah di sheet unit, sinkron gagal, kendala lama. Klik untuk langsung ke kontraknya.', 'Notif yang sudah ditangani tertutup sendiri.', { x: 676, y: 12, w: 48, h: 48 }],
+['Sinkron ke Google Sheet unit', 'Menu GSheet: pakai Cek saja dulu untuk melihat beda, lalu Update untuk menulis ke sheet unit.', 'Sinkron otomatis jalan tiap 15 menit pada jam kerja.', r('gsheet')],
+['Atur PIC & beres-beres data', 'Di Perlu tindakan: Kontrak tanpa PIC dan Data belum lengkap. Klik Beres-beres data untuk mengisi sekaligus.', 'Kontrak tanpa PIC tidak muncul di Dashboard tim.', { x: 542, y: 172, w: 270, h: 208 }],
+['Upload Excel kontrak baru', 'Menu Kontrak → Upload Excel. Pakai template dari tombol yang sama. Baris dobel dilewati.', 'Periksa ringkasan sebelum klik Import.', r('kontrak')],
+['Backup mingguan', 'Menu Sistem → tab Backup → Backup sekarang. Jadwal otomatis tiap Minggu tetap jalan.', 'Simpan minimal 8 salinan.', r('sistem')],
+['Kelola user & role', 'Menu Users: tambah akun, isi Alias PIC, buka kunci, reset password. Role & izin di menu Role.', 'Kode rahasia sheet unit tidak pernah ditampilkan.', r('users')],
+['Tahap & aturan', 'Menu Aturan: urutan tahap, batas aging, kendala, referensi. Tersimpan otomatis saat keluar dari kotak.', 'Tahap tidak dihapus, hanya dinonaktifkan.', r('aturan')],
+['Siap!', 'Bagikan menu Panduan ke tim. Tiap role punya SOP sendiri.', 'Ragu? Buka lagi Panduan kapan saja.', r('panduan')]],
+master: [
+['Buka Perlu Perhatian', 'Tiap pagi mulai dari menu Perhatian: kontrak lewat batas aging, kendala lama, data belum lengkap milik Anda.', 'Kerjakan yang merah dulu.', r('perhatian')],
+['Cari kontrak', 'Ketik nomor kontrak, SO/MI atau pelanggan di kotak cari. Dari mana saja: tekan Ctrl K.', 'Kontrak lama di arsip ikut dicari.', { x: 466, y: 12, w: 208, h: 48 }],
+['Buka detail kontrak', 'Klik baris kontrak. Detail terbuka di kanan; daftar tetap di tempatnya.', 'Kolom Aging merah = lewat batas tahap.', { x: 86, y: 418, w: 726, h: 40 }],
+['Update tahap BAST', 'Pilih tahap baru di kotak Tahap BAST. Tersimpan otomatis, tanpa tombol Simpan.', 'Isi sesuai dokumen. Jangan tutup tab saat Menyimpan… masih tampil.', { x: 530, y: 98, w: 280, h: 48 }],
+['Catat kendala', 'Ada hambatan? Pilih jenis kendala + keterangan singkat. Selesai → tandai selesai.', 'Kendala tidak mengubah tahap.', { x: 530, y: 168, w: 280, h: 48 }],
+['Daftarkan dari Antrian', 'Menu Antrian berisi kontrak baru dari sheet unit. Periksa lalu daftarkan satu per satu.', 'Nomor dobel otomatis ditolak.', r('antrian')],
+['Pastikan data lengkap', 'Lihat Perlu tindakan: Data belum lengkap. Lengkapi Customer, Nilai, SO/MI.', 'Data lengkap = laporan benar.', { x: 542, y: 172, w: 270, h: 208 }]],
+viewer: [
+['Masuk', 'Ayunkan tongkat (atau klik kucing), isi username & password. Nama Anda muncul di kanan atas.', 'Jangan bagikan password.', { x: 726, y: 12, w: 88, h: 48 }],
+['Baca Dashboard', 'Lima kartu atas: kontrak OPEN, BAST OPEN, nilai, kendala aktif, close bulan ini.', 'Klik angka untuk melihat daftarnya.', { x: 86, y: 72, w: 726, h: 92 }],
+['Pahami warna aging', 'Hijau = aman. Kuning = mendekati batas (75%). Merah = lewat batas tahap.', 'Batas tiap tahap diatur Admin.', { x: 86, y: 172, w: 448, h: 208 }],
+['Buka detail kontrak', 'Klik baris kontrak untuk melihat tahap, kendala dan riwayatnya. Viewer hanya membaca.', 'Butuh perubahan? Hubungi PIC (MASTER).', { x: 86, y: 418, w: 726, h: 40 }],
+['Laporan & export', 'Menu Laporan: bulanan & tahunan. Tombol Export mengunduh Excel.', 'File ikut filter yang sedang dipilih.', r('laporan')],
+['Keluar', 'Selesai? Klik Keluar. Sesi juga berakhir sendiri bila lama tidak dipakai.', 'Di komputer bersama: selalu keluar.', r('keluar')]]
+};
+const L = S[this.state.role], i = Math.min(this.state.i, L.length - 1), s = L[i], h = s[3];
+const laci = this.state.role === 'master' ? (i >= 3 && i <= 4) : (this.state.role === 'viewer' && i === 3);
+const nm = { admin: 'Admin', master: 'MASTER', viewer: 'Viewer' };
+return {
+rail, laci,
+roles: Object.keys(S).map(k => ({ l: nm[k], pick: () => this.setState({ role: k, i: 0 }), gaya: 'flex: 1; height: 40px; border: 0; border-radius: 99px; font: 600 13.5px Poppins, sans-serif; cursor: pointer; ' + (k === this.state.role ? 'background: #155E63; color: #FFFFFF' : 'background: transparent; color: #123B3F') })),
+nomor: i + 1, total: L.length, judul: s[0], teks: s[1], ingat: s[2],
+barGaya: 'height: 100%; border-radius: 6px; background: #155E63; width: ' + Math.round((i + 1) / L.length * 100) + '%',
+hlGaya: 'position: absolute; left: ' + h.x + 'px; top: ' + h.y + 'px; width: ' + h.w + 'px; height: ' + h.h + 'px; border: 3px solid #FF6A4D; border-radius: 14px; box-shadow: 0 0 0 2000px rgba(15,22,38,.45); pointer-events: none; box-sizing: border-box',
+lanjutL: i === L.length - 1 ? 'Selesai' : 'Berikutnya',
+maju: () => this.setState({ i: i === L.length - 1 ? 0 : i + 1 }),
+mundur: () => this.setState({ i: Math.max(0, i - 1) })
+};
+}
+}
+</script>
+</body>
+</html>

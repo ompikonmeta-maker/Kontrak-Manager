@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Menu Panduan SKM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1440px; height: 740px; box-sizing: border-box; background: #D9DFE3; padding: 14px; font-family: Poppins, sans-serif; color: #24393C">
+<div style="height: 100%; box-sizing: border-box; background: #E4E8EB; border-radius: 28px; padding: 18px; display: flex; gap: 18px">
+
+<nav aria-label="Menu" style="width: 82px; flex: none; background: #F6F8F9; border-radius: 26px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box">
+<div style="width: 44px; height: 44px; border-radius: 12px; border: 2px solid #155E63; display: grid; place-items: center; margin-bottom: 10px"><div style="width: 22px; height: 12px; background: #FF6A4D; border-radius: 0 0 6px 6px; margin-top: 8px"></div></div>
+<div style="font-size: 10.5px; font-weight: 600; color: #155E63; text-align: center; padding: 8px 0">Dash</div>
+<div style="font-size: 10.5px; font-weight: 600; color: #155E63; text-align: center; padding: 8px 0">Kontrak</div>
+<div style="font-size: 10.5px; font-weight: 600; color: #155E63; text-align: center; padding: 8px 0">Perhatian</div>
+<div style="font-size: 10.5px; font-weight: 600; color: #155E63; text-align: center; padding: 8px 0">Laporan</div>
+<div style="position: relative; width: 66px; height: 58px; border-radius: 16px; background: #155E63; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; margin-top: 6px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19V5"></path><path d="M9 7h6M9 11h6"></path></svg>
+<span style="font-size: 10.5px; font-weight: 600">Panduan</span>
+<span style="position: absolute; right: -12px; top: -10px; width: 26px; height: 26px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center">1</span>
+</div>
+</nav>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; align-items: center; gap: 12px">
+<div style="flex: 1">
+<h1 style="margin: 0; font-size: 27px; font-weight: 600; letter-spacing: -0.01em">Panduan</h1>
+<div style="font-size: 13px; color: #5E6F73; margin-top: 3px">SOP singkat per role · baca PDF atau mainkan langkah demi langkah</div>
+</div>
+<div style="height: 46px; border-radius: 99px; background: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; font-size: 13.5px; font-weight: 500"><span style="width: 38px; height: 38px; border-radius: 50%; background: #155E63; color: #FFFFFF; display: grid; place-items: center; font-weight: 600">E</span>MASTER · Edo</div>
+</header>
+
+<div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
+<span style="position: absolute; left: -14px; top: -14px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 14px; font-weight: 700; display: grid; place-items: center">2</span>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #DCEBEC; color: #155E63; display: grid; place-items: center; font-weight: 700; font-size: 18px">A</span><div><div style="font-size: 19px; font-weight: 600">Admin</div><div style="font-size: 12.5px; color: #5E6F73">Pengelola SKM &amp; data tim</div></div></div>
+<ol style="margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.75; color: #24393C">
+<li>Cek lonceng &amp; Perlu Perhatian</li>
+<li>Sinkron ke Google Sheet unit</li>
+<li>Atur PIC &amp; beres-beres data</li>
+<li>Upload Excel / arsipkan</li>
+<li>Backup mingguan</li>
+<li>Kelola user, role, aturan</li>
+</ol>
+<div style="font-size: 12.5px; color: #5E6F73">8 langkah · ±4 menit · PDF 1 halaman</div>
+<div style="display: flex; gap: 10px; margin-top: auto"><a href="Player.dc.html" style="flex: 1; height: 44px; border-radius: 99px; background: #155E63; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Mainkan</a><button type="button" style="flex: 1; height: 44px; border-radius: 99px; background: #FFFFFF; border: 1px solid #C9D2D6; color: #123B3F; font: 600 14px Poppins, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>PDF</button></div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 0 3px #155E63">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #155E63; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 18px">M</span><div style="flex: 1"><div style="font-size: 19px; font-weight: 600">MASTER</div><div style="font-size: 12.5px; color: #5E6F73">PIC yang meng-update kontrak</div></div><span style="font-size: 11.5px; font-weight: 600; color: #155E63; background: #DCEBEC; border-radius: 99px; padding: 4px 10px">Peran Anda</span></div>
+<ol style="margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.75">
+<li>Buka Perlu Perhatian tiap pagi</li>
+<li>Cari kontrak (Ctrl K)</li>
+<li>Update tahap BAST</li>
+<li>Catat &amp; selesaikan kendala</li>
+<li>Daftarkan kontrak dari Antrian</li>
+<li>Pastikan data lengkap</li>
+</ol>
+<div style="font-size: 12.5px; color: #5E6F73">7 langkah · ±3 menit · PDF 1 halaman</div>
+<div style="position: relative; display: flex; gap: 10px; margin-top: auto">
+<span style="position: absolute; left: -10px; top: -14px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center">3</span>
+<span style="position: absolute; right: -10px; top: -14px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center">4</span>
+<a href="Player.dc.html" style="flex: 1; height: 44px; border-radius: 99px; background: #155E63; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Mainkan</a><button type="button" style="flex: 1; height: 44px; border-radius: 99px; background: #FFFFFF; border: 1px solid #C9D2D6; color: #123B3F; font: 600 14px Poppins, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>PDF</button></div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #DCEBEC; color: #155E63; display: grid; place-items: center; font-weight: 700; font-size: 18px">S</span><div><div style="font-size: 19px; font-weight: 600">Viewer (Senior)</div><div style="font-size: 12.5px; color: #5E6F73">Memantau, tidak mengubah data</div></div></div>
+<ol style="margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.75">
+<li>Masuk (tongkat / kucing)</li>
+<li>Baca Dashboard</li>
+<li>Pahami warna aging</li>
+<li>Cari &amp; buka detail kontrak</li>
+<li>Laporan &amp; export Excel</li>
+<li>Keluar</li>
+</ol>
+<div style="font-size: 12.5px; color: #5E6F73">6 langkah · ±2 menit · PDF 1 halaman</div>
+<div style="display: flex; gap: 10px; margin-top: auto"><a href="Player.dc.html" style="flex: 1; height: 44px; border-radius: 99px; background: #155E63; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Mainkan</a><button type="button" style="flex: 1; height: 44px; border-radius: 99px; background: #FFFFFF; border: 1px solid #C9D2D6; color: #123B3F; font: 600 14px Poppins, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>PDF</button></div>
+</section>
+</div>
+
+<div style="position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">
+<span style="position: absolute; left: -14px; top: -14px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 14px; font-weight: 700; display: grid; place-items: center">5</span>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 20px 24px; display: flex; gap: 16px; align-items: center">
+<div style="width: 300px; flex: none; border-radius: 16px; background: #F6F8F9; border: 1px solid #DDE3E6; padding: 14px 16px; font-size: 13px">
+<div style="font-weight: 600; font-size: 14px">Baru pertama masuk?</div>
+<div style="color: #5E6F73; margin: 4px 0 10px">Lihat panduan singkat untuk MASTER (±3 menit).</div>
+<div style="display: flex; gap: 8px"><span style="height: 34px; padding: 0 14px; border-radius: 99px; background: #C94127; color: #FFFFFF; display: flex; align-items: center; font-weight: 600">Mainkan</span><span style="height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid #C9D2D6; display: flex; align-items: center; font-weight: 500">Nanti saja</span></div>
+</div>
+<div style="font-size: 13.5px; line-height: 1.6"><b style="font-weight: 600">Tawaran saat login pertama.</b> Muncul sekali per akun setelah ganti password. "Nanti saja" → tetap bisa dibuka dari menu Panduan.</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 20px 24px; font-size: 13.5px; line-height: 1.6">
+<div style="font-weight: 600; font-size: 15px; margin-bottom: 6px">Cara kerja</div>
+<div>· Menu <b style="font-weight: 600">Panduan</b> terlihat semua role. Kartu role sendiri ditandai, role lain tetap bisa dibaca.</div>
+<div>· <b style="font-weight: 600">PDF</b> dibuat di browser dari SOP yang sama, langsung terunduh (tanpa layanan luar).</div>
+<div>· <b style="font-weight: 600">Mainkan</b> membuka pemutar di atas layar SKM tiruan: sorotan pindah ke tombol yang dibahas.</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":740}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

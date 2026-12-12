@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SOP Admin SKM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 794px; height: 1123px; box-sizing: border-box; background: #FFFFFF; font-family: Poppins, sans-serif; color: #24393C; display: flex; flex-direction: column; position: relative">
+<span style="position: absolute; right: 14px; top: 14px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center">3A</span>
+<header style="background: #123B3F; color: #FFFFFF; padding: 34px 48px 26px; display: flex; gap: 20px; align-items: flex-end">
+<div style="flex: 1">
+<div style="font-size: 12px; font-weight: 500; opacity: .85">SOP Status Kontrak Manager · Unit Fulfillment</div>
+<h1 style="margin: 6px 0 0; font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Admin</h1>
+<div style="font-size: 14px; margin-top: 6px; opacity: .92">Pengelola SKM, data tim, dan sheet unit</div>
+</div>
+<div style="text-align: right; font-size: 11.5px; line-height: 1.6; opacity: .9">Waktu baca ±4 menit<br>Berlaku SKM v5.7<br>SOP rev 1 · Des 2026</div>
+</header>
+
+<div style="padding: 24px 48px 0; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px">
+<section>
+<h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600; color: #123B3F">Setiap hari</h2>
+<ol style="list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 11px">
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">1</span><div><div style="font-size: 14.5px; font-weight: 600">Cek lonceng</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Angka merah = kejadian baru: edit di sheet unit, sinkron gagal, kendala lama. Klik untuk ke kontraknya.</div></div></li>
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">2</span><div><div style="font-size: 14.5px; font-weight: 600">Sinkron Google Sheet unit</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Menu GSheet: <b style="color: #24393C">Cek saja</b> untuk melihat beda, lalu <b style="color: #24393C">Update</b>. Otomatis tiap 15 menit di jam kerja.</div></div></li>
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">3</span><div><div style="font-size: 14.5px; font-weight: 600">Atur PIC &amp; beres-beres data</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Dashboard → Perlu tindakan → <b style="color: #24393C">Beres-beres data</b>. Pilih banyak kontrak → PIC sekaligus.</div></div></li>
+</ol>
+<h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600; color: #123B3F">Mingguan &amp; bila perlu</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px">
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">4</span><div><div style="font-size: 14.5px; font-weight: 600">Upload Excel</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Kontrak → Upload Excel, pakai templatenya. Baca ringkasan sebelum Import.</div></div></li>
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">5</span><div><div style="font-size: 14.5px; font-weight: 600">Backup</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Sistem → Backup. Jadwal otomatis tiap Minggu; Backup sekarang sebelum perubahan besar.</div></div></li>
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">6</span><div><div style="font-size: 14.5px; font-weight: 600">User &amp; role</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Users: tambah akun, isi Alias PIC, buka kunci, reset password. Izin di Role.</div></div></li>
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">7</span><div><div style="font-size: 14.5px; font-weight: 600">Tahap &amp; aturan</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Urutan tahap, batas aging, kendala, referensi. Tersimpan otomatis.</div></div></li>
+<li style="display: flex; gap: 12px"><span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 14px; display: grid; place-items: center">8</span><div><div style="font-size: 14.5px; font-weight: 600">Arsip tahunan</div><div style="font-size: 12.5px; line-height: 1.5; color: #5E6F73">Kontrak CLOSE &gt; 90 hari pindah ke arsip otomatis tiap bulan. Tetap bisa dicari.</div></div></li>
+</ol>
+</section>
+
+<aside style="display: flex; flex-direction: column; gap: 14px">
+<figure style="margin: 0">
+<div role="img" aria-label="Menu kiri SKM dengan nomor langkah" style="position: relative; width: 270px; height: 250px; border-radius: 14px; background: #E4E8EB; overflow: hidden">
+<div style="position: absolute; left: 8px; top: 8px; width: 74px; height: 234px; border-radius: 12px; background: #F6F8F9; display: flex; flex-direction: column; gap: 4px; padding: 8px 0; box-sizing: border-box; font-size: 9px; font-weight: 600; color: #155E63; text-align: center"><span>Dash</span><span>Kontrak</span><span>Perhatian</span><span>Antrian</span><span>Laporan</span><span>GSheet</span><span>Aturan</span><span>Users</span><span>Role</span><span>Sistem</span><span>Panduan</span></div>
+<div style="position: absolute; left: 94px; top: 12px; width: 120px; height: 10px; border-radius: 5px; background: #24393C"></div>
+<div style="position: absolute; left: 226px; top: 6px; width: 34px; height: 22px; border-radius: 11px; background: #FFFFFF"></div>
+<div style="position: absolute; left: 94px; top: 40px; width: 166px; height: 120px; border-radius: 10px; background: #FFFFFF"></div>
+<div style="position: absolute; left: 102px; top: 52px; width: 90px; height: 8px; border-radius: 4px; background: #5E6F73"></div>
+<div style="position: absolute; left: 102px; top: 70px; width: 150px; height: 6px; border-radius: 3px; background: #DDE3E6"></div>
+<div style="position: absolute; left: 102px; top: 84px; width: 150px; height: 6px; border-radius: 3px; background: #DDE3E6"></div>
+<div style="position: absolute; left: 102px; top: 132px; width: 80px; height: 18px; border-radius: 9px; background: #155E63"></div>
+<span style="position: absolute; left: 238px; top: 26px; width: 22px; height: 22px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">1</span>
+<span style="position: absolute; left: 72px; top: 104px; width: 22px; height: 22px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">2</span>
+<span style="position: absolute; left: 186px; top: 130px; width: 22px; height: 22px; border-radius: 50%; background: #C94127; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">3</span>
+<span style="position: absolute; left: 72px; top: 26px; width: 22px; height: 22px; border-radius: 50%; background: #155E63; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">4</span>
+<span style="position: absolute; left: 72px; top: 196px; width: 22px; height: 22px; border-radius: 50%; background: #155E63; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">5</span>
+<span style="position: absolute; left: 72px; top: 156px; width: 22px; height: 22px; border-radius: 50%; background: #155E63; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">6</span>
+<span style="position: absolute; left: 72px; top: 132px; width: 22px; height: 22px; border-radius: 50%; background: #155E63; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center">7</span>
+</div>
+<figcaption style="font-size: 11px; color: #5E6F73; margin-top: 6px">Merah = tiap hari. Teal = mingguan / bila perlu.</figcaption>
+</figure>
+<div style="border-radius: 14px; background: #EEF1F3; padding: 14px 16px">
+<div style="font-size: 13.5px; font-weight: 600; margin-bottom: 8px">Izin per role (bawaan)</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 10px; font-size: 11px; align-items: center">
+<span></span><b style="font-weight: 600">A</b><b style="font-weight: 600">M</b><b style="font-weight: 600">V</b>
+<span>Lihat &amp; export</span><span>✓</span><span>✓</span><span>✓</span>
+<span>Update kontrak</span><span>✓</span><span>✓</span><span style="color: #7F8E92">–</span>
+<span>Daftar / antrian</span><span>✓</span><span>✓</span><span style="color: #7F8E92">–</span>
+<span>Upload, PIC, sinkron</span><span>✓</span><span style="color: #7F8E92">±</span><span style="color: #7F8E92">–</span>
+<span>User, aturan, sistem</span><span>✓</span><span style="color: #7F8E92">–</span><span style="color: #7F8E92">–</span>
+</div>
+<div style="font-size: 10.5px; color: #5E6F73; margin-top: 6px">± = bisa diberi sebagai izin tambahan per user.</div>
+</div>
+</aside>
+</div>
+
+<div style="padding: 20px 48px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">
+<section style="border-radius: 14px; background: #FFE3DC; padding: 16px 18px; color: #5A1C10">
+<h2 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 600">Aturan penting</h2>
+<ul style="margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65">
+<li>Kode rahasia sheet unit hanya di Script Properties. Jangan ditulis di chat atau sheet.</li>
+<li>Tahap &amp; kendala tidak dihapus, hanya dinonaktifkan.</li>
+<li>Backup sebelum Upload Excel besar atau ubah aturan.</li>
+</ul>
+</section>
+<section style="border-radius: 14px; border: 1px solid #DDE3E6; padding: 16px 18px">
+<h2 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 600; color: #123B3F">Kalau ada masalah</h2>
+<ul style="margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65">
+<li><b>Sinkron gagal</b>: buka GSheet, baca pesan di baris target.</li>
+<li><b>Server sibuk</b>: tunggu 1 menit, coba lagi.</li>
+<li><b>Data rusak</b>: Sistem → Backup → Pulihkan.</li>
+<li><b>Cek kesehatan</b>: Sistem → Ringkasan → Jalankan.</li>
+</ul>
+</section>
+</div>
+
+<footer style="margin-top: auto; padding: 14px 48px 22px; display: flex; justify-content: space-between; font-size: 10.5px; color: #7F8E92; border-top: 1px solid #DDE3E6">
+<span>SKM · SOP Admin · rev 1</span><span>Diunduh dari menu Panduan · halaman 1/1</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
