@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rata-rata lama pengurusan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 760px; box-sizing: border-box; padding: 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 16px; border-radius: 12px; min-width: 44px; height: 44px; padding: 0 8px; box-sizing: border-box; display: grid; place-items: center">4D</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Rata-rata lama pengurusan ikut tanggal dokumen</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Bukan tanggal input ke SKM. Kontrak yang masuk SKM dari tahap paling awal dihitung dari perubahan tahapnya.</p>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<b style="font-size: 15px">Titik hitung satu kontrak</b>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; font-size: 12px; text-align: center">
+<div style="background: #DCEBEC; color: #155E63; border-radius: 10px 4px 4px 10px; padding: 10px 4px; font-weight: 600">Kompulir</div>
+<div style="background: #DCEBEC; color: #155E63; border-radius: 4px; padding: 10px 4px; font-weight: 600">Drafting</div>
+<div style="background: #DCEBEC; color: #155E63; border-radius: 4px; padding: 10px 4px; font-weight: 600">Review Cust.</div>
+<div style="background: #DCEBEC; color: #155E63; border-radius: 4px; padding: 10px 4px; font-weight: 600">Sirkulir</div>
+<div style="background: #FCEBC7; color: #9A5B00; border-radius: 4px; padding: 10px 4px; font-weight: 600">BAST Done</div>
+<div style="background: #DCF1E4; color: #1E7A4E; border-radius: 4px 10px 10px 4px; padding: 10px 4px; font-weight: 600">Takeout</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 13px; line-height: 1.5">
+<div><b style="color: #155E63">Mulai</b> = tanggal masuk tahap pertama di SKM (kontrak baru, upload tanpa tanggal, import di tahap awal).</div>
+<div><b style="color: #9A5B00">BAST Done</b> = tanggal yang tertulis di dokumen BAST, bukan hari tombol diklik.</div>
+<div><b style="color: #1E7A4E">Selesai</b> = tanggal Sertim AR, bukan hari tombol diklik.</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<b style="font-size: 15px">Ikut dihitung rata-rata</b>
+<div style="font-size: 13px; line-height: 1.55; display: flex; flex-direction: column; gap: 8px">
+<div><b>Total</b> (masuk → Sertim AR): hanya kontrak yang <b>mulai dari tahap paling awal</b> di SKM.</div>
+<div><b>Per tahap</b>: setiap perpindahan tahap yang tercatat di SKM, termasuk kontrak yang masuk di tengah jalan (tahap sesudah ia masuk saja).</div>
+<div>Tahap Sirkulir berakhir di <b>tanggal BAST</b>; tahap BAST Done berakhir di <b>tanggal Sertim</b>.</div>
+</div>
+</div>
+<div style="background: #E9EDF0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<b style="font-size: 15px">Tidak ikut rata-rata total</b>
+<div style="font-size: 13px; line-height: 1.55; display: flex; flex-direction: column; gap: 8px">
+<div>Kontrak yang masuk SKM langsung di BAST Done / Takeout (input susulan): tanggal mulainya tidak diketahui. Tetap dihitung <b>Selesai</b> di bulan Sertim-nya.</div>
+<div>Config <b>RATA_MULAI</b> tidak diperlukan lagi → dihapus dari Tahap &amp; aturan › Config (aturan di atas sudah memisahkan data susulan).</div>
+<div>Laporan menulis: "Rata-rata dari N kontrak; M kontrak input susulan tidak ikut."</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
