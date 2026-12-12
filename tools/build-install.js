@@ -308,13 +308,19 @@ PHASES.f5 = {
 };
 PHASES.ui5 = Object.assign({}, PHASES.f5, {
   judul: 'Instalasi SKM v5', h1: 'Pasang v5: tampilan baru',
-  intro: '<b>v5.6.0</b>: semua file SKM masuk satu folder <b>si_SKM</b> di My Drive, plus fungsi <b>reset</b> untuk mulai dari nol (file uji lama dipindah ke folder uji, tidak dihapus). Berisi juga perbaikan login v5.5.1 dan Mockup UI4 (v5.5.0). Hanya Code.gs yang diganti.',
+  intro: '<b>v5.6.1</b>: menu kiri dibuka dengan klik logo, label pendek di bawah ikon, ikon Tahap &amp; aturan baru, tabel Google Sheet di HP terlipat rapi. <b>v5.6.0</b>: semua file SKM masuk satu folder <b>si_SKM</b> di My Drive, plus fungsi <b>reset</b> untuk mulai dari nol (file uji lama dipindah ke folder uji, tidak dihapus). Berisi juga perbaikan login v5.5.1 dan Mockup UI4 (v5.5.0). Hanya Code.gs yang diganti.',
   pre: `<div class="card warn"><h2>Sebelum mulai</h2><p class="muted" style="margin-top:8px">Pakai <b>akun Gmail khusus FF</b> dan project yang sudah berjalan (v4.9.1 atau v5.0.x). <b>Tidak ada migrasi skema</b> (tetap v11). Izin Google sama dengan sebelumnya. Ukuran Code.gs naik ke ±1,1 MB karena huruf ikut tertanam: menempel di editor bisa butuh beberapa detik.</p></div>
     <div class="card"><h2>Yang harus diganti</h2><div class="checks one">
       <div><i></i><span><b>Code.gs</b>: <b>ya</b> → tempel, jalankan <span class="mono">setup()</span>, New version.</span></div>
       <div><i></i><span><b>appsscript.json</b>: tidak berubah (boleh ditempel ulang, isinya sama).</span></div>
       <div><i></i><span><b>Script penerima di sheet unit</b>: <b>tidak</b> (tetap v4).</span></div>
       <div><i></i><span><b>Database</b>: <b>tidak ada perubahan skema</b> (tetap 11). Satu-satunya isi yang berubah: baris Config <span class="mono">APP_NAMA</span> bila masih nama lama "Status Kontrak Manager" diganti jadi "Status-Kontrak Manager" (bila Anda pernah mengganti nama sendiri, tidak disentuh). Pilihan tema &amp; kunci menu tiap akun disimpan di Script Properties (<span class="mono">UIPREF_username</span>), bukan di database.</span></div></div></div>
+    <div class="card"><h2>Yang baru di v5.6.1 (menu kiri &amp; Google Sheet di HP)</h2><div class="checks">
+      <div><i></i><span><b>Menu kiri</b> tidak lagi membesar saat disentuh kursor. <b>Klik logo</b> untuk membuka / menutup. Menutup juga saat memilih menu, klik di luar menu, atau Esc. Kunci menu tetap ada</span></div>
+      <div><i></i><span>Saat tertutup: <b>label pendek</b> di bawah tiap ikon (Dash, Kontrak, Perhatian, Antrian, Laporan, GSheet, Aturan, Users, Role, Sistem, Kunci, Keluar). Kursor di ikon → nama lengkap muncul di samping</span></div>
+      <div><i></i><span>Ikon <b>Tahap &amp; aturan</b> diganti (tuas pengatur), tidak lagi mirip ikon mode terang</span></div>
+      <div><i></i><span><b>Google Sheet di HP</b>: kartu sheet unit mulai terlipat, kolom tambahan tidak tampil, tombol Cek / Update / ⋮ satu baris</span></div>
+    </div></div>
     <div class="card"><h2>Yang baru di v5.6.0 (folder si_SKM + reset)</h2><div class="checks">
       <div><i></i><span><b>Satu folder</b>: setup() membuat folder <b>si_SKM</b> di My Drive dan memindah ke situ: <span class="mono">SKM_DB</span>, file <span class="mono">SKM_LOG_&lt;tahun&gt;</span> &amp; <span class="mono">SKM_ARSIP_&lt;tahun&gt;</span>, folder backup &amp; laporan. File baru (log tahun baru, arsip, backup, laporan tahunan) langsung dibuat di dalamnya. Link file tidak berubah</span></div>
       <div><i></i><span>Folder baru bernama <b>Backup</b> dan <b>Laporan</b> (di dalam si_SKM). Folder lama <span class="mono">SKM_Backup</span> / <span class="mono">SKM_Laporan</span> ikut dipindah, namanya tidak diganti. Proyek Apps Script tidak ikut dipindah (boleh dipindah sendiri)</span></div>

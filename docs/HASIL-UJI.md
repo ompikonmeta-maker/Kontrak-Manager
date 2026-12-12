@@ -609,3 +609,10 @@ bagian simpan yang dikunci dipersingkat.
 - Tes otomatis: `test/f56.test.js` (5 tes: versi, folder saat setup, rapikan pemasangan lama, resetSKM tidak mengubah apa pun, resetSKMSekarang + setup baru + sesi lama habis).
 - Belum diuji di akun FF. Langkah uji: H37 (folder si_SKM) & H38 (reset). Catatan: pencarian file `SKM_…` lepas memakai `DriveApp.searchFiles` — di tes ditiru kasar, perilaku Drive asli belum diverifikasi.
 - Masih menunggu dari v5.5.1: hasil login (teks "sedang dipakai: …" bila masih sibuk).
+
+## v5.6.1 — patch menu kiri & Google Sheet HP, 12 Des 2026
+
+- Masukan pengguna (screenshot menu kiri): (1) menu baru membesar saat logo diklik; (2) label kecil di bawah ikon, nama lengkap saat kursor di ikon; (3) ikon Tahap & aturan sama dengan ikon mode terang → ganti; (4) tabel Google Sheet di HP gagal terlipat.
+- Temuan (4) di browser uji 390 px: kolom yang seharusnya tersembunyi di HP (Tab, Terakhir menulis, Hasil terakhir) ikut tampil karena gaya kartu menimpanya; detail sheet pertama langsung terbuka panjang; tombol ⋮ turun ke baris sendiri. Ketuk untuk melipat sebenarnya jalan.
+- Tes: `test/f561.ui.test.js` (baru), f3.ui & f541 disesuaikan ke klik logo.
+- Belum diuji di akun FF. Langkah uji: H5–H6 (menu kiri, menggantikan langkah hover lama), H9 (Google Sheet HP, menggantikan "menu tidak meleset"), lalu H37–H38 (v5.6.0). Nomor langkah lain tidak bergeser.

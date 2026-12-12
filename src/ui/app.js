@@ -186,6 +186,8 @@ const PAGES = {
 };
 const SOON = [];
 /** v5.5.0 (11E/11F): label pendek bottom nav HP; salam pendek di HP (nama disembunyikan). */
+// v5.6.1: label pendek di bawah ikon menu kiri saat tertutup (nama lengkap muncul saat kursor di ikon)
+const MENU_PENDEK = { beranda: 'Dash', kontrak: 'Kontrak', perhatian: 'Perhatian', antrian: 'Antrian', laporan: 'Laporan', gsheet: 'GSheet', pengaturan: 'Aturan', users: 'Users', role: 'Role', sistem: 'Sistem' };
 const BNAV_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', laporan: 'Laporan' };
 function judulHp(title) { const sl = salam() + ', '; return String(title).indexOf(sl) === 0 ? esc(salam()) + `<span class="hpx">, ${esc(String(title).slice(sl.length))}</span>` : esc(title); }
 function salam() { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'; }
@@ -263,7 +265,7 @@ function menuList() {
   if (can('sinkron.jalankan')) L.push(['gsheet', 'Google Sheet', 'sync']);
   if (can('user.kelola') || can('pengaturan.kelola')) {
     L.push('Pengaturan');
-    if (can('pengaturan.kelola')) L.push(['pengaturan', 'Tahap & aturan', 'gear']);
+    if (can('pengaturan.kelola')) L.push(['pengaturan', 'Tahap & aturan', 'tune']);
     if (can('user.kelola')) L.push(['users', 'Users', 'users'], ['role', 'Role & izin', 'shield'], ['sistem', 'Sistem', 'db']);
   }
   return L;
@@ -273,15 +275,15 @@ const temaIc = () => ic(S.theme === 'dark' ? 'sun' : 'moon');
 const temaJudul = () => S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
 function shell(title, crumb, info) {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
-  const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
+  const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" data-full="${l}" aria-label="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span><small class="sl" aria-hidden="true">${MENU_PENDEK[h] || l}</small>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
   const bn = [['beranda', 'Dashboard', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
   return `<div class="app"><div class="shell">
    <aside class="side ${S.lock ? 'locked open' : railHov ? 'open' : ''}" id="side"><div class="rail" id="rail">
-    <div class="brand">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></div>
+    <button type="button" class="brand" id="railLogo" aria-controls="side" aria-expanded="false" title="Buka menu">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></button>
     <nav class="nav">${menuList().map(m => typeof m === 'string' ? `<div class="sec"><span>${m}</span></div>` : a(m)).join('')}</nav>
     <div class="rfoot">
-     <button class="nb lock ${S.lock ? 'on' : ''}" id="lockBtn" title="${S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka'}">${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span></button>
-     <button class="nb" id="outBtn" title="Keluar">${ic('out')}<span class="lbl">Keluar</span></button>
+     <button class="nb lock ${S.lock ? 'on' : ''}" id="lockBtn" data-full="Kunci menu terbuka" title="${S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka'}">${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span><small class="sl" aria-hidden="true">Kunci</small></button>
+     <button class="nb" id="outBtn" data-full="Keluar" aria-label="Keluar">${ic('out')}<span class="lbl">Keluar</span><small class="sl" aria-hidden="true">Keluar</small></button>
      <div class="ver">v${esc(S.app.versi)} · skema ${S.app.skema}</div>
     </div>
    </div></aside>
@@ -301,24 +303,26 @@ function shell(title, crumb, info) {
    <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="bbadge" data-cnt="perhatian" hidden></span>' : ''}<small>${BNAV_PENDEK[h] || l}</small></button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}<small>Lainnya</small></button></nav>
   </div>`;
 }
-let railT = null, railHov = false, railDiam = null;   // v5.0.2: status hover disimpan di luar elemen, jadi tetap terbuka saat pindah menu (shell digambar ulang)
-// v5.4.1: menu tetap MENDORONG isi, tapi isi tidak pernah bergeser saat kursor sedang membidik.
-//  buka : kursor berhenti sebentar di menu (lewat sekilas tidak membuka).
-//  tutup: kursor sudah di luar menu DAN diam sebentar (tidak sedang bergerak/klik), atau kursor keluar jendela.
-const RAIL_BUKA = 220, RAIL_TUTUP = 650;
+let railHov = false;   // v5.6.1: menu terbuka karena logo diklik (bukan hover). Disimpan di luar elemen: tetap terbuka saat shell digambar ulang.
 function sideState() {
   const side = $('#side'); if (!side) return;
   side.classList.toggle('locked', S.lock); side.classList.toggle('open', S.lock || railHov);
+  const b = $('#railLogo'); if (b) { const o = S.lock || railHov; b.setAttribute('aria-expanded', o); b.title = S.lock ? 'Menu dikunci terbuka' : o ? 'Tutup menu' : 'Buka menu'; }
+  railTipSembunyi();
 }
-function railTutupNanti() { clearTimeout(railDiam); if (railHov) railDiam = setTimeout(() => { railHov = false; sideState(); }, RAIL_TUTUP); }
+function railBukaTutup(buka) { railHov = buka === undefined ? !railHov : !!buka; sideState(); }
 function diRail(t) { const r = $('#rail'); return !!(r && t && r.contains(t)); }
-document.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  if (diRail(e.target)) { clearTimeout(railDiam); if (!railHov) { clearTimeout(railT); railT = setTimeout(() => { railHov = true; sideState(); }, RAIL_BUKA); } }
-  else { clearTimeout(railT); if (railHov) railTutupNanti(); }   // setiap gerakan di luar menu mengulang jam tutup
-}, { passive: true });
-document.addEventListener('pointerdown', e => { if (railHov && !diRail(e.target)) railTutupNanti(); }, true);
-document.documentElement.addEventListener('mouseleave', () => { clearTimeout(railT); clearTimeout(railDiam); if (railHov) { railHov = false; sideState(); } });
+// klik di luar menu: menu yang dibuka lewat logo menutup lagi
+document.addEventListener('pointerdown', e => { if (railHov && !S.lock && !diRail(e.target)) railBukaTutup(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && railHov && !S.lock) railBukaTutup(false); });
+// v5.6.1: menu tertutup, kursor di ikon: nama lengkap muncul di sampingnya
+function railTipSembunyi() { const t = document.getElementById('railTip'); if (t) t.hidden = true; }
+function railTip(el) {
+  const side = $('#side'); if (!side || side.classList.contains('open') || !bisaHover()) return;
+  let t = document.getElementById('railTip'); if (!t) { t = document.createElement('div'); t.id = 'railTip'; t.className = 'railtip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); }
+  const r = el.getBoundingClientRect(); t.textContent = el.dataset.full || ''; t.hidden = false;
+  t.style.left = Math.round(r.right + 10) + 'px'; t.style.top = Math.round(r.top + r.height / 2 - t.offsetHeight / 2) + 'px';
+}
 // v5.4.1: drawer terbuka (desktop) → roda mouse di luar isi drawer (kepala, latar gelap) tidak menggulir halaman di belakang
 document.addEventListener('wheel', e => {
   if (innerWidth <= 760 || !e.target.closest) return;
@@ -326,14 +330,15 @@ document.addEventListener('wheel', e => {
 }, { passive: false });
 function bindShell() {
   const rail = $('#rail');
-  rail.onmouseleave = () => { clearTimeout(railT); railTutupNanti(); };
-  rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { clearTimeout(railDiam); railHov = true; sideState(); } });
-  rail.addEventListener('focusout', e => { if (rail.isConnected && !rail.contains(e.relatedTarget) && !rail.matches(':hover')) { railHov = false; sideState(); } });
+  $('#railLogo').onclick = () => { if (!S.lock) railBukaTutup(); };
+  rail.querySelectorAll('[data-full]').forEach(el => { el.addEventListener('mouseenter', () => railTip(el)); el.addEventListener('mouseleave', railTipSembunyi); });
+  rail.addEventListener('focusout', e => { if (rail.isConnected && e.relatedTarget && !rail.contains(e.relatedTarget) && railHov) railBukaTutup(false); });
+  sideState();
   $('#lockBtn').onclick = () => {
     S.lock = !S.lock; simpanPref();
     const b = $('#lockBtn'); b.classList.toggle('on', S.lock); b.title = S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka';
-    b.innerHTML = `${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span>`;
-    sideState(); toast(S.lock ? 'Menu dikunci terbuka: ikon + nama selalu tampil.' : 'Kunci dilepas: menu jadi ikon, membesar saat disentuh kursor.');
+    b.innerHTML = `${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span><small class="sl" aria-hidden="true">Kunci</small>`;
+    railHov = false; sideState(); toast(S.lock ? 'Menu dikunci terbuka: ikon + nama selalu tampil.' : 'Kunci dilepas: menu jadi ikon. Klik logo untuk membuka.');
   };
   $('#outBtn').onclick = () => keluar();
   $('#themeBtn').onclick = e => gantiTema(e);
@@ -341,7 +346,7 @@ function bindShell() {
   $('#syncChip').onclick = infoSync; syncChip();
   if ($('#palBtn')) $('#palBtn').onclick = e => { e.stopPropagation(); openPalette(); };
   perbaruiBadge();
-  $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+  $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); railHov = false; go(a.dataset.go); });
   $$('[data-bgo]').forEach(b => b.onclick = () => b.dataset.bgo === 'lain' ? menuLain() : go(b.dataset.bgo));
   $('#meBtn').onclick = () => modal(esc(roleLabel(S.me.role)) + ' · ' + esc(S.me.nama),
     `<dl class="kv"><dt>Username</dt><dd class="mono">${esc(S.me.username)}</dd><dt>Alias PIC</dt><dd>${esc(S.me.alias) || '—'}</dd><dt>Sesi</dt><dd>berakhir setelah ${S.app.sesiJam} jam tanpa aktivitas</dd><dt>Tampilan</dt><dd>${S.theme === 'dark' ? 'Gelap' : 'Terang'} · menu ${S.lock ? 'dikunci' : 'ikon'} (tersimpan di akun ini)</dd></dl>`,

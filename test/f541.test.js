@@ -41,7 +41,7 @@ async function buka(g, user, pw, vp) {
   return { browser, page, errors };
 }
 
-test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.6.0'); });
+test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.6.1'); });
 
 test('Sheet unit: baris ada tapi kolom penanda bukan FF → luarFF (bukan "belum ditemukan"); tetap ada setelah diputus, hilang bila kembali FF', () => {
   const { g, t, unit, id } = siapkan();
@@ -84,7 +84,7 @@ test('Bisa dilengkapi: nilai "-" di sheet tidak ditawarkan', () => {
   assert.equal(ok(g.api(t, 'sheet.ringkas', {})).per[kid].NILAI[0][0], 'Rp 12.345.000');
 });
 
-test('UI v5.4.1: menu samping (buka saat kursor berhenti, tidak tutup saat membidik), panel Filter di atas bar, drawer, wizard Dihentikan, Sheet unit', { skip: !chromium, timeout: 120000 }, async () => {
+test('UI v5.4.1: menu samping (v5.6.1: buka dengan klik logo), panel Filter di atas bar, drawer, wizard Dihentikan, Sheet unit', { skip: !chromium, timeout: 120000 }, async () => {
   const { g, t, unit, id } = siapkan();
   unit.edit('Data Mansol', 4, 2, 'BILLCO', 'x@contoh.co.id'); ok(g.api(t, 'target.cek', { id }));
   const { browser, page, errors } = await buka(g, 'admin', 'Rahasia2026', { width: 1300, height: 800 });
@@ -92,20 +92,23 @@ test('UI v5.4.1: menu samping (buka saat kursor berhenti, tidak tutup saat membi
     await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 }).catch(() => {});
     const terbuka = () => page.$eval('#side', s => s.classList.contains('open'));
     const r = await page.$eval('#rail', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + 200 }; });
-    // lewat sekilas: tidak membuka
-    await page.mouse.move(600, r.y); await page.mouse.move(r.x, r.y, { steps: 2 }); await page.mouse.move(600, r.y + 40, { steps: 2 });
-    await page.waitForTimeout(400); assert.equal(await terbuka(), false, 'lewat sekilas tidak membuka');
-    // berhenti di menu: membuka
-    await page.mouse.move(r.x, r.y, { steps: 2 }); await page.waitForTimeout(450); assert.equal(await terbuka(), true, 'berhenti → terbuka');
-    await page.mouse.move(r.x, r.y + 30, { steps: 3 }); await page.waitForTimeout(300);
-    // keluar menu dan terus bergerak (membidik): tetap terbuka, isi tidak bergeser
-    await page.waitForTimeout(400);   // animasi lebar menu selesai
+    // v5.6.1: hover tidak membuka; nama lengkap muncul di samping ikon; label pendek di bawah ikon
+    await page.hover('[data-go="pengaturan"]'); await page.waitForTimeout(400);
+    assert.equal(await terbuka(), false, 'hover tidak membuka');
+    assert.equal(await page.$eval('#railTip', t => !t.hidden && t.textContent), 'Tahap & aturan');
+    assert.equal(await page.$eval('[data-go="beranda"] .sl', e => e.textContent), 'Dash');
+    assert.ok(await page.$eval('[data-go="pengaturan"] svg', e => !e.innerHTML.includes('circle cx="12" cy="12" r="3"')), 'ikon Tahap & aturan bukan bentuk matahari');
+    // klik logo membuka; isi bergeser; klik menu → pindah halaman dan menu menutup
     const x0 = await page.$eval('#content', e => e.getBoundingClientRect().left);
-    for (let i = 0; i < 8; i++) { await page.mouse.move(420 + i * 40, r.y + i * 10); await page.waitForTimeout(120); }
-    assert.equal(await terbuka(), true, 'masih membidik → tetap terbuka');
-    assert.equal(await page.$eval('#content', e => e.getBoundingClientRect().left), x0, 'isi tidak bergeser saat membidik');
-    // kursor diam di luar menu → menutup
-    await page.waitForTimeout(1100); assert.equal(await terbuka(), false, 'diam → tertutup');
+    await page.click('#railLogo'); await page.waitForTimeout(450); assert.equal(await terbuka(), true, 'logo → terbuka');
+    assert.ok(await page.$eval('#content', e => e.getBoundingClientRect().left) > x0 + 100, 'isi ikut bergeser');
+    await page.mouse.move(600, r.y, { steps: 4 }); await page.waitForTimeout(900);
+    assert.equal(await terbuka(), true, 'kursor keluar menu tidak menutup');
+    await page.click('[data-go="laporan"]'); await page.waitForTimeout(400); assert.equal(await terbuka(), false, 'pilih menu → menutup');
+    await page.click('#railLogo'); await page.waitForTimeout(300); await page.mouse.click(900, 400); await page.waitForTimeout(300);
+    assert.equal(await terbuka(), false, 'klik di luar → menutup');
+    await page.click('#railLogo'); await page.waitForTimeout(300); await page.click('#railLogo'); await page.waitForTimeout(300);
+    assert.equal(await terbuka(), false, 'klik logo lagi → menutup');
     await page.mouse.move(1250, 780);
 
     // panel Filter tidak tertutup bar "Centang kontrak…"

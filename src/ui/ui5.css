@@ -857,3 +857,26 @@ details.more[open] summary{display:none}
   .lpkl>div:last-child{border-bottom:0}
 }
 .sysg{align-items:start}
+
+/* ---------- v5.6.1: menu kiri dibuka dengan klik logo; saat tertutup ada label pendek di bawah ikon ---------- */
+.side .brand{border:0;background:none;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;border-radius:20px}
+.side .brand:hover{background:var(--soft)}
+.side.locked .brand{cursor:default}.side.locked .brand:hover{background:none}
+.side .brand:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.nav .sl,.nb .sl{display:none}
+.side:not(.open) .nav a,.side:not(.open) .nb{flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0 2px;border-radius:16px}
+.side:not(.open) .nav a .lbl,.side:not(.open) .nb .lbl{display:none}
+.side:not(.open) .nav .sl,.side:not(.open) .nb .sl{display:block;font:600 10.5px/1.1 var(--font);letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side:not(.open) .nav .cnt{top:5px;left:auto;right:12px}
+.side:not(.open) .ver{display:none}
+.railtip{position:fixed;z-index:80;background:var(--btn);color:var(--btnink);font:500 12.5px/1.2 var(--font);padding:7px 11px;border-radius:9px;white-space:nowrap;pointer-events:none;box-shadow:var(--sh)}
+/* v5.6.1: tabel Google Sheet di HP: kolom tambahan tetap tersembunyi, tombol aksi satu baris */
+@media (max-width:760px){
+  table.t.stk.tg>tbody>tr>td.hp-x{display:none}
+  table.t.stk.tg>tbody>tr>td.gakt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-start}
+  table.t.stk.tg>tbody>tr>td.gakt::before{content:none}
+  table.t.stk.tg>tbody>tr>td.gakt{padding-left:0}
+}
+.side:not(.open){--sw:82px}
+.side:not(.open) .rail{padding-left:8px;padding-right:8px}
+.side:not(.open) .nav a,.side:not(.open) .nb{padding:0}

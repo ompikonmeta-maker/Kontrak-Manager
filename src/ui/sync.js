@@ -116,7 +116,7 @@ function riwayatSinkron(G) {
 }
 /* F4a.3 · daftar ringkas: satu baris per sheet unit; klik baris → detail & hasil di bawahnya (satu per satu) */
 function daftarTarget(G) {
-  const ts = G.targets, buka = S.gsBuka === '__tutup' ? '' : ts.some(t => t.TargetID === S.gsBuka) ? S.gsBuka : ts[0].TargetID, M = S.gsMassal, bolehJalan = can('sinkron.jalankan');
+  const ts = G.targets, buka = S.gsBuka === '__tutup' ? '' : ts.some(t => t.TargetID === S.gsBuka) ? S.gsBuka : layarHP() ? '' : ts[0].TargetID, M = S.gsMassal, bolehJalan = can('sinkron.jalankan');   // v5.6.1: di HP mulai terlipat
   const alarmN = ts.filter(t => t.Aktif && t.StatusTerakhir && t.StatusTerakhir !== 'OK').length, upd = ts.map(t => t.TerakhirUpdate || '').sort().pop();
   const sib = M && M.jalan;
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px">
@@ -132,7 +132,7 @@ function daftarTarget(G) {
       <td>${can('target.kelola') ? `<select class="inp" data-gmode="${t.TargetID}" aria-label="Sinkron otomatis ${esc(t.Nama)}" style="padding:4px 8px;font-size:12.5px;width:auto">${opsi(MODE_OTO, t.Otomatis || 'CEK')}</select>` : `<span class="pill p-dim">${esc((MODE_OTO.find(m => m[0] === (t.Otomatis || 'CEK')) || [])[1])}</span>`}${(t.Otomatis || 'CEK') === 'CEK' && t.CekSampai ? `<div class="muted" style="font-size:12.5px">s.d. ${esc(waktuPendek(t.CekSampai))}, lalu diingatkan</div>` : ''}</td>
       <td class="tnum hp-x">${esc(waktuPendek(t.TerakhirUpdate))}${t.TerakhirOtomatis && t.TerakhirOtomatis >= (t.TerakhirCek || '') ? ' <span class="pill p-dim">otomatis</span>' : ''}</td>
       <td class="hp-x" style="font-size:12.5px;max-width:280px">${esc(t.PesanTerakhir || '—')}</td><td>${statusPillGs(t)}</td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-gcek="${t.TargetID}" ${sb || sib ? 'disabled' : ''}>${sb === 'cek' ? '<span class="bspin"></span>' : ic('eye', 's')}<span class="hp-x">Cek</span></button>
+      <td class="gakt" style="text-align:right;white-space:nowrap"><button class="btn sm" data-gcek="${t.TargetID}" ${sb || sib ? 'disabled' : ''}>${sb === 'cek' ? '<span class="bspin"></span>' : ic('eye', 's')}<span class="hp-x">Cek</span></button>
        <button class="btn sm pri" data-gupd="${t.TargetID}" ${sb || sib || !t.Aktif || t.TabBaru ? 'disabled' : ''} ${t.TabBaru ? 'title="Konfirmasi tab baru dulu"' : ''}>${sb === 'update' ? '<span class="bspin"></span>' : ic('up2', 's')}<span class="hp-x">Update</span></button>
        ${can('target.kelola') ? `<button class="iconbtn" data-gmenu="${t.TargetID}" aria-label="Aksi lain untuk ${esc(t.Nama)}">${ic('more')}</button>` : ''}${DUR_BAWAAN[sb] ? `<div class="muted" style="font-size:12.5px;margin-top:4px" data-gest="${t.TargetID}">${estSatuHtml(t.TargetID)}</div>` : ''}</td></tr>
       ${o ? `<tr class="gdet"><td></td><td colspan="8">${kartuTarget(t)}</td></tr>` : ''}`; }).join('')}
