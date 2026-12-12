@@ -49,7 +49,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
   try {
     await masuk(page, 'admin', 'Rahasia2026');
     // --- dashboard (ADMIN: Tim FF)
-    assert.match(await page.textContent('.top h1'), /^Selamat (pagi|siang|sore|malam), Admin awal/);
+    assert.match(await page.textContent('.top h1'), /^Selamat (pagi|siang|sore|malam), Admin omPik/);
     assert.equal(await page.$eval('[data-dmine].on', b => b.dataset.dmine), 'false');
     assert.equal(await page.$eval('.kpi .v', e => e.textContent), '6');
     assert.equal(await page.$$eval('.vchart .pnode', e => e.length), 6);   // v5.5.0: versi HP (.hbt) terpisah

@@ -632,3 +632,10 @@ bagian simpan yang dikunci dipersingkat.
 - Catatan: 'Kunci/Keluar' yang tampak berulang di screenshot berasal dari alat tangkap layar satu halaman penuh (menu kiri menempel saat digulir sehingga tertangkap berkali-kali), bukan dari aplikasi.
 - Dicek di Chromium uji: tengah logo = tengah rel = tengah ikon (selisih 0 px); 1600 px dua kolom menempel, 1000 px satu kolom urutan lama.
 - Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.1), H8 (bagian v5.7.1).
+
+## v5.7.2 — patch sapaan Beranda & Halo di layar memuat, 12 Des 2026
+
+- Masukan pengguna (screenshot judul "Selamat siang, Admin awal"): setelah koma → Admin [Alias], MASTER [Alias], Viewer → Senior; layar memuat setelah login ditambah "Halo, [Nama Lengkap]!".
+- Tafsiran: Viewer cukup "Senior" (tanpa alias); akun tanpa Alias PIC memakai Nama (mis. "Admin Admin awal"). Dikonfirmasi ke pengguna di laporan.
+- Tes: f57.ui (sapaan 4 kasus, Halo saat login & saat buka ulang).
+- Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.2), H4 (sapaan + Halo).

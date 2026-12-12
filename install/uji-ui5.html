@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.7.1</div><h1>Panduan uji v5 (tampilan baru)</h1>
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.7.2</div><h1>Panduan uji v5 (tampilan baru)</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -87,10 +87,10 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 
 <script>
 var F4=[
- ['Pasang v5.7.1','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: … <span class="mono">Selesai (aplikasi v5.7.1, skema v11)</span>. Tidak ada error merah. Script penerima &amp; database tidak disentuh.'],
+ ['Pasang v5.7.2','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: … <span class="mono">Selesai (aplikasi v5.7.2, skema v11)</span>. Tidak ada error merah. Script penerima &amp; database tidak disentuh.'],
  ['Login tongkat (v5.7.0)','Laptop, belum login. Nyalakan suara laptop. (1) Lihat halaman tanpa menyentuh apa pun. (2) <b>Ayunkan tongkat</b>: tekan tombol mouse di tongkat lalu geser cepat (atau klik sekali). (3) Klik tongkat lagi. (4) Nyalakan lagi.','(1) Latar <b>selalu gelap</b> (walau akun memakai tema terang). Tongkat kayu di kiri, ujungnya berpendar redup, tulisan <b>Ayunkan tongkatnya</b>; form belum tampil. Kanan atas: ikon <b>kucing</b> (ganti mode) &amp; <b>speaker</b>. (2) Tongkat menyala, ruangan terang, bunyi <b>Lumos</b>, tulisan "Lumos" tipis lalu <b>buyar seperti debu</b>, form muncul dari ujung tongkat. (3) Bunyi <b>Nox</b>, gelap lagi, form hilang. (4) Form muncul lagi. Speaker: matikan → tanpa suara; pilihan diingat setelah muat ulang.'],
  ['Login salah (tongkat)','Tongkat menyala. Masukkan password salah → Masuk.','Ujung tongkat <b>memercik api kecil</b> + bunyi percikan, pesan kuning di atas kotak, garis kotak password <b>merah</b>, kursor kembali ke password. Ketik lagi → pesan hilang. Batas login gagal tetap berlaku seperti dulu.'],
- ['Berhasil masuk (tongkat)','Login dengan password benar.','Tongkat terangkat, cahaya dari ujungnya <b>memenuhi layar sampai putih</b>, lalu memudar ke <b>layar logo</b> dengan <b>tema akun</b> (terang/gelap sesuai pilihan akun), lalu logo terbang ke kiri atas seperti dulu. Catat lamanya (detik). Setelah masuk, laptop tidak lagi bekerja keras (kipas tidak berputar terus).'],
+ ['Berhasil masuk (tongkat) + sapaan (v5.7.2)','Login dengan password benar. Ulangi dengan akun MASTER dan akun Viewer bila ada.','Tongkat terangkat, cahaya dari ujungnya <b>memenuhi layar sampai putih</b>, lalu memudar ke <b>layar logo</b> dengan <b>tema akun</b> (terang/gelap sesuai pilihan akun). <b>v5.7.2</b>: di atas tulisan memuat ada <b>Halo, [Nama lengkap]!</b> Judul Beranda: <b>Selamat …, Admin [Alias]</b> (akun Admin), <b>MASTER [Alias]</b> (akun MASTER), <b>Senior</b> (akun Viewer). Akun tanpa Alias PIC memakai nama. Lalu lalu logo terbang ke kiri atas seperti dulu. Catat lamanya (detik). Setelah masuk, laptop tidak lagi bekerja keras (kipas tidak berputar terus).'],
  ['Menu kiri: tertutup (v5.6.1)','Lihat menu kiri di laptop. Arahkan kursor ke tiap ikon (jangan klik).','Menu kiri berbentuk pil sempit: ikon + <b>label pendek di bawahnya</b> (Dash, Kontrak, Perhatian, Antrian, Laporan, GSheet, Aturan, Users, Role, Sistem, Kunci, Keluar). Kursor di ikon → <b>nama lengkap</b> muncul di sampingnya (mis. "Tahap &amp; aturan"); menu <b>tidak</b> membesar. Ikon Tahap &amp; aturan kini bergambar <b>tuas pengatur</b> (bukan matahari). Angka Perlu Perhatian = titik merah.'],
  ['Menu kiri: klik logo (v5.6.1)','Klik <b>logo</b> di atas menu. Gerakkan kursor ke isi halaman. Klik logo lagi. Buka lagi, lalu klik <b>Kontrak</b>. Buka lagi, lalu klik di luar menu / tekan Esc.','Klik logo → menu terbuka (ikon + nama), <b>isi di kanan ikut bergeser</b>. Kursor pergi → menu tetap terbuka. Klik logo lagi → tertutup. Pilih menu → pindah halaman dan menu tertutup. Klik di luar / Esc → tertutup.'],
  ['Kunci menu','Klik tombol <b>kunci</b> (paling bawah menu). Pindah ke Kontrak, lalu muat ulang halaman.','Menu tetap terbuka walau kursor pergi; pesan bawah "Menu dikunci". Setelah muat ulang tetap terkunci. Klik lagi → lepas kunci.'],
@@ -171,10 +171,10 @@ function report(){
   var ok=[],cek=[];
   [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM v5.7.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM v5.7.2','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM v5.7.1'];
+  var lines=['Laporan uji SKM v5.7.2'];
   [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

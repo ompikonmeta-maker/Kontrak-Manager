@@ -209,7 +209,8 @@ mark{background:#f6e3a1;color:#13243a}
 .loadov.lgo{background:var(--bg);display:grid;place-items:center;align-content:center;gap:16px;color:var(--mute);text-align:center;z-index:95}
 .lgo .lgv{width:104px;height:104px;margin:0 auto;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.65,0,.35,1),opacity .3s}
 .lgo p,.lgo .lbar{transition:opacity .25s}
-.lgo.fly p,.lgo.fly .lbar{opacity:0}
+.lgo.fly p,.lgo.fly .lbar,.lgo.fly .halo{opacity:0}
+.lgo .halo{margin:0;font:600 22px/1.25 var(--font);color:var(--ink);letter-spacing:-.01em;transition:opacity .25s;padding:0 16px;overflow-wrap:anywhere}
 .loadov.lgo.fly{animation:none}
 .lgo .lgv svg{width:104px;height:104px;overflow:visible}
 .lgo p{margin:0;font-size:13px;min-height:20px}

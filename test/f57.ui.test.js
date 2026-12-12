@@ -18,7 +18,7 @@ function siapkan() {
 const BENAR = { p1: '1w3xqx7', p4: '1w0tfh5', m2: '119wkh8', m3: '1pos54c', m6: '1o4a3to', m7: '15tdy6l', h1: 'ndo1qs' };
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h) ^ s.charCodeAt(i); return (h >>> 0).toString(36); };
 
-test('v5.7.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.7.1'); });
+test('v5.7.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.7.2'); });
 
 test('UI_HTML v5.7.0: rekaman kucing utuh (7 hash cocok), tanpa cadangan internet, font mantra tertanam, login terbungkus', () => {
   const h = siapkan().g.ctx.UI_HTML;
@@ -61,7 +61,7 @@ test('UI v5.7.0: login tongkat — form muncul setelah tongkat menyala, padam la
     assert.equal(await page.isVisible('#lu'), false);
     assert.equal(await page.textContent('.lm-hint'), 'Ayunkan tongkatnya');
     assert.equal(await page.$eval('#lform', f => f.inert), true, 'form tidak bisa diisi sebelum tongkat menyala');
-    assert.match(await page.textContent('#versi'), /v5\.7\.1/);
+    assert.match(await page.textContent('#versi'), /v5\.7\.2/);
     // ketuk tongkat (Enter) → Lumos: form muncul
     await nyalakan(page);
     assert.equal(await page.getAttribute('#wand', 'aria-pressed'), 'true');
@@ -89,10 +89,16 @@ test('UI v5.7.0: login tongkat — form muncul setelah tongkat menyala, padam la
     await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');
     await page.waitForSelector('#lmflash.on', { timeout: 4000 });
     await page.waitForSelector('.loadov.lgo', { timeout: 6000 });
+    // v5.7.2: layar memuat menyapa nama lengkap
+    assert.equal(await page.textContent('.loadov.lgo .halo'), 'Halo, ' + (await page.evaluate(() => S.me.nama)) + '!');
+    assert.equal(await page.isVisible('.loadov.lgo .halo'), true);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema akun dipasang sebelum layar memuat');
     await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 }); await page.waitForSelector('.kpis');
     assert.equal(await page.$('#login'), null);
     assert.equal(await page.evaluate(() => Lumos.hidup), false);
+    // v5.7.2: sapaan Beranda per role
+    assert.equal(await page.evaluate(() => [sapaan({ role: 'ADMIN', alias: 'omPik', nama: 'X' }), sapaan({ role: 'STAFF', alias: 'Edo', nama: 'Y' }), sapaan({ role: 'VIEWER', alias: 'Z', nama: 'Z' }), sapaan({ role: 'ADMIN', alias: '', nama: 'Admin awal' })].join('|')), 'Admin omPik|MASTER Edo|Senior|Admin Admin awal');
+    assert.match(await page.textContent('.top h1'), /^Selamat (pagi|siang|sore|malam), Admin /);
     assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('lm-on'))));
     await page.waitForFunction(() => document.getElementById('lmflash').className === '', null, { timeout: 3000 });
     // password tidak tersimpan di localStorage
@@ -165,6 +171,7 @@ test('UI v5.7.0: palet — terang Fog Grey/Ocean Teal/Coral, gelap Ink Navy/Mint
     assert.deepEqual(D, { shell: 'rgb(20, 27, 45)', rail: 'rgb(35, 45, 75)', aktif: ['rgb(142, 227, 200)', 'rgb(15, 22, 38)'], pri: ['rgb(255, 61, 139)', 'rgb(20, 27, 45)'], liq: 'rgb(255, 61, 139)', garis: 'rgb(142, 227, 200)' });
     // layar memuat ikut tema akun (gelap)
     await page.waitForTimeout(700); await page.reload(); await page.waitForSelector('.loadov.lgo');
+    await page.waitForFunction(() => { const h = document.querySelector('.loadov.lgo .halo'); return h && !h.hidden && /^Halo, .+!$/.test(h.textContent); }, null, { timeout: 8000 });   // v5.7.2: buka ulang dengan sesi tersimpan juga menyapa
     assert.equal(await page.$eval('.loadov.lgo', e => getComputedStyle(e).backgroundColor), 'rgb(20, 27, 45)');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

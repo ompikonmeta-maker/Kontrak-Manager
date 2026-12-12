@@ -143,6 +143,7 @@ async function boot() {
     S.me = b.user || null;
     if (!S.me && S.token) { S.token = null; store.set('skm-token', null); }
     if (S.me) pakaiPref(b.pref);
+    if (ld && S.me) ld.halo(S.me.nama);
     if (ld) ld.langkah(2);
     if (b.data) muatData(false, b.data);
     if (b.notif) { S.notif = b.notif; S.notifSeq = b.notif.seq; }
@@ -169,7 +170,7 @@ function pakaiMe(me) {
 }
 
 const PAGES = {
-  beranda: { title: () => salam() + ', ' + S.me.nama, crumb: () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) },
+  beranda: { title: () => salam() + ', ' + sapaan(S.me), crumb: () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) },
   perhatian: { title: () => 'Perlu Perhatian', crumb: 'Daftar kerja · hilang sendiri saat beres', izin: 'kontrak.lihat', info: 'perhatian' },
   kontrak: { title: () => 'Kontrak', crumb: () => D.siap ? semuaKontrak().filter(b => !KD.bool(b.k.Arsip)).length.toLocaleString('id-ID') + ' kontrak aktif · kontrak lama di arsip ikut dicari' : 'Memuat data aktif…', izin: 'kontrak.lihat' },
   upload: { title: () => 'Upload Excel', crumb: 'Kontrak · tambah banyak kontrak sekaligus', izin: 'kontrak.import', nav: 'kontrak' },
@@ -190,6 +191,8 @@ const SOON = [];
 const MENU_PENDEK = { beranda: 'Dash', kontrak: 'Kontrak', perhatian: 'Perhatian', antrian: 'Antrian', laporan: 'Laporan', gsheet: 'GSheet', pengaturan: 'Aturan', users: 'Users', role: 'Role', sistem: 'Sistem' };
 const BNAV_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', laporan: 'Laporan' };
 function judulHp(title) { const sl = salam() + ', '; return String(title).indexOf(sl) === 0 ? esc(salam()) + `<span class="hpx">, ${esc(String(title).slice(sl.length))}</span>` : esc(title); }
+/** v5.7.2: sapaan Beranda: Admin/MASTER + Alias PIC (tanpa alias → nama); Viewer → Senior */
+function sapaan(u) { const n = (u.alias || '').trim() || u.nama; return u.role === 'ADMIN' ? 'Admin ' + n : u.role === 'STAFF' ? 'MASTER ' + n : u.role === 'VIEWER' ? 'Senior' : n; }
 function salam() { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'; }
 
 function render() {

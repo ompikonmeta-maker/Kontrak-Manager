@@ -227,14 +227,16 @@ function layarProgres(judul, langkah) {
 /** v5.0.0 · layar memuat setelah masuk: logo "isi" terisi air + bilah tipis. Tampil minimal ±1,4 dtk supaya tidak berkedip. */
 function layarLogo(teks) {
   const ov = document.createElement('div'); ov.className = 'loadov lgo'; ov.setAttribute('role', 'status'); ov.setAttribute('aria-live', 'polite');
-  ov.innerHTML = `<div class="lgv isi">${logo('var(--bg)', true)}</div><p>${esc(teks)}</p><div class="lbar"><i></i></div>`;
+  ov.innerHTML = `<div class="lgv isi">${logo('var(--bg)', true)}</div><h2 class="halo" hidden></h2><p>${esc(teks)}</p><div class="lbar"><i></i></div>`;
   document.body.appendChild(ov);
-  const t0 = Date.now(), bar = ov.querySelector('.lbar i'), p = ov.querySelector('p');
+  const t0 = Date.now(), bar = ov.querySelector('.lbar i'), p = ov.querySelector('p'), hh = ov.querySelector('.halo');
+  const halo = n => { if (n) { hh.textContent = 'Halo, ' + n + '!'; hh.hidden = false; } };   // v5.7.2
+  if (S.me) halo(S.me.nama);
   let n = 0, habis = false;
   const maju = v => { n = Math.max(n, v); bar.style.width = n + '%'; };
   requestAnimationFrame(() => maju(18));
   return {
-    el: ov,
+    el: ov, halo,
     langkah(i, t) { maju([18, 55, 80, 95][i] || 60); if (t) p.textContent = t; },
     selesai() {
       if (habis) return; habis = true; maju(100);
