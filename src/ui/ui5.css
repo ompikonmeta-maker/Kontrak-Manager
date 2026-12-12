@@ -170,8 +170,9 @@ mark{background:#f6e3a1;color:#13243a}
 .dbody{padding-top:18px;overscroll-behavior:contain}   /* v5.4.1: gulir drawer tidak ikut menggulir tabel di belakang */
 .bast{border:0;box-shadow:var(--sh);border-radius:var(--r)}
 .bast-h b{font-family:var(--font)}
-.otrack .rail{background:var(--barc);height:4px}
-.otrack .prog{background:var(--teal);box-shadow:none;height:4px}
+/* v5.8.0: .rail di sini bukan menu kiri — padding/bayangan/inset menu kiri dibuang (dulu garis jadi 24px & turun dari tengah lingkaran) */
+.otrack .rail{background:var(--barc);height:4px;top:20px;bottom:auto;padding:0;box-shadow:none;border-radius:4px;display:block;transition:none}
+.otrack .prog{background:var(--teal);box-shadow:none;height:4px;top:20px}
 .ost .d{width:32px;height:32px;background:var(--card);border:2px solid var(--line);color:var(--mute);font-weight:600}
 .ost:hover .d{border-color:var(--teal)}
 .ost.done .d{background:var(--c2);border-color:var(--c2);color:var(--c2ink)}
@@ -891,3 +892,19 @@ details.more[open] summary{display:none}
   table.t.stk>tbody>tr.urut>td.lead~td.ttl{grid-column:1;grid-row:1;padding-right:0;position:static}
   table.t.stk>tbody>tr.urut>td.lead{grid-column:2;grid-row:1;justify-self:start}
 }
+/* v5.8.0 · Tur kenalan SKM: lapisan penuh (klik tidak tembus), lubang sorot + kartu. Warna ikut tema. */
+#tur{position:fixed;inset:0;z-index:10000;cursor:default}
+#tur .tur-lubang{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(10,14,22,.62),0 0 0 3px var(--teal);transition:left .3s,top .3s,width .3s,height .3s;pointer-events:none}
+#tur.tur-tengah .tur-lubang{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 200vmax rgba(10,14,22,.62)}
+#tur .tur-kartu{position:fixed;width:min(340px,calc(100vw - 20px));background:var(--card);color:var(--fg);border-radius:18px;padding:16px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.28);transition:left .3s,top .3s}
+#tur .tur-no{font-size:12.5px;color:var(--mute);font-weight:500}
+#tur h2{font-size:17px;font-weight:600;margin:4px 0 6px;line-height:1.3}
+#tur p{font-size:14px;line-height:1.55;margin:0 0 14px;color:var(--fg)}
+#tur .tur-aksi{display:flex;gap:8px;align-items:center}
+#tur .tur-aksi button{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13px var(--font);cursor:pointer}
+#tur .tur-aksi button:first-child{border-color:transparent;color:var(--mute);margin-right:auto;padding:0 10px}
+#tur .tur-aksi button:hover{background:var(--soft)}
+#tur .tur-aksi .tur-maju{background:var(--teal);border-color:var(--teal);color:#fff}
+#tur .tur-aksi .tur-maju:hover{background:var(--teal);filter:brightness(1.08)}
+#tur .tur-aksi button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#tur .tur-lubang,#tur .tur-kartu{transition:none}}

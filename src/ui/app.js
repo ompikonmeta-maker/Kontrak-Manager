@@ -205,6 +205,7 @@ function render() {
   root.innerHTML = shell(P.title(), typeof P.crumb === 'function' ? P.crumb() : P.crumb, P.info && S.ux['m:' + P.info] ? mengertiTeks(P.info) : P.ket || '');
   bindShell(); kepalaLekat();
   loadPage(S.page);
+  turOtomatis();
 }
 /** v5.7.3: kepala halaman terkunci: tinggi kepala → --toph (tab halaman menempel di bawahnya); bayangan tipis saat isi sudah digulir */
 let kepalaRO = null;
@@ -296,6 +297,7 @@ function shell(title, crumb, info) {
     <button type="button" class="brand" id="railLogo" aria-controls="side" aria-expanded="false" title="Buka menu">${logo('var(--rail)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></button>
     <nav class="nav">${menuList().map(m => typeof m === 'string' ? `<div class="sec"><span>${m}</span></div>` : a(m)).join('')}</nav>
     <div class="rfoot">
+     <button class="nb" id="turBtn" data-full="Tur kenalan SKM" aria-label="Tur kenalan SKM">${ic('help')}<span class="lbl">Tur kenalan SKM</span><small class="sl" aria-hidden="true">Tur</small></button>
      <button class="nb lock ${S.lock ? 'on' : ''}" id="lockBtn" data-full="Kunci menu terbuka" title="${S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka'}">${ic(S.lock ? 'pinf' : 'pin')}<span class="lbl">${S.lock ? 'Lepas kunci menu' : 'Kunci menu terbuka'}</span><small class="sl" aria-hidden="true">Kunci</small></button>
      <button class="nb" id="outBtn" data-full="Keluar" aria-label="Keluar">${ic('out')}<span class="lbl">Keluar</span><small class="sl" aria-hidden="true">Keluar</small></button>
      <div class="ver">v${esc(S.app.versi)} · skema ${S.app.skema}</div>
@@ -355,6 +357,7 @@ function bindShell() {
     railHov = false; sideState(); toast(S.lock ? 'Menu dikunci terbuka: ikon + nama selalu tampil.' : 'Kunci dilepas: menu jadi ikon. Klik logo untuk membuka.');
   };
   $('#outBtn').onclick = () => keluar();
+  $('#turBtn').onclick = () => { railHov = false; railTipSembunyi(); if (!S.lock) sideState(); turMulai(true); };
   $('#themeBtn').onclick = e => gantiTema(e);
   $('#bellBtn').onclick = bukaTutupNotif; if (!S.notif) muatNotif(); else perbaruiBell();
   $('#syncChip').onclick = infoSync; syncChip();
@@ -374,11 +377,12 @@ function menuLain() {
   d.innerHTML = `<div class="bk"></div><div class="bd" role="dialog" aria-label="Menu"><span class="grab"></span>
    <div class="brand" style="display:flex;gap:12px;align-items:center;padding:4px 8px 10px">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL} · v${esc(S.app.versi)}</small></div></div>
    ${menuList().map(m => typeof m === 'string' ? `<div class="sec" style="padding:0 17px"><span style="opacity:1">${m}</span></div>` : `<button class="nb ${navOn === m[0] ? 'on' : ''}" data-mgo="${m[0]}" style="${navOn === m[0] ? 'background:var(--c2);color:var(--c2ink)' : ''}">${ic(m[2])}<span class="lbl" style="opacity:1">${m[1]}</span></button>`).join('')}
-   <div class="rfoot"><button class="nb" data-mtema>${temaIc()}<span class="lbl" style="opacity:1">${S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}</span></button><button class="nb" data-mout>${ic('out')}<span class="lbl" style="opacity:1">Keluar</span></button></div></div>`;
+   <div class="rfoot"><button class="nb" data-mtur>${ic('help')}<span class="lbl" style="opacity:1">Tur kenalan SKM</span></button><button class="nb" data-mtema>${temaIc()}<span class="lbl" style="opacity:1">${S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}</span></button><button class="nb" data-mout>${ic('out')}<span class="lbl" style="opacity:1">Keluar</span></button></div></div>`;
   document.getElementById('overlay-root').appendChild(d);
   const tutup = () => d.remove();
   d.querySelector('.bk').onclick = tutup;
   d.querySelectorAll('[data-mgo]').forEach(b => b.onclick = () => { tutup(); go(b.dataset.mgo); });
+  d.querySelector('[data-mtur]').onclick = () => { tutup(); turMulai(true); };
   d.querySelector('[data-mtema]').onclick = e => { tutup(); gantiTema(e); };
   d.querySelector('[data-mout]').onclick = () => { tutup(); keluar(); };
 }

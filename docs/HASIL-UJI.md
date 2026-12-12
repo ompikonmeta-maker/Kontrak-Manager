@@ -657,3 +657,8 @@ bagian simpan yang dikunci dipersingkat.
 - Penyebab (1): bayangan tipis `.lekat` di bawah kepala (v5.7.3). Dibuang.
 - Dicek di Chromium uji 390 px: Tahap, Kendala, Referensi — kode kiri, panah di kanannya, ▾ pojok kanan.
 - Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.4), H48 (bagian v5.7.4).
+
+## v5.8.0 — Tur kenalan SKM & garis tahap BAST, 12 Des 2026
+- Masukan mockup Tur rev 1: garis abu stepper tidak di tengah → diperbaiki (4px, tengah); tambah kalimat "Update ini penting…" di langkah Kendala; tanpa PDF di SKM; tombol tur di menu kiri (HP: menu Lainnya).
+- Otomatis: `npm test` 214/214 lulus (baru: `test/f58.ui.test.js` — tur Admin/Viewer/HP, Esc, Lewati, tanda tersimpan, tidak otomatis lagi, data tidak berubah, garis 4px).
+- Uji pengguna: H1 (pasang v5.8.0), H49–H53 — belum.
