@@ -71,8 +71,8 @@ function lpHasil() {
     ${kpi('Nilai selesai', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', 'kontrak CLOSE ' + di)}
     ${kpi('Keluar dari FF', nf(R.keluar), 'CANCEL / pindah unit' + (R.batal ? ' · ' + nf(R.batal) + ' CANCEL' : ''))}
    </div>
-   ${adaRata ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST <b>${hr(R.rataLama)}</b> (masuk → Sertim AR · median ${hr(R.medianLama)}${R.mulaiRata ? ' · dari ' + nf(R.nRata) + ' kontrak masuk sejak ' + esc(tglId(R.mulaiRata)) : ''}).</p>`
-     : `<p class="muted lp-cat"><b>${R.selesai ? 'Kontrak selesai ' + esc(di) + ' semuanya data impor awal.' : 'Belum ada kontrak selesai ' + esc(di) + '.'}</b> Rata-rata lama muncul setelah ada.</p>`}
+   ${adaRata ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST <b>${hr(R.rataLama)}</b> (tahap pertama → tanggal Sertim AR · median ${hr(R.medianLama)}). Rata-rata dari ${nf(R.nRata)} kontrak; ${nf(R.nSusulan || 0)} kontrak input susulan tidak ikut.</p>`
+     : `<p class="muted lp-cat"><b>${R.selesai ? 'Kontrak selesai ' + esc(di) + ' semuanya input susulan (tidak mulai dari tahap pertama).' : 'Belum ada kontrak selesai ' + esc(di) + '.'}</b> Rata-rata lama muncul setelah ada.</p>`}
    ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak CLOSE belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
    ${lpKartu(L, p)}
    ${lpDaftar(L)}
@@ -82,7 +82,7 @@ function lpHasil() {
     <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung CLOSE.</dd>
     <dt>BAST Done</dt><dd>Jumlah BAST dengan tanggal BAST Done di periode itu.</dd>
     <dt>Kontrak OPEN</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
-    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari masuk SKM sampai Sertim AR, hanya kontrak yang selesai di periode itu${L.ringkas.mulaiRata ? ' dan masuk SKM mulai ' + esc(tglId(L.ringkas.mulaiRata)) + ' (Config RATA_MULAI; data sebelumnya hasil import)' : ''}. Rata-rata per tahap &amp; kendala memakai aturan yang sama.</dd>
+    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari tanggal kontrak masuk <b>tahap pertama</b> di SKM sampai <b>tanggal Sertim AR</b> (tanggal dokumen, bukan tanggal klik), hanya kontrak yang selesai di periode itu. Kontrak input susulan (masuk SKM langsung di tahap lanjut, mis. BAST Done / Sertim AR) tidak ikut rata-rata, tetap dihitung CLOSE di bulan Sertim-nya. Rata-rata per tahap dari perubahan tahap yang tercatat: Sirkulir berakhir di tanggal BAST Done, BAST Done berakhir di tanggal Sertim AR.</dd>
     <dt>Keluar dari FF</dt><dd>Diarsipkan bukan karena selesai: CANCEL, pindah unit, dobel (digabung), kontrak perpanjangan. Tidak dihitung selesai.</dd></dl></details></div>
   </div>`;
 }
@@ -162,7 +162,7 @@ function lpGrafik(L) {
     const cx = Lf + slot * i + slot / 2;
     h += `<rect class="hit" data-i="${i}" x="${Lf + slot * i + 1}" y="${T}" width="${Math.max(1, slot - 2)}" height="${ph}" rx="6"/>` + bar(cx - bw - 1, s.masuk[i], 'var(--s1)') + bar(cx + 1, s.selesai[i], 'var(--s2)');
     if (n <= 24) { if (s.masuk[i]) h += `<text class="bv" x="${cx - bw / 2 - 1}" y="${y(s.masuk[i]) - 5}" text-anchor="middle">${s.masuk[i]}</text>`; if (s.selesai[i]) h += `<text class="bv" x="${cx + bw / 2 + 1}" y="${y(s.selesai[i]) - 5}" text-anchor="middle">${s.selesai[i]}</text>`; }   // v5.4.0: angka di atas batang
-    if (s.impor && s.impor[i] && s.impor[i] * 2 >= s.masuk[i]) h += `<text class="ax imp" x="${cx}" y="${T - 8}" text-anchor="middle"><title>${s.impor[i]} kontrak dari impor awal (sebelum SKM dipakai) — bukan lonjakan</title>impor awal</text>`;   // v5.5.0 (7D)
+    if (s.impor && s.impor[i] && s.impor[i] * 2 >= s.masuk[i]) h += `<text class="ax imp" x="${cx}" y="${T - 8}" text-anchor="middle"><title>${s.impor[i]} kontrak input susulan (tidak mulai dari tahap pertama) — bukan lonjakan</title>input susulan</text>`;   // v5.5.0 (7D)
     if (i % tiap === 0) h += `<text class="ax" x="${cx}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jumlah kontrak masuk dan selesai per ${s.per}">${h}</svg>`;

@@ -671,3 +671,9 @@ bagian simpan yang dikunci dipersingkat.
 ## Hasil uji pengguna v5.8.1 — 12 Des 2026
 - H1–H53 semua **OK** (termasuk tur H49–H52 dan garis tahap BAST H53).
 - Pertanyaan: tur Admin kurang dari 19 langkah. Jawab: database masih kosong → 2 langkah detail kontrak (Tahap BAST, Kendala & catatan) dilewati sesuai v5.8.1, jadi 17. Setelah ada kontrak kembali 19.
+
+## v5.9.0 — label form, Jenis Dok dihapus, template 14 kolom, kunci Sertim AR, nama customer baku, rata-rata ikut tanggal, 12 Des 2026
+- Mockup v5.9 rev 2 disetujui ("build"). Skema 11 → 12 (tab Customer; Kontrak CustID/EndCustID/CustMirip; BAST SertimTunda; Config RATA_MULAI dihapus).
+- Otomatis: `npm test` 223/223 lulus (baru: `test/f59.test.js` 8 tes — kunci nama baku, upload 14 kolom + template lama, kunci Sertim AR, cocok/mirip/Pakai/Customer beda, ubah nama baku + Log per kontrak + izin MASTER, migrasi skema 12, template & export, rata-rata susulan; tes UI: gembok Sertim AR di detail, Perlu Perhatian "Sertim ada, tanggal BAST kosong" setelah import sheet lama).
+- Belum diukur: kecepatan upload besar dengan banyak nama customer baru (cek kemiripan).
+- Uji pengguna: H1 (pasang v5.9.0), H54–H67 — belum.

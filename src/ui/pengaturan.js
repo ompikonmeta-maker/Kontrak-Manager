@@ -2,7 +2,7 @@
 S.set = { tab: 'tahap', draft: null, refJenis: 'uic', cfg: null, st: '', stJam: '', stPesan: '', cfgSt: {}, cfgErr: {} };
 // F4a.2: tab Nilai Push disembunyikan (UPDATE SI = kendala atau tahap; update detil). Data aturan lama tetap tersimpan.
 const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['config', 'Config']];
-const NAMA_REF = { uic: 'UIC', segment: 'Segment', populasi: 'Populasi', jenisDok: 'Jenis dokumen', dokTagih: 'Dokumen tagih' };   // v5.5.0 (3G): selalu mulai dari UIC
+const NAMA_REF = { uic: 'UIC', segment: 'Segment', populasi: 'Populasi', dokTagih: 'Dokumen tagih' };   // v5.9.0: Jenis dokumen dihapus   // v5.5.0 (3G): selalu mulai dari UIC
 const salinList = l => (l || []).map(x => Object.assign({}, x));
 function draftAwal() {
   const r = D.refRaw, t = S.set.tab;
@@ -122,7 +122,7 @@ function setRef() {
    <div class="row" style="margin-top:10px"><button class="btn sm" id="rAdd">${ic('add', 's')}Tambah ${NAMA_REF[j]}</button></div></div>`;
 }
 /* v5.5.0 (Mockup UI4 9B/9D): Config dikelompokkan, isian sesuai jenis, tersimpan otomatis, nilai salah ditolak sebelum dikirim. */
-const FIELD_WAJIB_OPS = [['Customer', 'Customer'], ['EndCustomer', 'End customer'], ['NilaiKontrak', 'Nilai'], ['OrderInternal', 'SO/MI'], ['TahunProject', 'Tahun'], ['Segment', 'Segment'], ['Populasi', 'Populasi'], ['JumlahLokasi', 'Jumlah lokasi'], ['PIC', 'PIC'], ['JenisDok', 'Jenis dokumen']];
+const FIELD_WAJIB_OPS = [['Customer', 'Customer'], ['EndCustomer', 'End customer'], ['NilaiKontrak', 'Nilai'], ['OrderInternal', 'SO/MI'], ['TahunProject', 'Tahun'], ['Segment', 'Segment'], ['Populasi', 'Populasi'], ['JumlahLokasi', 'Jumlah lokasi'], ['PIC', 'PIC']];
 const HARI_OPS = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'].map(h => [h, h.charAt(0) + h.slice(1).toLowerCase()]);
 const CFG_GRUP = [
   ['aging', 'Aging', [['AGING_MENDEKATI_PERSEN', 'Mendekati batas mulai', 'persen dari batas tahap / kendala (warna kuning)', 'num', 50, 95, '%'],
@@ -135,8 +135,7 @@ const CFG_GRUP = [
     ['SINKRON_HARI', 'Hari sinkron', '', 'sel', [['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']]], ['KONFIRMASI_TAB_BARU', 'Tab bulan baru dikonfirmasi admin', 'sebelum di-update', 'bool'],
     ['CEK_SAJA_HARI', 'Sheet baru mulai "Cek saja"', 'lalu admin diingatkan ganti ke Update', 'num', 0, 60, 'hari'], ['SINKRON_KLIEN_DETIK', 'Tarik perubahan tim', 'browser mengambil perubahan anggota lain', 'num', 15, 300, 'detik']]],
   ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak CLOSE', 'num', 30, 3650, 'hari'], ['BACKUP_HARI', 'Hari backup mingguan', '', 'sel', HARI_OPS],
-    ['BACKUP_JAM', 'Jam backup & tugas harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan'],
-    ['RATA_MULAI', 'Rata-rata Laporan mulai', 'kontrak masuk SKM mulai tanggal ini; kosong = semua', 'date']]],
+    ['BACKUP_JAM', 'Jam backup & tugas harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan']]],
   ['aman', 'Keamanan', [['SESI_JAM', 'Sesi berakhir setelah', 'tanpa aktivitas', 'num', 1, 6, 'jam'], ['LOGIN_GAGAL_MAKS', 'Batas salah password', 'sebelum akun dikunci', 'num', 3, 20, 'kali'],
     ['KUNCI_MENIT', 'Lama akun terkunci', '', 'num', 1, 1440, 'menit'], ['PASSWORD_MIN', 'Panjang minimal password', '', 'num', 6, 64, 'huruf']]],
   ['tampil', 'Tampilan', [['APP_NAMA', 'Nama aplikasi', '', 'text']]]

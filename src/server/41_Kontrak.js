@@ -5,16 +5,30 @@
  */
 
 // ---------------------------------------------------------------- helper
-var TAB_REF_ = { tahap: 'Ref_Tahap', kendala: 'Ref_Kendala', push: 'Ref_NilaiPush', jenisDok: 'Ref_JenisDok', populasi: 'Ref_Populasi', segment: 'Ref_Segment', dokTagih: 'Ref_DokTagih', uic: 'Ref_UIC' };
+var TAB_REF_ = { customer: 'Customer', tahap: 'Ref_Tahap', kendala: 'Ref_Kendala', push: 'Ref_NilaiPush', jenisDok: 'Ref_JenisDok', populasi: 'Ref_Populasi', segment: 'Ref_Segment', dokTagih: 'Ref_DokTagih', uic: 'Ref_UIC' };
 function refRaw_() {
   var o = {};
   Object.keys(TAB_REF_).forEach(function (k) { o[k] = Repo.semua(TAB_REF_[k]).map(function (r) { var x = {}; for (var c in r) if (c !== '_row') x[c] = r[c]; return x; }); });
   return o;
 }
 function ctxKD_(ctx) {
+  // v5.9.0: nama customer baku baru dikumpulkan di ctx._custBaru, disimpan sekali setelah aksi berhasil (simpanCustomerBaru_)
+  var baru = ctx._custBaru = ctx._custBaru || [];
   return { user: ctx.user.Username, nama: ctx.user.Nama, alias: ctx.user.AliasPIC || '', role: ctx.user.Role || '', now: Repo.sekarang(), ref: KD.siapkanRef(refRaw_()),
-           cfg: Repo.semuaConfig(), izin: ctx.izin,
+           cfg: Repo.semuaConfig(), izin: ctx.izin, custBaru: baru,
+           idCustomer: function () { var n = String(Repo.nomorBaru('CUSTOMER')); while (n.length < 5) n = '0' + n; return 'C-' + n; },
            idKontrak: function () { var n = String(Repo.nomorBaru('KONTRAK')); while (n.length < 6) n = '0' + n; return 'K-' + n; } };
+}
+/** v5.9.0: simpan nama customer baku baru hasil aksi (sekali, satu setValues) + kabari browser memuat ulang referensi. */
+function simpanCustomerBaru_(ctx) {
+  var l = (ctx && ctx._custBaru) || [];
+  if (!l.length) return 0;
+  var ada = {}; Repo.semua('Customer').forEach(function (r) { ada[r.CustID] = 1; });
+  var tulis = l.filter(function (r) { if (ada[r.CustID]) return false; ada[r.CustID] = 1; return true; });
+  Repo.tambahBanyak('Customer', tulis);
+  ctx._custBaru.length = 0;
+  if (tulis.length) Repo.feedTambah({ muatRef: true, alasan: 'nama customer baku baru' });
+  return tulis.length;
 }
 function bersih_(o) { var x = {}; for (var c in o) if (c !== '_row') x[c] = o[c]; return x; }
 function hariIni_() { return Utilities.formatDate(new Date(), APP.TZ, 'yyyy-MM-dd'); }
@@ -207,35 +221,29 @@ function xlsxDari_(nama, isi) {
     try { DriveApp.getFileById(f.getId()).setTrashed(true); } catch (e) { console.error('File sementara tidak terhapus: ' + e.message); }
   }
 }
+// v5.9.0: 14 kolom. Tahap BAST-1 dibaca dari tanggal; Jenis Dok, Populasi, Dok Tagih, Tahap Awal, Tgl Masuk Tahap, Kendala, Catatan dihapus.
 var KOLOM_TEMPLATE_ = [
   ['No. Kontrak', 1, 40, 'Nomor KL/WO/SPK persis seperti di dokumen. Menjadi kunci pencocokan; tidak boleh dobel.'],
   ['Judul Kontrak', 1, 40, 'Judul/nama pekerjaan.'],
-  ['Jenis Dok', 0, 12, 'Kosongkan bila ingin ditebak dari nomor.', 'jenisDok'],
   ['Tahun Project', 0, 12, 'Angka 4 digit, mis. 2026.'],
-  ['Populasi', 0, 12, 'Pilih dari daftar.', 'populasi'],
-  ['Customer', 0, 32, 'Direct customer. Sama dengan End customer → DIRECT; beda → INDIRECT; kosong → BELUM TERDEFINISI.'],
+  ['Customer', 0, 32, 'Direct customer. Sama dengan End customer → DIRECT; beda → INDIRECT; kosong → BELUM TERDEFINISI. Nama yang mirip nama baku SKM dicocokkan otomatis atau masuk Perlu Perhatian.'],
   ['End Customer', 0, 32, 'Pengguna akhir / nama pelanggan.'],
-  ['Segment', 0, 11, 'Pilih dari daftar.', 'segment'],
   ['Nilai Kontrak', 0, 18, 'Angka rupiah. Teks seperti "Rp 95,352,000.00" juga dibaca.'],
+  ['Segment', 0, 11, 'Pilih dari daftar.', 'segment'],
   ['Jumlah Lokasi', 0, 12, 'Total lokasi di kontrak.'],
   ['No. SO', 0, 26, 'Nomor SO. Lebih dari satu: pisahkan dengan koma, mis. SO-2026-001, SO-2026-002.'],
   ['No. MI', 0, 22, 'Nomor MI. Lebih dari satu: pisahkan dengan koma.'],
-  ['PIC', 0, 12, 'Alias PIC sesuai menu Users. Kosong = tanpa PIC.', 'pic'],
-  ['Dok Tagih BAST-1', 0, 14, 'BAST atau BAA. Kosong = otomatis (DIRECT → BAA, lainnya → BAST).', 'dokTagih'],
-  ['Tahap Awal BAST-1', 0, 24, 'Kosong = tahap pertama.', 'tahap'],
-  ['Tgl Masuk Tahap', 0, 15, 'Tanggal mulai tahap (aging dihitung dari sini). Kosong = tanggal upload.', 'tanggal'],
-  ['Kendala', 0, 22, 'Bila ada kendala aktif saat ini. Kosong = tidak ada.', 'kendala'],
-  ['Keterangan Kendala', 0, 36, 'Wajib diisi bila kolom Kendala diisi.'],
-  ['Catatan', 0, 32, 'Keterangan bebas untuk BAST-1.']
+  ['PIC BAST', 0, 12, 'Alias PIC sesuai menu Users. Kosong = tanpa PIC.', 'pic'],
+  ['Tanggal BAST', 0, 15, 'Tanggal BAST Done (tanggal dokumen). Diisi → BAST-1 di tahap BAST Done, aging dihitung dari tanggal ini. Kosong → tahap pertama.', 'tanggal'],
+  ['Tanggal Sertim BAST', 0, 17, 'Tanggal serah terima BAST ke AR. Diisi bersama Tanggal BAST & Penerima → BAST-1 langsung Sertim AR (CLOSE).', 'tanggal'],
+  ['Penerima Sertim', 0, 24, 'Nama penerima di AR. Wajib bila Tanggal Sertim BAST diisi.']
 ];
 var KOLOM_SO_ = [['No. Kontrak', 1, 40, 'Sama dengan No. Kontrak di tab Kontrak, atau kontrak yang sudah ada di SKM.'], ['Jenis', 1, 8, 'SO atau MI.', 'order'],
   ['No. Order', 1, 22, 'Nomor SO / MI.'], ['Jenis Layanan', 0, 20, ''], ['Jenis Pekerjaan', 0, 20, ''], ['Jumlah Lokasi', 0, 12, ''], ['Keterangan', 0, 32, '']];
 function isiTemplate_(f) {
   var ref = KD.siapkanRef(refRaw_()), aktif = function (l) { return l.filter(function (x) { return x.Aktif; }); };
   var daftar = {
-    jenisDok: aktif(ref.jenisDok).map(function (x) { return x.Kode; }), populasi: aktif(ref.populasi).map(function (x) { return x.Kode; }),
-    segment: aktif(ref.segment).map(function (x) { return x.Kode; }), dokTagih: aktif(ref.dokTagih).map(function (x) { return x.Kode; }),
-    tahap: aktif(ref.tahap).map(function (x) { return x.Label; }), kendala: aktif(ref.kendala).map(function (x) { return x.Label; }),
+    segment: aktif(ref.segment).map(function (x) { return x.Kode; }),
     pic: daftarUserPic_().filter(function (u) { return u.aktif && u.alias; }).map(function (u) { return u.alias; }), order: ['SO', 'MI']
   };
   var pet = f.getSheets()[0]; pet.setName('Petunjuk');
@@ -264,17 +272,19 @@ function isiTemplate_(f) {
     sh.setFrozenRows(1);
   };
   tabel(kon, KOLOM_TEMPLATE_);
-  var langkah = [['Template upload kontrak — Status Kontrak Manager', ''], ['Versi', 'SKM-UPLOAD-1 · diunduh ' + Repo.sekarang().slice(0, 10) + ' · jangan ubah judul kolom (baris 1)'], ['', ''],
+  var langkah = [['Template upload kontrak — Status Kontrak Manager', ''], ['Versi', 'SKM-UPLOAD-2 · diunduh ' + Repo.sekarang().slice(0, 10) + ' · jangan ubah judul kolom (baris 1)'], ['', ''],
     ['1. Isi tab Kontrak', 'Satu baris = satu kontrak. Kolom merah (*) wajib: No. Kontrak dan Judul Kontrak.'],
     ['3. Upload di SKM', 'Menu Kontrak → Upload Excel. SKM memeriksa setiap baris SEBELUM ada data yang disimpan.'],
     ['SO / MI', 'Tulis di kolom No. SO dan No. MI pada baris kontraknya. Satu kontrak banyak SO/MI: pisahkan dengan koma. Detail layanan per SO/MI bisa dilengkapi di SKM.'],
     ['4. Periksa pratinjau', 'Baris Error tidak disimpan. Baris Peringatan tetap disimpan (mis. Customer kosong → BELUM TERDEFINISI).'],
     ['5. Simpan', 'Kontrak dibuat dengan BAST-1 otomatis dan tercatat di Log atas nama Anda.'], ['', ''],
+    ['Tahap BAST-1', 'Dibaca dari tanggal: kosong → tahap pertama · Tanggal BAST → BAST Done · Tanggal BAST + Tanggal Sertim BAST + Penerima → Sertim AR (CLOSE). Tanggal Sertim tanpa Tanggal BAST → BAST Done tanpa tanggal, masuk Perlu Perhatian.'],
+    ['Template lama', 'File dengan kolom lama (Jenis Dok, Populasi, Dok Tagih, Tahap Awal, Tgl Masuk Tahap, Kendala, Catatan) tetap dibaca; kolom lama itu diabaikan.'],
     ['Nomor sudah ada', 'Default dilewati. Pilihan "Perbarui": hanya kolom yang DIISI yang menimpa data SKM.'],
     ['Nomor lama', 'Nomor lama yang sudah dikoreksi dikenali sebagai kontrak yang sudah ada.'],
     ['Penulisan nomor', 'Beda spasi, huruf besar/kecil, jenis tanda strip, atau titik di akhir dianggap nomor yang sama.'],
     ['Batas', 'Maksimal 1.000 kontrak per file.'],
-    ['Template lama', 'Dropdown template mengikuti Pengaturan SKM saat diunduh. Bila sejak itu ada tahap/kendala/referensi yang diganti atau dinonaktifkan, baris yang memakai nilai lama ditandai di pratinjau (tidak membuat error sistem). Unduh template baru bila ragu.']];
+    ['Dropdown', 'Dropdown template mengikuti Pengaturan SKM saat diunduh. Bila sejak itu ada tahap/kendala/referensi yang diganti atau dinonaktifkan, baris yang memakai nilai lama ditandai di pratinjau (tidak membuat error sistem). Unduh template baru bila ragu.']];
   pet.getRange(1, 1, langkah.length, 2).setValues(langkah);
   pet.getRange(1, 1).setFontWeight('bold').setFontSize(14);
   pet.setColumnWidth(1, 200); pet.setColumnWidth(2, 640);
@@ -476,8 +486,8 @@ AKSI['upload.simpan'] = { izin: 'kontrak.import', ubah: true, fn: function (ctx)
       var r = KD.jalankan('kontrak.buat', null, {
         f: { NoKontrak: o.no, JudulKontrak: o.judul, JenisDok: o.jenis, TahunProject: o.tahun, Populasi: o.pop, NamaPelanggan: o.pel, EndCustomer: o.end,
              Segment: o.seg, NilaiKontrak: o.nilai, JumlahLokasi: o.lok, PIC: o.pic },
-        orders: orders, dokTagih: o.docFinal, tahapAwal: o.tahap, tglTahap: tgl, ketBast: o.cat,
-        kendala: o.kend ? { Jenis: o.kend, Keterangan: o.ket } : null, sumber: 'UPLOAD', catatan: 'upload Excel ' + file + ' baris ' + o.baris
+        orders: orders, dokTagih: o.docFinal, tahapAwal: o.tahap, tglTahap: tgl,
+        tglBastDone: o.tglBast, tglSertim: o.tglSertim, penerimaAR: o.penerima, sertimTunda: o.sertimTunda, sumber: 'UPLOAD', catatan: 'upload Excel ' + file + ' baris ' + o.baris
       }, c);
       var b = r.bundle;
       tambah.Kontrak.push(b.k); tambah.BAST = tambah.BAST.concat(b.bast); tambah.OrderInternal = tambah.OrderInternal.concat(b.order);
@@ -684,4 +694,52 @@ AKSI['pengaturan.ref'] = { izin: 'pengaturan.kelola', ubah: true, fn: function (
   var berubah = simpanDaftar_(ctx, tab, list, 'Kode', 'Referensi');
   if (berubah) Repo.feedTambah({ muatRef: true });
   return { berubah: berubah, ref: refRaw_() };
+} };
+
+// ---------------- v5.9.0 · nama customer baku
+/** Migrasi sekali (skema 12): Config RATA_MULAI dihapus; kontrak lama diberi nama baku (urut tanggal dibuat: nama pertama jadi baku; nama ≥85% mirip → Perlu Perhatian). */
+function migrasiF59_(catatan, oleh) {
+  if (Repo.cari('Config', 'RATA_MULAI')) { Repo.hapus('Config', 'RATA_MULAI'); catatan.push('Config RATA_MULAI dihapus (rata-rata Laporan ikut tanggal dokumen)'); }
+  var rows = Repo.semua('Kontrak'); if (!rows.length) return;
+  var c = { ref: KD.siapkanRef(refRaw_()), now: Repo.sekarang(), user: oleh || 'sistem', custBaru: [],
+            idCustomer: function () { var n = String(Repo.nomorBaru('CUSTOMER')); while (n.length < 5) n = '0' + n; return 'C-' + n; } };
+  var urut = rows.slice().sort(function (a, b) { return String(a.CreatedAt) < String(b.CreatedAt) ? -1 : String(a.CreatedAt) > String(b.CreatedAt) ? 1 : a._row - b._row; });
+  var peta = {}, maks = 1, nMirip = 0;
+  urut.forEach(function (r) {
+    var k = { NamaPelanggan: r.NamaPelanggan, EndCustomer: r.EndCustomer, CustID: r.CustID, EndCustID: r.EndCustID, CustMirip: r.CustMirip };
+    if (!KD.t(r.CustID) && !KD.t(r.EndCustID) && !KD.t(r.CustMirip)) KD.aturBaku(k, c, null);
+    if (k.CustMirip) nMirip++;
+    peta[r._row] = [k.CustID || '', k.EndCustID || '', k.CustMirip || ''];
+    maks = Math.max(maks, r._row);
+  });
+  var blok = [];
+  for (var i = 2; i <= maks; i++) blok.push(peta[i] || ['', '', '']);
+  Repo.besarTulisKolom('Kontrak', 'CustID', blok); Repo.lupakan('Kontrak');
+  if (c.custBaru.length) Repo.tambahBanyak('Customer', c.custBaru);
+  catatan.push(rows.length + ' kontrak diberi nama customer baku (' + c.custBaru.length + ' nama baku; ' + nMirip + ' kontrak dengan nama mirip masuk Perlu Perhatian)');
+}
+
+/** Ubah nama baku: berlaku untuk semua kontrak yang memakainya; tercatat di Log & riwayat setiap kontrak terkait. ADMIN semua; MASTER bila PIC kontrak yang dibuka. */
+AKSI['customer.ubahNama'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
+  var p = ctx.payload, id = String(p.CustID || ''), nama = KD.t(p.nama), cu = Repo.cari('Customer', id);
+  wajib_(cu, 'Nama baku tidak ditemukan. Muat ulang data.');
+  wajib_(nama && nama.length <= 120, 'Nama baku wajib diisi (maksimal 120 karakter).');
+  var norm = KD.normBaku(nama);
+  wajib_(norm, 'Nama baku harus berisi huruf atau angka.');
+  var lain = Repo.semua('Customer').filter(function (r) { return r.CustID !== id && (r.NamaNorm || KD.normBaku(r.Nama)) === norm; })[0];
+  if (lain) throw Repo.galat('DOBEL', 'Nama "' + nama + '" sama dengan nama baku lain: ' + lain.Nama + '. Pakai nama lain.');
+  var terkait = Repo.semua('Kontrak').filter(function (k) { return k.CustID === id || k.EndCustID === id; });
+  if (String(ctx.user.Role).toUpperCase() !== 'ADMIN') {
+    var al = KD.t(ctx.user.AliasPIC), k0 = terkait.filter(function (k) { return k.KontrakID === String(p.kid || ''); })[0];
+    if (!(al && k0 && KD.t(k0.PIC) === al)) throw Repo.galat('IZIN_DITOLAK', 'Hanya ADMIN atau PIC kontrak ini yang bisa mengubah nama baku.');
+  }
+  if (cu.Nama === nama) return { kosong: true, n: terkait.length, ref: refRaw_() };
+  Repo.ubah('Customer', id, { Nama: nama, NamaNorm: norm }, ctx.user.Username);
+  terkait.forEach(function (k) {
+    Repo.tulisLog({ user: ctx.user.Username, aksi: 'UBAH_NAMA_BAKU', entitas: 'Kontrak', id: k.KontrakID, field: k.CustID === id ? 'Customer baku' : 'End customer baku',
+      lama: cu.Nama, baru: nama, catatan: 'nama baku diubah dari kontrak ' + (p.kid || '-') + ' · berlaku untuk ' + terkait.length + ' kontrak' });
+  });
+  catat_(ctx, 'UBAH_NAMA_BAKU', 'Customer', id, terkait.length + ' kontrak', '', 'Nama', cu.Nama, nama);
+  Repo.feedTambah({ muatRef: true, alasan: 'nama customer baku diubah' });
+  return { n: terkait.length, ref: refRaw_() };
 } };

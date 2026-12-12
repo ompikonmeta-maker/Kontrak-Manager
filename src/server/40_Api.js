@@ -34,6 +34,7 @@ function api(token, aksi, payload) {
     }
     var data = A.ubah ? Repo.kunci(function () {
       var d = A.fn(ctx);
+      if (ctx._custBaru && ctx._custBaru.length) simpanCustomerBaru_(ctx);   // v5.9.0
       var saya = Repo.cari('Users', u.Username);
       if (saya && !Domain.bool(saya.PunyaAktivitas)) Repo.ubah('Users', u.Username, { PunyaAktivitas: 'TRUE' });
       return d;
@@ -407,7 +408,7 @@ var AKSI = {
       wajib_(a.length === 3 && a.every(function (x) { return /^\d+$/.test(x); }) && +a[0] < +a[1] && +a[1] < +a[2], 'AGING_BATAS berisi 3 angka naik, mis. 7,14,30.');
       nilai = a.join(',');
     } else if (key === 'FIELD_WAJIB') {
-      var boleh = ['Customer', 'EndCustomer', 'NilaiKontrak', 'Segment', 'Populasi', 'OrderInternal', 'JumlahLokasi', 'PIC', 'TahunProject', 'JenisDok'];
+      var boleh = ['Customer', 'EndCustomer', 'NilaiKontrak', 'Segment', 'Populasi', 'OrderInternal', 'JumlahLokasi', 'PIC', 'TahunProject'];   // v5.9.0: JenisDok dihapus
       var f = nilai.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       f.forEach(function (x) { wajib_(boleh.indexOf(x) >= 0, 'Field "' + x + '" tidak dikenal. Pilihan: ' + boleh.join(', ')); });
       nilai = f.join(',');
@@ -416,8 +417,6 @@ var AKSI = {
     } else if (BATAS[key]) {
       var n = Number(nilai);
       wajib_(/^\d+$/.test(nilai) && n >= BATAS[key][0] && n <= BATAS[key][1], key + ' harus angka ' + BATAS[key][0] + '–' + BATAS[key][1] + '.');
-    } else if (key === 'RATA_MULAI') {   // v4.9.1
-      wajib_(nilai === '' || (/^\d{4}-\d{2}-\d{2}$/.test(nilai) && !isNaN(Date.parse(nilai + 'T00:00:00Z'))), 'RATA_MULAI berupa tanggal yyyy-mm-dd (mis. 2027-01-01), atau kosong = semua kontrak.');
     } else if (key === 'BACKUP_HARI') {
       nilai = nilai.toUpperCase(); wajib_(HARI_.indexOf(nilai) >= 0, 'BACKUP_HARI salah satu: ' + HARI_.join(', ') + '.');
     } else if (key === 'KONFIRMASI_TAB_BARU') {

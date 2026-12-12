@@ -908,3 +908,25 @@ details.more[open] summary{display:none}
 #tur .tur-aksi .tur-maju:hover{background:var(--teal);filter:brightness(1.08)}
 #tur .tur-aksi button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#tur .tur-lubang,#tur .tur-kartu{transition:none}}
+/* v5.9.0 · standar label form (Mockup v5.9 rev 2 · 1): label DI ATAS kotak, tanpa latar.
+   6px label→kotaknya · 20px kotak→label berikutnya · 16px antar kolom berdampingan · 28px sebelum judul kelompok · 44px tinggi kotak */
+.of>span{position:static;display:block;padding:0 0 0 2px;margin:0 0 6px;background:none;line-height:16px;z-index:auto}
+.of>.inp,.of>select.inp{min-height:44px;padding:10px 14px}
+.of>textarea.inp{padding:10px 14px}
+.of>small{margin-top:4px;padding-left:2px;font-size:12px}
+.sect{gap:20px}
+.sect+.sect{margin-top:28px}
+.sect>div:empty{display:none}
+.sect>.eyebrow{margin-bottom:-8px}
+.grid:has(>.of),.fpanel .fg{gap:20px 16px!important}
+/* v5.9.0 · kunci Sertim AR (Mockup v5.9 rev 2 · 3A): Takeout redup bergaris putus + gembok sampai BAST Done bertanggal */
+.ost.kunci{opacity:.55;cursor:not-allowed}
+.ost.kunci .d{border-style:dashed;background:var(--card);color:var(--mute)}
+.ost.kunci .d svg{width:14px;height:14px}
+.ost.kunci:hover .d{border-color:var(--line)}
+.kunciNote{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:var(--warnbg,rgba(217,119,6,.08));color:var(--ink);font-size:12.5px}
+.kunciNote>svg{width:14px;height:14px;color:var(--warn);flex:none}
+.kunciNote>span{flex:1 1 220px;min-width:0}
+/* v5.9.0 · nama customer baku di detail kontrak */
+.kv .ikon{padding:0 8px;min-height:26px;margin-left:6px;font-size:14px;line-height:1}
+.bakuMirip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}

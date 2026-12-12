@@ -108,7 +108,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     await page.click('#impLanjut'); await page.waitForSelector('.utbl');
     const tiles = await page.$$eval('.utile b', e => e.map(x => x.textContent));
     assert.deepEqual(tiles, ['9', '4', '3', '0', '2'], 'semua / baru / catatan / ada / error');
-    assert.match(await page.textContent('#content'), /1 kontrak langsung CLOSE/);
+    assert.match(await page.textContent('#content'), /1 kontrak berstatus Takeout \/ Sertim AR berhenti di BAST Done/);
     await page.click('#impSimpan'); await page.waitForSelector('#overlay-root .scrim');
     await page.click('#overlay-root .acts .btn.pri');
     await page.waitForSelector('.udone', { timeout: 20000 });
@@ -116,10 +116,13 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.equal(g.tab('Kontrak').filter(k => k.PerluVerifikasi === 'TRUE').length, 0, 'F4a.2: hasil import langsung dipakai');
     assert.ok(g.tab('Ref_Populasi').some(r => r.Kode === 'TELKOMSEL'));
     assert.ok(!g.tab('Ref_Populasi').some(r => r.Kode === 'MARITIM'));
-    assert.equal(g.tab('Kontrak').find(k => k.NoKontrak === 'WO/0188/TSAT/IX/2025').StatusKontrak, 'CLOSE');
+    assert.equal(g.tab('Kontrak').find(k => k.NoKontrak === 'WO/0188/TSAT/IX/2025').TahapKontrak, 'BAST_DONE', 'v5.9.0: Sertim tanpa tanggal BAST → berhenti di BAST Done');
     assert.ok(await page.evaluate(() => semuaKontrak().length === 13), 'hasil import langsung ada di browser');
     await page.click('[data-go2="perhatian"]'); await page.waitForSelector('.attn, .empty, #content .card');
     assert.equal(await page.$('[data-pverif]'), null, 'tidak ada lagi item verifikasi');
+    // v5.9.0: Sertim dari sheet lama tanpa tanggal BAST → kelompok Perlu Perhatian + tombol isi tanggal BAST
+    assert.match(await page.textContent('#content'), /Sertim ada, tanggal BAST kosong/);
+    assert.ok(await page.$('[data-psertim]'), 'tombol Isi tanggal BAST');
     // impor ulang file yang sama: semua terbaca sudah ada
     await page.click('[data-go="kontrak"]'); await page.waitForSelector('[data-go2="upload"]'); await page.click('[data-go2="upload"]');
     await page.click('[data-go2="import"]'); await page.waitForSelector('#impFile', { state: 'attached' });

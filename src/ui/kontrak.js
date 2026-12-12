@@ -7,7 +7,9 @@ Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: ''
 const T = kode => (D.ref && D.ref.T[kode]) || null;
 const labelTahap = kode => (T(kode) || {}).Label || kode || '—';
 const labelKendala = kode => ((D.ref && D.ref.KD[kode]) || {}).Label || kode;
-const custName = k => k.EndCustomer || k.NamaPelanggan || 'Belum diisi';
+/** v5.9.0: nama tampil = nama baku (End customer, lalu Customer); belum ada baku → tulisan kontrak. */
+const custName = k => KD.namaBaku(k, 'end', D.ref) || KD.namaBaku(k, 'pel', D.ref) || 'Belum diisi';
+const teksCari = k => [k.NoKontrak, k.NamaPelanggan, k.EndCustomer, KD.namaBaku(k, 'pel', D.ref), KD.namaBaku(k, 'end', D.ref), k.JudulKontrak, k.KontrakID].join(' ');
 const jc = k => KD.jenisCustomer(k.NamaPelanggan, k.EndCustomer);
 function tahapPill(kode) { if (!kode) return '<span class="pill p-dim">Belum ada BAST</span>'; const t = T(kode); return `<span class="pill ${t && t.Penutup ? 'p-ok' : 'p-acc'}"><span class="dot"></span>${esc(labelTahap(kode))}</span>`; }
 function kuChip(b) {
@@ -55,12 +57,12 @@ const SUMBER_ALIAS = { KOREKSI: 'koreksi nomor', ANTRIAN: 'dialiaskan dari Antri
 function aliasCocok(b, q) {
   if (!q || !(b.alias || []).length) return null;
   const ql = q.toLowerCase(), qn = KD.normKey(q), k = b.k;
-  if ((k.NoKontrak + ' ' + k.NamaPelanggan + ' ' + k.EndCustomer + ' ' + k.JudulKontrak + ' ' + k.KontrakID).toLowerCase().indexOf(ql) >= 0) return null;
+  if (teksCari(k).toLowerCase().indexOf(ql) >= 0) return null;
   return b.alias.find(a => String(a.NoAsli).toLowerCase().indexOf(ql) >= 0 || (qn.length >= 4 && String(a.AliasNorm).indexOf(qn) >= 0)) || null;
 }
 function cocokCari(b, q) {
   const k = b.k, ql = q.toLowerCase(), qn = KD.normKey(q);
-  if ((k.NoKontrak + ' ' + k.NamaPelanggan + ' ' + k.EndCustomer + ' ' + k.JudulKontrak + ' ' + k.KontrakID + ' ' + k.PIC).toLowerCase().indexOf(ql) >= 0) return true;
+  if ((teksCari(k) + ' ' + k.PIC).toLowerCase().indexOf(ql) >= 0) return true;
   if (qn.length >= 4 && String(k.NoKontrakNorm).indexOf(qn) >= 0) return true;
   if (KD.hidup(b.order).some(o => String(o.NoOrder).toLowerCase().indexOf(ql) >= 0)) return true;
   return !!aliasCocok(b, q);
@@ -470,7 +472,9 @@ function dProses(b, ro) {
     return `<div class="bast">
      <div class="bast-h"><b class="mono">${esc(x.BASTID)}</b><span class="pill ${x.DokTagih === 'BAA' ? 'p-vio' : 'p-dim'}" title="${esc(dk)}">${esc(x.DokTagih)}</span>${close ? '<span class="pill p-ok"><span class="dot"></span>CLOSE</span>' : '<span class="pill p-dim">OPEN</span>'}${Number(x.Siklus) > 1 ? `<span class="pill p-warn">Siklus ${esc(x.Siklus)} · reopen</span>` : ''}${par ? `<span class="pill p-info">${x.CakupanLokasi !== '' ? esc(x.CakupanLokasi) + ' lokasi' : 'lokasi belum diisi'}</span>` : ''}<span class="sp"></span>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="muted" style="font-size:12px">${close ? 'close ' + esc(tglId(x.TglTahapMulai)) : 'di tahap ini · batas ' + (cur.BatasAgingHari || 14) + ' hari'}</span>${ro ? '' : `<button class="btn sm" data-editb="${esc(x.BASTID)}">${ic('edit', 's')}Ubah</button>`}</div>
      <div class="otrack" style="--half:calc(100% / ${n} / 2)"><div class="rail"></div><div class="prog" data-key="${esc(key)}" data-w="${w}" style="width:${from}"></div>
-      ${tl.map((t, i) => `<button class="ost ${t.Penutup ? 'closer' : ''} ${i < ci ? 'done' : ''} ${i === ci ? 'cur' : ''}" data-b="${esc(x.BASTID)}" data-t="${esc(t.Kode)}" ${ro || close ? 'disabled' : ''} title="${esc(t.Label)} · ${i === ci ? 'tahap sekarang' : close ? 'BAST sudah close' : 'klik untuk pindah ke tahap ini'}"><span class="d">${i < ci ? '✓' : i + 1}</span><span class="l">${esc(labelStep(t))}</span></button>`).join('')}</div>
+      ${tl.map((t, i) => { const kunci = !close && sertimTerkunci(x, t);   // v5.9.0: Sertim AR terkunci sampai BAST Done bertanggal
+        return `<button class="ost ${t.Penutup ? 'closer' : ''} ${kunci ? 'kunci' : ''} ${i < ci ? 'done' : ''} ${i === ci ? 'cur' : ''}" data-b="${esc(x.BASTID)}" data-t="${esc(t.Kode)}" ${ro || close || kunci ? 'disabled' : ''} title="${kunci ? esc(KD.PESAN_BAST_DULU) : esc(t.Label) + ' · ' + (i === ci ? 'tahap sekarang' : close ? 'BAST sudah close' : 'klik untuk pindah ke tahap ini')}"><span class="d">${kunci ? ic('lock', 's') : i < ci ? '✓' : i + 1}</span><span class="l">${esc(labelStep(t))}</span></button>`; }).join('')}</div>
+     ${!ro && !close && tl.some(t => sertimTerkunci(x, t)) ? `<div class="kunciNote">${ic('lock', 's')}<span>${esc(KD.PESAN_BAST_DULU)}</span>${KD.sertimTunda(x, D.ref) ? `<button class="btn sm pri" data-isibast="${esc(x.BASTID)}">Isi tanggal BAST</button>` : ''}</div>` : ''}
      <div class="ostm only-hp"><div class="row" style="gap:6px"><span class="muted" style="font-size:12.5px">Tahap ${ci + 1} dari ${n}</span><span class="sp"></span><span class="muted" style="font-size:12.5px">batas ${cur.BatasAgingHari || 14} hari</span></div>
       <div class="ostbar"><i style="width:${(n > 1 ? ci / (n - 1) * 100 : 100).toFixed(1)}%"></i></div>
       <div class="row" style="gap:8px"><b>${esc(cur.Label || x.KodeTahap)}</b>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="sp"></span><button type="button" class="btn sm ghost" data-ostall="${esc(x.BASTID)}">Lihat ${n} tahap</button></div></div>
@@ -503,7 +507,7 @@ function dProses(b, ro) {
      ${posisiSheetHtml(k.KontrakID)}</div>
    </div></div>`;
 }
-const NAMA_WAJIB = { Customer: 'Customer', EndCustomer: 'End customer', NilaiKontrak: 'Nilai kontrak', Segment: 'Segment', Populasi: 'Populasi', OrderInternal: 'SO/MI', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', TahunProject: 'Tahun project', JenisDok: 'Jenis dok' };
+const NAMA_WAJIB = { Customer: 'Customer', EndCustomer: 'End customer', NilaiKontrak: 'Nilai kontrak', Segment: 'Segment', Populasi: 'Populasi', OrderInternal: 'SO/MI', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', TahunProject: 'Tahun project' };
 function dData(b, ro) {
   const k = b.k, kurang = KD.fieldKurang(b, D.cfg), wajib = String(D.cfg.FIELD_WAJIB || KD.FIELD_WAJIB_AWAL).split(',').filter(Boolean), ok = wajib.length - kurang.length;
   const orders = KD.hidup(b.order), soTeks = orders.map(o => KD.teksOrder(o)).join(', ');
@@ -517,7 +521,8 @@ function dData(b, ro) {
      ${parsialK(b) ? `<dt>Jumlah lokasi</dt><dd data-fld="JumlahLokasi">${esc(k.JumlahLokasi) || '<span class="muted">tidak diisi</span>'} <span class="muted">· parsial</span></dd>` : ''}
      <dt>Nomor lama</dt><dd>${(b.alias || []).length ? b.alias.map(a => `<div style="margin-bottom:6px"><span class="mono" style="font-size:12px">${esc(a.NoAsli)}</span><div class="muted" style="font-size:12.5px">${SUMBER_ALIAS[a.Sumber] || a.Sumber} · ${esc(wkt(a.CreatedAt))} · ${esc(namaUser(a.CreatedBy))}${a.Catatan ? ' · ' + esc(a.Catatan) : ''}</div></div>`).join('') : '<span class="muted">—</span>'}</dd></dl></div>
    <div class="card"><h2>Customer</h2>
-    <dl class="kv"><dt>Customer</dt><dd data-fld="Customer">${k.NamaPelanggan ? esc(k.NamaPelanggan) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>End customer</dt><dd data-fld="EndCustomer">${k.EndCustomer ? esc(k.EndCustomer) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>Jenis customer ${tip('<b>DIRECT</b>: kontrak langsung dengan pelanggan (customer = end customer). <b>INDIRECT</b>: lewat pihak lain (mis. TREG), end customer = pengguna akhir. Huruf besar/kecil, spasi, tanda baca, "PT", "Tbk", "Persero" diabaikan. Selama salah satunya kosong: <b>BELUM TERDEFINISI</b>.')}</dt><dd>${custPill(k)}</dd><dt>Dokumen tagih usulan</dt><dd>${KD.dokDefault(jc(k), D.cfg)} <span class="muted">· bisa diganti per BAST</span></dd></dl></div></div>`;
+    <dl class="kv"><dt>Customer</dt><dd data-fld="Customer">${k.NamaPelanggan ? esc(k.NamaPelanggan) : '<span style="color:var(--warn)">belum diisi</span>'}</dd><dt>End customer</dt><dd data-fld="EndCustomer">${k.EndCustomer ? esc(k.EndCustomer) : '<span style="color:var(--warn)">belum diisi</span>'}</dd>
+     ${bakuHtml(k, ro)}<dt>Jenis customer ${tip('<b>DIRECT</b>: kontrak langsung dengan pelanggan (customer = end customer). <b>INDIRECT</b>: lewat pihak lain (mis. TREG), end customer = pengguna akhir. Huruf besar/kecil, spasi, tanda baca, "PT", "Tbk", "Persero" diabaikan. Selama salah satunya kosong: <b>BELUM TERDEFINISI</b>.')}</dt><dd>${custPill(k)}</dd><dt>Dokumen tagih usulan</dt><dd>${KD.dokDefault(jc(k), D.cfg)} <span class="muted">· bisa diganti per BAST</span></dd></dl></div></div>`;
 }
 function dRiwayat(b) {
   const r = S.riw[b.k.KontrakID];
@@ -640,6 +645,9 @@ function bindDrawer(b, ro, lama) {
   if ($d('#reopenLama')) $d('#reopenLama').onclick = () => reopenModal(b, true);
   if (ro) return;
   $$d('.ost').forEach(btn => btn.onclick = () => pindahTahap(b, btn.dataset.b, btn.dataset.t));
+  $$d('[data-isibast]').forEach(x => x.onclick = () => isiTanggalBastModal(b, x.dataset.isibast));
+  $$d('[data-baku]').forEach(x => x.onclick = () => ubahBakuModal(b, x.dataset.baku));
+  $$d('[data-bakuputus]').forEach(x => x.onclick = () => { const [kol, pakai] = x.dataset.bakuputus.split('|'); putuskanBaku(b.k.KontrakID, kol, pakai === '1'); });
   if ($d('#addBast')) $d('#addBast').onclick = () => bastModal(b, null);
   $$d('[data-editb]').forEach(x => x.onclick = () => bastModal(b, x.dataset.editb));
   if ($d('#addKend')) $d('#addKend').onclick = () => kendalaModal(b);
@@ -657,6 +665,7 @@ document.addEventListener('keydown', e => {
 function pindahTahap(b, bastId, ke) {
   const x = b.bast.find(z => z.BASTID === bastId), dari = T(x.KodeTahap), t = T(ke);
   if (!x || x.KodeTahap === ke) return;
+  if (sertimTerkunci(x, t)) { toast(KD.PESAN_BAST_DULU); return; }
   const mundur = dari && t.Urutan < dari.Urutan;
   const hari = hariIniStr(), done = t.Kode === KD.KODE_BAST_DONE, adaDetil = !!String(b.k.UpdateDetil || '').trim();
   modal(`${mundur ? 'Mundur' : 'Pindah'} ke ${esc(t.Label)}?`, `<div class="muted">${esc(x.BASTID)}: ${esc(dari ? dari.Label : x.KodeTahap)} → <b>${esc(t.Label)}</b>${t.Penutup ? '. Ini tahap penutup: BAST menjadi <b>CLOSE</b>, UIC otomatis <b>AR</b>.' : ''}</div>
@@ -676,6 +685,54 @@ function pindahTahap(b, bastId, ke) {
       const bantu = b.k.PIC && b.k.PIC !== S.me.alias && !KD.picAmbil(b.k, ctxKlien());   // v4.9.0: ADMIN / tanpa alias tetap "bantu"; MASTER lain → PIC pindah
       if (jalankanOp('bast.tahap', b.k.KontrakID, dariDetail(data))) toast(`${x.BASTID} → ${t.Label}${bantu ? ' (dicatat "bantu")' : ''}${adaDetil ? '. Update detil dikosongkan; isi lama ada di Riwayat' : ''}.`);
     } }]);
+}
+/** v5.9.0: tahap Sertim AR (penutup) terkunci selama BAST belum punya tanggal BAST Done. */
+const sertimTerkunci = (x, t) => !!(t && t.Penutup && !String(x.TglBastDone || '').trim() && KD.bastDoneAktif(D.ref));
+/** v5.9.0: Sertim dari file tanpa tanggal BAST → isi tanggal BAST; BAST langsung Sertim AR dengan tanggal Sertim tersimpan. */
+function isiTanggalBastModal(b, bid) {
+  const x = b.bast.find(z => z.BASTID === bid), tp = KD.penutup(D.ref), hari = hariIniStr();
+  if (!x || !tp) return;
+  modal('Isi tanggal BAST', `<div class="muted">${esc(x.BASTID)} · ${esc(b.k.NoKontrak)}. Setelah disimpan, BAST langsung pindah ke <b>${esc(tp.Label)}</b> (CLOSE) dengan tanggal Sertim di bawah.</div>
+    <label class="of"><span>Tanggal BAST Done (wajib)</span><input class="inp" type="date" id="mTglD" value="" max="${hari}"><small>Tanggal yang tertulis di dokumen BAST.</small></label>
+    <div class="grid g2"><label class="of"><span>Tanggal Sertim AR (wajib)</span><input class="inp" type="date" id="mTglS" value="${esc(x.TglSertimAR || '')}" max="${hari}"></label>
+    <label class="of"><span>Penerima di AR (wajib)</span><input class="inp" id="mPen" maxlength="80" list="mPenList" value="${esc(x.PenerimaAR || '')}"><datalist id="mPenList">${namaPenerimaAR().map(n => `<option value="${esc(n)}">`).join('')}</datalist></label></div>`,
+    [{ l: 'Batal' }, { l: 'Simpan', pri: true, fn: d => {
+      const data = { id: bid, ke: tp.Kode, TglBastDone: d.querySelector('#mTglD').value, TglSertimAR: d.querySelector('#mTglS').value, PenerimaAR: d.querySelector('#mPen').value.trim() };
+      if (!data.TglBastDone) { toast('Tanggal BAST Done wajib diisi.'); return false; }
+      if (!data.TglSertimAR) { toast('Tanggal Sertim AR wajib diisi.'); return false; }
+      if (data.TglSertimAR < data.TglBastDone) { toast('Tanggal Sertim AR tidak boleh sebelum tanggal BAST Done.'); return false; }
+      if (!data.PenerimaAR) { toast('Nama penerima di AR wajib diisi.'); return false; }
+      if (jalankanOp('bast.tahap', b.k.KontrakID, dariDetail(data))) toast(`${bid} → ${tp.Label} (Sertim ${tglId(data.TglSertimAR)}).`);
+    } }]);
+}
+/* ---------- v5.9.0 · nama customer baku ---------- */
+const bisaBaku = k => can('kontrak.update') && (String(S.me.role || '').toUpperCase() === 'ADMIN' || (!!S.me.alias && k.PIC === S.me.alias));
+function bakuHtml(k, ro) {
+  const direct = jc(k) === 'DIRECT', mr = KD.bacaMirip(k), cu = (D.ref.customer || {}).id || {};
+  const baris = (kol, lbl) => {
+    const id = kol === 'end' ? k.EndCustID : k.CustID, r = cu[id], m = mr[kol] && cu[mr[kol]], tulis = kol === 'end' ? k.EndCustomer : k.NamaPelanggan;
+    if (!String(tulis || '').trim()) return '';
+    const edit = r && !ro && bisaBaku(k) ? `<button type="button" class="btn sm ghost ikon" data-baku="${kol}" title="Ubah nama baku (semua kontrak ikut berubah)" aria-label="Ubah nama baku">✎</button>` : '';
+    const putus = m ? `<div class="bakuMirip"><span class="pill p-warn">mirip nama baku <b>${esc(m.Nama)}</b></span>${!ro && bisaBaku(k) ? `<button class="btn sm" data-bakuputus="${kol}|1">Pakai "${esc(m.Nama)}"</button><button class="btn sm ghost" data-bakuputus="${kol}|0">Customer beda</button>` : '<span class="muted" style="font-size:12px">menunggu keputusan ADMIN / PIC</span>'}</div>` : '';
+    return `<dt>${lbl}${tip('Nama baku dipakai SKM untuk Laporan, Export, dan cari cepat. Nama yang ditulis (dan di sheet unit) tidak diubah.')}</dt><dd data-baku-kol="${kol}"><b>${esc(r ? r.Nama : tulis)}</b>${r ? '' : ' <span class="muted" style="font-size:12px">(sementara: tulisan sendiri)</span>'}${edit}${putus}</dd>`;
+  };
+  return direct ? baris('pel', 'Nama baku') : baris('pel', 'Customer baku') + baris('end', 'End customer baku');
+}
+function ubahBakuModal(b, kol) {
+  const k = b.k, id = kol === 'end' ? k.EndCustID : k.CustID, r = ((D.ref.customer || {}).id || {})[id];
+  if (!r) return;
+  const n = semuaKontrak().filter(x => x.k.CustID === id || x.k.EndCustID === id).length;
+  modal('Ubah nama baku', `<label class="of"><span>Nama baku</span><input class="inp" id="mBaku" maxlength="120" value="${esc(r.Nama)}"></label>
+    <div class="note info" style="font-size:12.5px">${ic('info', 's')}<span class="tx">Ikut berubah: <b>${n}</b> kontrak aktif yang memakai nama baku ini (termasuk milik PIC lain). Tercatat di Log dan Riwayat setiap kontrak. Tulisan di sheet unit tidak diubah.</span></div>`,
+    [{ l: 'Batal' }, { l: 'Simpan', pri: true, fn: async d => {
+      const nama = d.querySelector('#mBaku').value.trim();
+      if (!nama) { toast('Nama baku wajib diisi.'); return false; }
+      try { const res = await call('customer.ubahNama', { CustID: id, nama, kid: k.KontrakID }); if (res.ref) { D.refRaw = res.ref; D.ref = KD.siapkanRef(res.ref); } segarkanTampilan(); if (S.drawer) renderDrawer(false); toast(res.kosong ? 'Nama baku tidak berubah.' : `Nama baku diubah · ${res.n} kontrak ikut berubah.`); }
+      catch (e) { modalGagal(e); }
+    } }]);
+}
+function putuskanBaku(kid, kol, pakai) {
+  if (jalankanOp('kontrak.baku', kid, { kolom: kol, pakai })) toast(pakai ? 'Nama baku dipakai.' : 'Ditandai customer berbeda: tulisan ini jadi nama baku baru.');
 }
 /** F4b.1: tanggal BAST Done & serah terima AR di kartu BAST. */
 function tglBastHtml(x, ro) {
@@ -931,7 +988,7 @@ function bindKForm() {
   const segarJc = () => { const j = KD.jenisCustomer(F.NamaPelanggan, F.EndCustomer); q('#fJc').innerHTML = `${custPill({ NamaPelanggan: F.NamaPelanggan, EndCustomer: F.EndCustomer })} <span class="muted" style="font-size:12px">· usulan dokumen tagih <b>${KD.dokDefault(j, D.cfg)}</b></span>`; };
   const segarNo = () => { const pos = q('#fNo').selectionStart; const berubah = S.kfmOrig && (KD.normKey(F.NoKontrak) !== S.kfmOrig.k.NoKontrakNorm) !== !!q('#fAlasan'); if (berubah) { renderKForm(false); const n = q('#fNo'); n.focus(); n.setSelectionRange(pos, pos); return; } const d = dupeLokal(F.NoKontrak); q('#fDupe').innerHTML = d ? `<div class="dupe">${ic('warn', 's')} Nomor ini sudah terdaftar sebagai <b>${esc(d.k.KontrakID)}</b> (${esc(custName(d.k))}). <button type="button" class="btn sm ghost" data-buka="${esc(d.k.KontrakID)}">Buka</button></div>` : F.NoKontrak ? `<div class="muted" style="font-size:12.5px;margin-top:4px">Kunci pencocokan: <span class="mono">${esc(KD.normKey(F.NoKontrak))}</span>. Kontrak lama di arsip dicek saat menyimpan.</div>` : ''; bindBuka(); };
   const bindBuka = () => root.querySelectorAll('[data-buka]').forEach(b => b.onclick = () => { closeKForm(); openDrawer(b.dataset.buka); });
-  upd('#fNo', 'NoKontrak', segarNo); upd('#fJudul', 'JudulKontrak'); upd('#fJenis', 'JenisDok'); upd('#fTahun', 'TahunProject'); upd('#fPel', 'NamaPelanggan', segarJc); upd('#fEnd', 'EndCustomer', segarJc);
+  upd('#fNo', 'NoKontrak', segarNo); upd('#fJudul', 'JudulKontrak'); upd('#fTahun', 'TahunProject'); upd('#fPel', 'NamaPelanggan', segarJc); upd('#fEnd', 'EndCustomer', segarJc);
   // F4b.2: titik ribuan muncul sendiri saat mengetik (tersimpan tetap angka)
   if (q('#fNilai')) q('#fNilai').addEventListener('input', () => { const el = q('#fNilai'); if (!/^[\d.]*$/.test(el.value)) return; const akhir = el.value.length - el.selectionStart, v = ribuan(el.value.replace(/\./g, '')); if (v !== el.value) { el.value = v; const p = Math.max(0, v.length - akhir); try { el.setSelectionRange(p, p); } catch (e) { /* abaikan */ } } });
   upd('#fNilai', 'NilaiKontrak', () => { const n = KD.bacaRupiah(F.NilaiKontrak); q('#fRp').innerHTML = F.NilaiKontrak !== '' ? (n.e ? '<span style="color:var(--crit)">bukan angka</span>' : rp(n.v)) : ''; });

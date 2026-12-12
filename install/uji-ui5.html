@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.8.1</div><h1>Panduan uji v5 (tampilan baru)</h1>
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.9.0</div><h1>Panduan uji v5 (tampilan baru)</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -73,7 +73,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
    <a class="lk" href="https://claude.ai/artifact/PUeyYq55ph8SR2DFwN5RDk" target="_blank" rel="noopener"><b>Mockup UI3 rev 2 →</b><span>Rapikan tampilan + HP (v5.4.0)</span></a>
    <a class="lk" href="https://claude.ai/artifact/F3xL9NwWeoTupvA7mgncQL" target="_blank" rel="noopener"><b>Mockup UI5 warna rev 4 →</b><span>Palet terang &amp; gelap (v5.7.0)</span></a>
   </div>
-  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Database tidak berubah skema (tetap 11). Bila ada yang tampil aneh, kirim screenshot + nomor langkah (mis. "H5 GAGAL").</p>
+  <p class="muted" style="font-size:12.5px;margin-top:12px"><b>Script penerima tidak perlu diganti</b> (tetap v4). Database naik ke <b>skema 12</b> otomatis saat Setup (v5.9.0): tab baru <b>Customer</b>, kolom baru di Kontrak &amp; BAST. Data lama tidak dihapus. Bila ada yang tampil aneh, kirim screenshot + nomor langkah (mis. "H5 GAGAL").</p>
  </div>
 
  <section class="sec" id="secUI5"></section>
@@ -87,7 +87,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 
 <script>
 var F4=[
- ['Pasang v5.8.1','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya.','Log setup: … <span class="mono">Selesai (aplikasi v5.8.1, skema v11)</span>. Tidak ada error merah. Script penerima &amp; database tidak disentuh.'],
+ ['Pasang v5.9.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya. Lalu buka Sistem › Log.','Log setup: … <span class="mono">Selesai (aplikasi v5.9.0, skema v12)</span>. Tidak ada error merah. Di Log ada baris <b>MIGRASI_SKEMA</b> yang menyebut <b>nama customer baku</b>. Di file database muncul tab <b>Customer</b>. Script penerima tidak disentuh.'],
  ['Login tongkat (v5.7.0)','Laptop, belum login. Nyalakan suara laptop. (1) Lihat halaman tanpa menyentuh apa pun. (2) <b>Ayunkan tongkat</b>: tekan tombol mouse di tongkat lalu geser cepat (atau klik sekali). (3) Klik tongkat lagi. (4) Nyalakan lagi.','(1) Latar <b>selalu gelap</b> (walau akun memakai tema terang). Tongkat kayu di kiri, ujungnya berpendar redup, tulisan <b>Ayunkan tongkatnya</b>; form belum tampil. Kanan atas: ikon <b>kucing</b> (ganti mode) &amp; <b>speaker</b>. (2) Tongkat menyala, ruangan terang, bunyi <b>Lumos</b>, tulisan "Lumos" tipis lalu <b>buyar seperti debu</b>, form muncul dari ujung tongkat. (3) Bunyi <b>Nox</b>, gelap lagi, form hilang. (4) Form muncul lagi. Speaker: matikan → tanpa suara; pilihan diingat setelah muat ulang.'],
  ['Login salah (tongkat)','Tongkat menyala. Masukkan password salah → Masuk.','Ujung tongkat <b>memercik api kecil</b> + bunyi percikan, pesan kuning di atas kotak, garis kotak password <b>merah</b>, kursor kembali ke password. Ketik lagi → pesan hilang. Batas login gagal tetap berlaku seperti dulu.'],
  ['Berhasil masuk (tongkat) + sapaan (v5.7.2)','Login dengan password benar. Ulangi dengan akun MASTER dan akun Viewer bila ada.','Tongkat terangkat, cahaya dari ujungnya <b>memenuhi layar sampai putih</b>, lalu memudar ke <b>layar logo</b> dengan <b>tema akun</b> (terang/gelap sesuai pilihan akun). <b>v5.7.2</b>: di atas tulisan memuat ada <b>Halo, [Nama lengkap]!</b> Judul Beranda: <b>Selamat …, Admin [Alias]</b> (akun Admin), <b>MASTER [Alias]</b> (akun MASTER), <b>Senior</b> (akun Viewer). Akun tanpa Alias PIC memakai nama. Lalu lalu logo terbang ke kiri atas seperti dulu. Catat lamanya (detik). Setelah masuk, laptop tidak lagi bekerja keras (kipas tidak berputar terus).'],
@@ -141,6 +141,20 @@ var F4=[
  ['Tur per role (v5.8.0)','Putar tur dengan akun MASTER dan akun Viewer.','MASTER: tanpa langkah Upload Excel, Google Sheet, Pengaturan. Viewer: tanpa Tambah kontrak, Kendala &amp; catatan, dan Kontrak saya; langkah Tahap BAST berkata "Viewer hanya bisa melihat". Langkah terakhir: "Tombol Tur di menu kiri memutar tur ini lagi kapan saja."'],
  ['Tur di HP (v5.8.0)','HP. Sentuh <b>Lainnya</b> → <b>Tur kenalan SKM</b>. Lanjut sampai akhir.','Lembar Lainnya tertutup, tur mulai. Kartu muat di layar HP. Langkah Perlu Perhatian/Laporan menyorot <b>menu bawah</b>. Langkah terakhir menunjuk tombol Lainnya: "…dari menu Lainnya › Tur kenalan SKM."'],
  ['Garis tahap BAST di tengah (v5.8.0)','Buka detail satu kontrak, lihat 5 lingkaran tahap BAST. Coba tema terang dan gelap.','Garis penghubung <b>tipis</b> (bukan pita abu tebal) dan lewat <b>tepat di tengah</b> lingkaran. Bagian yang sudah dilewati berwarna hijau-teal.'],
+ ['Label form (v5.9.0)','Buka: Tambah kontrak, Ubah kontrak, Pengaturan › Users (tambah user), Sistem. Lihat label tiap kotak isian.','Label ada <b>di atas</b> kotak, <b>tanpa latar</b>. Jarak label → kotak kecil dan sama; jarak antar isian sama di semua form; kotak setinggi sama. Tidak ada label yang menempel atau terpotong. Cek juga di HP.'],
+ ['Jenis Dok hilang (v5.9.0)','Buka Tambah kontrak, Pengaturan › Referensi, Pengaturan › Field wajib, Beranda › Beres-beres data, lalu Export xlsx.','Tidak ada lagi <b>Jenis Dok</b> di form, daftar referensi, Field wajib, Beres-beres, dan kolom Export. Kontrak lama tetap utuh (data lama di database tidak dihapus).'],
+ ['Template upload 14 kolom (v5.9.0)','Kontrak › Upload Excel → <b>Unduh template</b>. Buka filenya.','Sheet Kontrak berisi 14 kolom: No. Kontrak *, Judul Kontrak *, Tahun Project, Customer, End Customer, Nilai Kontrak, Segment, Jumlah Lokasi, No. SO, No. MI, PIC BAST, Tanggal BAST, Tanggal Sertim BAST, Penerima Sertim. Dropdown hanya Segment &amp; PIC. Petunjuk menyebut cara tahap ditentukan dari tanggal.'],
+ ['Upload: tahap dari tanggal (v5.9.0)','Isi template 5 baris: (a) tanpa tanggal; (b) Tanggal BAST saja; (c) BAST + Sertim + Penerima; (d) Sertim + Penerima tanpa Tanggal BAST; (e) Sertim tanpa Penerima. Satu baris lagi dengan tanggal <b>besok</b>. Upload.','Pratinjau: (a) tahap pertama; (b) BAST Done; (c) Sertim AR / CLOSE; (d) BAST Done <b>"menunggu tanggal BAST"</b>; (e) <b>error</b> "Penerima Sertim wajib"; tanggal besok → <b>error</b> masa depan. Simpan → hasil sama di daftar Kontrak.'],
+ ['Upload: file template lama (v5.9.0)','Upload file template lama (yang masih ada Jenis Dok, Populasi, Tahap awal, Kendala).','File tetap diterima. Muncul catatan biru: kolom yang <b>diabaikan</b> disebut satu per satu. Baris tetap terbaca dari kolom yang dikenal.'],
+ ['Kunci Sertim AR (v5.9.0)','Buka kontrak yang BAST-nya belum BAST Done. Arahkan kursor ke lingkaran <b>Sertim AR</b>, lalu coba klik. Pindah ke BAST Done (isi tanggal), lalu klik Sertim AR.','Sebelum BAST Done: lingkaran Sertim AR <b>garis putus-putus + gembok</b>, tidak bisa diklik; tooltip <b>"Isi BAST Done dulu (tanggal BAST), baru bisa pindah ke Sertim AR."</b> Sesudah BAST Done bertanggal → bisa diklik. Tanggal Sertim sebelum tanggal BAST ditolak. Sama untuk admin &amp; MASTER.'],
+ ['Perlu Perhatian: Sertim tanpa tanggal BAST (v5.9.0)','Pakai baris (d) dari H57 (atau import sheet lama yang berstatus Takeout). Buka Perlu Perhatian, lalu buka kontraknya.','Grup baru <b>"Sertim ada, tanggal BAST kosong"</b>. Tombol <b>Isi tanggal BAST</b> → isi tanggal → BAST langsung Sertim AR (CLOSE) dengan tanggal Sertim &amp; penerima dari file. Di detail kontrak ada baris kuning dengan tombol yang sama.'],
+ ['Nama customer baku: otomatis (v5.9.0)','Tambah kontrak A, Customer <b>"PT Bank Contoh"</b>. Tambah kontrak B, Customer <b>"bank contoh tbk"</b>. Buka detail kontrak B.','Kontrak B langsung memakai nama baku <b>PT Bank Contoh</b> (nama pertama jadi baku). Tulisan asli di kontrak B tetap. Kontrak DIRECT: Customer &amp; End customer satu nama baku.'],
+ ['Nama customer mirip (v5.9.0)','Tambah kontrak C, Customer <b>"Bank Contho"</b> (salah ketik). Buka Perlu Perhatian (admin atau MASTER pemegang kontrak C). Coba juga dengan MASTER yang bukan PIC kontrak C.','Grup baru <b>"Nama customer mirip"</b>: Bank Contho ↔ PT Bank Contoh. Tombol <b>Pakai PT Bank Contoh</b> → kontrak C ikut nama baku, item hilang. Ulangi dengan nama lain → <b>Customer beda</b> → jadi nama baku baru. MASTER bukan PIC: tombol tidak tampil. Riwayat kontrak mencatat keputusan.'],
+ ['Ubah nama baku ✎ (v5.9.0)','Buka detail kontrak A → kartu Customer → ikon <b>✎</b> di nama baku. Ganti jadi "PT Bank Contoh (Persero)". Simpan. Buka kontrak B, lalu Sistem › Log.','Semua kontrak yang memakai nama itu ikut berubah (A dan B). Riwayat <b>tiap</b> kontrak terkait mencatat nama lama → baru dan siapa. Log berisi <b>UBAH_NAMA_BAKU</b>. Nama yang sama persis dengan nama baku lain ditolak. Sheet unit <b>tidak</b> berubah.'],
+ ['Nama baku di Laporan, Export, Cari (v5.9.0)','Laporan: lihat Top-10 customer dan filter Customer. Export xlsx kontrak. Cari "bank contoh" di Kontrak / Ctrl+K.','Top-10 &amp; filter memakai nama baku (A dan B jadi satu customer). Export punya kolom baru <b>Customer baku</b> &amp; <b>End customer baku</b>. Pencarian menemukan kontrak lewat nama baku maupun tulisan asli.'],
+ ['Takeout menurut tanggal Sertim (v5.9.0)','Beranda: lihat batang dan kartu <b>"Takeout · Sertim AR bulan ini"</b>. Bandingkan dengan kontrak yang tanggal Sertim AR-nya bulan ini vs bulan lalu.','Angka dihitung dari <b>bulan tanggal Sertim AR</b> (bukan tanggal klik di SKM). Kontrak upload dengan Sertim bulan lalu tidak masuk bulan ini. Tooltip menjelaskan.'],
+ ['Rata-rata Laporan (v5.9.0)','Laporan tahunan. Baca kalimat rata-rata di bawah kartu.','Kalimat: <b>"Rata-rata dari N kontrak; M kontrak input susulan tidak ikut."</b> Kontrak hasil upload/import (tidak mulai dari tahap pertama) tetap dihitung Selesai, tapi tidak ikut rata-rata. Pengaturan tidak lagi punya isian "Rata-rata mulai".'],
+ ['Beres-beres: BAST tanpa tanggal (v5.9.0)','Beranda › Beres-beres data. Centang <b>BAST Done / Sertim tanpa tanggal</b>. Isi tanggal di satu baris.','Muncul BAST yang sudah Sertim AR / CLOSE tetapi tanggal BAST Done atau Sertim kosong (termasuk kontrak CLOSE lama). Tanggal tersimpan, baris hilang dari daftar.'],
 ];
 var KEY='skm-uji-ui5';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
@@ -177,10 +191,10 @@ function report(){
   var ok=[],cek=[];
   [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM v5.8.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM v5.9.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM v5.8.1'];
+  var lines=['Laporan uji SKM v5.9.0'];
   [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

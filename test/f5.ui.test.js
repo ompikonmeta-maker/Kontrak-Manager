@@ -22,7 +22,7 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: no, JudulKontrak: 'Judul ' + no, UIC: 'SO-FF', Segment: seg, NamaPelanggan: 'Bank Jateng', EndCustomer: 'Bank Jateng', NilaiKontrak: '1000000', PIC: 'omPik' }, buatBast: true } }));
   g.clock.tambah(2 * HARI); t = g.api(null, 'login', { username: 'admin', password: 'Rahasia2026' }).data.token;
   kop('K-000001', 'bast.tahap', { id: bast('K-000001').BASTID, ke: 'BAST_DONE', TglBastDone: hariIni() });
-  kop('K-000001', 'bast.tahap', { id: bast('K-000001').BASTID, ke: 'TAKEOUT', TglSertimAR: hariIni(), PenerimaAR: 'Rina AR' });
+  kop('K-000001', 'bast.tahap', { id: bast('K-000001').BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05', TglSertimAR: hariIni(), PenerimaAR: 'Rina AR' });
   kop('K-000002', 'kendala.pilih', { Jenis: 'CANCEL', UpdateDetil: 'customer batal' });
   g.ctx.laporanTahunanOtomatis_(Number(th));   // notif LAPORAN_SIAP (biasanya 1 Januari untuk tahun lalu)
 
@@ -47,8 +47,8 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     assert.equal(tdf[1].match(/\d+/g).reduce((a, x) => a + +x, 0), +tdf[0], 'rincian terdaftar = total: ' + tdf.join(' / '));
     // v5.4.0: kartu Rata-rata disembunyikan bila belum ada data (rata-rata mulai RATA_MULAI 2027) → 6 kartu + catatan
     assert.equal(kpi.length, 6, 'v5.5.0: 3 + 3 kartu'); assert.ok(kpi.some(x => /^Nilai selesai=Rp 1 jt$/.test(x)) && !kpi.some(x => /^Rata-rata/.test(x)), kpi.join(' | '));
-    assert.match(await page.textContent('.lp-cat'), /Rata-rata lama muncul setelah ada/);
-    assert.ok(await page.$('.lp-cat'), 'catatan rata-rata belum ada data');
+    // v5.9.0 (4D): RATA_MULAI dihapus; rata-rata ikut tanggal dokumen, kontrak susulan tidak ikut
+    assert.match(await page.textContent('.lp-cat'), /Rata-rata dari 1 kontrak; 0 kontrak input susulan tidak ikut\./);
     assert.match(await page.textContent('.lp-doc h2'), new RegExp('Laporan Tahunan ' + th));
     const nBln = await page.$$eval('#lpCh rect.hit', r => r.length);   // v5.4.0: grafik mulai bulan pertama ada data
     assert.ok(nBln >= 1 && nBln <= 12, 'grafik tahunan: 1–12 bulan, dapat ' + nBln);

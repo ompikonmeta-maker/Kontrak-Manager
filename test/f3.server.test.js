@@ -88,7 +88,7 @@ test('migrasi v2 → v3: kolom IzinTambahan ditambah, kontrak.import diberikan k
   g.ctx.Repo.ubah('_Meta', 'IZIN_IMPORT_F3', { Nilai: '' });
   g.props.SKEMA_TERPASANG = '2';
   g.baru(); g.ctx.doGet();
-  assert.equal(g.props.SKEMA_TERPASANG, '11');
+  assert.equal(g.props.SKEMA_TERPASANG, '12');
   assert.ok(g.db().getSheetByName('Users').data[0].includes('IzinTambahan'));
   const izin = r => g.tab('Ref_Role').find(x => x.Role === r).Izin.split(',');
   assert.ok(izin('ADMIN').includes('kontrak.import'));
@@ -125,7 +125,7 @@ test('KD import: pemetaan kolom & nilai Lampiran A sesuai §11.1', () => {
   assert.equal(hexindo.tahap, 'KOMPULIR'); assert.equal(hexindo.kend.length, 0);
   assert.equal(wana.tahap, 'BAST_DONE', 'tahap paling maju');
   assert.equal(tsel.tahap, 'TAKEOUT'); assert.equal(tsel.pop, 'TELKOMSEL'); assert.equal(tsel.pic, ''); assert.equal(tsel.nilai, '780000000');
-  assert.ok(tsel.info.some(x => /Langsung CLOSE/.test(x)));
+  assert.ok(tsel.info.some(x => /berhenti di BAST Done/.test(x)), 'v5.9.0: Sertim AR tanpa tanggal BAST');
   assert.equal(kosong.st, 'error');
   assert.deepEqual(samudera.kend, [{ Jenis: 'LAINNYA', Keterangan: 'NUNGGU TTD' }]); assert.equal(samudera.tahap, 'KOMPULIR'); assert.equal(samudera.pop, '');
   assert.ok(samudera.warn.some(x => /MARITIM/.test(x)));
@@ -159,7 +159,9 @@ test('import.simpan: Lampiran A → kontrak langsung dipakai (tanpa verifikasi),
   const hariIni = g.ctx.Repo.sekarang().slice(0, 10);
   assert.equal(B(permata.KontrakID)[0].TglTahapMulai.slice(0, 10), hariIni);
   const tsel = K('WO/0188/TSAT/IX/2025');
-  assert.equal(tsel.StatusKontrak, 'CLOSE'); assert.equal(tsel.TglClose.slice(0, 10), hariIni); assert.equal(tsel.PerluVerifikasi, 'FALSE'); assert.equal(tsel.UIC, 'AR', 'import CLOSE → UIC AR');
+  // v5.9.0: status Sertim AR tanpa tanggal BAST → BAST Done tanpa tanggal, Sertim menunggu (Perlu Perhatian)
+  assert.equal(tsel.StatusKontrak, 'OPEN'); assert.equal(tsel.TahapKontrak, 'BAST_DONE'); assert.equal(tsel.PerluVerifikasi, 'FALSE');
+  assert.equal(B(tsel.KontrakID)[0].SertimTunda, 'TRUE'); assert.equal(B(tsel.KontrakID)[0].TglBastDone, '');
   assert.equal(tsel.Populasi, 'TELKOMSEL'); assert.equal(tsel.PIC, ''); assert.equal(tsel.JenisDok, 'WO');
   assert.equal(K('TEL.0418-0152/P8/LG.270/DES-A2020000/2018').TahapKontrak, 'BAST_DONE');
   assert.equal(K('TEL.0820-0311/HK.810/DES-A1000000/2023').KendalaUmum, g.tab('Ref_Kendala').find(x => x.Kode === 'KENDALA_CUST').Label, 'v4.7.0: teks kendala tak dikenal → Kendala Sisi Customer (Kendala Lainnya tidak ada lagi di bawaan)');

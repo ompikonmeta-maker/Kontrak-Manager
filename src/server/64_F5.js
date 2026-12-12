@@ -49,7 +49,8 @@ function dataSemua_(tahunMin, tabs) {
 }
 
 // ---------------------------------------------------------------- export kontrak
-var KOL_EXPORT_ = ['ID', 'No. Kontrak', 'Jenis Dok', 'Customer', 'End Customer', 'Jenis Customer', 'Judul', 'Segment', 'Populasi', 'Tahun Project',
+var KOL_EXPORT_ = ['ID', 'No. Kontrak', 'Customer', 'End Customer', 'Customer baku', 'End customer baku', 'Jenis Customer',   // v5.9.0: Jenis Dok dihapus, nama baku ditambah
+  'Judul', 'Segment', 'Populasi', 'Tahun Project',
   'Nilai Kontrak', 'Jumlah Lokasi', 'Sisa Lokasi', 'Tahap', 'Status', 'PIC', 'UIC', 'Kendala', 'Update detil', 'UPDATE SI',
   'Tgl masuk', 'Tgl BAST Done', 'Tgl Sertim AR', 'Penerima AR', 'Diarsipkan', 'Jenis arsip', 'Alasan arsip', 'Lokasi data', 'SO/MI'];
 
@@ -67,14 +68,14 @@ function aoaExport_(d, ids, pilih, ref) {
     var x = per[k.KontrakID], ka = x.kend.filter(function (r) { return r.Status === 'AKTIF'; }).sort(function (a, b) { return a.Mulai < b.Mulai ? -1 : 1; })[0];
     var pen = x.bast.filter(function (b) { return KD.t(b.PenerimaAR); }).sort(function (a, b) { return a.TglSertimAR < b.TglSertimAR ? 1 : -1; })[0];
     var lok = d.lokasi[k.KontrakID] || 'AKTIF';
-    rows.push([k.KontrakID, k.NoKontrak, k.JenisDok, k.NamaPelanggan, k.EndCustomer, KD.LABEL_JC[k.JenisCustomer] || k.JenisCustomer, k.JudulKontrak, k.Segment, k.Populasi, k.TahunProject,
+    rows.push([k.KontrakID, k.NoKontrak, k.NamaPelanggan, k.EndCustomer, KD.namaBaku(k, 'pel', ref), KD.namaBaku(k, 'end', ref), KD.LABEL_JC[k.JenisCustomer] || k.JenisCustomer, k.JudulKontrak, k.Segment, k.Populasi, k.TahunProject,
       KD.num(k.NilaiKontrak, 0), k.JumlahLokasi === '' ? '' : KD.num(k.JumlahLokasi, 0), k.SisaLokasi, labelT(k.TahapKontrak), k.StatusKontrak, k.PIC, k.UIC,
       ka ? labelK(ka.Jenis) : '', k.UpdateDetil, KD.t(k.KendalaUmum) + (KD.t(k.KendalaDetil) ? '; ' + KD.t(k.KendalaDetil) : ''),
       KD.tglTampil(LAP.tglMasuk(k, x.bast, x.riw)), KD.tglTampil(akhir(x.bast, 'TglBastDone')), KD.tglTampil(akhir(x.bast, 'TglSertimAR')), pen ? pen.PenerimaAR : '',
       KD.bool(k.Arsip) ? 'Ya' : '', KD.bool(k.Arsip) ? KD.LABEL_ARSIP[KD.jenisArsip(k)] || KD.jenisArsip(k) : '', KD.bool(k.Arsip) ? k.AlasanArsip : '',
       lok === 'AKTIF' ? 'Aktif' : 'Arsip ' + lok.replace('ARSIP_', ''), x.order.map(KD.teksOrder).join(', ')]);
   });
-  var tabs = [{ nama: 'Kontrak', aoa: rows, angka: [10], lebar: [10, 34, 8, 26, 26, 12, 34, 9, 9, 8, 16, 8, 8, 22, 8, 10, 11, 20, 30, 36, 11, 11, 11, 16, 8, 12, 30, 11, 26] }];
+  var tabs = [{ nama: 'Kontrak', aoa: rows, angka: [11], lebar: [10, 34, 26, 26, 26, 26, 12, 34, 9, 9, 8, 16, 8, 8, 22, 8, 10, 11, 20, 30, 36, 11, 11, 11, 16, 8, 12, 30, 11, 26] }];
   var nomor = {}; kon.forEach(function (k) { nomor[k.KontrakID] = k.NoKontrak; });
   if (pilih.BAST) {
     var b = [['BAST ID', 'ID', 'No. Kontrak', 'Urutan', 'Dok tagih', 'Tahap', 'Status', 'Siklus', 'Cakupan order', 'Cakupan lokasi', 'No. dokumen', 'Tgl masuk tahap', 'Tgl BAST Done', 'Tgl Sertim AR', 'Penerima AR', 'Keterangan']];
@@ -122,11 +123,10 @@ AKSI['export.kontrak'] = { izin: 'export', fn: function (ctx) {
 function laporanHitung_(p, hariIni) {
   var per = LAP.periode(p.periode || {}, hariIni), f = p.filter || {};
   var filter = { pic: KD.t(f.pic), segment: KD.t(f.segment), populasi: KD.t(f.populasi), customer: KD.t(f.customer) };
-  var mulaiRata = KD.t(Repo.semuaConfig().RATA_MULAI);   // v4.9.1
-  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([Repo.idDb(), per, filter, Repo.dataSeq(), Repo.seq(), hariIni, mulaiRata]))).slice(0, 40);
+  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([Repo.idDb(), per, filter, Repo.dataSeq(), Repo.seq(), hariIni, 'v59']))).slice(0, 40);
   var c = Repo.cacheGet(key); if (c) { c.dariCache = true; return c; }
   var mulai = Date.now(), d = dataSemua_(Number(per.dari.slice(0, 4))), ref = KD.siapkanRef(refRaw_());
-  var L = LAP.hitung(d, ref, { per: per, filter: filter, dibuat: Repo.sekarang(), mulaiRata: mulaiRata });
+  var L = LAP.hitung(d, ref, { per: per, filter: filter, dibuat: Repo.sekarang() });
   L.arsipDibaca = d.arsipDibaca; L.ms = Date.now() - mulai;
   try { Repo.cachePut(key, L, 21600); } catch (e) { /* hasil besar: tidak di-cache */ }
   return L;

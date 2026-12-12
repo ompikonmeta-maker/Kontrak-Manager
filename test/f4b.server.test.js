@@ -98,7 +98,7 @@ test('kontrak CLOSE ditandai FF lagi di sheet → KEMBALI_FF ke PIC + admin; not
   ok(g.api(t, 'target.cek', { id }));
   assert.equal(notif(g, 'edo').filter(x => x.KontrakID === 'K-000002').length, 1);
   const b = g.tab('BAST').find(x => x.KontrakID === 'K-000002');
-  ok(kop(g, t, 'K-000002', 'bast.tahap', { id: b.BASTID, ke: 'TAKEOUT' }));
+  ok(kop(g, t, 'K-000002', 'bast.tahap', { id: b.BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }));
   assert.equal(notif(g, 'edo').filter(x => x.KontrakID === 'K-000002').length, 0, 'CLOSE → notif lama hilang');
   assert.equal(g.tab('Notifikasi').find(x => x.KontrakID === 'K-000002' && x.Untuk === 'edo').Selesai, 'AUTO_CLOSE');
   ok(g.api(t, 'target.update', { id }));
@@ -120,7 +120,7 @@ test('reopen kontrak CLOSE yang ditandai FF lagi: notif Kembali ke FF selesai', 
   const { g, t, unit, id } = siapkan();
   ok(g.api(t, 'target.update', { id }));
   const b = g.tab('BAST').find(x => x.KontrakID === 'K-000002');
-  ok(kop(g, t, 'K-000002', 'bast.tahap', { id: b.BASTID, ke: 'TAKEOUT' }));
+  ok(kop(g, t, 'K-000002', 'bast.tahap', { id: b.BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }));
   ok(g.api(t, 'target.update', { id }));
   unit.edit('Data Mansol', 3, 3, 'SO-FF');
   ok(g.api(t, 'target.cek', { id }));

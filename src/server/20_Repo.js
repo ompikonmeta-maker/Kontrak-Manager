@@ -15,11 +15,12 @@ var Repo = (function () {
   var KOL_DATA = {
     Kontrak: ['KontrakID', 'NoKontrak', 'NoKontrakNorm', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment',
       'NilaiKontrak', 'JumlahLokasi', 'PIC', 'JenisCustomer', 'TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah',
-      'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'UIC', 'InfoSumber', 'UpdateDetil', 'SOBelum', 'JenisArsip'],
+      'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'UIC', 'InfoSumber', 'UpdateDetil', 'SOBelum', 'JenisArsip',
+      'CustID', 'EndCustID', 'CustMirip'],   // v5.9.0: nama customer baku (tab Customer) + nama mirip yang menunggu keputusan
     OrderInternal: ['OrderID', 'KontrakID', 'JenisOrder', 'NoOrder', 'NoOrderNorm', 'JenisLayanan', 'JenisPekerjaan', 'JumlahLokasi', 'Keterangan', 'Dihapus',
       'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
     BAST: ['BASTID', 'KontrakID', 'Urutan', 'DokTagih', 'KodeTahap', 'Siklus', 'CakupanOrder', 'CakupanLokasi', 'DaftarLokasi', 'NoDokBAST', 'TglTahapMulai',
-      'Keterangan', 'Status', 'Dihapus', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'TglBastDone', 'TglSertimAR', 'PenerimaAR'],   // F4b.1
+      'Keterangan', 'Status', 'Dihapus', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'TglBastDone', 'TglSertimAR', 'PenerimaAR', 'SertimTunda'],   // F4b.1 · v5.9.0 SertimTunda: Sertim AR menunggu tanggal BAST
     RiwayatTahap: ['BASTID', 'KontrakID', 'Siklus', 'KodeTahap', 'Masuk', 'Oleh', 'Keterangan'],
     Kendala: ['KendalaID', 'BASTID', 'KontrakID', 'Jenis', 'Keterangan', 'Status', 'Mulai', 'DibuatOleh', 'Selesai', 'DiselesaikanOleh', 'CatatanSelesai', 'Version']
   };
@@ -37,6 +38,8 @@ var Repo = (function () {
     Ref_Tahap: ['Kode', 'Urutan', 'Label', 'Penutup', 'BatasAgingHari', 'Aktif', 'UpdatedAt', 'UpdatedBy'],
     Ref_Kendala: ['Kode', 'Label', 'WajibKeterangan', 'MemicuReopen', 'Aktif', 'Urutan', 'UpdatedAt', 'UpdatedBy', 'UicOtomatis', 'DetilOtomatis', 'Arsipkan'],
     Ref_NilaiPush: ['Urutan', 'Kondisi', 'Nilai', 'Aktif', 'UpdatedAt', 'UpdatedBy'],
+    // v5.9.0: daftar nama customer baku bersama (Customer & End customer). Nama kontrak di sheet unit tidak diubah.
+    Customer: ['CustID', 'Nama', 'NamaNorm', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy'],
     Ref_JenisDok: REF, Ref_Populasi: REF, Ref_Segment: REF, Ref_DokTagih: REF, Ref_UIC: REF,
     // F4a · sinkron ke sheet unit (§7, §8). Kode rahasia per target di Script Properties, bukan di sini.
     Target: ['TargetID', 'Nama', 'ModeKoneksi', 'WebAppUrl', 'VersiScript', 'SpreadsheetID', 'NamaFile', 'ModeTab', 'TabNama', 'CaraTerbaru', 'TabTerakhirDipakai', 'TabBaru',
@@ -55,7 +58,7 @@ var Repo = (function () {
   };
   var LANGSUNG = { JejakSel: 1, Notifikasi: 1, DataUnit: 1 };   // tab kecil yang bisa besar: dibaca langsung, tidak di-cache
   var KUNCI = { _Meta: 'Key', Users: 'Username', Ref_Role: 'Role', Config: 'Key', Ref_Tahap: 'Kode', Ref_Kendala: 'Kode', Ref_NilaiPush: 'Kondisi',
-                Ref_JenisDok: 'Kode', Ref_Populasi: 'Kode', Ref_Segment: 'Kode', Ref_DokTagih: 'Kode', Ref_UIC: 'Kode', Target: 'TargetID', Antrian: 'AntrianID', Notifikasi: 'NotifID' };
+                Ref_JenisDok: 'Kode', Ref_Populasi: 'Kode', Ref_Segment: 'Kode', Ref_DokTagih: 'Kode', Ref_UIC: 'Kode', Customer: 'CustID', Target: 'TargetID', Antrian: 'AntrianID', Notifikasi: 'NotifID' };
   // tab besar: kunci (null = hanya ditambah) dan kolom KontrakID (untuk arsip)
   var BESAR = { Kontrak: { key: 'KontrakID', kid: 'KontrakID' }, BAST: { key: 'BASTID', kid: 'KontrakID' }, OrderInternal: { key: 'OrderID', kid: 'KontrakID' },
                 Kendala: { key: 'KendalaID', kid: 'KontrakID' }, Indeks: { key: 'KontrakID', kid: 'KontrakID' }, RiwayatTahap: { key: null, kid: 'KontrakID' },
@@ -630,6 +633,7 @@ var Repo = (function () {
     if (!meta('F4B3_DATA')) { if (typeof migrasiF4b3_ === 'function') migrasiF4b3_(catatan, oleh); setMeta('F4B3_DATA', sekarang()); }
     // F5 · pemicu harian (backup mingguan, backup tahunan, laporan tahunan otomatis)
     if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup mingguan, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
+    if (!meta('F59_DATA')) { if (typeof migrasiF59_ === 'function') migrasiF59_(catatan, oleh); setMeta('F59_DATA', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);

@@ -78,7 +78,7 @@ test('operasi: tahap, kendala, reopen; versi lama → KONFLIK; data.perubahan me
   assert.equal(g.tab('Kendala')[0].KendalaID, kid + '-B1-K1');
   assert.equal(g.tab('Kontrak')[0].KendalaUmum, 'Kendala Sisi Customer');
   b = ok(op(g, t, b, 'kendala.tutup', { id: kid + '-B1-K1' })).bundle;
-  b = ok(op(g, t, b, 'bast.tahap', { id: kid + '-B1', ke: 'TAKEOUT' })).bundle;
+  b = ok(op(g, t, b, 'bast.tahap', { id: kid + '-B1', ke: 'TAKEOUT', TglBastDone: '2026-01-05' })).bundle;
   assert.equal(g.tab('Kontrak')[0].StatusKontrak, 'CLOSE');
   assert.equal(g.tab('Indeks')[0].StatusKontrak, 'CLOSE');
   assert.equal(g.tab('Kontrak')[0].UIC, 'AR', 'F4a.2: CLOSE → UIC AR');
@@ -134,8 +134,8 @@ test('upload: buat banyak, SO ikut, peringatan & error, ulang = sudah ada, mode 
   const { g, t } = siapkan();
   ok(buat(g, t, { NoKontrak: 'TEL.0219-0003/2019', NamaPelanggan: '' }));
   const rows = [
-    { baris: 2, no: 'KL.0112/TSAT/I/2026', judul: 'Puskesmas', pel: 'Dinkes NTT', end: 'Dinkes NTT', nilai: 2480000000, lok: 40, pic: 'omPik', tahap: 'Kompulir Eviden', tgl: 46329 },
-    { baris: 3, no: 'WO/0377/TSAT/X/2026', judul: 'Backhaul', pel: 'PT Telkom Indonesia', end: 'PT Telkomsel', nilai: 'Rp 5,940,000,000.00', lok: 12, tahap: 'Draft Review Customer', kend: 'Kendala Sisi Customer', ket: 'PIC cuti' },
+    { baris: 2, no: 'KL.0112/TSAT/I/2026', judul: 'Puskesmas', pel: 'Dinkes NTT', end: 'Dinkes NTT', nilai: 2480000000, lok: 40, pic: 'omPik', tglBast: 46329 },
+    { baris: 3, no: 'WO/0377/TSAT/X/2026', judul: 'Backhaul', pel: 'PT Telkom Indonesia', end: 'PT Telkomsel', nilai: 'Rp 5,940,000,000.00', lok: 12 },
     { baris: 4, no: 'SPK-0045/TSAT/2026', judul: 'Sawit', end: 'PT Sawit', nilai: '1.250.000.000' },
     { baris: 5, no: 'TEL.0219-0003/2019', judul: 'lama', pel: 'PT HEXINDO' },
     { baris: 6, no: 'KL.0118/TSAT/II/2026', judul: '' },
@@ -149,10 +149,11 @@ test('upload: buat banyak, SO ikut, peringatan & error, ulang = sudah ada, mode 
   assert.equal(r.so, 2);
   assert.equal(r.bundles.length, 3);
   const k = g.tab('Kontrak').find(x => x.NoKontrak === 'WO/0377/TSAT/X/2026');
-  assert.equal(k.SumberAwal, 'UPLOAD'); assert.equal(k.KendalaUmum, 'Kendala Sisi Customer'); assert.equal(k.TahapKontrak, 'REVIEW_CUST');
+  assert.equal(k.SumberAwal, 'UPLOAD'); assert.equal(k.TahapKontrak, 'KOMPULIR');
   assert.equal(g.tab('BAST').find(b => b.KontrakID === k.KontrakID).DokTagih, 'BAST');
   const kp = g.tab('Kontrak').find(x => x.NoKontrak === 'KL.0112/TSAT/I/2026');
   assert.equal(g.tab('BAST').find(b => b.KontrakID === kp.KontrakID).TglTahapMulai, '2026-11-03 08:00:00');
+  assert.equal(g.tab('BAST').find(b => b.KontrakID === kp.KontrakID).TglBastDone, '2026-11-03'); assert.equal(kp.TahapKontrak, 'BAST_DONE');
   assert.equal(kp.PIC, 'omPik');
   assert.equal(g.tab('Indeks').length, 4);
   assert.ok(g.tab('Log').some(l => l.Aksi === 'UPLOAD_EXCEL'));
@@ -180,7 +181,7 @@ test('arsip tahunan: CLOSE > 90 hari dipindah; tetap bisa dicari, dibuka, dan di
   ok(buat(g, t, { NoKontrak: 'KL.LAMA/2026', NamaPelanggan: 'Bank Rakyat Indonesia', EndCustomer: 'Bank Rakyat Indonesia' }));
   ok(buat(g, t, { NoKontrak: 'KL.AKTIF/2026' }));
   let b = bundle(g, t, 'K-000001');
-  b = ok(op(g, t, b, 'bast.tahap', { id: 'K-000001-B1', ke: 'TAKEOUT' })).bundle;
+  b = ok(op(g, t, b, 'bast.tahap', { id: 'K-000001-B1', ke: 'TAKEOUT', TglBastDone: '2026-01-05' })).bundle;
   b = ok(op(g, t, b, 'kontrak.ubah', { f: { NoKontrak: 'KL.LAMA/2026-R' } })).bundle;   // punya nomor lama
   const tahunClose = g.tab('Kontrak')[0].TglClose.slice(0, 4);
   // belum 90 hari: tidak dipindah
@@ -266,7 +267,7 @@ test('template & laporan Excel dibuat lewat Google Sheet sementara yang langsung
   assert.equal(g.fetches[0][1].headers.Authorization, 'Bearer token-uji');
   const tmp = Object.values(g.files).find(f => /^SKM_sementara_template/.test(f.name));
   assert.deepEqual(tmp.sheets.map(s => s.name), ['Petunjuk', 'Kontrak', 'Referensi'], 'SO/MI ada di tab Kontrak, bukan tab sendiri');
-  assert.ok(tmp.getSheetByName('Kontrak').validations >= 8, 'dropdown terpasang');
+  assert.ok(tmp.getSheetByName('Kontrak').validations >= 4, 'dropdown terpasang');
   assert.equal(g.drive[tmp.id].trashed, true);
   const l = ok(g.api(t, 'upload.laporan', { tabs: [{ nama: 'Kontrak error', aoa: [['Baris', 'Masalah'], [6, 'Judul kosong']] }] }));
   assert.ok(l.base64);
@@ -284,7 +285,7 @@ test('log per bulan & migrasi Log F1 ke file Log', () => {
   g.props.SKEMA_TERPASANG = '1';
   g.ctx.Repo.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '1' });
   g.baru(); g.ctx.doGet();
-  assert.equal(g.props.SKEMA_TERPASANG, '11');
+  assert.equal(g.props.SKEMA_TERPASANG, '12');
   const f = g.fileBernama('SKM_LOG_2026');
   assert.ok(f.getSheetByName('Log-2026-10').data.some(r => r[2] === 'LOGIN'));
   assert.ok(db.getSheetByName('Log'), 'tab Log lama dibiarkan sebagai cadangan');

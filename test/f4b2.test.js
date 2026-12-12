@@ -82,7 +82,7 @@ test('server: arsip Selesai ditulis sekali lalu dilewati; Dobel tidak ditulis; n
   ok(g.api(t, 'target.tes', { id }));
   ok(g.api(t, 'target.update', { id }));
   // K-1 CLOSE lalu diarsipkan Selesai SEBELUM Update (kasus K-000020); K-2 diarsipkan Dobel
-  kop('K-000001', 'bast.tahap', { id: B('K-000001').BASTID, ke: 'TAKEOUT', TglSertimAR: '2026-12-04', PenerimaAR: 'Facrul' });
+  kop('K-000001', 'bast.tahap', { id: B('K-000001').BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05', TglSertimAR: '2026-12-04', PenerimaAR: 'Facrul' });
   kop('K-000001', 'kontrak.arsip', { jenis: 'SELESAI' });
   kop('K-000002', 'kontrak.arsip', { jenis: 'DOBEL', catatan: 'dobel' });
   let u = ok(g.api(t, 'target.update', { id }));

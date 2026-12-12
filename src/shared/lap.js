@@ -78,9 +78,10 @@ var LAP = (function () {
    */
   function hitung(data, ref, opsi) {
     var per = opsi.per, dari = per.dari, akhir = per.akhir, f = opsi.filter || {}, lok = data.lokasi || {};
-    // v4.9.1: rata-rata hari hanya untuk kontrak yang masuk SKM mulai Config RATA_MULAI (data sebelumnya hasil import)
-    var mulaiRata = /^\d{4}-\d{2}-\d{2}$/.test(t(opsi.mulaiRata)) ? t(opsi.mulaiRata) : '';
-    var ikutRata = function (o) { return !mulaiRata || (!!o.masuk && o.masuk >= mulaiRata); };
+    // v5.9.0 (4D): rata-rata ikut tanggal dokumen. Mulai = tanggal kontrak masuk tahap PALING AWAL di SKM (riwayat tahap);
+    // kontrak yang masuk langsung di tahap lanjut (input susulan) tidak ikut rata-rata total, tetap dihitung Selesai di bulan Sertim-nya.
+    var tahapAwal = KD.tahapPertama(ref);
+    var ikutRata = function (o) { return !!o.mulaiAwal; };
     var dalam = function (d) { return !!d && d >= dari && d <= akhir; };
     var perK = {}, semuaK = (data.Kontrak || []).filter(function (k) { return t(k.KontrakID); });
     semuaK.forEach(function (k) { perK[k.KontrakID] = { k: k, bast: [], riw: [], kend: [] }; });
@@ -91,20 +92,23 @@ var LAP = (function () {
     // pilihan filter dari semua kontrak (sebelum disaring)
     var uniq = function (fn) { var m = {}; semuaK.forEach(function (k) { var v = t(fn(k)); if (v) m[v] = 1; }); return Object.keys(m).sort(); };
     var pilihan = { pic: uniq(function (k) { return k.PIC; }), segment: uniq(function (k) { return k.Segment; }), populasi: uniq(function (k) { return k.Populasi; }),
-                    customer: uniq(function (k) { return k.NamaPelanggan; }) };
+                    customer: uniq(function (k) { return KD.namaBaku(k, 'pel', ref); }) };   // v5.9.0: nama baku
     var cocok = function (k) {
       return (!f.pic || (f.pic === '(tanpa PIC)' ? !t(k.PIC) : t(k.PIC) === f.pic)) && (!f.segment || t(k.Segment) === f.segment) &&
-             (!f.populasi || t(k.Populasi) === f.populasi) && (!f.customer || t(k.NamaPelanggan) === f.customer);
+             (!f.populasi || t(k.Populasi) === f.populasi) && (!f.customer || t(KD.namaBaku(k, 'pel', ref)) === f.customer);
     };
 
     // fakta per kontrak
     var fakta = semuaK.filter(cocok).map(function (k) {
       var x = perK[k.KontrakID], o = { k: k, x: x, lokasi: lok[k.KontrakID] || 'AKTIF', nilai: num(k.NilaiKontrak, 0) };
       o.masuk = tglMasuk(k, x.bast, x.riw);
+      var r0 = x.riw.slice().sort(function (a, b) { return s(a.Masuk) < s(b.Masuk) ? -1 : s(a.Masuk) > s(b.Masuk) ? 1 : 0; })[0];
+      o.r0 = r0;
+      o.mulaiAwal = r0 && r0.KodeTahap === tahapAwal ? tgl(r0.Masuk) : '';
       var jA = bool(k.Arsip) ? KD.jenisArsip(k) : '';
       if (s(k.StatusKontrak) === 'CLOSE') {
         var sert = ''; x.bast.forEach(function (b) { var d = tgl(b.TglSertimAR); if (d && d > sert) sert = d; });
-        if (sert) { o.selesai = sert; o.lama = o.masuk && ikutRata(o) ? Math.max(0, selisih(o.masuk, sert)) : null; }
+        if (sert) { o.selesai = sert; o.lama = ikutRata(o) ? Math.max(0, selisih(o.mulaiAwal, sert)) : null; }
         else o.closeTanpa = tgl(k.TglClose) || tgl(k.UpdatedAt);
         var pen = x.bast.filter(function (b) { return t(b.PenerimaAR); }).sort(function (a, b) { return s(a.TglSertimAR) < s(b.TglSertimAR) ? 1 : -1; })[0];
         o.penerima = pen ? t(pen.PenerimaAR) : '';
@@ -138,7 +142,7 @@ var LAP = (function () {
       var r = e.r, j = kPer[r.Jenis] || (kPer[r.Jenis] = { kode: s(r.Jenis), label: s(r.Jenis), arsip: false, urut: 9999, buka: 0, selesai: 0, lama: [], aktif: 0 });
       var m = tgl(r.Mulai), z = s(r.Status) === 'SELESAI' ? tgl(r.Selesai) : '';
       if (dalam(m)) { j.buka++; kBuka++; e.o.kendalaBuka = (e.o.kendalaBuka || 0) + 1; }
-      if (dalam(z)) { j.selesai++; kSelesai++; if (m && ikutRata(e.o)) { var d = Math.max(0, selisih(m, z)); j.lama.push(d); kLama.push(d); } }
+      if (dalam(z)) { j.selesai++; kSelesai++; if (m) { var d = Math.max(0, selisih(m, z)); j.lama.push(d); kLama.push(d); } }
       if (!j.arsip && m && m <= akhir && (!z || z > akhir) && e.o.openAkhir) j.aktif++;
     });
     var kendala = Object.keys(kPer).map(function (c) { var j = kPer[c]; return { kode: j.kode, label: j.label, arsip: j.arsip, buka: j.buka, selesai: j.selesai, rata: rata(j.lama), aktif: j.arsip ? null : j.aktif }; })
@@ -147,14 +151,19 @@ var LAP = (function () {
     // tahap: lama di tiap tahap dari Riwayat tahap (tahap yang DIMASUKI dalam periode dan sudah ditinggalkan)
     var tPer = {};
     ref.tahap.forEach(function (x) { if (!x.Penutup) tPer[x.Kode] = { kode: x.Kode, label: x.Label, urutan: x.Urutan, batas: x.BatasAgingHari, lama: [], lewat: 0 }; });
+    // v5.9.0 (4D): masuk BAST Done = tanggal BAST Done (dokumen); keluar BAST Done = tanggal Sertim AR. Tahap pertama yang dimasuki kontrak susulan tidak dihitung.
+    var tutupKode = (KD.penutup(ref) || {}).Kode;
     fakta.forEach(function (o) {
-      if (!ikutRata(o)) return;
-      var g = {};
+      var g = {}, bastM = {};
+      o.x.bast.forEach(function (b) { bastM[s(b.BASTID)] = b; });
       o.x.riw.forEach(function (r) { var key = s(r.BASTID) + '|' + s(r.Siklus); (g[key] = g[key] || []).push(r); });
       Object.keys(g).forEach(function (key) {
-        var l = g[key].slice().sort(function (a, b) { return s(a.Masuk) < s(b.Masuk) ? -1 : s(a.Masuk) > s(b.Masuk) ? 1 : 0; });
+        var l = g[key].slice().sort(function (a, b) { return s(a.Masuk) < s(b.Masuk) ? -1 : s(a.Masuk) > s(b.Masuk) ? 1 : 0; }), bb = bastM[key.split('|')[0]] || {};
         for (var i = 0; i < l.length - 1; i++) {
           var m = tgl(l[i].Masuk), n = tgl(l[i + 1].Masuk), x = tPer[l[i].KodeTahap];
+          if (l[i + 1].KodeTahap === KD.KODE_BAST_DONE && tgl(bb.TglBastDone)) n = tgl(bb.TglBastDone);
+          if (l[i].KodeTahap === KD.KODE_BAST_DONE) { if (tgl(bb.TglBastDone)) m = tgl(bb.TglBastDone); if (l[i + 1].KodeTahap === tutupKode && tgl(bb.TglSertimAR)) n = tgl(bb.TglSertimAR); }
+          else if (!o.mulaiAwal && l[i] === o.r0) continue;   // tahap pertama kontrak susulan: tanggal masuk = tanggal input, bukan tanggal dokumen
           if (!x || !dalam(m) || !n) continue;
           var d = Math.max(0, selisih(m, n)); x.lama.push(d); if (d > x.batas) x.lewat++;
         }
@@ -170,8 +179,8 @@ var LAP = (function () {
     kg.kel.forEach(function (g) {
       var di = function (d) { return !!d && d >= g.dari && d <= g.sampai && d <= akhir; };
       seri.label.push(g.label); seri.masuk.push(masuk.filter(function (o) { return di(o.masuk); }).length); seri.selesai.push(selesai.filter(function (o) { return di(o.selesai); }).length);
-      // v5.5.0 (7D): jumlah kontrak masuk di kelompok ini yang berasal dari impor awal (sebelum RATA_MULAI)
-      seri.impor.push(mulaiRata ? masuk.filter(function (o) { return di(o.masuk) && o.masuk < mulaiRata; }).length : 0);
+      // v5.9.0: jumlah kontrak masuk di kelompok ini yang input susulan (tidak mulai dari tahap paling awal)
+      seri.impor.push(masuk.filter(function (o) { return di(o.masuk) && !o.mulaiAwal; }).length);
     });
 
     // per kelompok (PIC, segment, …)
@@ -186,7 +195,7 @@ var LAP = (function () {
         .sort(function (a, b) { return a.nama === kosong ? 1 : b.nama === kosong ? -1 : (b.selesai + b.masuk) - (a.selesai + a.masuk) || (a.nama < b.nama ? -1 : 1); });
     }
     var jcLabel = function (k) { return KD.LABEL_JC[KD.jenisCustomer(k.NamaPelanggan, k.EndCustomer)]; };
-    var customer = per2(function (k) { return k.NamaPelanggan; }, '(kosong)').filter(function (x) { return x.nama !== '(kosong)'; })
+    var customer = per2(function (k) { return KD.namaBaku(k, 'pel', ref); }, '(kosong)').filter(function (x) { return x.nama !== '(kosong)'; })
       .sort(function (a, b) { return b.nilai - a.nilai || b.selesai - a.selesai || b.masuk - a.masuk; }).slice(0, 10);
 
     // daftar kontrak
@@ -215,7 +224,7 @@ var LAP = (function () {
         open: open.length, openBawaan: open.filter(function (o) { return o.masuk < dari; }).length, nilaiOpen: sum(open),
         rataLama: rata(lama), medianLama: median(lama), kendalaBuka: kBuka, kendalaSelesai: kSelesai, kendalaRata: rata(kLama),
         keluar: keluar.length, nilaiKeluar: sum(keluar), keluarPer: Object.keys(kelPer).map(function (x) { return kelPer[x]; }).sort(function (a, b) { return b.n - a.n; }),
-        batal: batal.length, nilaiBatal: sum(batal), mulaiRata: mulaiRata, nRata: lama.length,
+        batal: batal.length, nilaiBatal: sum(batal), nRata: lama.length, nSusulan: selesai.length - lama.length,
         closeTanpaSertim: fakta.filter(function (o) { return o.closeTanpa && o.closeTanpa <= akhir; }).length, totalKontrak: fakta.length,
         // v5.5.0 (2D): rincian kontrak terdaftar menurut status sekarang — jumlahnya selalu = totalKontrak
         terdaftar: fakta.reduce(function (a, o) {

@@ -39,7 +39,7 @@ test('UPDATE SI: BAST Done (tanpa/dengan kendala), serah terima AR dengan nama, 
   b = jalan('kendala.pilih', jalan('kontrak.ubah', b, { f: { UpdateDetil: 'tunggu TTD' } }), { Jenis: 'KENDALA_CUST' });
   assert.equal(KD.updateSI(b, ref), 'Kendala Sisi Customer; BAST DONE tanggal 02/12/2026; tunggu TTD');
   b = jalan('kendala.pilih', b, { Jenis: '' });
-  const r = KD.jalankan('bast.tahap', b, { id: bid(b), ke: 'TAKEOUT', TglSertimAR: '2026-12-16', PenerimaAR: 'Facrul' }, ctx());
+  const r = KD.jalankan('bast.tahap', b, { id: bid(b), ke: 'TAKEOUT', TglBastDone: '2026-01-05', TglSertimAR: '2026-12-16', PenerimaAR: 'Facrul' }, ctx());
   b = r.bundle;
   assert.equal(b.k.StatusKontrak, 'CLOSE'); assert.equal(b.k.UIC, 'AR');
   assert.equal(KD.updateSI(b, ref), 'BAST serah terima AR tanggal 16/12/2026 oleh Facrul');
@@ -57,7 +57,7 @@ test('UPDATE SI: BAST Done (tanpa/dengan kendala), serah terima AR dengan nama, 
 
 test('reopen mengosongkan Update detil; tahap lain tetap "Tahap; Update detil"', () => {
   let b = buat({}, { buatBast: true }).bundle;
-  b = jalan('bast.tahap', b, { id: bid(b), ke: 'TAKEOUT', TglSertimAR: '2026-12-16', PenerimaAR: 'Facrul' });
+  b = jalan('bast.tahap', b, { id: bid(b), ke: 'TAKEOUT', TglBastDone: '2026-01-05', TglSertimAR: '2026-12-16', PenerimaAR: 'Facrul' });
   b = jalan('kontrak.ubah', b, { f: { UpdateDetil: 'catatan setelah close' } });
   b = jalan('kendala.buka', b, { bastId: bid(b), Jenis: 'REV_DOKUMEN', Keterangan: 'revisi', tahapReopen: 'DRAFTING' });
   assert.equal(b.k.StatusKontrak, 'OPEN'); assert.equal(b.k.UpdateDetil, '');
@@ -97,7 +97,7 @@ test('server: migrasi F4b.1 mengisi tanggal dari tanggal masuk tahap; Update men
     return ok(g.api(t, 'kontrak.op', { op, kid, versi: k.Version, bundle: { bast: g.tab('BAST').filter(x => x.KontrakID === kid), order: [], kend: [], alias: [] }, data })); };
   const B = kid => g.tab('BAST').find(x => x.KontrakID === kid);
   kop('K-000001', 'bast.tahap', { id: B('K-000001').BASTID, ke: 'BAST_DONE', TglBastDone: '2026-11-30' });
-  kop('K-000002', 'bast.tahap', { id: B('K-000002').BASTID, ke: 'TAKEOUT', TglSertimAR: '2026-12-01', PenerimaAR: 'Facrul' });
+  kop('K-000002', 'bast.tahap', { id: B('K-000002').BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05', TglSertimAR: '2026-12-01', PenerimaAR: 'Facrul' });
   const id = ok(g.api(t, 'target.simpan', { target: { Nama: 'Mansol', WebAppUrl: URL, ModeTab: 'FIXED', TabNama: 'Data' }, kolom: [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'No SPK' }, { Field: 'UIC', Arah: 'TULIS', JudulHeader: 'UIC' }, { Field: 'UPDATE_SI', Arah: 'TULIS', JudulHeader: 'UPDATE SI' }], rahasia: 'r' })).id;
   ok(g.api(t, 'target.tes', { id }));
   ok(g.api(t, 'target.update', { id }));

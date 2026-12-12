@@ -41,7 +41,7 @@ test('UPDATE SI ke sheet: "Tahap; Update detil", lalu "Kendala; Update detil"; h
   assert.equal(sel(unit, 2, 4), 'Kompulir Eviden; eviden 18/24');
   // CLOSE → UIC AR ditulis
   const b = g.tab('BAST').find(x => x.KontrakID === 'K-000002');
-  ok(kop(g, t, 'K-000002', 'bast.tahap', { id: b.BASTID, ke: 'TAKEOUT' }));
+  ok(kop(g, t, 'K-000002', 'bast.tahap', { id: b.BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }));
   assert.equal(g.tab('Kontrak').find(k => k.KontrakID === 'K-000002').UIC, 'AR');
   ok(g.api(t, 'target.update', { id }));
   assert.equal(sel(unit, 3, 3), 'AR');

@@ -8,9 +8,9 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.8.1',
+  VERSI: '5.9.0',
   FASE: 'UI5',
-  SKEMA: 11,                // versi skema database yang dibutuhkan kode ini
+  SKEMA: 12,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB',
   NAMA_FOLDER: 'si_SKM'     // v5.6.0: semua file SKM (database, log, arsip, backup, laporan) di folder ini
@@ -66,7 +66,6 @@ var CONFIG_AWAL = [
   ['BACKUP_HARI', 'MINGGU', 'Hari backup otomatis mingguan (MINGGU … SABTU)'],
   ['BACKUP_JAM', '2', 'Jam backup otomatis & tugas harian (0–23 WIB)'],
   ['BACKUP_SIMPAN', '8', 'Jumlah salinan backup yang disimpan; yang lebih lama ke Sampah Drive'],
-  ['RATA_MULAI', '2027-01-01', 'Rata-rata hari di Laporan hanya untuk kontrak yang masuk SKM mulai tanggal ini (yyyy-mm-dd; data sebelumnya hasil import). Kosong = semua kontrak'],
   ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Update']
 ];
 

@@ -80,11 +80,10 @@ test('export hanya kontrak yang terlihat; laporan tetap menghitung semua kontrak
   assert.ok(L.daftar.masuk.some(r => r.kid === 'K-000002' && r.pic === ''), 'baris tanpa PIC tetap ada (tidak bisa dibuka di browser)');
 });
 
-test('Config RATA_MULAI: migrasi skema 11 menambah baris 2027-01-01; validasi tanggal', () => {
+test('v5.9.0: Config RATA_MULAI dihapus (skema 12); config.simpan RATA_MULAI tidak dikenal lagi', () => {
   const { g, t } = siapkan();
-  assert.equal(g.tab('Config').find(c => c.Key === 'RATA_MULAI').Nilai, '2027-01-01');
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '11');
-  assert.equal(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '2027-13-45' }).kode, 'VALIDASI');
-  ok(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '2026-06-01' }));
-  assert.equal(g.ctx.APP.VERSI, '5.8.1');
+  assert.equal(g.tab('Config').find(c => c.Key === 'RATA_MULAI'), undefined);
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '12');
+  assert.equal(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '2026-06-01' }).ok, false);
+  assert.equal(g.ctx.APP.VERSI, '5.9.0');
 });

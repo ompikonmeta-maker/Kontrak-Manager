@@ -112,13 +112,13 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     await page.setInputFiles('#upFile', CONTOH); await page.waitForSelector('.utiles', { timeout: 15000 });
     const st = await page.evaluate(() => S.up.rows.map(o => o.st));
     assert.equal(st.length, 9);
-    assert.equal(st.filter(x => x === 'error').length, 4);
+    assert.equal(st.filter(x => x === 'error').length, 3, 'v5.9.0: kolom template lama (Jenis Dok, Populasi, Tahap awal…) diabaikan: ' + JSON.stringify(await page.evaluate(() => S.up.rows.map(o => [o.st, (o.err || []).join(';')]))));
     assert.ok(g.panggilan.includes('upload.cekNomor'), 'nomor dicek ke server (termasuk arsip)');
     await page.click('#upSave'); await page.click('.modal [data-a="1"]'); await page.waitForSelector('.udone', { timeout: 20000 });
     const h = await page.evaluate(() => S.up.hasil);
-    assert.equal(h.dibuat.length, 5); assert.equal(h.gagal.length, 4);
-    assert.equal(g.tab('Kontrak').length, 12);
-    assert.ok(await page.evaluate(() => semuaKontrak().length === 12), 'kontrak hasil upload langsung ada di browser');
+    assert.equal(h.dibuat.length, 6); assert.equal(h.gagal.length, 3);
+    assert.equal(g.tab('Kontrak').length, 13);
+    assert.ok(await page.evaluate(() => semuaKontrak().length === 13), 'kontrak hasil upload langsung ada di browser');
 
     // F4a.2: tab Nilai Push disembunyikan
     await page.click('[data-go="pengaturan"]'); await page.waitForSelector('[data-stab="tahap"]');
@@ -127,7 +127,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     // arsip tahunan: CLOSE > 90 hari dipindah, dicari, dibuka hanya-baca, reopen
     let b1 = await page.evaluate(() => KD.salin(kontrak('K-000001')));
     g.ctx.Repo._reset();
-    assert.equal(g.api(t2, 'kontrak.op', { op: 'bast.tahap', kid: 'K-000001', versi: b1.k.Version, bundle: { bast: b1.bast, order: b1.order, kend: b1.kend, alias: b1.alias }, data: { id: 'K-000001-B1', ke: 'TAKEOUT' } }).ok, true);
+    assert.equal(g.api(t2, 'kontrak.op', { op: 'bast.tahap', kid: 'K-000001', versi: b1.k.Version, bundle: { bast: b1.bast, order: b1.order, kend: b1.kend, alias: b1.alias }, data: { id: 'K-000001-B1', ke: 'TAKEOUT', TglBastDone: '2026-01-05' } }).ok, true);
     g.clock.tambah(95 * 864e5);
     const t3 = g.api(null, 'login', { username: 'admin', password: 'Rahasia2026' }).data.token;
     assert.equal(g.api(t3, 'arsip.jalankan').data.dipindah, 1);

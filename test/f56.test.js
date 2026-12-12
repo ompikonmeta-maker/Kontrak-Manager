@@ -13,7 +13,7 @@ function siapkan() {
 const folderSkm = g => g.props.FOLDER_SKM;
 const metaNilai = (g, k) => (g.tab('_Meta').find(m => m.Key === k) || {}).Nilai;
 
-test('v5.6.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.8.1'); });
+test('v5.6.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.9.0'); });
 
 test('v5.6.0: setup membuat folder si_SKM; database, file Log, Backup & Laporan ada di dalamnya', () => {
   const { g, t } = siapkan();

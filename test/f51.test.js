@@ -92,7 +92,7 @@ test('kontrak tanpa PIC: MASTER biasa tidak bisa mengubah (v4.9.1: tidak terliha
 
 test('arsip: semua MASTER boleh mengembalikan (Selesai/Dobel/Batal), dari detail = PIC pindah; Arsipkan tetap ADMIN', () => {
   const { g, t, tu } = siapkan();
-  ok(kop(g, t, 'K-000003', 'bast.tahap', { id: 'K-000003-B1', ke: 'TAKEOUT', PenerimaAR: 'Sari' }));
+  ok(kop(g, t, 'K-000003', 'bast.tahap', { id: 'K-000003-B1', ke: 'TAKEOUT', TglBastDone: '2026-01-05', PenerimaAR: 'Sari' }));
   assert.equal(K(g, 'K-000003').StatusKontrak, 'CLOSE');
   assert.equal(kop(g, tu, 'K-000003', 'kontrak.arsip', { jenis: 'SELESAI' }).ok, false, 'arsipkan butuh izin kontrak.arsip');
   ok(kop(g, t, 'K-000003', 'kontrak.arsip', { jenis: 'SELESAI' }));

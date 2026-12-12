@@ -23,7 +23,7 @@ test('UI F5.1: PIC pindah ke MASTER yang mengubah dari detail; arsip terlihat & 
     ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: no, JudulKontrak: 'Judul ' + no, UIC: 'SO-FF', Segment: 'ENS', PIC: 'Edo' }, buatBast: true } }));
   // K-000002 selesai lalu diarsipkan (Selesai) oleh admin
   const bid = g.tab('BAST').find(b => b.KontrakID === 'K-000002').BASTID;
-  kop('K-000002', 'bast.tahap', { id: bid, ke: 'TAKEOUT', PenerimaAR: 'Sari' }); kop('K-000002', 'kontrak.arsip', { jenis: 'SELESAI' });
+  kop('K-000002', 'bast.tahap', { id: bid, ke: 'TAKEOUT', TglBastDone: '2026-01-05', PenerimaAR: 'Sari' }); kop('K-000002', 'kontrak.arsip', { jenis: 'SELESAI' });
 
   const browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));

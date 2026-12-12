@@ -2,7 +2,7 @@
 S.up = { step: 1, file: '', rowsRaw: [], soRaw: [], rows: [], so: [], mode: 'lewati', f: 'all', tab: 'kontrak', hasil: null, ada: {}, progres: null };
 const BAGIAN = 150;
 const ST_UP = { baru: ['p-ok', 'Baru'], peringatan: ['p-warn', 'Baru · peringatan'], ada: ['p-dim', 'Sudah ada'], error: ['p-crit', 'Error'] };
-const LBL_KOL = { JudulKontrak: 'Judul', JenisDok: 'Jenis dok', TahunProject: 'Tahun', Populasi: 'Populasi', NamaPelanggan: 'Customer', EndCustomer: 'End customer', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC' };
+const LBL_KOL = { JudulKontrak: 'Judul', TahunProject: 'Tahun', NamaPelanggan: 'Customer', EndCustomer: 'End customer', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC' };
 
 function resetUpload() { S.up = { step: 1, file: '', rowsRaw: [], soRaw: [], rows: [], so: [], mode: 'lewati', f: 'all', tab: 'kontrak', hasil: null, ada: {}, progres: null }; }
 function cariNomorUpload(nk) {
@@ -30,8 +30,8 @@ async function bacaFileUpload(file) {
     lp.langkah(0);
     const sheets = await XLSXR.baca(await file.arrayBuffer());
     lp.langkah(1);
-    const cari = (nama, def) => { const s = sheets.find(x => x.nama.toLowerCase() === nama) || sheets.find(x => KD.barisDariAoa(x.aoa, def)); return s ? KD.barisDariAoa(s.aoa, def) : null; };
-    const rows = cari('kontrak', KD.KOL_UPLOAD);
+    const shK = sheets.find(x => x.nama.toLowerCase() === 'kontrak') || sheets.find(x => KD.barisDariAoa(x.aoa, KD.KOL_UPLOAD));
+    const rows = shK ? KD.barisDariAoa(shK.aoa, KD.KOL_UPLOAD) : null, abai = shK ? KD.kolomDiabaikan(shK.aoa[0]) : [];   // v5.9.0: kolom template lama diabaikan
     if (!rows) { lp.selesai(); modal('Bukan template SKM', `<div class="note warn">${ic('warn', 's')}<span class="tx">Tidak ada tab <b>Kontrak</b> dengan kolom <b>No. Kontrak</b> di file <span class="mono">${esc(file.name)}</span>. Unduh template dari halaman ini, isi, lalu upload lagi.</span></div><div class="muted" style="font-size:12px">Sheet FF format lama (kolom NO WO/SPK/KL, STATUS AWAL, …) dibaca lewat <b>Import data lama</b>.</div>`, [{ l: 'Tutup' }, { l: 'Buka Import data lama', pri: true, fn: () => go('import') }]); return; }
     if (!rows.length) { lp.selesai(); toast('Tab Kontrak masih kosong.', true); return; }
     if (rows.length > 1000) { lp.selesai(); toast(`File berisi ${rows.length} baris. Maksimal 1.000 per upload; pecah jadi beberapa file.`, true); return; }
@@ -41,7 +41,7 @@ async function bacaFileUpload(file) {
     const ada = {};
     for (let i = 0; i < nomor.length; i += 500) Object.assign(ada, (await call('upload.cekNomor', { nomor: nomor.slice(i, i + 500) })).ada);
     lp.langkah(3);
-    Object.assign(U, { file: file.name, rowsRaw: rows, soRaw: so, ada, step: 3, f: 'all', tab: 'kontrak' });
+    Object.assign(U, { file: file.name, rowsRaw: rows, soRaw: so, ada, step: 3, f: 'all', tab: 'kontrak', abai });
     periksaUlang();
     lp.selesai();
     renderUpload();
@@ -55,7 +55,7 @@ function viewUpload() {
   const U = S.up;
   if (U.step === 1) return `<div class="card" style="display:flex;flex-direction:column;gap:16px">${stepperUpload(1)}
    <div class="grid g2">
-    <div class="ucard"><div class="uic">${ic('doc')}</div><div><h3>1. Unduh template</h3><div class="muted">Satu baris = satu kontrak, termasuk kolom <b>No. SO</b> dan <b>No. MI</b> (banyak nomor dipisah koma). Dropdown Populasi, Segment, PIC, Tahap, Kendala mengikuti Pengaturan saat diunduh. Kolom merah wajib.</div>
+    <div class="ucard"><div class="uic">${ic('doc')}</div><div><h3>1. Unduh template</h3><div class="muted">Satu baris = satu kontrak, termasuk kolom <b>No. SO</b> dan <b>No. MI</b> (banyak nomor dipisah koma). Tahap BAST-1 dibaca dari tanggal: <b>Tanggal BAST</b> → BAST Done; ditambah <b>Tanggal Sertim BAST</b> &amp; <b>Penerima Sertim</b> → Sertim AR (CLOSE); kosong → tahap pertama. Kolom merah wajib.</div>
       <div class="row" style="margin-top:12px"><button class="btn pri" id="upTpl">${ic('dl', 's')}Unduh template</button></div></div></div>
     <label class="drop" id="upDrop" tabindex="0"><input type="file" id="upFile" accept=".xlsx" hidden>
       <div class="uic big">${ic('up2')}</div><h3>2. Upload file yang sudah diisi</h3><div class="muted">Tarik file .xlsx ke sini, atau <b style="color:var(--accent)">klik untuk memilih</b>.</div>
@@ -69,6 +69,7 @@ function viewUpload() {
     const tile = (f, n, l, cls) => `<button class="utile ${cls} ${U.f === f ? 'on' : ''}" data-uf="${f}" ${sib ? 'disabled' : ''}><b class="tnum">${n}</b><span>${l}</span></button>`;
     return `<div class="card" style="display:flex;flex-direction:column;gap:14px">${stepperUpload(3)}
      <div class="row"><span class="pill p-dim">${ic('doc', 's')} ${esc(U.file)}</span><span class="muted">${R.total} baris kontrak · ${U.rows.reduce((a, o) => a + (o.orders || []).length, 0) + U.so.length} SO/MI</span><span class="sp"></span><button class="btn sm" id="upGanti" ${sib ? 'disabled' : ''}>Ganti file</button></div>
+     ${U.abai && U.abai.length ? `<div class="note info">${ic('info', 's')}<span class="tx">File memakai template lama. Kolom ini <b>diabaikan</b> (tidak dipakai lagi): ${U.abai.map(esc).join(', ')}. Tahap BAST-1 dibaca dari Tanggal BAST / Tanggal Sertim BAST.</span></div>` : ''}
      <div class="utiles">${tile('all', R.total, 'Semua baris', '')}${tile('baru', R.baru, 'Siap dibuat', 'ok')}${tile('peringatan', R.warn, 'Dibuat dengan peringatan', 'warn')}${tile('ada', R.ada, U.mode === 'perbarui' ? `Sudah ada · ${R.upd} diperbarui` : 'Sudah ada · dilewati', 'dim')}${tile('error', R.err, 'Error · tidak disimpan', 'crit')}</div>
      <div class="row"><span style="font-weight:600">Bila nomor sudah ada di SKM:</span>
       <div class="seg" role="group">${[['lewati', 'Lewati'], ['perbarui', 'Perbarui kolom yang diisi']].map(([v, l]) => `<button data-umode="${v}" class="${U.mode === v ? 'on' : ''}" ${sib ? 'disabled' : ''}>${l}</button>`).join('')}</div>
@@ -83,7 +84,7 @@ function viewUpload() {
           ${ch.map(([c, a, b]) => `<li>${LBL_KOL[c] || c}: <s class="muted">${esc(a === '' ? '(kosong)' : c === 'NilaiKontrak' ? rp(a) : a)}</s> → <b>${esc(c === 'NilaiKontrak' ? rp(b) : b)}</b></li>`).join('')}
           ${o.st === 'ada' && U.mode === 'perbarui' && !ch.length && (!o.ada || o.ada.lokasi === 'AKTIF') ? '<li>Tidak ada perbedaan</li>' : ''}${!o.err.length && !o.warn.length && !o.info.length && o.st === 'baru' ? '<li class="ok">Lengkap</li>' : ''}</ul></td>
         <td class="num">${o.nilai ? rp(o.nilai) : '<span class="muted">—</span>'}</td>
-        <td>${o.ada ? '<span class="muted">tidak diubah</span>' : o.st === 'error' ? '<span class="muted">—</span>' : `${tahapPill(o.tahap)}<div class="muted" style="font-size:12.5px;margin-top:3px">${esc(o.docFinal || '')}${o.tgl ? ' · sejak ' + esc(o.tgl) + ' (' + KD.hariSejak(o.tgl, D.hariIni || hariIniStr()) + ' hr)' : ''}${o.kend ? ` · <span style="color:var(--crit)">${esc(labelKendala(o.kend))}</span>` : ''}</div>`}<div style="font-size:12px;margin-top:3px">PIC: ${o.pic ? esc(o.pic) : '<span class="muted">—</span>'}</div></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada baris di kategori ini.</td></tr>'}
+        <td>${o.ada ? '<span class="muted">tidak diubah</span>' : o.st === 'error' ? '<span class="muted">—</span>' : `${tahapPill(o.tahap)}<div class="muted" style="font-size:12.5px;margin-top:3px">${esc(o.docFinal || '')}${o.tglBast ? ' · BAST ' + esc(tglId(o.tglBast)) : ''}${o.tglSertim ? ' · Sertim ' + esc(tglId(o.tglSertim)) + (o.penerima ? ' (' + esc(o.penerima) + ')' : '') : ''}${o.sertimTunda ? ' · <span style="color:var(--warn)">menunggu tanggal BAST</span>' : ''}</div>`}<div style="font-size:12px;margin-top:3px">PIC: ${o.pic ? esc(o.pic) : '<span class="muted">—</span>'}</div></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada baris di kategori ini.</td></tr>'}
       </tbody></table></div>`
      : `<div class="tbl-wrap"><table class="t utbl"><thead><tr><th>Baris</th><th>Hasil</th><th>No. kontrak</th><th>Jenis</th><th>No. order</th><th>Layanan</th><th class="num">Lokasi</th><th>Catatan pemeriksaan</th></tr></thead><tbody>
       ${U.so.map(s => `<tr class="u-${s.st}"><td class="tnum muted">${s.baris}</td><td><span class="pill ${s.st === 'ok' ? 'p-ok' : 'p-crit'}">${s.st === 'ok' ? 'OK' : 'Error'}</span></td><td class="mono" style="font-size:12px">${esc(s.no)}</td><td>${esc(s.j)}</td><td class="mono" style="font-size:12px">${esc(s.ono)}</td><td>${esc(s.lay)}</td><td class="num">${esc(s.lok)}</td><td><ul class="umsg">${s.err.map(e => `<li class="e">${esc(e)}</li>`).join('') || '<li class="ok">Ikut disimpan bersama kontraknya</li>'}</ul></td></tr>`).join('') || '<tr><td colspan="8" class="muted" style="text-align:center;padding:28px">Tab SO_MI kosong (boleh).</td></tr>'}

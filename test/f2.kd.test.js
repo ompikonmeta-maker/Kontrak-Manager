@@ -80,7 +80,7 @@ test('pindah tahap: riwayat, mundur wajib keterangan, penutup → CLOSE, close t
   assert.equal(r.riwayat[0].KodeTahap, 'REVIEW_CUST');
   assert.throws(() => KD.jalankan('bast.tahap', b, { id, ke: 'KOMPULIR' }, ctx()), /keterangan/);
   b = KD.jalankan('bast.tahap', b, { id, ke: 'KOMPULIR', ket: 'eviden kurang' }, ctx()).bundle;
-  const rc = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT' }, ctx({ now: '2026-11-25 09:00:00' }));
+  const rc = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }, ctx({ now: '2026-11-25 09:00:00' }));
   b = rc.bundle;
   assert.equal(b.bast[0].Status, 'CLOSE');
   assert.equal(b.k.UIC, 'AR', 'F4a.2: CLOSE → UIC AR');
@@ -94,10 +94,10 @@ test('pindah tahap: riwayat, mundur wajib keterangan, penutup → CLOSE, close t
 test('parsial: CLOSE hanya bila cakupan ≥ jumlah lokasi; satu BAST tanpa cakupan = semua lokasi', () => {
   let b = buat({ JumlahLokasi: '6' }).bundle;
   const b1 = b.bast[0].BASTID;
-  let x = KD.jalankan('bast.tahap', b, { id: b1, ke: 'TAKEOUT' }, ctx()).bundle;
+  let x = KD.jalankan('bast.tahap', b, { id: b1, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }, ctx()).bundle;
   assert.equal(x.k.StatusKontrak, 'CLOSE', 'satu BAST tanpa cakupan menutup semua lokasi');
   b = KD.jalankan('bast.ubah', b, { id: b1, CakupanLokasi: '2' }, ctx()).bundle;
-  b = KD.jalankan('bast.tahap', b, { id: b1, ke: 'TAKEOUT' }, ctx()).bundle;
+  b = KD.jalankan('bast.tahap', b, { id: b1, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }, ctx()).bundle;
   assert.equal(b.k.StatusKontrak, 'OPEN');
   assert.equal(b.k.SisaLokasi, '4');
   assert.equal(b.k.KendalaUmum, 'Menunggu BAST lanjutan');
@@ -106,7 +106,7 @@ test('parsial: CLOSE hanya bila cakupan ≥ jumlah lokasi; satu BAST tanpa cakup
   assert.equal(b.bast[1].BASTID, b.k.KontrakID + '-B2');
   assert.equal(b.k.StatusKontrak, 'OPEN');
   assert.equal(b.k.TahapKontrak, 'KOMPULIR');
-  b = KD.jalankan('bast.tahap', b, { id: b.bast[1].BASTID, ke: 'TAKEOUT' }, ctx()).bundle;
+  b = KD.jalankan('bast.tahap', b, { id: b.bast[1].BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }, ctx()).bundle;
   assert.equal(b.k.StatusKontrak, 'CLOSE');
   // tanpa BAST selalu OPEN
   const nb = buat({}, { buatBast: false }).bundle;
@@ -138,7 +138,7 @@ test('kendala (F4a.2): satu kendala aktif; UPDATE SI = Kendala; Update detil / T
   b = KD.jalankan('kendala.tutup', b, { id: KD.kendalaAktif(b)[0].KendalaID, catatan: 'beres' }, ctx()).bundle;
   assert.throws(() => KD.jalankan('kendala.tutup', b, { id: id + '-K1' }, ctx()), /sudah selesai/);
   // close lalu reopen
-  b = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT' }, ctx()).bundle;
+  b = KD.jalankan('bast.tahap', b, { id, ke: 'TAKEOUT', TglBastDone: '2026-01-05' }, ctx()).bundle;
   assert.throws(() => KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'KENDALA_CUST', Keterangan: 'x' }, ctx()), e => e.kode === 'SUDAH_CLOSE');
   r = KD.jalankan('kendala.buka', b, { bastId: id, Jenis: 'RETURN_CUST', Keterangan: 'dikembalikan customer' }, ctx());
   b = r.bundle;
@@ -209,22 +209,24 @@ test('baca rupiah & tanggal Excel', () => {
 });
 
 test('periksa upload: baru, peringatan, sudah ada (termasuk nomor lama), error', () => {
-  const aoa = [['No. Kontrak *', 'Judul Kontrak *', 'Customer', 'End Customer', 'Nilai Kontrak', 'Jumlah Lokasi', 'PIC', 'Tahap Awal BAST-1', 'Tgl Masuk Tahap', 'Kendala', 'Keterangan Kendala'],
-    ['KL.1/2026', 'A', 'X', 'X', 1000, 2, 'Edo', 'Kompulir Eviden', 46329, '', ''],
-    ['KL.2/2026', 'B', '', 'Y', '', '', 'Budi', '', '', '', ''],
-    ['TEL 0317-0016', 'C', '', '', '', '', '', '', '', '', ''],
-    ['KL.3/2026', '', '', '', '', '', '', '', '', '', ''],
-    ['kl.1/2026 ', 'D', '', '', 'banyak', '', '', 'Selesai', '01/01/2099', 'Revisi Dokumen', '']];
+  // v5.9.0: template 14 kolom — tahap dari Tanggal BAST / Tanggal Sertim BAST / Penerima Sertim
+  const aoa = [['No. Kontrak *', 'Judul Kontrak *', 'Customer', 'End Customer', 'Nilai Kontrak', 'Jumlah Lokasi', 'PIC BAST', 'Tanggal BAST', 'Tanggal Sertim BAST', 'Penerima Sertim'],
+    ['KL.1/2026', 'A', 'X', 'X', 1000, 2, 'Edo', 46329, '', ''],
+    ['KL.2/2026', 'B', '', 'Y', '', '', 'Budi', '', '', ''],
+    ['TEL 0317-0016', 'C', '', '', '', '', '', '', '', ''],
+    ['KL.3/2026', '', '', '', '', '', '', '', '', ''],
+    ['kl.1/2026 ', 'D', '', '', 'banyak', '', '', '01/01/2099', '02/11/2026', '']];
   const rows = KD.barisDariAoa(aoa, KD.KOL_UPLOAD);
   assert.equal(rows.length, 5);
   const hasil = KD.periksaUpload(rows, { ref, cfg, pic: ['Edo', 'Unggul'], bolehPic: true, alias: 'omPik', hariIni: '2026-11-20',
     cariNomor: nk => nk === 'TEL0317-0016' ? { KontrakID: 'K-000001', NoKontrak: 'TEL.0317-0016', viaAlias: true, lokasi: 'AKTIF' } : null });
   assert.deepEqual(hasil.map(o => o.st), ['baru', 'peringatan', 'ada', 'error', 'error']);
-  assert.equal(hasil[0].tgl, '2026-11-03');
-  assert.equal(hasil[0].docFinal, 'BAA');
+  assert.equal(hasil[0].tgl, '2026-11-03'); assert.equal(hasil[0].tahap, 'BAST_DONE'); assert.equal(hasil[0].tglBast, '2026-11-03');
+  assert.equal(hasil[0].docFinal, 'BAA'); assert.equal(hasil[0].jenis, 'KL');
+  assert.equal(hasil[1].tahap, 'KOMPULIR');
   assert.match(hasil[1].warn.join('|'), /PIC "Budi"/);
   assert.match(hasil[3].err[0], /Judul/);
-  assert.equal(hasil[4].err.length, 5, hasil[4].err.join('|'));
+  assert.equal(hasil[4].err.length, 4, hasil[4].err.join('|'));   // dobel, nilai, tanggal masa depan, penerima wajib
   const so = KD.periksaSO([{ baris: 2, no: 'KL.1/2026', j: 'SO', ono: 'SO-9' }, { baris: 3, no: 'KL.9', j: 'XO', ono: '' }], hasil, () => null);
   assert.deepEqual(so.map(x => x.st), ['ok', 'error']);
   assert.equal(so[1].err.length, 3);

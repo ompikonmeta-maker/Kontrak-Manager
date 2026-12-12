@@ -121,7 +121,7 @@ test('edit manual tidak ditimpa sampai status SKM berubah; kontrak CLOSE tidak d
   ok(g.api(t, 'target.update', { id }));
   assert.equal(sel(unit, 5, 4), 'Sirkulir Dokumen');
   // CLOSE: ditulis sekali, lalu berhenti
-  op(g, t, 'K-000002', 'bast.tahap', { id: b2.bast[0].BASTID, ke: 'TAKEOUT' });
+  op(g, t, 'K-000002', 'bast.tahap', { id: b2.bast[0].BASTID, ke: 'TAKEOUT', TglBastDone: '2026-01-05' });
   ok(g.api(t, 'target.update', { id }));
   assert.match(sel(unit, 5, 4), /^BAST serah terima AR tanggal \d\d\/\d\d\/\d{4}$/);
   assert.equal(ok(g.api(t, 'target.cek', { id })).rows.find(r => r.r === 5).st, 'SELESAI');
