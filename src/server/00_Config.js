@@ -8,7 +8,7 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.7.0',
+  VERSI: '5.7.1',
   FASE: 'UI5',
   SKEMA: 11,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',

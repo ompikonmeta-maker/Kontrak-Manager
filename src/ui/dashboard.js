@@ -120,15 +120,17 @@ function viewDash() {
     ${tahapBars(AK)}<div class="only-hp bclose"><span>Close ${esc(new Date().toLocaleDateString('id-ID', { month: 'long' }))}</span><b class="tnum" ${closeN ? 'style="color:var(--ok)"' : ''}>${closeN.toLocaleString('id-ID')} kontrak</b></div></div>
    <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan. ' + TIP_AGING + ' Kuning mulai ' + agingPersen() + '% dari batas tahap. Klik potong atau legenda untuk melihat kontraknya.')}</h3><small class="muted">kontrak ber-BAST</small></div></div>${agingDonut(open)}</div>
   </div>
-  <div class="g2w">
+   <div class="g2w dcols">
+    <div class="dcol">
    <div class="card"><div class="ch" style="margin-bottom:6px"><div><h3>Tim per PIC${tip('Kontrak OPEN yang dipegang tiap PIC. Klik baris untuk melihat kontraknya. "Update 7 hari" = jumlah perubahan per hari, diringkas server dari Log sekali per jam.')}</h3></div></div>${timTabel()}</div>
-   ${kartuTindakan(open)}
-  </div>
-  <div class="g2w">
    <div class="card"><div class="ch" style="margin-bottom:12px"><div><h3>Update SI <small class="muted" style="font-weight:400">· kontrak OPEN</small>${tip('Isi kolom UPDATE SI yang tampil di sheet unit: kendala, atau tahap BAST bila tidak ada kendala. Hanya kontrak OPEN. Klik baris untuk melihat kontraknya.')}</h3></div></div>
     <div class="hbars hbsi">${kuArr.map(v => `<div class="hb" data-dku="${esc(v)}" title="${esc(v)} · lihat kontraknya" role="button" tabindex="0"><span class="lbl">${esc(v)}</span><div class="track"><div class="fill" style="width:${ku[v] / maxK * 100}%;background:${warnaKu(v)}"></div></div><span class="n">${ku[v]}</span></div>`).join('') || '<div class="muted">Belum ada kontrak OPEN.</div>'}</div>
     ${kuArr.length ? `<div class="sileg">${[['tahap', 'Tahap'], ['kend', 'Kendala'], ['belum', 'Belum diproses']].filter(([j]) => kuArr.some(v => jenisKu(v) === j)).map(([j, l]) => `<span><i style="background:${({ kend: 'var(--warn)', tahap: 'var(--teal)', belum: 'var(--dim)' })[j]}"></i>${l}</span>`).join('')}</div>` : ''}</div>
+    </div>
+    <div class="dcol">
+   ${kartuTindakan(open)}
    ${syncKartu()}
+    </div>
   </div>`;
 }
 /** v5.0.4: angka kartu Beranda naik dari 0 saat halaman dibuka (bukan saat data diperbarui diam-diam). Format asli dipertahankan (mis. "Rp 40,8 M"). */

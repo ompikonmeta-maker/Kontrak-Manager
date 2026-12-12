@@ -15,7 +15,7 @@ function kunciDipegang(g, oleh) {
   g.ctx.CacheService.getScriptCache().put('kunciOleh', JSON.stringify({ n: oleh, t: Date.now() - 95000 }), 600);
 }
 
-test('v5.5.1: versi', () => { assert.equal(siapkan().ctx.APP.VERSI, '5.7.0'); });
+test('v5.5.1: versi', () => { assert.equal(siapkan().ctx.APP.VERSI, '5.7.1'); });
 
 test('v5.5.1: password benar tetap bisa login walau kunci dipegang proses lain', () => {
   const g = siapkan(); kunciDipegang(g, 'sinkron otomatis');

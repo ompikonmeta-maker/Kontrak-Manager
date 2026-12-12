@@ -867,3 +867,15 @@ details.more[open] summary{display:none}
 .side:not(.open){--sw:82px}
 .side:not(.open) .rail{padding-left:8px;padding-right:8px}
 .side:not(.open) .nav a,.side:not(.open) .nb{padding:0}
+/* v5.7.1: Dashboard bawah = dua kolom yang masing-masing menumpuk (tanpa celah antar baris); ujung bawah rata */
+.dcols{align-items:start}
+.dcol{display:flex;flex-direction:column;gap:var(--P);min-width:0;align-self:stretch}
+.dcol>:last-child{flex:1}
+@media (max-width:1100px){
+  .dcol{display:contents}
+  .dcol:first-child>:first-child{order:1}.dcol:last-child>:first-child{order:2}
+  .dcol:first-child>:nth-child(2){order:3}.dcol:last-child>:nth-child(2){order:4}
+}
+/* v5.7.1: logo di rel tertutup tepat di tengah (padding kiri/kanan tadinya 8/14) */
+.side:not(.open) .brand{padding:0;justify-content:center;gap:0}
+.side:not(.open) .brand>div{display:none}

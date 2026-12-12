@@ -624,3 +624,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dicek di Chromium uji (bukan Apps Script): tongkat & kucing di laptop dan HP, login salah lalu benar, tangkapan layar warna terang/gelap.
 - **Belum diverifikasi**: suara & WebGL di dalam iframe Apps Script, iPhone/Safari, kinerja HP asli.
 - Belum diuji di akun FF. Langkah uji yang berubah: H1, H2–H4 (login tongkat), H8 (warna baru), H17 (login HP), H24 (mode kucing + suara). Langkah lain tetap. Masih menunggu juga: v5.5.1 (H39), v5.6.0 (H37–H38), v5.6.1 (H5–H6, H9).
+
+## v5.7.1 — patch logo rel & celah Beranda, 12 Des 2026
+
+- Masukan pengguna (screenshot v5.7.0): (1) logo di menu kiri tidak sejajar tengah dengan ikon lain; (2) Beranda: kartu bawah tidak menempel, ada celah besar.
+- Penyebab: (1) padding tombol logo tidak simetris (8/14 px); (2) kartu bawah disusun dua baris grid, tinggi baris ikut kartu tertinggi → kartu pendek (Tim per PIC, Status sinkron) meninggalkan ruang kosong. Tidak disengaja.
+- Catatan: 'Kunci/Keluar' yang tampak berulang di screenshot berasal dari alat tangkap layar satu halaman penuh (menu kiri menempel saat digulir sehingga tertangkap berkali-kali), bukan dari aplikasi.
+- Dicek di Chromium uji: tengah logo = tengah rel = tengah ikon (selisih 0 px); 1600 px dua kolom menempel, 1000 px satu kolom urutan lama.
+- Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.1), H8 (bagian v5.7.1).
