@@ -103,8 +103,8 @@ test('UI F4b: lonceng → aksi; tab Sheet unit; Perlu Perhatian dari sheet; sink
     await page.click('.modal .btn.pri'); await page.waitForSelector('.toast:has-text("Kolom filter FF")');
     assert.equal(g.tab('Target')[0].FilterJudul, 'UIC TSAT 30/11');
     await page.click('#otoJalan'); await page.waitForSelector('.toast:has-text("Putaran selesai")', { timeout: 20000 });
-    // label MASTER
-    assert.match(await page.$eval('#meBtn', e => e.textContent), /ADMIN · Admin/);
+    // label MASTER; v5.7.3: kotak akun = role · alias
+    assert.match(await page.$eval('#meBtn', e => e.textContent), /ADMIN · omPik/);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

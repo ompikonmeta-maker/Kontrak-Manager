@@ -639,3 +639,14 @@ bagian simpan yang dikunci dipersingkat.
 - Tafsiran: Viewer cukup "Senior" (tanpa alias); akun tanpa Alias PIC memakai Nama (mis. "Admin Admin awal"). Dikonfirmasi ke pengguna di laporan.
 - Tes: f57.ui (sapaan 4 kasus, Halo saat login & saat buka ulang).
 - Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.2), H4 (sapaan + Halo).
+
+## Hasil uji pengguna v5.7.2 — 12 Des 2026
+
+- **H1–H47 semua OK** (akun FF, laporan pengguna). Termasuk yang menunggu dari v5.5.1 (H39), v5.6.0 (H37–H38), v5.6.1 (H5–H6, H33) serta login tongkat & kucing + suara (H2–H4, H17, H23) dan warna baru (H8).
+- Masukan baru → v5.7.3: kotak akun `ROLE · Alias`, HP huruf saja; kepala halaman terkunci saat menggulir; halaman Sistem berantakan → dibuat bertab seperti Tahap & aturan.
+
+## v5.7.3 — patch kepala terkunci, kotak akun, Sistem bertab, 12 Des 2026
+
+- Tes: f1.ui & f5.ui disesuaikan (klik tab Sistem dulu). Dicek di Chromium uji: Sistem 5 tab, Config digulir → kepala + tab tetap di atas, Kontrak digulir → judul kolom menempel tepat di bawah kepala, kotak akun 'ADMIN · omPik'.
+- Catatan: menu kiri yang tampak berulang (Kunci/Keluar) di screenshot halaman penuh tetap berasal dari alat tangkap layar.
+- Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.3), H48 (baru).

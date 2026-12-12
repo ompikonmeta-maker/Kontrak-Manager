@@ -92,13 +92,13 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     assert.match(await page.textContent('.lp-doc h2'), new RegExp('Laporan Tahunan ' + th));
 
     // 5 · Log audit › Export xlsx
-    await page.click('[data-go="sistem"]'); await page.waitForSelector('#bkSlot #bkJalan');
+    await page.click('[data-go="sistem"]'); await page.click('[data-systab="backup"]'); await page.waitForSelector('#bkSlot #bkJalan'); await page.click('[data-systab="arsip"]');
     await page.click('[data-go2="log"]'); await page.waitForSelector('#logExp');
     [dl] = await Promise.all([page.waitForEvent('download'), page.click('#logExp')]);
     assert.equal(dl.suggestedFilename(), 'SKM_Log_30-hari.xlsx');
 
     // 6 · Sistem › Backup: sekarang, jadwal, pulihkan
-    await page.click('[data-go2="sistem"]'); await page.waitForSelector('#bkSlot #bkJalan');
+    await page.click('[data-go2="sistem"]'); await page.click('[data-systab="backup"]'); await page.waitForSelector('#bkSlot #bkJalan');
     assert.match(await page.textContent('#bkSlot'), /belum pernah/); assert.match(await page.textContent('#bkSlot'), /terpasang/);
     await page.click('#bkJalan'); await page.waitForSelector('.toast:has-text("Backup selesai")');
     await page.waitForSelector('#bkSlot [data-bkpulih]'); assert.match(await page.textContent('#bkSlot'), /● OK/);

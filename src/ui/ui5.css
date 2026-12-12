@@ -531,7 +531,7 @@ h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 .ths:hover{color:var(--ink)}
 @media (min-width:761px){
   .kt-wrap{overflow-x:clip}
-  .kt-wrap thead th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+  .kt-wrap thead th{position:sticky;top:var(--toph,0px);z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
 }
 .ksorttx{font-size:12.5px}
 #kqMore svg{width:14px;height:14px;vertical-align:-2px}
@@ -880,3 +880,9 @@ details.more[open] summary{display:none}
 /* v5.7.1: logo di rel tertutup tepat di tengah (padding kiri/kanan tadinya 8/14) */
 .side:not(.open) .brand{padding:0;justify-content:center;gap:0}
 .side:not(.open) .brand>div{display:none}
+/* v5.7.3: kepala halaman (+ tab halaman di bawahnya) terkunci di atas; isi menggulir masuk ke belakangnya */
+@media (min-width:761px){
+  .top{position:sticky;top:0;z-index:20;background:var(--bg);margin:-18px -4px 0;padding:18px 4px 16px;transition:background .3s,box-shadow .2s}
+  .top.lekat{box-shadow:0 10px 12px -12px rgba(0,0,0,.25)}
+  .content>.dtabs:first-child{position:sticky;top:var(--toph,96px);z-index:19;background:var(--bg);margin-top:-8px;padding-top:4px}
+}

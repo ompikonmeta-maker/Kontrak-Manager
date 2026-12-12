@@ -18,7 +18,7 @@ function siapkan() {
 const BENAR = { p1: '1w3xqx7', p4: '1w0tfh5', m2: '119wkh8', m3: '1pos54c', m6: '1o4a3to', m7: '15tdy6l', h1: 'ndo1qs' };
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h) ^ s.charCodeAt(i); return (h >>> 0).toString(36); };
 
-test('v5.7.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.7.2'); });
+test('v5.7.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.7.3'); });
 
 test('UI_HTML v5.7.0: rekaman kucing utuh (7 hash cocok), tanpa cadangan internet, font mantra tertanam, login terbungkus', () => {
   const h = siapkan().g.ctx.UI_HTML;
@@ -61,7 +61,7 @@ test('UI v5.7.0: login tongkat — form muncul setelah tongkat menyala, padam la
     assert.equal(await page.isVisible('#lu'), false);
     assert.equal(await page.textContent('.lm-hint'), 'Ayunkan tongkatnya');
     assert.equal(await page.$eval('#lform', f => f.inert), true, 'form tidak bisa diisi sebelum tongkat menyala');
-    assert.match(await page.textContent('#versi'), /v5\.7\.2/);
+    assert.match(await page.textContent('#versi'), /v5\.7\.3/);
     // ketuk tongkat (Enter) → Lumos: form muncul
     await nyalakan(page);
     assert.equal(await page.getAttribute('#wand', 'aria-pressed'), 'true');

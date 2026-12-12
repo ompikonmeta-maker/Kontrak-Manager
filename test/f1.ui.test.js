@@ -113,12 +113,12 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
 
     // --- log & sistem
     assert.equal(await page.$$eval('.nav [data-go="log"]', e => e.length), 0, 'Log tidak lagi di menu utama');
-    await page.click('[data-go="sistem"]'); await page.waitForSelector('[data-go2="log"]'); await page.click('[data-go2="log"]'); await page.waitForSelector('#lfr');
+    await page.click('[data-go="sistem"]'); await page.click('[data-systab="arsip"]'); await page.waitForSelector('[data-go2="log"]'); await page.click('[data-go2="log"]'); await page.waitForSelector('#lfr');
     const aksiLog = await page.$$eval('tbody .pill', els => els.map(e => e.textContent));
     for (const a of ['UBAH_IZIN', 'HAPUS_USER', 'BUAT_USER', 'GANTI_PASSWORD', 'LOGIN']) assert.ok(aksiLog.includes(a), 'log berisi ' + a);
     await page.selectOption('#lfr', 'GAGAL'); await page.waitForTimeout(300);
     assert.deepEqual([...new Set(await page.$$eval('tbody td:last-child', els => els.map(e => e.textContent)))], ['GAGAL']);
-    await page.click('[data-go="sistem"]'); await page.waitForSelector('#health');
+    await page.click('[data-go="sistem"]'); await page.click('[data-systab="ringkas"]'); await page.waitForSelector('#health');
     await page.click('#health'); await page.waitForSelector('#hres .check');
     const cekTotal = await page.$$eval('#hres .check', e => e.length);
     assert.ok(cekTotal >= 9, 'pemeriksaan F2 ikut tampil');
