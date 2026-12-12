@@ -1,0 +1,20 @@
+const fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const SRC='/tmp/claude-0/-home-user/48c4e1c2-546b-5639-8458-8aa4755dd542/scratchpad/artifact-files/6fc6c5b4-fce6-4c47-a392-abc479f87399/project/';
+const FONT='/home/user/kontrak-manager/src/ui/fonts/';const OUT='/home/user/kontrak-manager/mockup/sop1/pdf/';
+const jobs=[['SOP-Admin.dc.html','SOP-SKM-Admin.pdf'],['SOP-Master.dc.html','SOP-SKM-MASTER.pdf'],['SOP-Viewer.dc.html','SOP-SKM-Viewer.pdf']];
+const ff=[400,500,600,700].map(w=>`@font-face{font-family:Poppins;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(FONT+'poppins-'+w+'.woff2').toString('base64')}) format('woff2')}`).join('');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:794,height:1123}});
+for(const [f,o] of jobs){let h=fs.readFileSync(SRC+f,'utf8');
+ let body=h.split('</helmet>')[1].split('</x-dc>')[0];
+ body=body.replace(/<span style="position: absolute; right: 14px; top: 14px;[^>]*>3[ABC]<\/span>/,'');
+ const title=(h.match(/<title>(.*?)<\/title>/)||[])[1];
+ const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${title}</title><style>${ff}@page{size:794px 1123px;margin:0}body{margin:0}</style></head><body>${body}</body></html>`;
+ await p.setContent(html);await p.evaluate(()=>document.fonts.ready);
+ if(f.startsWith('SOP-Admin'))await p.evaluate(()=>{const fig=document.querySelector('[role=img]');const menu=fig.children[0];menu.style.gap='7px';menu.style.paddingTop='10px';
+  const want={'4':'Kontrak','2':'GSheet','7':'Aturan','6':'Users','5':'Sistem'};const fr=fig.getBoundingClientRect();
+  for(const b of fig.querySelectorAll(':scope>span')){const t=want[b.textContent];if(!t)continue;const it=[...menu.children].find(x=>x.textContent===t).getBoundingClientRect();b.style.top=(it.top-fr.top+it.height/2-11)+'px';}});
+ const ok=await p.evaluate(()=>{const r=document.body.firstElementChild;return [r.scrollHeight,document.fonts.check('600 14px Poppins')]});
+ console.log(o,ok);
+ await p.pdf({path:OUT+o,width:'794px',height:'1123px',printBackground:true,pageRanges:'1'});
+ await p.screenshot({path:'/tmp/claude-0/-home-user/48c4e1c2-546b-5639-8458-8aa4755dd542/scratchpad/'+o+'.png'});}
+await b.close();})();
