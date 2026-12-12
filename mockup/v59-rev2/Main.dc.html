@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Standar label form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 820px; box-sizing: border-box; padding: 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center">1</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Standar label form (1A) — berlaku di semua form SKM</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Label di atas kotak, tanpa latar. Label selalu lebih dekat ke kotaknya sendiri daripada ke kotak di atasnya.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; flex: 1">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1A</span><b style="font-size: 15px">Ukuran baku</b></div>
+<div style="background: #EEF1F3; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 0">
+<div style="font-size: 12.5px; font-weight: 600; color: #155E63; padding-left: 2px">No. kontrak *</div>
+<div style="height: 6px; border-left: 2px solid #C94127; margin-left: 40px; position: relative"><span style="position: absolute; left: 8px; top: -6px; font-size: 11px; font-weight: 700; color: #C94127">6</span></div>
+<div style="height: 44px; background: #FFFFFF; border: 1px solid #C9D2D6; border-radius: 14px"></div>
+<div style="height: 20px; border-left: 2px solid #155E63; margin-left: 40px; position: relative"><span style="position: absolute; left: 8px; top: 2px; font-size: 11px; font-weight: 700; color: #155E63">20</span></div>
+<div style="font-size: 12.5px; font-weight: 600; color: #155E63; padding-left: 2px">Judul kontrak *</div>
+<div style="height: 6px"></div>
+<div style="height: 44px; background: #FFFFFF; border: 1px solid #C9D2D6; border-radius: 14px"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5">
+<div><b style="color: #C94127">6 px</b> label → kotaknya sendiri</div>
+<div><b style="color: #155E63">20 px</b> kotak → label kolom berikutnya</div>
+<div><b>16 px</b> jarak antar kolom berdampingan</div>
+<div><b>28 px</b> sebelum judul kelompok (Identitas, Customer…)</div>
+<div><b>44 px</b> tinggi kotak isian &amp; dropdown · teks bantu 12px, 4px di bawah kotak</div>
+<div><b>12.5 px</b> label, tebal 600, teal · tanda * merah sesudah label</div>
+</div>
+</div>
+<div style="background: #E9EDF0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 0">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 18px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1B</span><b style="font-size: 15px">Tambah kontrak (contoh)</b></div>
+<div style="font-size: 12px; font-weight: 600; color: #5E6F73; margin-bottom: 10px">Identitas</div>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px"><span style="font-size: 12.5px; font-weight: 600; color: #155E63">No. kontrak <span style="color: #C94127">*</span></span><input value="KL.0150/TSAT/IX/2026" style="height: 44px; box-sizing: border-box; border: 1px solid #155E63; box-shadow: 0 0 0 3px #DCEBEC; border-radius: 14px; padding: 0 14px; font: 14px Poppins, sans-serif; color: #24393C; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px"><span style="font-size: 12.5px; font-weight: 600; color: #155E63">Judul kontrak <span style="color: #C94127">*</span></span><input placeholder="Judul / nama pekerjaan" style="height: 44px; box-sizing: border-box; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: 14px Poppins, sans-serif; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; width: 50%; margin-bottom: 28px"><span style="font-size: 12.5px; font-weight: 600; color: #155E63">Tahun project</span><input value="2026" style="height: 44px; box-sizing: border-box; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: 14px Poppins, sans-serif; background: #FFFFFF"></label>
+<div style="font-size: 12px; font-weight: 600; color: #5E6F73; margin-bottom: 10px">Customer</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12.5px; font-weight: 600; color: #155E63">Customer (direct)</span><input style="height: 44px; box-sizing: border-box; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: 14px Poppins, sans-serif; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12.5px; font-weight: 600; color: #155E63">End customer</span><input style="height: 44px; box-sizing: border-box; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: 14px Poppins, sans-serif; background: #FFFFFF"></label>
+</div>
+<div style="font-size: 12px; color: #5E6F73; margin-top: 4px">Customer sama dengan End customer → DIRECT.</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1C</span><b style="font-size: 15px">Yang ikut disapu</b></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55; color: #5E6F73">Semua kolom berlabel memakai satu aturan yang sama, tidak ada lagi label "menempel" di garis kotak.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px">Tambah / ubah kontrak</div>
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px">Detail kontrak: Kendala, UIC, Update detil, PIC</div>
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px">Modal: pindah tahap, BAST, kendala, arsip, reopen</div>
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px">Users, Role, Ganti password</div>
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px">Tahap &amp; aturan, Sheet unit (target), Sistem</div>
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px">Export, Laporan (filter), Upload &amp; Import</div>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: #5E6F73">Login tongkat &amp; kucing tidak ikut (desain sendiri).</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

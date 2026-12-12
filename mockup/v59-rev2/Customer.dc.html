@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Nama customer baku</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 820px; box-sizing: border-box; padding: 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center">2</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Nama customer baku — nama pertama yang masuk jadi baku</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Tulisan di sheet unit &amp; file Excel tidak diubah. SKM menyimpan nama baku untuk laporan &amp; analitik.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2A</span><b style="font-size: 15px">Direct / Indirect (2D)</b></div>
+<div style="background: #EEF1F3; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.5"><b style="color: #155E63">DIRECT</b> · Customer = End customer → <b>satu</b> nama baku untuk keduanya.</div>
+<div style="background: #EEF1F3; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.5"><b style="color: #9A5B00">INDIRECT</b> · Customer ≠ End customer → masing-masing punya nama baku sendiri (dua nama).</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55; color: #5E6F73">Daftar nama baku tetap satu. Jadi "Telkom" sebagai End customer di kontrak A dan sebagai Customer di kontrak B tetap dihitung satu customer.</p>
+<div style="font-size: 12px; font-weight: 600; color: #5E6F73; margin-top: 4px">Cara mengenali mirip</div>
+<div style="font-size: 13px; line-height: 1.55">Sama setelah dibersihkan (PT, Tbk, (Persero), titik, huruf besar) → <b>langsung</b> disamakan.<br>Mirip ≥ 85% → <b>ditanyakan</b>.<br>Tidak mirip → nama baku <b>baru</b> = tulisan pertama itu.</div>
+</div>
+<div style="background: #E9EDF0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2B</span><b style="font-size: 15px">Siapa menentukan (2E)</b></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55">Nama mirip muncul di <b>Perlu Perhatian</b>, grup baru <b>"Nama customer mirip"</b>. Yang bisa memutuskan: <b>ADMIN</b> dan <b>MASTER pemegang kontrak itu</b> (PIC).</p>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; color: #5E6F73">KL.0161/TSAT/X/2026 · PIC Edo</div>
+<div style="font-size: 13.5px; line-height: 1.45">Customer <b>"Bank Jatenng"</b> mirip nama baku <b style="color: #155E63">Bank Jateng</b> <span style="background: #DCEBEC; color: #155E63; border-radius: 99px; padding: 1px 8px; font-size: 11.5px; font-weight: 600">96%</span></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button style="min-height: 38px; border-radius: 99px; border: 0; background: #155E63; color: #FFFFFF; font: 500 13px Poppins, sans-serif; padding: 0 16px">Pakai "Bank Jateng"</button>
+<button style="min-height: 38px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; color: #24393C; font: 500 13px Poppins, sans-serif; padding: 0 16px">Customer beda</button>
+</div>
+</div>
+<p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5E6F73">Selama belum diputuskan, kontrak sementara memakai tulisannya sendiri sebagai nama baku. Hilang dari Perlu Perhatian setelah dipilih.</p>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2C</span><b style="font-size: 15px">Edit nama baku</b></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55">Di detail kontrak, ikon ✎ di samping nama baku. Simpan → <b>semua kontrak</b> dengan nama baku itu ikut berubah di SKM.</p>
+<div style="background: #EEF1F3; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12.5px; font-weight: 600; color: #155E63">Nama baku</span><input value="PT Telkom Indonesia" style="height: 44px; box-sizing: border-box; border: 1px solid #155E63; border-radius: 14px; padding: 0 14px; font: 14px Poppins, sans-serif; background: #FFFFFF"></label>
+<div style="font-size: 12px; color: #9A5B00; margin-top: 4px">Ikut berubah: 14 kontrak.</div>
+</div>
+<div style="font-size: 12px; font-weight: 600; color: #5E6F73; margin-top: 4px">Siapa boleh edit</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55">ADMIN: semua nama baku. MASTER: nama baku di kontrak yang ia pegang.</p>
+<div style="font-size: 12px; font-weight: 600; color: #5E6F73; margin-top: 4px">Dipakai di</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.55">Laporan (10 customer teratas, filter Customer), Export kontrak (kolom baru "Customer baku"), cari cepat.</p>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 20px 24px; display: flex; gap: 20px; align-items: center; border: 2px dashed #C94127">
+<b style="color: #C94127; font-size: 14px; flex: none">Pertanyaan 2F</b>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.55">MASTER mengedit nama baku "Telkom" yang juga dipakai di kontrak milik MASTER lain. Saran: <b>boleh</b>, dan perubahan tercatat di Log + Riwayat semua kontrak terkait (supaya bisa ditelusuri). Atau hanya ADMIN untuk nama yang dipakai lintas PIC?</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

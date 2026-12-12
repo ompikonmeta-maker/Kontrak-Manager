@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Template upload dan Jenis Dok</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 760px; box-sizing: border-box; padding: 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center">5</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Template Upload 14 kolom + Jenis Dok dihapus</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Tab SO_MI tidak berubah. Tahap BAST-1 dibaca dari kolom tanggal.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">5A</span><b style="font-size: 15px">Kolom tab Kontrak</b></div>
+<ol style="margin: 0; padding-left: 22px; font-size: 13px; line-height: 1.85">
+<li><b style="color: #C94127">No. Kontrak *</b></li>
+<li><b style="color: #C94127">Judul Kontrak *</b></li>
+<li>Tahun Project</li>
+<li>Customer <span style="color: #5E6F73">· dicek nama baku</span></li>
+<li>End Customer</li>
+<li>Nilai Kontrak</li>
+<li>Segment <span style="color: #5E6F73">· dropdown</span></li>
+<li>Jumlah Lokasi</li>
+<li>No. SO <span style="color: #5E6F73">· pisah koma</span></li>
+<li>No. MI <span style="color: #5E6F73">· pisah koma</span></li>
+<li>PIC BAST <span style="color: #5E6F73">· dropdown alias</span></li>
+<li>Tanggal BAST</li>
+<li>Tanggal Sertim BAST</li>
+<li>Penerima Sertim</li>
+</ol>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">5B</span><b style="font-size: 15px">Tahap BAST-1 dari tanggal</b></div>
+<div style="display: flex; flex-direction: column; gap: 0; font-size: 13px; line-height: 1.45">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid #DDE3E6"><span>Tanggal kosong semua</span><span>Tahap pertama, aging dari tanggal upload</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid #DDE3E6"><span>Tanggal BAST saja</span><span><b style="color: #155E63">BAST Done</b>, aging dari tanggal itu</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid #DDE3E6"><span>Tanggal BAST + Sertim + Penerima</span><span><b style="color: #1E7A4E">Takeout · CLOSE</b> di bulan Sertim, UIC AR</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid #DDE3E6"><span>Sertim tanpa Tanggal BAST</span><span><b style="color: #9A5B00">BAST Done tanpa tanggal</b> + Perlu Perhatian (3C)</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid #DDE3E6"><span>Sertim tanpa Penerima</span><span><b style="color: #B3261E">Ditolak</b> · "Penerima Sertim wajib"</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 10px 0"><span>Tanggal di masa depan</span><span><b style="color: #B3261E">Ditolak</b></span></div>
+</div>
+<div style="background: #FCEBC7; border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5">File template <b>lama</b> masih bisa di-upload. Kolom lama diabaikan, dan SKM menyebut kolom mana saja sebelum Simpan.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">5C</span><b style="font-size: 15px">Kolom dihapus → jadinya</b></div>
+<div style="font-size: 12.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px">
+<div><s style="color: #7F8E92">Populasi</s> → kosong, isi di detail</div>
+<div><s style="color: #7F8E92">Dok Tagih BAST-1</s> → otomatis DIRECT → BAA, lain → BAST</div>
+<div><s style="color: #7F8E92">Tahap Awal · Tgl Masuk Tahap</s> → aturan 5B</div>
+<div><s style="color: #7F8E92">Kendala · Ket. Kendala · Catatan</s> → isi di detail setelah upload</div>
+<div><s style="color: #7F8E92">Jenis Dok</s> → lihat 5D</div>
+</div>
+</div>
+<div style="background: #E9EDF0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">5D</span><b style="font-size: 15px">Jenis Dok dihapus dari SKM</b></div>
+<div style="font-size: 12.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px">
+<div>Tahap &amp; aturan: tab Referensi tidak punya daftar <b>Jenis dokumen</b> lagi.</div>
+<div>Hilang juga dari: form kontrak, Field wajib, Beres-beres data, template, Export.</div>
+<div>Isi lama di database dibiarkan (tidak dibaca), jadi tidak ada data yang dihapus.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
