@@ -1,0 +1,239 @@
+<title>Mockup SKM v5.9 rev 1</title>
+<meta name="claude:search" content="Mockup perubahan aplikasi SKM: label kolom form, nama customer baku untuk analitik, kunci tahap Sertim AR sampai BAST Done diisi, Takeout CLOSE bulan ini mengikuti tanggal Sertim, dan template upload Excel baru. Bagian bernomor untuk dikoreksi pengguna.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work · IDEA lembar koreksi bernomor seperti mockup SKM sebelumnya · PICTURE layar SKM tiruan per bagian · COLOUR alas abu SKM, teal, merah tombol · TYPE Poppins · LAYOUT satu kolom bagian, sebelum/sesudah berdampingan */
+:root{color-scheme:light dark;--out:light-dark(#D9DFE3,#0F1524);--panel:light-dark(#E9EDF0,#18203A);--card:light-dark(#fff,#1D2640);--soft:light-dark(#EEF1F3,#242E4C);--line:light-dark(#DDE3E6,#2E3957);--line2:light-dark(#C9D2D6,#3A476A);--fg:light-dark(#24393C,#E3ECF5);--mute:light-dark(#5E6F73,#9AA6BC);--teal:light-dark(#155E63,#8EE3C8);--tealbg:light-dark(#DCEBEC,#1E3B43);--btn:light-dark(#C94127,#FF3D8B);--warn:light-dark(#9A5B00,#FFC857);--warnbg:light-dark(#FCEBC7,#3D3216);--bad:light-dark(#B3261E,#FF8A80);--badbg:light-dark(#FBE3E1,#3D1F24);--ok:light-dark(#1E7A4E,#B6E388);--okbg:light-dark(#DCF1E4,#26371F);--barc:light-dark(#D3DADE,#2E3957)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--fg);font:14px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.toc a{background:var(--card);border-radius:99px;padding:6px 14px;color:var(--teal);text-decoration:none;font-weight:500;font-size:13px}
+.sec{background:var(--card);border-radius:26px;padding:24px clamp(16px,3vw,32px);margin-bottom:22px}
+.sh{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+.n{flex:none;background:var(--teal);color:var(--card);font-weight:700;border-radius:12px;min-width:38px;height:38px;display:grid;place-items:center;font-size:16px;padding:0 8px}
+.n.s{min-width:30px;height:26px;border-radius:9px;font-size:12.5px;background:var(--btn)}
+h2{font-size:22px;line-height:1.2;margin:4px 0 2px}
+.sec>p,.why{color:var(--mute);margin:4px 0 16px;max-width:78ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.box{background:var(--panel);border-radius:20px;padding:16px;position:relative}
+.box h3{font-size:14.5px;margin:0 0 12px;display:flex;gap:8px;align-items:center}
+.tag{font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 10px}
+.tag.lama{background:var(--badbg);color:var(--bad)}.tag.baru{background:var(--okbg);color:var(--ok)}.tag.saran{background:var(--tealbg);color:var(--teal)}
+.eb{font-size:12.5px;color:var(--mute);margin:10px 0 6px}
+/* form lama */
+.ofo{position:relative;margin-top:14px}.ofo>span{position:absolute;top:-8px;left:10px;padding:0 5px;font-size:12.5px;font-weight:600;color:var(--teal);background:var(--card);line-height:16px}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;height:44px;padding:0 14px;font:inherit;color:var(--fg);display:flex;align-items:center}
+.inp.ph{color:var(--mute)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* 1A label di atas */
+.ofa{margin-top:10px}.ofa>span{display:block;font-size:12.5px;font-weight:600;color:var(--teal);margin:0 0 5px 4px}
+/* 1B label di dalam kotak */
+.ofb{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 7px}.ofb>span{display:block;font-size:11.5px;font-weight:600;color:var(--teal)}.ofb>b{font-weight:400;display:block;min-height:21px}.ofb>b.ph{color:var(--mute)}
+.ofa .inp.fok,.ofb.fok{border-color:var(--teal);box-shadow:0 0 0 2px var(--tealbg)}
+/* tabel */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.del td{color:var(--mute);text-decoration:line-through}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.t{background:var(--tealbg);color:var(--teal)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--bad)}.pill.g{background:var(--okbg);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--fg);font:500 12.5px Poppins,sans-serif;padding:6px 14px;min-height:34px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.note{border-radius:14px;padding:10px 14px;font-size:13px;background:var(--tealbg);color:var(--fg);margin-top:12px}
+.note.w{background:var(--warnbg)}
+ul.r{margin:6px 0 0;padding-left:18px}ul.r li{margin:3px 0}
+/* stepper */
+.stp{display:flex;justify-content:space-between;position:relative;margin:18px 6px 6px}
+.stp::before{content:"";position:absolute;left:22px;right:22px;top:20px;height:4px;background:var(--barc);border-radius:4px}
+.stp .pg{position:absolute;left:22px;top:20px;height:4px;background:var(--teal);border-radius:4px}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;text-align:center;font-size:11px;line-height:1.25}
+.st i{width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--line2);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--mute)}
+.st.done i{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.st.cur i{border-color:var(--teal);color:var(--teal);box-shadow:0 0 0 4px var(--tealbg)}
+.st.off{opacity:.45}.st.off i{border-style:dashed}
+.st .lk{position:absolute;top:-6px;right:4px;background:var(--warnbg);color:var(--warn);border-radius:99px;font-size:10px;padding:0 5px;font-weight:700}
+.pop{background:var(--fg);color:var(--card);border-radius:12px;padding:8px 12px;font-size:12.5px;max-width:270px;margin:10px 0 0 auto}
+/* bar */
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;border-bottom:1px solid var(--line2);padding:0 4px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;font-weight:600}
+.bar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#8FA7AB}
+.bar.to i{background:repeating-linear-gradient(135deg,var(--teal) 0 6px,color-mix(in srgb,var(--teal) 55%,transparent) 6px 12px)}
+.bar.to{border-left:1px dashed var(--line2);padding-left:10px}
+.bl{display:flex;gap:10px;padding:6px 4px 0;font-size:11px;color:var(--mute);text-align:center}.bl span{flex:1}.bl span:last-child{padding-left:10px}
+.kp{display:flex;gap:10px;flex-wrap:wrap}.kp>div{background:var(--card);border-radius:16px;padding:10px 14px;flex:1 1 140px}.kp b{font-size:22px;display:block}.kp small{color:var(--mute)}
+.q{border:2px dashed var(--btn);border-radius:16px;padding:12px 14px;margin-top:14px}
+.q b{color:var(--btn)}
+.foot{color:var(--mute);font-size:12.5px;margin-top:30px}
+@media(max-width:600px){h1{font-size:28px}.row2{grid-template-columns:1fr}.st{width:52px;font-size:10px}.st i{width:36px;height:36px}.stp::before,.stp .pg{top:16px}}
+</style>
+
+<div class="wrap">
+<h1>Mockup SKM v5.9 · rev 1</h1>
+<p class="lead">Lima masukan setelah uji v5.8.1. Tiap bagian punya nomor (1, 2A, 3B, …). Koreksi cukup sebut nomornya. Belum ada yang dibangun. Tulis <b>build</b> bila setuju.</p>
+<nav class="toc"><a href="#s1">1 Label kolom form</a><a href="#s2">2 Nama customer baku</a><a href="#s3">3 Kunci Sertim AR</a><a href="#s4">4 Takeout ikut tanggal Sertim</a><a href="#s5">5 Template upload baru</a></nav>
+
+<!-- 1 -->
+<section class="sec" id="s1">
+ <div class="sh"><span class="n">1</span><div><h2>Label kolom form tanpa kotak putih</h2></div></div>
+ <p>Sebab: label kolom (No. kontrak, Judul…) diberi latar putih supaya "memotong" garis kotak. Di form Tambah kontrak, alasnya abu, jadi latar putih itu tampak sebagai tempelan. Berlaku di semua form SKM (Tambah/ubah kontrak, Users, modal pindah tahap, dll).</p>
+ <div class="grid2">
+  <div class="box"><h3><span class="n s">1</span>Sekarang <span class="tag lama">jelek</span></h3>
+   <div class="ofo"><span>No. kontrak *</span><div class="inp"></div></div>
+   <div class="ofo" style="margin-top:18px"><span>Judul kontrak *</span><div class="inp"></div></div>
+   <div class="row2" style="margin-top:6px"><div class="ofo"><span>Customer (direct)</span><div class="inp"></div></div><div class="ofo"><span>End customer</span><div class="inp"></div></div></div>
+  </div>
+  <div class="box"><h3><span class="n s">1A</span>Label di atas kotak <span class="tag saran">saran</span></h3>
+   <label class="ofa"><span>No. kontrak *</span><div class="inp fok">KL.0150/TSAT/IX/2026</div></label>
+   <label class="ofa"><span>Judul kontrak *</span><div class="inp ph">Judul / nama pekerjaan</div></label>
+   <div class="row2"><label class="ofa"><span>Customer (direct)</span><div class="inp"></div></label><label class="ofa"><span>End customer</span><div class="inp"></div></label></div>
+   <p class="why" style="margin:10px 0 0;font-size:12.5px">Paling bersih, mudah dibaca, tidak bergantung warna alas. Form sedikit lebih tinggi (±6px per kolom).</p>
+  </div>
+  <div class="box"><h3><span class="n s">1B</span>Label di dalam kotak</h3>
+   <div class="ofb fok"><span>No. kontrak *</span><b>KL.0150/TSAT/IX/2026</b></div>
+   <div class="ofb"><span>Judul kontrak *</span><b class="ph">Judul / nama pekerjaan</b></div>
+   <div class="row2"><div class="ofb"><span>Customer (direct)</span><b></b></div><div class="ofb"><span>End customer</span><b></b></div></div>
+   <p class="why" style="margin:10px 0 0;font-size:12.5px">Padat, gaya aplikasi HP. Kekurangan: kotak pilihan (dropdown) dan tanggal perlu dibuat ulang tampilannya, risiko lebih besar.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="s2">
+ <div class="sh"><span class="n">2</span><div><h2>Nama customer baku (untuk analitik SKM)</h2></div></div>
+ <p>Nama di sheet unit dan di file import <b>tidak diubah</b>. SKM menyimpan satu kolom tambahan: <b>nama baku</b>. Laporan, filter, dan rekap customer memakai nama baku, sehingga "PT. Telkom Indonesia (Persero) Tbk" dan "TELKOM INDONESIA" dihitung satu customer.</p>
+ <div class="grid2">
+  <div class="box"><h3><span class="n s">2A</span>Cara SKM mengenali "mirip"</h3>
+   <ul class="r">
+    <li>Nama dibersihkan dulu: huruf kecil, buang <span class="mono">PT, PT., CV, Tbk, (Persero), Persero, Perum, Kantor, Dinas</span>, titik, koma, spasi ganda.</li>
+    <li>Sama setelah dibersihkan → <b>langsung</b> dianggap sama (tanpa tanya). Contoh: <span class="mono">PT. Bank Jateng</span> = <span class="mono">BANK JATENG</span>.</li>
+    <li>Mirip ≥ 85% (salah ketik, singkatan beda) → <b>masuk daftar "Nama mirip"</b>, Admin yang memutuskan. Contoh: <span class="mono">Bank Jatenng</span>, <span class="mono">Telkom Indonesia</span> vs <span class="mono">Telkomsel</span>.</li>
+    <li>Tidak mirip → jadi nama baku baru.</li>
+   </ul>
+   <div class="note">Dicek saat: Tambah/ubah kontrak, Upload Excel, Import data lama, dan sinkron Google Sheet (bila kolom customer dibaca dari sheet unit).</div>
+  </div>
+  <div class="box"><h3><span class="n s">2B</span>Tahap &amp; aturan → tab baru <b>Customer</b></h3>
+   <div class="eb">Nama mirip · perlu keputusan <span class="pill w">2</span></div>
+   <div class="tw"><table><tr><th>Nama baru</th><th>Mirip dengan</th><th></th></tr>
+    <tr><td><b>Bank Jatenng</b><br><small class="mono" style="color:var(--mute)">Upload · 3 kontrak</small></td><td>Bank Jateng <span class="pill t">96%</span></td><td><span class="btn pri">Gabung</span> <span class="btn">Beda</span></td></tr>
+    <tr><td><b>Telkom Indonesia</b><br><small class="mono" style="color:var(--mute)">Sheet Mansol · 1 kontrak</small></td><td>Telkomsel <span class="pill w">86%</span></td><td><span class="btn">Gabung</span> <span class="btn pri">Beda</span></td></tr></table></div>
+   <div class="eb" style="margin-top:14px">Daftar nama baku <span class="pill">38</span></div>
+   <div class="tw"><table><tr><th>Nama baku</th><th>Ditulis sebagai</th><th>Kontrak</th></tr>
+    <tr><td><b>PT Telkom Indonesia</b> <span style="color:var(--teal)">✎</span></td><td style="font-size:12px;color:var(--mute)">PT. Telkom Indonesia (Persero) Tbk · TELKOM INDONESIA · Telkom</td><td>14</td></tr>
+    <tr><td><b>Bank Jateng</b> <span style="color:var(--teal)">✎</span></td><td style="font-size:12px;color:var(--mute)">PT Bank Jateng · BANK JATENG</td><td>6</td></tr></table></div>
+   <p class="why" style="font-size:12.5px;margin:10px 0 0">✎ = ganti tulisan nama baku (mis. huruf besar/kecil). Gabung dua nama baku juga bisa dari sini.</p>
+  </div>
+  <div class="box"><h3><span class="n s">2C</span>Yang terlihat di kontrak</h3>
+   <div class="eb">Detail kontrak · Customer</div>
+   <div style="background:var(--card);border-radius:14px;padding:12px 14px">
+    <div><b>PT. Telkom Indonesia (Persero) Tbk</b></div>
+    <div style="font-size:12.5px;color:var(--mute)">Nama baku: <b style="color:var(--teal)">PT Telkom Indonesia</b> · dipakai di laporan</div>
+   </div>
+   <div class="eb">Lonceng (ADMIN)</div>
+   <div style="background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px">2 nama customer baru mirip nama yang sudah ada. <span style="color:var(--teal);font-weight:600">Periksa</span></div>
+   <div class="eb">Laporan · 10 customer teratas</div>
+   <div style="background:var(--card);border-radius:14px;padding:10px 14px;font-size:13px">Dikelompokkan per <b>nama baku</b> (dulu per tulisan apa adanya).</div>
+  </div>
+ </div>
+ <div class="q"><b>Pertanyaan 2D:</b> nama baku berlaku untuk <b>Customer (direct)</b> dan <b>End customer</b> sekaligus (satu daftar bersama)? Saran saya: <b>ya, satu daftar</b>. Customer yang sama sering muncul di dua kolom itu.</div>
+ <div class="q"><b>Pertanyaan 2E:</b> siapa yang boleh memutuskan Gabung/Beda? Saran saya: <b>hanya ADMIN</b> (izin Pengaturan). MASTER hanya melihat nama baku.</div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="s3">
+ <div class="sh"><span class="n">3</span><div><h2>Tahap Sertim AR terkunci sampai BAST Done diisi</h2></div></div>
+ <p>Kasus: MASTER memasukkan kontrak manual, BAST-nya ternyata sudah Sertim AR. Kalau langsung lompat ke Takeout/Sertim AR, tanggal BAST Done tidak pernah tercatat. Jadi tombol Takeout dikunci sampai BAST punya tanggal BAST Done.</p>
+ <div class="grid2">
+  <div class="box"><h3><span class="n s">3A</span>Belum ada tanggal BAST Done</h3>
+   <div class="stp"><span class="pg" style="width:0"></span>
+    <div class="st cur"><i>1</i>Kompulir Eviden</div><div class="st"><i>2</i>Drafting Dokumen</div><div class="st"><i>3</i>Draft Review Cust.</div><div class="st"><i>4</i>Sirkulir Dokumen</div><div class="st"><i>5</i>BAST Done</div><div class="st off"><span class="lk">🔒</span><i>6</i>Takeout / Sertim AR</div></div>
+   <div class="pop">Isi BAST Done dulu (tanggal BAST), baru bisa pindah ke Sertim AR.</div>
+   <p class="why" style="font-size:12.5px">Takeout redup + gembok. Diklik / disentuh → pesan di atas. Tahap lain tetap bisa diklik, termasuk langsung lompat ke BAST Done.</p>
+  </div>
+  <div class="box"><h3><span class="n s">3B</span>Sesudah BAST Done diisi</h3>
+   <div class="stp"><span class="pg" style="width:calc(80% - 26px)"></span>
+    <div class="st done"><i>✓</i>Kompulir Eviden</div><div class="st done"><i>✓</i>Drafting Dokumen</div><div class="st done"><i>✓</i>Draft Review Cust.</div><div class="st done"><i>✓</i>Sirkulir Dokumen</div><div class="st cur"><i>5</i>BAST Done</div><div class="st"><i>6</i>Takeout / Sertim AR</div></div>
+   <div class="note">BAST Done tanggal <b>03/12/2026</b>. Takeout terbuka → isi tanggal Sertim AR + penerima AR seperti biasa.</div>
+  </div>
+ </div>
+ <ul class="r" style="margin-top:14px">
+  <li>Berlaku untuk <b>semua role</b> dan semua cara masuk (manual, Upload, Import, sinkron) supaya data selalu lengkap.</li>
+  <li>Upload Excel: baris dengan <b>Tanggal Sertim BAST</b> tapi tanpa <b>Tanggal BAST</b> → <b>ditolak</b> dengan pesan "Isi Tanggal BAST dulu".</li>
+  <li>BAST lama yang sudah Takeout tanpa tanggal BAST Done: tidak diubah. Muncul di Beres-beres data sebagai "Tanggal BAST Done kosong" supaya bisa dilengkapi.</li>
+ </ul>
+ <div class="q"><b>Pertanyaan 3C:</b> Import data lama (format sheet FF) kadang hanya punya status "SERTIM AR" tanpa tanggal BAST. Saran saya: <b>tetap diterima</b> tapi berhenti di BAST Done tanpa tanggal + masuk Beres-beres data, bukan ditolak, supaya import tidak gagal massal. Setuju?</div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="s4">
+ <div class="sh"><span class="n">4</span><div><h2>"Takeout · CLOSE bulan ini" ikut tanggal Sertim AR</h2></div></div>
+ <p>Sekarang: dihitung dari tanggal kontrak <b>berubah jadi CLOSE di SKM</b>. Kontrak lama yang Sertim AR-nya Oktober, tapi baru dimasukkan Desember, ikut terhitung "Desember". Baru: dihitung dari <b>tanggal Sertim AR</b> (tanggal takeout) yang diisi.</p>
+ <div class="grid2">
+  <div class="box"><h3><span class="n s">4A</span>Grafik Beranda</h3>
+   <div class="bars"><div class="bar"><span>3</span><i style="height:30%"></i></div><div class="bar"><span>5</span><i style="height:50%"></i></div><div class="bar"><span>4</span><i style="height:40%"></i></div><div class="bar"><span>2</span><i style="height:20%"></i></div><div class="bar"><span>6</span><i style="height:60%"></i></div><div class="bar to"><span>1</span><i style="height:10%"></i></div></div>
+   <div class="bl"><span>Kompulir</span><span>Drafting</span><span>Review</span><span>Sirkulir</span><span>BAST Done</span><span>Takeout · Sertim AR Des 2026</span></div>
+   <p class="why" style="font-size:12.5px">Label batang terakhir jadi <b>"Takeout · Sertim AR bulan ini"</b>. Klik → daftar kontrak dengan tanggal Sertim AR di bulan ini.</p>
+  </div>
+  <div class="box"><h3><span class="n s">4B</span>Kartu angka "Close bulan ini"</h3>
+   <div class="kp"><div><small>Sertim AR bulan ini</small><b>1</b><small>Desember 2026 · dari tanggal Sertim AR</small></div></div>
+   <ul class="r" style="font-size:13px">
+    <li>Kontrak punya beberapa BAST → yang dipakai tanggal Sertim AR <b>terakhir</b> (saat kontrak benar-benar CLOSE).</li>
+    <li>Kontrak CLOSE tanpa tanggal Sertim AR (data lama) → memakai tanggal CLOSE lama, dan tetap masuk Beres-beres data.</li>
+    <li>Laporan sudah memakai tanggal Sertim AR sejak F5. Tidak berubah.</li>
+    <li>Batang BAST Done tetap = kontrak OPEN yang sedang di tahap BAST Done (bukan per tanggal).</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="s5">
+ <div class="sh"><span class="n">5</span><div><h2>Template Upload Excel baru</h2></div></div>
+ <p>Tab Kontrak berisi 14 kolom sesuai permintaan. Tab SO_MI tidak berubah.</p>
+ <div class="grid2">
+  <div class="box"><h3><span class="n s">5A</span>Kolom tab Kontrak</h3>
+   <div class="tw"><table><tr><th>#</th><th>Kolom</th><th>Isi</th></tr>
+    <tr><td>1</td><td><b style="color:var(--btn)">No. Kontrak *</b></td><td>Kunci, tidak boleh dobel.</td></tr>
+    <tr><td>2</td><td><b style="color:var(--btn)">Judul Kontrak *</b></td><td></td></tr>
+    <tr><td>3</td><td>Tahun Project</td><td>4 digit.</td></tr>
+    <tr><td>4</td><td>Customer</td><td>Direct customer (dicek nama baku, bagian 2).</td></tr>
+    <tr><td>5</td><td>End Customer</td><td></td></tr>
+    <tr><td>6</td><td>Nilai Kontrak</td><td>Angka / "Rp 95.352.000".</td></tr>
+    <tr><td>7</td><td>Segment</td><td>Dropdown.</td></tr>
+    <tr><td>8</td><td>Jumlah Lokasi</td><td></td></tr>
+    <tr><td>9</td><td>No. SO</td><td>Banyak → pisah koma.</td></tr>
+    <tr><td>10</td><td>No. MI</td><td>Banyak → pisah koma.</td></tr>
+    <tr><td>11</td><td>PIC BAST</td><td>Dropdown alias PIC (= PIC kontrak).</td></tr>
+    <tr><td>12</td><td>Tanggal BAST</td><td>Tanggal BAST Done.</td></tr>
+    <tr><td>13</td><td>Tanggal Sertim BAST</td><td>Tanggal Sertim AR.</td></tr>
+    <tr><td>14</td><td>Penerima Sertim</td><td>Nama penerima di AR.</td></tr>
+   </table></div>
+  </div>
+  <div class="box"><h3><span class="n s">5B</span>Tahap BAST-1 ditentukan dari tanggal</h3>
+   <div class="tw"><table><tr><th>Diisi</th><th>Hasil di SKM</th></tr>
+    <tr><td>Tanggal kosong semua</td><td>Tahap pertama (Kompulir Eviden), aging mulai tanggal upload.</td></tr>
+    <tr><td>Tanggal BAST saja</td><td><span class="pill t">BAST Done</span> tanggal BAST = isian, aging mulai tanggal itu.</td></tr>
+    <tr><td>Tanggal BAST + Tanggal Sertim + Penerima</td><td><span class="pill g">Takeout · CLOSE</span>, UIC otomatis AR.</td></tr>
+    <tr><td>Tanggal Sertim tanpa Tanggal BAST</td><td><span class="pill r">ditolak</span> "Isi Tanggal BAST dulu" (bagian 3).</td></tr>
+    <tr><td>Tanggal Sertim tanpa Penerima</td><td><span class="pill r">ditolak</span> "Penerima Sertim wajib".</td></tr>
+    <tr><td>Tanggal di masa depan</td><td><span class="pill r">ditolak</span></td></tr></table></div>
+  </div>
+  <div class="box"><h3><span class="n s">5C</span>Kolom yang dihapus → jadinya</h3>
+   <div class="tw"><table>
+    <tr class="del"><td>Jenis Dok</td></tr><tr><td>→ ditebak dari nomor kontrak (KL/WO/SPK), seperti sekarang bila kosong.</td></tr>
+    <tr class="del"><td>Populasi</td></tr><tr><td>→ kosong. Bisa diisi di detail kontrak.</td></tr>
+    <tr class="del"><td>Dok Tagih BAST-1</td></tr><tr><td>→ otomatis: DIRECT → BAA, lainnya → BAST.</td></tr>
+    <tr class="del"><td>Tahap Awal BAST-1 · Tgl Masuk Tahap</td></tr><tr><td>→ diganti aturan 5B.</td></tr>
+    <tr class="del"><td>Kendala · Keterangan Kendala · Catatan</td></tr><tr><td>→ diisi di detail kontrak setelah upload.</td></tr>
+   </table></div>
+   <div class="note w">File template <b>lama</b> yang sudah terisi: tetap bisa di-upload. Kolom lama yang tidak ada lagi <b>diabaikan</b>, dan SKM memberi tahu kolom apa saja yang diabaikan sebelum simpan.</div>
+  </div>
+ </div>
+</section>
+
+<p class="foot">Mockup rev 1 · 12 Des 2026 · server, script penerima: perkiraan dampak — Code.gs berubah (bagian 2–5); script penerima tidak berubah; database: tab baru <span class="mono">Ref_Customer</span> + kolom nama baku di Kontrak (dibuat otomatis saat setup).</p>
+</div>
