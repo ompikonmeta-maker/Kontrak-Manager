@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 12 Des 2026 (v5.7.3)
+# Serah terima SKM — status per 12 Des 2026 (v5.7.4)
 
 ## 1. Posisi sekarang
+- **v5.7.4 (12 Des, patch)**: bayangan kepala dibuang; `tr.urut` (kartuTabel, app.js) + CSS HP akhir ui5.css: kode kiri, panah kanan. Uji: H1, H48.
 - **v5.7.3 (12 Des, patch)**: v5.7.2 LULUS uji H1–H47. Kotak akun `ROLE · Alias`; kepala `.top` sticky + `--toph` (`kepalaLekat()` di app.js, CSS akhir ui5.css); Sistem bertab `SIS_TAB`/`S.sysTab` (`[data-systab]`, `section[data-sys]`). Uji: H1, H48.
 - **v5.7.2 (12 Des, patch)**: `sapaan(u)` (app.js) untuk judul Beranda; `.halo` "Halo, Nama!" di `layarLogo` (data.js, method `halo`, dipanggil di `boot`). Uji: H1, H4.
 - **v5.7.1 (12 Des, patch)**: logo rel tertutup di tengah (`.side:not(.open) .brand`), Beranda bawah `.dcols`/`.dcol` (dashboard.js + ui5.css akhir file). Uji: H1, H8.
@@ -58,7 +59,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 | **Mockup UI rev 1** (rombak tampilan; disetujui + koreksi, dibangun v5.0.0) | `mockup/ui1.html` (dari `python3 tools/mockup/make_ui1.py` + `tools/mockup/ui1_body.html`) | https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW |
 | Mockup F5.2 rev 1 (kontrak tanpa PIC disembunyikan + rata-rata mulai 2027; disetujui + P9–P12, dibangun v4.9.1 skema 11) | `mockup/f52.html` (dari `python3 tools/mockup/make_f52.py` + `tools/mockup/f52_body.html`) | https://claude.ai/artifact/DqmBLhDRXAcr3gGzaASqkP |
 | Mockup F5.1 rev 1 (disetujui 10 Des + jawaban T1–T4, dibangun v4.9.0) | `mockup/f51.html` (dari `python3 tools/mockup/make_f51.py` + `tools/mockup/f51_body.html`) | https://claude.ai/artifact/2bEeMoYpZzfX4kUgPYupE3 |
-| **Halaman pasang** (v5.7.3; sebelumnya F5.x) | `install/install-ui5.html` (dari `npm run build`; F5: `node tools/build-install.js f5`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
+| **Halaman pasang** (v5.7.4; sebelumnya F5.x) | `install/install-ui5.html` (dari `npm run build`; F5: `node tools/build-install.js f5`) | https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph |
 | **Panduan uji v5 (H1–H48; H48 = v5.7.3 kepala terkunci/kotak akun/Sistem bertab; H1–H4, H8, H17, H24 = v5.7.0 login tongkat/kucing & warna; H5–H6 = menu kiri klik logo v5.6.1; H9 = Google Sheet HP v5.6.1; H37–H38 = v5.6.0 folder & reset; H39 = v5.5.1 login; H40–H47 = v5.5.0; H33–H36 = v5.4.1; H17 = login HP, H22 = perbaikan review v5.2.1, H23 = kucing berbulu v5.3.0, H24–H32 = v5.4.0)**; sebelumnya F5 G1–G57 | `install/uji-ui5.html` (dari `python3 tools/make-uji-ui5.py`, dibuat dari uji-f5.html) | https://claude.ai/artifact/9dzenehCofmsjYPcBAPr1Q |
 | Mockup F5 rev 1 (disetujui 9 Des, dibangun v4.8.0) | `mockup/f5.html` (dari `python3 tools/mockup/make_f5.py` + `tools/mockup/f5_body.html`) | https://claude.ai/artifact/Pcf6KDsqHivshViYE4yL2v |
 | Mockup F4b.2 rev 1 (disetujui, dibangun v4.6.0) | `mockup/f4b2.html` (dari `python3 tools/mockup/make_f4b2.py` + `tools/mockup/f4b2_body.html`) | https://claude.ai/artifact/1ZPfKozqxS7Hhj8Cs5uxoP |

@@ -650,3 +650,10 @@ bagian simpan yang dikunci dipersingkat.
 - Tes: f1.ui & f5.ui disesuaikan (klik tab Sistem dulu). Dicek di Chromium uji: Sistem 5 tab, Config digulir → kepala + tab tetap di atas, Kontrak digulir → judul kolom menempel tepat di bawah kepala, kotak akun 'ADMIN · omPik'.
 - Catatan: menu kiri yang tampak berulang (Kunci/Keluar) di screenshot halaman penuh tetap berasal dari alat tangkap layar.
 - Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.3), H48 (baru).
+
+## v5.7.4 — patch garis kepala & kartu Tahap HP, 12 Des 2026
+
+- Masukan pengguna (screenshot v5.7.3): (1) ada garis antara kepala/tab dan isi saat menggulir (Sistem → Config, juga tabel lain); yang dikunci harus tab ke atas, isi di bawah tab yang menggulir; (2) HP Tahap & aturan: kode (KONTRAK, KOMPULIR…) pindah ke kiri, panah naik-turun di kanannya; juga tab lain.
+- Penyebab (1): bayangan tipis `.lekat` di bawah kepala (v5.7.3). Dibuang.
+- Dicek di Chromium uji 390 px: Tahap, Kendala, Referensi — kode kiri, panah di kanannya, ▾ pojok kanan.
+- Belum diuji di akun FF. Langkah uji: H1 (pasang v5.7.4), H48 (bagian v5.7.4).

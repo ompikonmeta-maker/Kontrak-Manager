@@ -883,6 +883,11 @@ details.more[open] summary{display:none}
 /* v5.7.3: kepala halaman (+ tab halaman di bawahnya) terkunci di atas; isi menggulir masuk ke belakangnya */
 @media (min-width:761px){
   .top{position:sticky;top:0;z-index:20;background:var(--bg);margin:-18px -4px 0;padding:18px 4px 16px;transition:background .3s,box-shadow .2s}
-  .top.lekat{box-shadow:0 10px 12px -12px rgba(0,0,0,.25)}
+  /* v5.7.4: tanpa bayangan (tampak sebagai garis antara kepala & tab); kepala + tab satu blok polos */
   .content>.dtabs:first-child{position:sticky;top:var(--toph,96px);z-index:19;background:var(--bg);margin-top:-8px;padding-top:4px}
+}
+/* v5.7.4: kartu HP baris ber-Urutan (Tahap, Kendala, Referensi): kode/judul di kiri, panah naik-turun tepat di kanannya, ▾ di pojok kanan kartu */
+@media screen and (max-width:760px){
+  table.t.stk>tbody>tr.urut>td.lead~td.ttl{grid-column:1;grid-row:1;padding-right:0;position:static}
+  table.t.stk>tbody>tr.urut>td.lead{grid-column:2;grid-row:1;justify-self:start}
 }

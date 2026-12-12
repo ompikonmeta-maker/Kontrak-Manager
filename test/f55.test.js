@@ -16,7 +16,7 @@ function siapkan() {
   return { g, t };
 }
 
-test('v5.5.0: versi & skema tetap', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.7.3'); });
+test('v5.5.0: versi & skema tetap', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.7.4'); });
 
 test('v5.5.0: AGING_MENDEKATI_PERSEN — default 75, batas 50–95, baris Config ditambah bila belum ada', () => {
   const { g, t } = siapkan();

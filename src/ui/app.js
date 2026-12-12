@@ -799,6 +799,7 @@ function kartuTabel() {
       if (!td.textContent.trim() && !td.querySelector('input,select,textarea,button,svg,img,i,.agebar')) td.classList.add('kosong'); });
     let t = sel.findIndex(td => { const l = td.dataset.l; return l && l !== '#' && l !== 'Urutan'; }); if (t < 0) t = 0;
     sel.forEach((td, i) => { if (i < t) td.classList.add('lead'); });
+    if (t === 1 && sel[0].dataset.l === 'Urutan') tr.classList.add('urut');   // v5.7.4: kode di kiri, panah di kanannya (CSS HP)
     sel[t].classList.add('ttl');
     sel.forEach((td, i) => { if (i > t && !td.dataset.l && !td.textContent.trim() && td.querySelectorAll('button,a').length === 1 && td.querySelector('.iconbtn')) td.classList.add('pojok'); });
     if (tb.dataset.rk) {
