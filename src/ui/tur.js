@@ -10,7 +10,7 @@ const Tur = (() => {
   const el = (tag, cls, isi) => { const e = document.createElement(tag); if (cls) e.className = cls; if (isi) e.textContent = isi; return e; };
   async function cari(b) {                       // tunggu halaman selesai dimuat
     if (!b.target) return [];
-    for (let t = 0; t < (b.tunggu || 5000); t += 100) { const l = sasaran(b); if (l.length) return l; await jeda(100); }
+    for (let t = 0; t < (b.tunggu || 3000); t += 100) { const l = sasaran(b); if (l.length) return l; await jeda(100); }
     return [];
   }
   function kotak(l) {
@@ -105,12 +105,13 @@ async function turKe(p) { if (S.drawer) closeDrawer(true); if (S.page !== p) { g
 const jeda_ = ms => new Promise(r => setTimeout(r, ms));
 async function turDetail() {
   await turKe('kontrak');
-  for (let t = 0; t < 50 && !$q('#content tbody tr[data-k]'); t++) await jeda_(100);
+  for (let t = 0; t < 15 && !$q('#content tbody tr[data-k]'); t++) await jeda_(100);
   const tr = $q('#content tbody tr[data-k]'); if (!tr) return;
   if (S.drawer !== tr.dataset.k) { openDrawer(tr.dataset.k, [tr.dataset.k]); await jeda_(500); }
   const b = $q('#sheet-root .dbody'); if (b) b.scrollTop = 0;
 }
 const ubah = () => can('kontrak.update');
+const adaKontrak = () => semuaKontrak().length > 0;   // v5.8.1: database kosong → langkah detail kontrak dilewati (dulu layar redup ±20 dtk tanpa kartu)
 function babTur() {
   const nav = (h) => () => $qa(`[data-go="${h}"],[data-bgo="${h}"]`);
   const B = [
@@ -125,8 +126,8 @@ function babTur() {
     { judul: 'Daftar kontrak', teks: 'Semua kontrak ada di menu Kontrak. Klik satu baris untuk membuka detailnya.', buka: () => turKe('kontrak'), target: () => $q('#content table') },
     { judul: 'Tambah kontrak', teks: 'Daftarkan kontrak baru satu per satu dari sini.', bila: () => can('kontrak.daftar'), buka: () => turKe('kontrak'), target: () => $q('#addK') },
     { judul: 'Upload Excel', teks: 'Tambah banyak kontrak sekaligus memakai template Excel.', bila: () => can('kontrak.import'), buka: () => turKe('kontrak'), target: () => $q('#content [data-go2="upload"]') },
-    { judul: 'Tahap BAST', teks: () => ubah() ? 'Klik tahap berikutnya untuk memindahkan kontrak. Tersimpan otomatis, tanpa tombol Simpan.' : 'Posisi kontrak di tahap BAST. Viewer hanya bisa melihat, tidak mengubah.', buka: turDetail, target: () => $qa('#sheet-root .ost') },
-    { judul: 'Kendala & catatan', teks: 'Catat hambatan, UIC, dan kondisi terkini di sini. Update ini penting, karena ini yang akan dipush ke gsheet-gsheet unit lain. Semua tersimpan otomatis.', bila: ubah, buka: turDetail, target: () => $qa('#dkend, #duic, #dupd') },
+    { judul: 'Tahap BAST', teks: () => ubah() ? 'Klik tahap berikutnya untuk memindahkan kontrak. Tersimpan otomatis, tanpa tombol Simpan.' : 'Posisi kontrak di tahap BAST. Viewer hanya bisa melihat, tidak mengubah.', bila: adaKontrak, tunggu: 1500, buka: turDetail, target: () => $qa('#sheet-root .ost') },
+    { judul: 'Kendala & catatan', teks: 'Catat hambatan, UIC, dan kondisi terkini di sini. Update ini penting, karena ini yang akan dipush ke gsheet-gsheet unit lain. Semua tersimpan otomatis.', bila: () => ubah() && adaKontrak(), tunggu: 1500, buka: turDetail, target: () => $qa('#dkend, #duic, #dupd') },
     { judul: 'Perlu Perhatian', teks: 'Daftar kerja harian. Kontrak hilang sendiri dari daftar saat sudah beres.', buka: () => turKe('beranda'), target: nav('perhatian') },
     { judul: 'Antrian', teks: () => can('kontrak.daftar') ? 'Nomor kontrak baru dari sheet unit. Daftarkan atau aliaskan dari sini.' : 'Nomor kontrak baru dari sheet unit yang belum terdaftar di SKM.', buka: () => turKe('beranda'), target: nav('antrian') },
     { judul: 'Laporan', teks: 'Rekap per tahun, triwulan, atau bulan. Bisa dicetak dan diunduh ke Excel.', bila: () => can('export'), buka: () => turKe('beranda'), target: nav('laporan') },

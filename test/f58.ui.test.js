@@ -133,3 +133,24 @@ test('UI v5.8.0: HP — tombol tur di menu Lainnya, sorot menu bawah', { skip: !
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+
+test('UI v5.8.1: database kosong — tur tidak macet di Upload Excel, langkah detail kontrak dilewati', { skip: !chromium, timeout: 120000 }, async () => {
+  const { createGas } = require('./helpers/fakegas');
+  const g = createGas(); g.ctx.setup();
+  const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1];
+  const t = g.api(null, 'login', { username: 'admin', password: pw }).data.token;
+  assert.equal(g.api(t, 'gantiPassword', { baru: 'Rahasia2026' }).ok, true);
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await masuk(browser, g, 'admin');
+    await page.waitForSelector('#tur .tur-kartu', { timeout: 6000 });
+    await sampaiJudul(page, 'Upload Excel');
+    const t0 = Date.now();
+    await page.click('#tur .tur-maju');
+    await page.waitForFunction(() => { const t = document.querySelector('#tur'); return t && t.querySelector('h2').textContent === 'Perlu Perhatian' && t.querySelector('.tur-kartu').style.visibility === 'visible'; }, null, { timeout: 4000 });
+    assert.ok(Date.now() - t0 < 4000, 'langkah berikut muncul cepat: ' + (Date.now() - t0) + ' ms');
+    await sampaiJudul(page, 'Putar lagi kapan saja');
+    await page.click('#tur .tur-maju'); await page.waitForFunction(() => !document.querySelector('#tur'));
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});

@@ -662,3 +662,8 @@ bagian simpan yang dikunci dipersingkat.
 - Masukan mockup Tur rev 1: garis abu stepper tidak di tengah → diperbaiki (4px, tengah); tambah kalimat "Update ini penting…" di langkah Kendala; tanpa PDF di SKM; tombol tur di menu kiri (HP: menu Lainnya).
 - Otomatis: `npm test` 214/214 lulus (baru: `test/f58.ui.test.js` — tur Admin/Viewer/HP, Esc, Lewati, tanda tersimpan, tidak otomatis lagi, data tidak berubah, garis 4px).
 - Uji pengguna: H1 (pasang v5.8.0), H49–H53 — belum.
+
+## v5.8.1 — patch tur macet di database kosong, 12 Des 2026
+- Laporan pengguna (Admin): tur "macet" di langkah Upload Excel (layar redup tanpa kartu). Sebab: belum ada kontrak → langkah detail kontrak menunggu baris tabel ±20 dtk. Diperbaiki: langkah detail dilewati bila belum ada kontrak.
+- Otomatis: `npm test` 215/215 lulus (tes baru: database kosong, langkah sesudah Upload Excel muncul < 4 dtk).
+- Uji pengguna: H1 (pasang v5.8.1), H49 — belum.
