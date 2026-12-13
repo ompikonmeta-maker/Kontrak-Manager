@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Nomor di sheet unit dan pertanyaan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 860px; box-sizing: border-box; padding: 44px 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none">4</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Sel sheet unit berisi banyak nomor</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Seperti di gambar: satu sel berisi 2–19 nomor, atau kalimat "Nomor: … tanggal …". SKM memecah nomornya, lalu mencocokkan.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">4A</span><b style="font-size: 15px">Aturan cocok (sinkron &amp; upload)</b></div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 12.5px">
+<thead><tr><th style="text-align: left; padding: 6px 8px; border-bottom: 1px solid #C9D2D6; color: #5E6F73">Isi sel</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1px solid #C9D2D6; color: #5E6F73">SKM</th></tr></thead>
+<tbody>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Semua nomor anggota 1 bundle</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6">Baris = bundle itu. Update sekali.</td></tr>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">1 nomor dikenal, sisanya belum ada</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6">Baris = kontrak yang dikenal. Sisanya masuk Perlu Perhatian.</td></tr>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Nomor milik 2 kontrak berbeda (bukan bundle)</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6">Tidak di-update. Perlu Perhatian: pilih Bundle / Preceding / Adendum.</td></tr>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Upload Excel, sel banyak nomor</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6">Pratinjau: "19 nomor dalam 1 sel" + pilihan <b>Buat 19 kontrak + bundle</b> / <b>Pakai nomor pertama</b>.</td></tr>
+</tbody>
+</table>
+</div>
+<div style="background: #EEF1F3; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">4B</span><b style="font-size: 14px">Perlu Perhatian · Nomor ganda di sheet (2)</b></div>
+<div style="background: #FFFFFF; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px">
+<span>Sheet <b>DES Treg 4</b> baris 41: <span style="font-family: ui-monospace, Menlo, monospace; font-size: 11.5px">…1801/PKS-KS-BTS4G/…</span> + 1 nomor lain</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><button style="height: 32px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 12px; font: inherit; font-size: 12px">Jadikan bundle</button><button style="height: 32px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 12px; font: inherit; font-size: 12px">Preceding</button><button style="height: 32px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 12px; font: inherit; font-size: 12px">Adendum</button><button style="height: 32px; border-radius: 99px; border: 0; background: transparent; color: #5E6F73; padding: 0 8px; font: inherit; font-size: 12px">Abaikan</button></div>
+</div>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">5</span><b style="font-size: 15px">Pertanyaan sebelum build</b></div>
+<ol style="margin: 0; padding-left: 20px; font-size: 13px; display: flex; flex-direction: column; gap: 10px">
+<li><b>Parsial bundle (2D):</b> saya artikan bundle punya BAST bundle-1, bundle-2 (per lokasi), semua anggota ikut. Benar? Atau ada anggota yang selesai duluan lalu lepas dari bundle?</li>
+<li><b>Nilai anggota (2E):</b> nilai asli tiap kontrak tetap disimpan (hanya tidak dijumlah di Laporan), atau dikosongkan?</li>
+<li><b>Preceding CLOSE (3B):</b> saat preceding Sertim AR, kontrak perpanjangan ikut <b>CLOSE</b> dengan tanggal yang sama? Atau perpanjangan masih butuh BAST sendiri?</li>
+<li><b>Laporan preceding:</b> kontrak preceding dihitung sebagai kontrak sendiri (Masuk, Selesai, Nilai)? Saran: preceding dihitung, perpanjangan ditandai "diselesaikan lewat preceding" supaya tidak dobel.</li>
+<li><b>Adendum (1A):</b> nilai kontrak baru menggantikan nilai lama di Laporan? Saran: ya, nilai lama ada di Riwayat.</li>
+<li><b>Hak akses:</b> buat / ubah bundle dan catat adendum: ADMIN + PIC kontrak (MASTER)? Saran: ya.</li>
+</ol>
+<p style="margin: 0; font-size: 12px; color: #5E6F73">Catatan 2A yang Anda sebut belum tertulis di sini: silakan kirim, saya masukkan ke rev 2.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

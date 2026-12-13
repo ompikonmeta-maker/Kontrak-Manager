@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Adendum nomor baru</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 920px; box-sizing: border-box; padding: 44px 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none">1</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Adendum: kontrak tetap satu, nomor utama diganti</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Pilihan 1A. Nomor lama disimpan sebagai alias, jadi sinkron sheet unit tetap kenal dua-duanya. Laporan tidak dobel.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1A</span><b style="font-size: 15px">Detail kontrak › menu ⋯ › Catat adendum</b></div>
+<div style="background: #E9EDF0; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<b style="font-size: 16px">Catat adendum</b>
+<p style="margin: 0; font-size: 12.5px; color: #5E6F73">Kontrak sekarang: <span style="font-family: ui-monospace, Menlo, monospace">K.TEL.0125-0877/HK.820/SDA-01000000/SSS/2025</span></p>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="a1" style="font-size: 12.5px; font-weight: 600; color: #155E63">No. kontrak adendum (wajib)</label><input id="a1" value="K.TEL.0125-0877/HK.820/SDA-01000000/SSS/2025-ADD1" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="a2" style="font-size: 12.5px; font-weight: 600; color: #155E63">Tanggal adendum</label><input id="a2" value="03/12/2026" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="a3" style="font-size: 12.5px; font-weight: 600; color: #155E63">Nilai kontrak baru (boleh kosong)</label><input id="a3" value="Rp 412.000.000" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="a4" style="font-size: 12.5px; font-weight: 600; color: #155E63">Keterangan</label><input id="a4" value="Perubahan jumlah lokasi 12 → 14" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="background: #DCEBEC; color: #155E63; border-radius: 12px; padding: 10px 12px; font-size: 12.5px">Nomor lama tetap dikenali (alias). Tahap, BAST, kendala, PIC tidak berubah. Aging tidak diulang.</div>
+<div style="display: flex; justify-content: flex-end; gap: 10px"><button style="height: 40px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 18px; font: inherit; font-size: 13px">Batal</button><button style="height: 40px; border-radius: 99px; border: 0; background: #C94127; color: #FFFFFF; padding: 0 18px; font: inherit; font-size: 13px; font-weight: 600">Simpan adendum</button></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1B</span><b style="font-size: 15px">Sesudah disimpan: kepala detail kontrak</b></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; font-weight: 600">K.TEL.0125-0877/HK.820/SDA-01000000/SSS/2025-ADD1</span>
+<span style="font-size: 13px; color: #5E6F73">Pengadaan Perangkat SD-WAN · Bank Contoh</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="background: #FCEBC7; color: #9A5B00; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600">Adendum ke-1</span>
+<span style="background: #EEF1F3; color: #5E6F73; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600">Nomor lama: …/SSS/2025</span>
+<span style="background: #DCEBEC; color: #155E63; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600">OPEN · Sirkulir</span>
+</div>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1C</span><b style="font-size: 15px">Riwayat &amp; kartu Kontrak terkait</b></div>
+<div style="font-size: 13px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 10px"><span style="color: #5E6F73; white-space: nowrap; width: 92px; flex: none">3 Des 10:12</span><span><b>omPik</b> mencatat adendum ke-1: nomor …/SSS/2025 → …/SSS/2025-ADD1. Nilai Rp 380 jt → Rp 412 jt.</span></div>
+<div style="display: flex; gap: 10px"><span style="color: #5E6F73; white-space: nowrap; width: 92px; flex: none">3 Des 10:12</span><span>Nomor lama disimpan sebagai alias.</span></div>
+</div>
+<div style="border-top: 1px solid #DDE3E6; padding-top: 12px; display: flex; flex-direction: column; gap: 6px">
+<b style="font-size: 13px">Kontrak terkait</b>
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; background: #EEF1F3; border-radius: 12px; padding: 8px 12px"><span>Adendum dari <span style="font-family: ui-monospace, Menlo, monospace">…/SSS/2025</span></span><span style="color: #5E6F73">nomor lama (alias)</span></div>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">1D</span><b style="font-size: 15px">Di tempat lain</b></div>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px">
+<li>Cari / Ctrl+K: ketik nomor lama atau baru → kontrak yang sama.</li>
+<li>Sheet unit masih pakai nomor lama → tetap cocok dan di-update.</li>
+<li>Upload / import nomor lama → terbaca "Sudah ada".</li>
+<li>Export: kolom baru <b>Nomor sebelum adendum</b>.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":920}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
