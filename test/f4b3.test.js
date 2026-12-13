@@ -33,7 +33,7 @@ const K = (g, kid) => g.tab('Kontrak').find(x => x.KontrakID === kid);
 test('kendala bawaan v4.7.0 + migrasi: LAINNYA berlabel Kontrak Perpanjangan → KONTRAK_PERPANJANGAN (juga catatan kendala); CANCEL & AO_SID ditambah', () => {
   const { g, t } = siapkan();
   const kode = g.tab('Ref_Kendala').map(k => k.Kode);
-  assert.deepEqual(kode, ['REV_KONTRAK', 'REV_DOKUMEN', 'RETURN_CUST', 'KENDALA_CUST', 'KONTRAK_PERPANJANGAN', 'AO_SID', 'CANCEL']);
+  assert.deepEqual(kode, ['REV_KONTRAK', 'REV_DOKUMEN', 'RETURN_CUST', 'KENDALA_CUST', 'KONTRAK_PERPANJANGAN', 'BAST_PRECEDING', 'AO_SID', 'CANCEL']);
   const C = g.tab('Ref_Kendala').find(k => k.Kode === 'CANCEL');
   assert.equal(C.UicOtomatis, 'COMM-SEG'); assert.equal(C.Arsipkan, 'TRUE'); assert.equal(C.WajibKeterangan, 'TRUE');
   assert.equal(g.tab('Ref_Kendala').find(k => k.Kode === 'AO_SID').Label, 'AO_SID NOK');

@@ -91,7 +91,7 @@ function indeksSync_() {
   Repo.semua('KontrakAlias').forEach(function (a) {
     if (out[a.AliasNorm] && !out[a.AliasNorm].dobel) return;   // v4.7.0: nomor kontrak dobel yang sudah digabung → dikenali sebagai kontrak tujuan
     var b = semuaB[a.KontrakID];
-    if (b) out[a.AliasNorm] = stArsip(b);
+    if (b) { out[a.AliasNorm] = stArsip(b); if (a.Sumber === 'ADENDUM') out[a.AliasNorm].adendum = true; }   // v5.10.0: nomor sebelum adendum
   });
   return out;
 }
@@ -260,7 +260,7 @@ function bersihkanAntrian_(luar, baru) {
 }
 /** Ringkasan untuk browser (tanpa data internal). */
 function ringkasCek_(r) {
-  var rows = r.rencana ? r.rencana.rows.map(function (x) { return { r: x.r, raw: x.raw, kid: x.kid || '', st: x.st, sel: x.sel }; }) : [];
+  var rows = r.rencana ? r.rencana.rows.map(function (x) { return { r: x.r, raw: x.raw, kid: x.kid || '', st: x.st, sel: x.sel, multi: x.multi || null, grup: x.grup || 0 }; }) : [];
   return { target: r.target, nama: r.nama, tab: r.tab, tabBaru: r.tabBaru, titikAwal: r.titikAwal, hdrRow: r.hdrRow, info: r.info, batal: !!r.batal, warn: r.warn || [],
            pos: r.pos || {}, huruf: Object.keys(r.pos || {}).reduce(function (o, f) { o[f] = SKD.huruf(r.pos[f]); return o; }, {}),
            alarm: r.alarm, n: r.rencana ? r.rencana.n : null, rows: rows, tulis: r.tulis || [], filter: r.filter || null, hurufFilter: r.posFilter ? SKD.huruf(r.posFilter) : '',

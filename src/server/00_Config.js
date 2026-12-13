@@ -8,9 +8,9 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.9.0',
+  VERSI: '5.10.0',
   FASE: 'UI5',
-  SKEMA: 12,                // versi skema database yang dibutuhkan kode ini
+  SKEMA: 13,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB',
   NAMA_FOLDER: 'si_SKM'     // v5.6.0: semua file SKM (database, log, arsip, backup, laporan) di folder ini
@@ -71,7 +71,7 @@ var CONFIG_AWAL = [
 
 // F4b.2: UIC otomatis / Update detil otomatis / arsipkan otomatis per jenis kendala (bawaan; diatur di Pengaturan › Kendala)
 var KENDALA_OTOMATIS_ = { REV_KONTRAK: { uic: 'COMM-SEG' }, REV_DOKUMEN: { uic: 'SO-FF' }, RETURN_CUST: { uic: 'SO-FF' }, KENDALA_CUST: { uic: 'COMM-SEG' },
-  LAINNYA: { uic: 'MANUAL' }, KONTRAK_PERPANJANGAN: { uic: 'SO-SLAM', detil: 'Butuh BAPL/BAPLA', arsip: true }, AO_SID: { uic: 'COMM-SEG' }, CANCEL: { uic: 'COMM-SEG', arsip: true } };
+  LAINNYA: { uic: 'MANUAL' }, BAST_PRECEDING: { uic: 'MANUAL' }, KONTRAK_PERPANJANGAN: { uic: 'SO-SLAM', detil: 'Butuh BAPL/BAPLA', arsip: true }, AO_SID: { uic: 'COMM-SEG' }, CANCEL: { uic: 'COMM-SEG', arsip: true } };
 
 // Isi awal referensi F2 (§5.1, §5.2, §5.5). Setelah terisi, diatur dari halaman Pengaturan.
 var REF_AWAL = {
@@ -79,7 +79,7 @@ var REF_AWAL = {
               ['BAST_DONE', 'BAST Done'], ['TAKEOUT', 'BAST Takeout / BAST Sertim AR']].map(function (x, i) {
     return { Kode: x[0], Urutan: String(i + 1), Label: x[1], Penutup: x[0] === 'TAKEOUT' ? 'TRUE' : 'FALSE', BatasAgingHari: '14', Aktif: 'TRUE' }; }),
   Ref_Kendala: [['REV_KONTRAK', 'Revisi Kontrak', true], ['REV_DOKUMEN', 'Revisi Dokumen', true], ['RETURN_CUST', 'Return Customer', true],
-                ['KENDALA_CUST', 'Kendala Sisi Customer', false], ['KONTRAK_PERPANJANGAN', 'Kontrak Perpanjangan', false], ['AO_SID', 'AO_SID NOK', false], ['CANCEL', 'CANCEL', false]].map(function (x, i) {   // v4.7.0: daftar bawaan dari pengguna
+                ['KENDALA_CUST', 'Kendala Sisi Customer', false], ['KONTRAK_PERPANJANGAN', 'Kontrak Perpanjangan', false], ['BAST_PRECEDING', 'BAST Preceding', false], ['AO_SID', 'AO_SID NOK', false], ['CANCEL', 'CANCEL', false]].map(function (x, i) {   // v4.7.0: daftar bawaan dari pengguna
     var o = KENDALA_OTOMATIS_[x[0]] || {};
     return { Kode: x[0], Label: x[1], WajibKeterangan: 'TRUE', MemicuReopen: x[2] ? 'TRUE' : 'FALSE', Aktif: 'TRUE', Urutan: String(i + 1),
              UicOtomatis: o.uic || '', DetilOtomatis: o.detil || '', Arsipkan: o.arsip ? 'TRUE' : 'FALSE' }; }),

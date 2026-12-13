@@ -180,8 +180,9 @@ function bindDash() {
 /* ---------------- Perlu Perhatian (§5.6) ---------------- */
 function perhatianItems(milikSaya) {
   const it = [], mine = b => !milikSaya || b.k.PIC === S.me.alias;
-  kontrakAktif().filter(mine).forEach(b => {
+  kontrakAktif().filter(mine).filter(b => !KD.t(b.k.IndukID)).forEach(b => {   // v5.10.0: kontrak terkait diwakili induknya (satu baris)
     const k = b.k, open = k.StatusKontrak === 'OPEN';
+    if (bakdTanpaNomor(k)) it.push({ g: 'perikatan', b, txt: `${esc(k.KodeGrup)} · ${anggotaDari(k.KontrakID).length} kontrak · BAST terkunci sampai nomor perikatan diisi` });
     bastLewat(b).forEach(x => it.push({ g: 'aging', b, txt: `${esc(x.BASTID)} di <b>${esc(labelTahap(x.KodeTahap))}</b> sudah <b>${hariTahap(x)} hari</b> (batas ${batasTahap(x.KodeTahap)})` }));
     KD.kendalaAktif(b).forEach(x => { const h = KD.hariSejak(x.Mulai, D.hariIni) || 0; if (h > kendBatas()) it.push({ g: 'kend', b, txt: `${esc(labelKendala(x.Jenis))} aktif <b>${h} hari</b>: ${esc(x.Keterangan)}` }); });
     if (!k.PIC && open) it.push({ g: 'pic', b, txt: 'Kontrak OPEN tanpa PIC', aksi: 'pic' });
@@ -200,7 +201,7 @@ function perhatianItems(milikSaya) {
    grup bisa dilipat (diingat per akun), grup kosong cukup disebut di baris "Beres". Angka di menu = jumlah KONTRAK (bukan jumlah hal). */
 const PP_LIMA = 5;
 S.ppLebih = S.ppLebih || {};
-const PP_SEMUA = { aging: 'lewat', kend: 'kend', pic: 'nopic', verif: 'verif', lengkap: 'kurang' };
+const PP_SEMUA = { aging: 'lewat', kend: 'kend', pic: 'nopic', verif: 'verif', lengkap: 'kurang', perikatan: 'perikatan' };
 function perhatianGrup(milikSaya) {
   const it = perhatianItems(milikSaya), pp = g => it.filter(x => x.g === g);
   const baris = x => ({ kid: x.b.k.KontrakID, no: x.b.k.NoKontrak, cust: custName(x.b.k), pic: x.b.k.PIC, txt: x.txt, x });
@@ -212,6 +213,7 @@ function perhatianGrup(milikSaya) {
       return b ? { kid: y.a.kid, no: b.k.NoKontrak, cust: custName(b.k), pic: b.k.PIC, txt: `${esc(kalAlarm(y.a.j))} (${lok})`, a: y.a } : { kid: '', gs: 1, no: y.t.Nama, cust: kalAlarm(y.a.j), pic: '', txt: esc(y.a.txt), a: y.a }; }) },
     { id: 'pic', l: 'Kontrak tanpa PIC', c: 'warn', rows: can('pic.atur') ? pp('pic').map(x => Object.assign(baris(x), { txt: esc(x.b.k.JudulKontrak || '') || '<span class="bd">Judul belum diisi</span>' })) : null },
     { id: 'sertim', l: 'Sertim ada, tanggal BAST kosong', c: 'warn', rows: pp('sertim').map(baris) },
+    { id: 'perikatan', l: 'BAKD belum ada nomor perikatan', c: 'warn', rows: pp('perikatan').map(baris) },
     { id: 'lengkap', l: 'Data kontrak belum lengkap', c: 'warn', rows: pp('lengkap').map(baris) },
     { id: 'mirip', l: 'Nama customer mirip', c: 'info', rows: pp('mirip').map(baris) },
     { id: 'berubah', l: 'Data berubah di sheet', c: 'info', rows: S.sr ? berubahItems(milikSaya).map(n => { const b = kontrak(n.KontrakID); return { kid: n.KontrakID, no: b ? b.k.NoKontrak : n.KontrakID, cust: b ? custName(b.k) : '', pic: b ? b.k.PIC : '', txt: esc(n.Pesan), n }; }) : null },
@@ -232,6 +234,7 @@ function aksiPerhatian(g, r) {
   if (g === 'lengkap' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-plengkap="${kid}">Lengkapi</button>`;
   if (g === 'sertim' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-psertim="${kid}|${esc(x.bid)}">Isi tanggal BAST</button>`;
   if (g === 'mirip') return `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-pmirip="${kid}|${esc(x.kol)}|1">Pakai "${esc(x.baku)}"</button><button class="btn sm" data-pmirip="${kid}|${esc(x.kol)}|0">Customer beda</button></span>`;
+  if (g === 'perikatan' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-pperikatan="${kid}">Isi nomor</button>`;
   if (g === 'ar' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-par="${kid}|${esc(x.bid)}">Isi nama</button>`;
   if (g === 'berubah' && can('kontrak.update')) return `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-pnact="${r.n.NotifID}|SALIN">Salin ke SKM</button><button class="btn sm" data-pnact="${r.n.NotifID}|TIDAK">Tidak perlu</button></span>`;
   if (g === 'sync') return can('sinkron.jalankan') ? `<button type="button" class="btn sm pab" data-ptinjau="1">${r.a && r.a.j === 'TANPA_TERJEMAH' ? 'Terjemahkan' : 'Tinjau'}</button>` : '';
@@ -275,6 +278,7 @@ function bindPerhatian() {
   $$c('[data-psertim]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, bid] = b.dataset.psertim.split('|'), k = kontrak(kid); if (k) isiTanggalBastModal(k, bid); });
   $$c('[data-pmirip]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, kol, p] = b.dataset.pmirip.split('|'); putuskanBaku(kid, kol, p === '1'); });
   $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());
+  $$c('[data-pperikatan]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = kontrak(b.dataset.pperikatan); if (k) perikatanModal(k); });
   $$c('[data-psekaligus]').forEach(b => b.onclick = () => goKontrak({ quick: 'nopic', pilihSemua: 1 }));
   bindSheetPerhatian(); muatSheetRingkas();
   $$c('[data-pall]').forEach(b => b.onclick = () => goKontrak({ quick: PP_SEMUA[b.dataset.pall], st: b.dataset.pall === 'verif' ? '' : 'OPEN', pic: S.pMine ? S.me.alias || '' : '' }));

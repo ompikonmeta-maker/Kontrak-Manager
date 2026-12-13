@@ -54,6 +54,10 @@ function aksiNotifHtml(n) {
   if (n.Jenis === 'DATA_BERUBAH' && boleh) return b('SALIN', 'Salin ke SKM', 1) + b('TIDAK', 'Tidak perlu');
   if (n.Jenis === 'KEMBALI_FF' && boleh) return b('BUKA', 'Buka kembali…', 1) + b('TETAP_CLOSE', 'Tetap CLOSE…');
   if (n.Jenis === 'PINDAH_UIC' && boleh) return b('IKUTI', 'Ikuti sheet' + (d.saran ? ' (UIC ' + esc(d.saran) + ')' : '') + '…', 1) + b('TETAP_FF', 'Tetap FF');
+  if (n.Jenis === 'NOMOR_SHEET' && boleh) {   // v5.10.0: satu sel banyak nomor
+    const ada = (d.nomor || []).filter(x => x.kid && kontrak(x.kid)), belum = d.belum || [];
+    return (d.bebas && ada.length > 1 ? b('GRUP', 'Jadikan BAKD / Eksepsi…', 1) : '') + (belum.length === 1 && ada.length === 1 && !KD.t(kontrak(ada[0].kid).k.Grup) ? b('ADENDUM', 'Adendum dari ' + esc(kontrak(ada[0].kid).k.NoKontrak) + '…', 1) : '') + b('ABAIKAN', 'Abaikan');
+  }
   if (n.Jenis === 'MODE_CEK' && can('target.kelola')) return b('MODE_UPDATE', 'Ganti ke Update', 1);
   if (n.Jenis === 'LAPORAN_SIAP' && d.url) return `<a class="btn sm pri" href="${esc(d.url)}" target="_blank" rel="noopener" data-nlink="1">Buka file di Drive</a>`;
   return '';
@@ -92,6 +96,11 @@ function aksiNotif(n, a) {
   if (!n) return;
   const d = n.Data || {}, kid = n.KontrakID;
   if (a === 'SALIN') { if (salinKeSkm(kid, d.field, d.v)) { toast(labelSheet(d.field) + ' ' + kid + ' disalin dari sheet.'); return putusNotif(n, 'SALIN'); } return; }
+  if (a === 'GRUP') { const kids = (d.nomor || []).map(x => x.kid).filter(x => x && kontrak(x)); grupBuatModal(kids, () => putusNotif(n, 'GRUP')); return; }
+  if (a === 'ADENDUM') { const lama = (d.nomor || []).find(x => x.kid && kontrak(x.kid)), baru = (d.belum || [])[0]; if (!lama || !baru) return;
+    modal('Catat sebagai adendum?', `<div><span class="mono">${esc(baru)}</span> dicatat sebagai nomor adendum <span class="mono">${esc(kontrak(lama.kid).k.NoKontrak)}</span>. Nomor lama disimpan sebagai nomor sebelum adendum. Hanya ADMIN atau PIC kontrak itu.</div>`,
+      [{ l: 'Batal' }, { l: 'Catat adendum', pri: true, fn: () => { if (!jalankanOp('kontrak.ubah', lama.kid, { f: {}, adendum: baru })) return false; toast('Adendum dicatat.'); return putusNotif(n, 'ADENDUM'); } }]); return; }
+  if (a === 'ABAIKAN') return putusNotif(n, 'ABAIKAN').then(okk => okk && toast('Diabaikan. Baris itu tetap tidak ditulis SKM.'));
   if (a === 'TIDAK') return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap. Muncul lagi hanya bila sheet berubah lagi.'));
   if (a === 'TETAP_FF') return putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada Update berikutnya.'));
   if (a === 'MODE_UPDATE') { return call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini Update (menulis).'); muatNotif(); }).catch(modalGagal); return; }

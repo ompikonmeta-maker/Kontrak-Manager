@@ -38,6 +38,7 @@ function dataSemua_(tahunMin, tabs) {
     Repo.tahunFile('ARSIP').filter(function (th) { return Number(th) >= Number(tahunMin); }).forEach(function (th) {
       out.arsipDibaca.push(th);
       tabs.forEach(function (tab) {
+        if (tab === 'KontrakAlias') return;   // alias selalu di SKM_DB
         Repo.arsipSemua(th, tab).forEach(function (r) {
           if (tab === 'Kontrak') { if (out.lokasi[r.KontrakID]) return; out.lokasi[r.KontrakID] = 'ARSIP_' + th; }
           out[tab].push(r);
@@ -52,7 +53,9 @@ function dataSemua_(tahunMin, tabs) {
 var KOL_EXPORT_ = ['ID', 'No. Kontrak', 'Customer', 'End Customer', 'Customer baku', 'End customer baku', 'Jenis Customer',   // v5.9.0: Jenis Dok dihapus, nama baku ditambah
   'Judul', 'Segment', 'Populasi', 'Tahun Project',
   'Nilai Kontrak', 'Jumlah Lokasi', 'Sisa Lokasi', 'Tahap', 'Status', 'PIC', 'UIC', 'Kendala', 'Update detil', 'UPDATE SI',
-  'Tgl masuk', 'Tgl BAST Done', 'Tgl Sertim AR', 'Penerima AR', 'Diarsipkan', 'Jenis arsip', 'Alasan arsip', 'Lokasi data', 'SO/MI'];
+  'Tgl masuk', 'Tgl BAST Done', 'Tgl Sertim AR', 'Penerima AR', 'Diarsipkan', 'Jenis arsip', 'Alasan arsip', 'Lokasi data', 'SO/MI',
+  // v5.10.0: kontrak terkait. SUM kolom "Nilai dihitung" = nilai di Laporan (BAKD sekali di nomor BAKD; BAST Eksepsi di kontrak pertama).
+  'BAKD / Eksepsi', 'Dihitung', 'Nilai dihitung', 'Nomor sebelum adendum', 'Preceding'];
 
 function aoaExport_(d, ids, pilih, ref) {
   var per = {}, set = ids ? {} : null;
@@ -64,18 +67,27 @@ function aoaExport_(d, ids, pilih, ref) {
   var labelT = function (kode) { return (ref.T[kode] || {}).Label || kode; }, labelK = function (kode) { return (ref.KD[kode] || {}).Label || kode; };
   var tg = function (x) { return x ? KD.tglTampil(LAP.tgl(x)) : ''; }, akhir = function (l, f) { return l.map(function (b) { return LAP.tgl(b[f]); }).filter(Boolean).sort().pop() || ''; };
   var rows = [KOL_EXPORT_];
+  // v5.10.0: peran dihitung dari SEMUA kontrak (bukan hanya yang diexport) supaya kontrak pertama Eksepsi tetap sama
+  var peran = KD.peranHitung(d.Kontrak), noK = {}, bastAll = {}, adAll = {};
+  d.Kontrak.forEach(function (k) { noK[k.KontrakID] = k; });
+  (d.BAST || []).forEach(function (r) { if (!KD.bool(r.Dihapus)) (bastAll[r.KontrakID] = bastAll[r.KontrakID] || []).push(r); });
+  (d.KontrakAlias || []).forEach(function (a) { if (a.Sumber === 'ADENDUM') (adAll[a.KontrakID] = adAll[a.KontrakID] || []).push(a.NoAsli); });
   kon.forEach(function (k) {
     var x = per[k.KontrakID], ka = x.kend.filter(function (r) { return r.Status === 'AKTIF'; }).sort(function (a, b) { return a.Mulai < b.Mulai ? -1 : 1; })[0];
-    var pen = x.bast.filter(function (b) { return KD.t(b.PenerimaAR); }).sort(function (a, b) { return a.TglSertimAR < b.TglSertimAR ? 1 : -1; })[0];
+    var xb = KD.t(k.IndukID) ? bastAll[k.IndukID] || [] : x.bast, ik = noK[k.IndukID] || {}, pr = peran[k.KontrakID] || { dihitung: true, nilai: KD.num(k.NilaiKontrak, 0) };   // pengikut: tanggal BAST dari induk
+    var pen = xb.filter(function (b) { return KD.t(b.PenerimaAR); }).sort(function (a, b) { return a.TglSertimAR < b.TglSertimAR ? 1 : -1; })[0];
     var lok = d.lokasi[k.KontrakID] || 'AKTIF';
     rows.push([k.KontrakID, k.NoKontrak, k.NamaPelanggan, k.EndCustomer, KD.namaBaku(k, 'pel', ref), KD.namaBaku(k, 'end', ref), KD.LABEL_JC[k.JenisCustomer] || k.JenisCustomer, k.JudulKontrak, k.Segment, k.Populasi, k.TahunProject,
       KD.num(k.NilaiKontrak, 0), k.JumlahLokasi === '' ? '' : KD.num(k.JumlahLokasi, 0), k.SisaLokasi, labelT(k.TahapKontrak), k.StatusKontrak, k.PIC, k.UIC,
       ka ? labelK(ka.Jenis) : '', k.UpdateDetil, KD.t(k.KendalaUmum) + (KD.t(k.KendalaDetil) ? '; ' + KD.t(k.KendalaDetil) : ''),
-      KD.tglTampil(LAP.tglMasuk(k, x.bast, x.riw)), KD.tglTampil(akhir(x.bast, 'TglBastDone')), KD.tglTampil(akhir(x.bast, 'TglSertimAR')), pen ? pen.PenerimaAR : '',
+      KD.tglTampil(LAP.tglMasuk(k, x.bast, x.riw)), KD.tglTampil(akhir(xb, 'TglBastDone')), KD.tglTampil(akhir(xb, 'TglSertimAR')), pen ? pen.PenerimaAR : '',
       KD.bool(k.Arsip) ? 'Ya' : '', KD.bool(k.Arsip) ? KD.LABEL_ARSIP[KD.jenisArsip(k)] || KD.jenisArsip(k) : '', KD.bool(k.Arsip) ? k.AlasanArsip : '',
-      lok === 'AKTIF' ? 'Aktif' : 'Arsip ' + lok.replace('ARSIP_', ''), x.order.map(KD.teksOrder).join(', ')]);
+      lok === 'AKTIF' ? 'Aktif' : 'Arsip ' + lok.replace('ARSIP_', ''), x.order.map(KD.teksOrder).join(', '),
+      KD.t(k.Grup) ? KD.LABEL_GRUP[k.Grup] + ' ' + k.KodeGrup + ' (nomor ' + (k.Grup === 'BAKD' ? 'BAKD' : 'kelompok') + ')' : k.Ikut === 'BAKD' || k.Ikut === 'EKSEPSI' ? KD.LABEL_GRUP[k.Ikut] + ' ' + k.KodeGrup : '',
+      pr.dihitung ? 'Ya' : 'Tidak', pr.nilai, (adAll[k.KontrakID] || []).join(', '),
+      k.Ikut === 'PRECEDING' ? 'ikut preceding ' + (ik.NoKontrak || k.IndukID) : k.SumberAwal === 'PRECEDING' ? 'kontrak preceding' : '']);
   });
-  var tabs = [{ nama: 'Kontrak', aoa: rows, angka: [11], lebar: [10, 34, 26, 26, 26, 26, 12, 34, 9, 9, 8, 16, 8, 8, 22, 8, 10, 11, 20, 30, 36, 11, 11, 11, 16, 8, 12, 30, 11, 26] }];
+  var tabs = [{ nama: 'Kontrak', aoa: rows, angka: [11, 32], lebar: [10, 34, 26, 26, 26, 26, 12, 34, 9, 9, 8, 16, 8, 8, 22, 8, 10, 11, 20, 30, 36, 11, 11, 11, 16, 8, 12, 30, 11, 26, 22, 9, 16, 30, 30] }];
   var nomor = {}; kon.forEach(function (k) { nomor[k.KontrakID] = k.NoKontrak; });
   if (pilih.BAST) {
     var b = [['BAST ID', 'ID', 'No. Kontrak', 'Urutan', 'Dok tagih', 'Tahap', 'Status', 'Siklus', 'Cakupan order', 'Cakupan lokasi', 'No. dokumen', 'Tgl masuk tahap', 'Tgl BAST Done', 'Tgl Sertim AR', 'Penerima AR', 'Keterangan']];
@@ -108,7 +120,7 @@ AKSI['export.kontrak'] = { izin: 'export', fn: function (ctx) {
   wajib_(cak !== 'filter' || ids.length, 'Tidak ada kontrak di hasil filter.');
   wajib_(!ids || ids.length <= 20000, 'Terlalu banyak kontrak.');
   var pilih = { BAST: !!(p.tabs || {}).BAST, SO: !!(p.tabs || {}).SO, Kendala: !!(p.tabs || {}).Kendala, Riwayat: !!(p.tabs || {}).Riwayat };
-  var perlu = ['Kontrak', 'BAST', 'RiwayatTahap', 'Kendala', 'OrderInternal'];
+  var perlu = ['Kontrak', 'BAST', 'RiwayatTahap', 'Kendala', 'OrderInternal', 'KontrakAlias'];
   var butuhArsip = cak === 'semua' || (ids && ids.some(function (id) { var ix = Repo.besarBaca('Indeks', id); return ix && ix.Lokasi && ix.Lokasi !== 'AKTIF'; }));
   var d = dataSemua_(butuhArsip ? 0 : null, perlu), ref = KD.siapkanRef(refRaw_());
   if (cak === 'aktif') d.Kontrak = d.Kontrak.filter(function (k) { return d.lokasi[k.KontrakID] === 'AKTIF'; });
@@ -123,7 +135,7 @@ AKSI['export.kontrak'] = { izin: 'export', fn: function (ctx) {
 function laporanHitung_(p, hariIni) {
   var per = LAP.periode(p.periode || {}, hariIni), f = p.filter || {};
   var filter = { pic: KD.t(f.pic), segment: KD.t(f.segment), populasi: KD.t(f.populasi), customer: KD.t(f.customer) };
-  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([Repo.idDb(), per, filter, Repo.dataSeq(), Repo.seq(), hariIni, 'v59']))).slice(0, 40);
+  var key = 'lap:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify([Repo.idDb(), per, filter, Repo.dataSeq(), Repo.seq(), hariIni, 'v510']))).slice(0, 40);
   var c = Repo.cacheGet(key); if (c) { c.dariCache = true; return c; }
   var mulai = Date.now(), d = dataSemua_(Number(per.dari.slice(0, 4))), ref = KD.siapkanRef(refRaw_());
   var L = LAP.hitung(d, ref, { per: per, filter: filter, dibuat: Repo.sekarang() });

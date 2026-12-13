@@ -681,3 +681,9 @@ bagian simpan yang dikunci dipersingkat.
 ## Hasil uji pengguna v5.9.0 — 13 Des 2026
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
+
+## v5.10.0 — kontrak saling terkait (adendum, BAKD / BAST Eksepsi, preceding), 13 Des 2026
+- Mockup v5.10 rev 4 disetujui ("build"). Skema 12 → 13 (Kontrak IndukID/Ikut/Grup/KodeGrup; Ref_Kendala BAST_PRECEDING).
+- Otomatis: `npm test` semua lulus (baru: `test/f510.test.js` 8 tes — awalan UPDATE SI/pecah sel/peran hitung, adendum + izin + DOBEL + indeks sinkron, BAKD buat/kunci perikatan/ikut tahap/gabung/keluar/kontrak baru, Eksepsi + export SUM, Laporan BAKD 1 kontrak, preceding baru/ikut CLOSE/tautkan/lepas, sel multi sinkron, upload sel multi; `test/f510.ui.test.js` — BAKD dari daftar, gembok perikatan, tab Kontrak, detail kontrak terkait, adendum di form, kendala BAST Preceding).
+- Belum diukur: kecepatan `ikutInduk_` untuk kelompok besar (puluhan anggota) dan sinkron dengan banyak sel multi.
+- Uji pengguna: H1 (pasang v5.10.0), H68–H80 — belum.

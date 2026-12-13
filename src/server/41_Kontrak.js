@@ -97,7 +97,9 @@ function terapkanHasil_(lama, hasil, ctx, opt) {
     Repo.tulisLog({ user: ctx.user.Username, aksi: l.aksi, entitas: l.entitas, id: l.id, field: l.field, lama: l.lama, baru: l.baru, catatan: l.catatan });
   });
   notifSetelahOp_(lama, k, ctx);
-  if (!opt.tanpaFeed) return Repo.feedTambah({ kid: k.KontrakID, bundle: hasil.bundle });
+  // v5.10.0: induk (BAKD / BAST Eksepsi / preceding) berubah → kontrak pengikutnya ikut
+  hasil.ikut = perluIkut_(lama, k) ? ikutInduk_(hasil.bundle, ctx) : [];
+  if (!opt.tanpaFeed) return Repo.feedTambah(hasil.ikut.length ? { kid: k.KontrakID, bundle: hasil.bundle, kontrak: hasil.ikut } : { kid: k.KontrakID, bundle: hasil.bundle });
   return Repo.seq();
 }
 /** F4b: notif saat kontrak CLOSE (notif lama hilang), reopen (Kembali ke FF beres), dan PIC baru ditugaskan. */
@@ -313,8 +315,9 @@ function saringSnap_(snap, ctx) {
 function saringFeed_(feed, ctx) {
   if (!feed || !feed.entri || lihatTanpaPic_(ctx)) return feed;
   feed.entri = feed.entri.map(function (e) {
+    if (e.kontrak && !lihatTanpaPic_(ctx)) e = Object.assign({}, e, { kontrak: e.kontrak.filter(function (k) { return !tersembunyi_(ctx, k); }) });
     if (!e.bundle && !e.bundles) return e;
-    var x = {}; for (var c in e) if (c !== 'bundle' && c !== 'bundles') x[c] = e[c];
+    var x = {}; for (var c in e) if (c !== 'bundle' && c !== 'bundles') x[c] = e[c];   // e.kontrak ikut tersalin
     var semua = e.bundle ? [e.bundle] : e.bundles, tampil = [], hapus = [];
     semua.forEach(function (b) { if (tersembunyi_(ctx, b.k)) hapus.push(b.k.KontrakID); else tampil.push(b); });
     if (tampil.length) x.bundles = tampil;
@@ -352,11 +355,15 @@ AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
       var d2 = cariNomor_(KD.normKey(p.data.f.NoKontrak), p.kid);
       if (d2) throw Repo.galat('DOBEL', pesanDobel_(d2));
     }
+    if (op === 'kontrak.ubah' && p.data && KD.t(p.data.adendum)) {   // v5.10.0: nomor adendum tidak boleh sudah dipakai kontrak lain
+      var d3 = cariNomor_(KD.normKey(p.data.adendum), p.kid);
+      if (d3) throw Repo.galat('DOBEL', 'No. kontrak adendum: ' + pesanDobel_(d3));
+    }
     hasil = KD.jalankan(op, lama, p.data, c);
     if (hasil.kosong) return { bundle: lama, seq: Repo.seq(), tempKid: p.tempKid || '' };
   }
   var seq = terapkanHasil_(lama, hasil, ctx);
-  return { bundle: hasil.bundle, seq: seq, tempKid: p.tempKid || '' };
+  return { bundle: hasil.bundle, seq: seq, tempKid: p.tempKid || '', ikut: hasil.ikut || [], adendum: hasil.adendum || 0 };
 } };
 
 AKSI['kontrak.riwayat'] = { izin: 'kontrak.lihat', fn: function (ctx) {
@@ -481,6 +488,16 @@ AKSI['upload.simpan'] = { izin: 'kontrak.import', ubah: true, fn: function (ctx)
       bundles.push(cur); out.diperbarui.push({ baris: o.baris, KontrakID: cur.k.KontrakID, no: cur.k.NoKontrak });
       return;
     }
+    if (o.multi) {   // v5.10.0: satu sel beberapa nomor → N kontrak + 1 BAKD / BAST Eksepsi
+      try {
+        var g = buatGrupDariSel_(ctx, c, { nomor: o.multi, jenis: o.grupJenis, nilai: o.nilai, orders: orders, sumber: 'UPLOAD', catatan: 'upload Excel ' + file + ' baris ' + o.baris,
+          f: { JudulKontrak: o.judul, JenisDok: o.jenis, TahunProject: o.tahun, Populasi: o.pop, NamaPelanggan: o.pel, EndCustomer: o.end, Segment: o.seg, JumlahLokasi: o.lok, PIC: o.pic },
+          bast: { dokTagih: o.docFinal, tahapAwal: o.tahap, tglTahap: o.tgl ? o.tgl + ' 08:00:00' : '', tglBastDone: o.tglBast, tglSertim: o.tglSertim, penerimaAR: o.penerima, sertimTunda: o.sertimTunda } });
+        [g.induk].concat(g.anggota).forEach(function (b) { peta[b.k.NoKontrakNorm] = { KontrakID: b.k.KontrakID, NoKontrak: b.k.NoKontrak, lokasi: 'AKTIF' }; bundles.push(b); out.dibuat.push({ baris: o.baris, KontrakID: b.k.KontrakID, no: b.k.NoKontrak }); });
+        out.so += orders.length;
+      } catch (e) { out.gagal.push({ baris: o.baris, no: o.no, err: [e.message] }); }
+      return;
+    }
     try {
       var tgl = o.tgl ? o.tgl + ' 08:00:00' : '';
       var r = KD.jalankan('kontrak.buat', null, {
@@ -532,6 +549,14 @@ AKSI['import.simpan'] = { izin: 'kontrak.import', ubah: true, fn: function (ctx)
   hasil.forEach(function (x) {
     if (x.st === 'error') { out.gagal.push({ baris: x.baris, no: x.no, err: x.err }); return; }
     if (x.st === 'ada') { out.dilewati++; return; }
+    if (x.multi) {   // v5.10.0: satu sel beberapa nomor → N kontrak + 1 BAKD / BAST Eksepsi
+      try {
+        var di = KD.dataImport(x, file), gi = buatGrupDariSel_(ctx, c, { nomor: x.multi, jenis: x.grupJenis, nilai: x.nilai, sumber: 'IMPORT', catatan: di.catatan, f: di.f, ekstra: { verifikasi: true },
+          bast: { dokTagih: di.dokTagih, tahapAwal: di.tahapAwal, ketBast: di.ketBast, kendala: di.kendala, verifikasi: true } });
+        [gi.induk].concat(gi.anggota).forEach(function (b) { peta[b.k.NoKontrakNorm] = { KontrakID: b.k.KontrakID, NoKontrak: b.k.NoKontrak, lokasi: 'AKTIF' }; bundles.push(b); out.dibuat.push({ baris: x.baris, KontrakID: b.k.KontrakID, no: b.k.NoKontrak, status: b.k.StatusKontrak }); });
+      } catch (e) { out.gagal.push({ baris: x.baris, no: x.no, err: [e.message] }); }
+      return;
+    }
     try {
       var r = KD.jalankan('kontrak.buat', null, KD.dataImport(x, file), c), b = r.bundle;
       tambah.Kontrak.push(b.k); tambah.BAST = tambah.BAST.concat(b.bast); tambah.Kendala = tambah.Kendala.concat(b.kend);

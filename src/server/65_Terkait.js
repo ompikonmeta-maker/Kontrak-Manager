@@ -1,0 +1,220 @@
+/**
+ * v5.10.0 · kontrak saling terkait (Mockup v5.10 rev 4).
+ *   Adendum      : op kontrak.ubah + data.adendum (kd.js) — nomor lama jadi alias "ADENDUM".
+ *   BAKD / BAST Eksepsi : satu kontrak "induk" (Kontrak.Grup = BAKD|EKSEPSI, KodeGrup = BAKD-0007 / EKS-0003) memegang BAST;
+ *                  kontrak terkait (Ikut = BAKD|EKSEPSI, IndukID) menyalin tahap, status, UPDATE SI, nilai total & PIC dari induk.
+ *   Preceding    : kendala "BAST Preceding" di kontrak perpanjangan → kontrak preceding (induk); perpanjangan Ikut = PRECEDING.
+ * Pengikut tidak punya proses BAST sendiri (KD menolak op BAST/kendala); server menyalin dari induk setiap induk berubah (ikutInduk_).
+ */
+var KOL_IKUT_ = ['TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah', 'TglClose', 'UIC', 'NilaiKontrak', 'PIC', 'NoKontrak', 'KodeGrup'];
+
+/** Bundle lengkap satu kontrak aktif dari database (Kontrak + BAST + SO/MI + kendala + alias). */
+function bundleKid_(kid) {
+  var row = Repo.besarBaca('Kontrak', kid);
+  if (!row) return null;
+  var rows = { Kontrak: [row] };
+  ['BAST', 'OrderInternal', 'Kendala', 'KontrakAlias'].forEach(function (t) { rows[t] = Repo.besarCari(t, 'KontrakID', kid); });
+  return bundleDariBaris_(rows);
+}
+/** Kontrak pengikut induk ini (baris Kontrak, tanpa _row). */
+function pengikut_(kid) {
+  if (!kid) return [];
+  return Repo.besarCari('Kontrak', 'IndukID', kid).map(bersih_).filter(function (k) { return KD.t(k.IndukID) === kid; });
+}
+/** Tulis satu baris Kontrak hasil ubah langsung (bukan lewat KD.jalankan) + Indeks bila perlu. */
+function tulisKontrak_(lama, k, ctx) {
+  k.UpdatedAt = Repo.sekarang(); k.UpdatedBy = ctx.user.Username; k.Version = String(Domain.num(k.Version, 0) + 1);
+  Repo.besarTulis('Kontrak', k);
+  if (!lama || KOL_INDEKS_.some(function (c) { return String(lama[c] || '') !== String(k[c] || ''); })) Repo.besarTulis('Indeks', barisIndeks_(k, 'AKTIF'));
+  return k;
+}
+/** Salin tahap / status / UPDATE SI induk ke semua pengikutnya. Hasil: baris Kontrak pengikut yang berubah. */
+function ikutInduk_(indukB, ctx, ref) {
+  var ik = indukB && indukB.k; if (!ik || !KD.t(ik.KontrakID)) return [];
+  ref = ref || KD.siapkanRef(refRaw_());
+  var out = [];
+  pengikut_(ik.KontrakID).forEach(function (k) {
+    var o = KD.turunanIkut(k, indukB, ref), lama = bersih_(k), ubah = Object.keys(o).filter(function (c) { return String(k[c] || '') !== String(o[c] || ''); });
+    if (!ubah.length) return;
+    ubah.forEach(function (c) { k[c] = o[c]; });
+    tulisKontrak_(lama, k, ctx);
+    ['TahapKontrak', 'StatusKontrak'].forEach(function (c) {
+      if (ubah.indexOf(c) >= 0) Repo.tulisLog({ user: ctx.user.Username, aksi: 'IKUT_INDUK', entitas: 'Kontrak', id: k.KontrakID, field: c === 'TahapKontrak' ? 'Tahap' : 'Status', lama: lama[c], baru: k[c],
+        catatan: 'ikut ' + (k.Ikut === 'PRECEDING' ? 'preceding ' : KD.LABEL_IKUT[k.Ikut] + ' ') + ik.NoKontrak });
+    });
+    out.push(k);
+  });
+  return out;
+}
+/** Dipanggil terapkanHasil_: induk berubah di kolom yang disalin → pengikut ikut. */
+function perluIkut_(lama, k) {
+  if (!lama || !lama.k) return false;
+  return KOL_IKUT_.some(function (c) { return String(lama.k[c] || '') !== String(k[c] || ''); });
+}
+
+function wajibAktif_(b, kid) {
+  wajib_(b, 'Kontrak ' + kid + ' tidak ada di data aktif.', 'TIDAK_ADA');
+  wajib_(!KD.bool(b.k.Arsip), 'Kontrak ' + b.k.NoKontrak + ' diarsipkan. Kembalikan dari arsip dulu.', 'DIARSIPKAN');
+}
+function wajibBebas_(b) {
+  wajib_(!KD.t(b.k.IndukID), b.k.NoKontrak + ' sudah ikut ' + (b.k.Ikut === 'PRECEDING' ? 'kontrak preceding' : KD.LABEL_IKUT[b.k.Ikut] + ' ' + b.k.KodeGrup) + '.', 'SUDAH_IKUT');
+  wajib_(!KD.t(b.k.Grup), b.k.NoKontrak + ' adalah nomor ' + KD.LABEL_GRUP[b.k.Grup] + ' sendiri.', 'SUDAH_IKUT');
+  wajib_(b.k.StatusKontrak !== 'CLOSE', b.k.NoKontrak + ' sudah CLOSE; tidak bisa digabung.', 'SUDAH_CLOSE');
+}
+/** Tahap awal induk = tahap paling awal di antara anggota (yang belum punya BAST: tahap pertama). */
+function tahapAwalGrup_(list, ref) {
+  var tp = KD.tahapPertama(ref), best = null;
+  list.forEach(function (b) { var x = ref.T[b.k.TahapKontrak], kode = x && x.Aktif && !x.Penutup ? x.Kode : tp; if (!best || ref.T[kode].Urutan < ref.T[best].Urutan) best = kode; });
+  return best || tp;
+}
+function jadikanPengikut_(b, indukB, jenis, ctx, ref, catatan) {
+  var lama = bersih_(b.k), k = b.k;
+  k.IndukID = indukB.k.KontrakID; k.Ikut = jenis; if (jenis !== 'PRECEDING') k.KodeGrup = indukB.k.KodeGrup;
+  var o = KD.turunanIkut(k, indukB, ref); for (var c in o) k[c] = o[c];
+  tulisKontrak_(lama, k, ctx);
+  Repo.tulisLog({ user: ctx.user.Username, aksi: jenis === 'PRECEDING' ? 'TAUT_PRECEDING' : 'GABUNG_GRUP', entitas: 'Kontrak', id: k.KontrakID, field: jenis === 'PRECEDING' ? 'Preceding' : KD.LABEL_GRUP[jenis],
+    lama: '', baru: jenis === 'PRECEDING' ? indukB.k.NoKontrak : indukB.k.KodeGrup, catatan: catatan || '' });
+  return k;
+}
+/** Kontrak baru (dari form Tambah kontrak) langsung masuk kelompok: dibuat tanpa BAST sendiri. */
+function buatKontrakBaru_(data, ctx, c) {
+  data = data || {}; delete data.KontrakID;
+  var no = KD.t((data.f || {}).NoKontrak);
+  if (no) { var d = cariNomor_(KD.normKey(no)); if (d) throw Repo.galat('DOBEL', pesanDobel_(d)); }
+  data.buatBast = false;
+  var h = KD.jalankan('kontrak.buat', null, data, c);
+  terapkanHasil_(null, h, ctx, { tanpaFeed: true });
+  return h.bundle;
+}
+
+/**
+ * Buat kontrak induk BAKD / BAST Eksepsi (kode BAKD-0007 / EKS-0003). o: {jenis, nilai, perikatan?, anggota: [bundle], bast?: data BAST-1 dari upload}.
+ * Nomor induk = No. BAKD Perikatan bila sudah ada, kalau belum = kodenya (kode tetap disimpan sebagai alias "KODE" supaya bisa dicari).
+ */
+function buatInduk_(ctx, c, o) {
+  var ref = c.ref, jenis = o.jenis, anggota = o.anggota;
+  wajib_(jenis === 'BAKD' || jenis === 'EKSEPSI', 'Pilih jenis: BAKD atau BAST Eksepsi.');
+  var nilai = KD.bacaRupiah(o.nilai); wajib_(!nilai.e && nilai.v !== '', 'Nilai total wajib diisi (angka).');
+  var per = jenis === 'BAKD' ? KD.t(o.perikatan) : '';
+  if (per) { var dp = cariNomor_(KD.normKey(per)); if (dp) throw Repo.galat('DOBEL', 'No. BAKD Perikatan: ' + pesanDobel_(dp)); }
+  var kode = (jenis === 'BAKD' ? 'BAKD-' : 'EKS-') + ('000' + Repo.nomorBaru(jenis === 'BAKD' ? 'BAKD' : 'EKS')).slice(-4), k0 = anggota[0].k;
+  var data = { f: { NoKontrak: per || kode, JudulKontrak: (KD.LABEL_GRUP[jenis] + ' ' + kode + ' · ' + k0.JudulKontrak).slice(0, 300), TahunProject: k0.TahunProject,
+    NamaPelanggan: k0.NamaPelanggan, EndCustomer: k0.EndCustomer, Segment: k0.Segment, NilaiKontrak: nilai.v, PIC: k0.PIC, UIC: KD.t(k0.UIC) || 'SO-FF', SOBelum: '' },
+    tahapAwal: tahapAwalGrup_(anggota, ref), sumber: 'GRUP', catatan: KD.LABEL_GRUP[jenis] + ' untuk ' + anggota.length + ' kontrak' + (o.catatan ? ' · ' + o.catatan : '') };
+  if (o.bast) for (var x in o.bast) data[x] = o.bast[x];
+  var hI = KD.jalankan('kontrak.buat', null, data, c);
+  var ik = hI.bundle.k; ik.Grup = jenis; ik.KodeGrup = kode;
+  if (per) { var al = { AliasNorm: KD.normKey(kode), NoAsli: kode, KontrakID: ik.KontrakID, Sumber: 'KODE', Catatan: 'kode ' + KD.LABEL_GRUP[jenis], CreatedAt: c.now, CreatedBy: c.user }; hI.bundle.alias.push(al); hI.alias.push(al); }
+  KD.terapkanTurunan(hI.bundle, ref, c.now);
+  terapkanHasil_(null, hI, ctx, { tanpaFeed: true });
+  return hI.bundle;
+}
+/** Upload / import: satu sel berisi beberapa nomor baru → kontrak satu per nomor (tanpa BAST sendiri) + satu induk yang memegang BAST-1 baris itu. */
+function buatGrupDariSel_(ctx, c, o) {
+  var anggota = o.nomor.map(function (no, i) {
+    var f = {}; for (var x in o.f) f[x] = o.f[x]; f.NoKontrak = no; f.NilaiKontrak = '';
+    var d = { f: f, orders: i === 0 ? o.orders || [] : [], sumber: o.sumber, catatan: o.catatan }; for (var y in (o.ekstra || {})) d[y] = o.ekstra[y];
+    return buatKontrakBaru_(d, ctx, c);
+  });
+  var indukB = buatInduk_(ctx, c, { jenis: o.jenis, nilai: o.nilai, anggota: anggota, bast: o.bast, catatan: o.catatan });
+  var kontrak = anggota.map(function (b) { var k = jadikanPengikut_(b, indukB, o.jenis, ctx, c.ref, o.catatan); b.k = k; return b; });
+  return { induk: indukB, anggota: kontrak };
+}
+
+/**
+ * BAKD / BAST Eksepsi. payload.aksi:
+ *   buat   {jenis, nilai, perikatan?, kids[], baru?}  — kelompok baru dari kontrak yang dicentang (dan/atau kontrak baru dari form)
+ *   gabung {induk, kids[], baru?}                     — masukkan ke kelompok yang sudah ada
+ *   keluar {kids[]}                                    — keluarkan dari kelompok / lepas preceding
+ */
+AKSI['grup.atur'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
+  var p = ctx.payload, aksi = String(p.aksi || ''), c = ctxKD_(ctx), ref = c.ref, kids = (p.kids || []).map(String).filter(Boolean), bundles = [], kontrakUbah = [];
+  wajib_(kids.length <= 200, 'Maksimal 200 kontrak sekaligus.');
+  var muat = function (kid) { var b = bundleKid_(kid); wajibAktif_(b, kid); cekTerlihat_(ctx, b.k); return b; };
+  if (aksi === 'keluar') {
+    wajib_(kids.length, 'Pilih kontrak yang dikeluarkan.');
+    var induk = {};
+    kids.forEach(function (kid) {
+      var b = muat(kid), k = b.k, lama = bersih_(k);
+      wajib_(KD.t(k.IndukID), k.NoKontrak + ' tidak sedang ikut BAKD / BAST Eksepsi / preceding.', 'KOSONG');
+      var dari = k.Ikut === 'PRECEDING' ? 'preceding' : KD.LABEL_IKUT[k.Ikut] + ' ' + k.KodeGrup;
+      induk[k.IndukID] = 1;
+      // perpanjangan: kendala BAST Preceding ditutup
+      if (k.Ikut === 'PRECEDING') {
+        KD.kendalaAktif(b).forEach(function (x) { if (x.Jenis !== KD.KENDALA_PRECEDING) return; x.Status = 'SELESAI'; x.Selesai = c.now; x.DiselesaikanOleh = c.user; x.CatatanSelesai = 'preceding dilepas'; x.Version = String(Domain.num(x.Version, 0) + 1);
+          Repo.besarTulis('Kendala', x); Repo.tulisLog({ user: c.user, aksi: 'TUTUP_KENDALA', entitas: 'Kendala', id: x.KendalaID, field: 'Status', lama: 'AKTIF', baru: 'SELESAI', catatan: 'preceding dilepas' }); });
+      }
+      k.IndukID = ''; k.Ikut = ''; k.KodeGrup = '';
+      KD.terapkanTurunan(b, ref, c.now);
+      tulisKontrak_(lama, k, ctx);
+      Repo.tulisLog({ user: c.user, aksi: 'KELUAR_GRUP', entitas: 'Kontrak', id: k.KontrakID, field: 'Ikut', lama: dari, baru: '', catatan: KD.t(p.catatan) });
+      bundles.push(b);
+    });
+    var seqK = Repo.feedTambah({ bundles: bundles });
+    return { bundles: bundles, kontrak: [], seq: seqK };
+  }
+  var baru = p.baru ? buatKontrakBaru_(p.baru, ctx, c) : null, anggota = kids.map(muat);
+  if (baru) { baru = bundleKid_(baru.k.KontrakID) || baru; anggota.unshift(baru); }
+  wajib_(anggota.length, 'Pilih kontrak yang dimasukkan.');
+  anggota.forEach(wajibBebas_);
+  var indukB, jenis;
+  if (aksi === 'buat') {
+    jenis = String(p.jenis || '').toUpperCase();
+    indukB = buatInduk_(ctx, c, { jenis: jenis, nilai: p.nilai, perikatan: p.perikatan, anggota: anggota });
+  } else if (aksi === 'gabung') {
+    indukB = bundleKid_(String(p.induk || ''));
+    wajibAktif_(indukB, p.induk);
+    wajib_(indukB.k.Grup === 'BAKD' || indukB.k.Grup === 'EKSEPSI', 'Kontrak tujuan bukan BAKD / BAST Eksepsi.', 'VALIDASI');
+    jenis = indukB.k.Grup;
+  } else throw Repo.galat('AKSI_TIDAK_DIKENAL', 'Aksi kelompok tidak dikenal.');
+  anggota.forEach(function (b) { kontrakUbah.push(jadikanPengikut_(b, indukB, jenis, ctx, ref, baru && b === anggota[0] ? 'kontrak baru' : '')); });
+  var semua = [indukB].concat(baru ? [Object.assign({}, baru, { k: anggota[0].k })] : []);
+  var seq = Repo.feedTambah({ bundles: semua, kontrak: kontrakUbah });
+  return { induk: indukB, bundles: semua, kontrak: kontrakUbah, seq: seq };
+} };
+
+/**
+ * Kendala "BAST Preceding" di kontrak perpanjangan: isi 4 kotak (No. preceding*, Judul*, Tahun, Nilai). Customer, End customer, Segment,
+ * Jumlah lokasi, PIC, tahap disalin dari perpanjangan. Nomor sudah ada di SKM → langsung ditautkan.
+ */
+AKSI['preceding.atur'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
+  var p = ctx.payload, c = ctxKD_(ctx), ref = c.ref, kid = String(p.kid || ''), no = KD.t(p.no);
+  wajib_(ref.KD[KD.KENDALA_PRECEDING] && ref.KD[KD.KENDALA_PRECEDING].Aktif, 'Kendala BAST Preceding belum aktif di Pengaturan › Kendala.');
+  var pb = bundleKid_(kid); wajibAktif_(pb, kid); cekTerlihat_(ctx, pb.k); wajibBebas_(pb);
+  wajib_(no, 'No. kontrak preceding wajib diisi.');
+  wajib_(KD.normKey(no) !== pb.k.NoKontrakNorm, 'Nomor preceding sama dengan nomor kontrak ini.');
+  var ada = cariNomor_(KD.normKey(no)), indukB, dibuat = false;
+  if (ada) {
+    wajib_(ada.lokasi === 'AKTIF', 'Kontrak ' + no + ' tersimpan di arsip ' + String(ada.lokasi).replace('ARSIP_', '') + '. Buka kembali dulu dari arsip.', 'DI_ARSIP');
+    wajib_(ada.KontrakID !== kid, 'Nomor itu adalah nomor kontrak ini sendiri.');
+    indukB = bundleKid_(ada.KontrakID); wajibAktif_(indukB, ada.KontrakID);
+    wajib_(!KD.t(indukB.k.IndukID), 'Kontrak ' + no + ' sendiri sedang ikut kontrak lain.', 'SUDAH_IKUT');
+  } else {
+    wajib_(KD.t(p.judul), 'Judul kontrak preceding wajib diisi.');
+    var k0 = pb.k, tp = ref.T[k0.TahapKontrak];
+    var h = KD.jalankan('kontrak.buat', null, { f: { NoKontrak: no, JudulKontrak: KD.t(p.judul), TahunProject: KD.t(p.tahun), NilaiKontrak: KD.t(p.nilai),
+      NamaPelanggan: k0.NamaPelanggan, EndCustomer: k0.EndCustomer, Segment: k0.Segment, JumlahLokasi: k0.JumlahLokasi, PIC: k0.PIC, UIC: 'SO-FF' },
+      tahapAwal: tp && tp.Aktif && !tp.Penutup ? tp.Kode : KD.tahapPertama(ref), sumber: 'PRECEDING', catatan: 'preceding dari ' + k0.NoKontrak }, c);
+    terapkanHasil_(null, h, ctx, { tanpaFeed: true });
+    indukB = h.bundle; dibuat = true;
+  }
+  // kendala BAST Preceding dibuka di perpanjangan (kendala lain diganti), lalu perpanjangan ikut preceding
+  if (KD.hidup(pb.bast).length) {
+    var hk = KD.jalankan('kendala.pilih', pb, { Jenis: KD.KENDALA_PRECEDING, Keterangan: 'preceding ' + indukB.k.NoKontrak }, c);
+    if (!hk.kosong) { terapkanHasil_(pb, hk, ctx, { tanpaFeed: true }); pb = hk.bundle; }
+  }
+  var k = jadikanPengikut_(pb, indukB, 'PRECEDING', ctx, ref, dibuat ? 'kontrak preceding baru' : 'kontrak preceding sudah ada di SKM');
+  pb.k = k;
+  var seq = Repo.feedTambah({ bundles: [indukB, pb] });
+  return { induk: indukB, bundles: [indukB, pb], dibuat: dibuat, seq: seq };
+} };
+
+/** v5.10.0 · migrasi data: kendala bawaan "BAST Preceding". */
+function migrasiF510_(catatan, oleh) {
+  var rows = Repo.semua('Ref_Kendala');
+  if (!rows.length || rows.some(function (r) { return r.Kode === KD.KENDALA_PRECEDING; })) return;
+  var urut = rows.reduce(function (a, r) { return Math.max(a, Domain.num(r.Urutan, 0)); }, 0) + 1;
+  Repo.tambah('Ref_Kendala', { Kode: KD.KENDALA_PRECEDING, Label: 'BAST Preceding', WajibKeterangan: 'FALSE', MemicuReopen: 'FALSE', Aktif: 'TRUE', Urutan: String(urut),
+    UicOtomatis: 'MANUAL', DetilOtomatis: '', Arsipkan: 'FALSE', UpdatedBy: oleh });
+  catatan.push('Kendala baru "BAST Preceding" (kontrak perpanjangan yang BAST-nya lewat kontrak preceding)');
+}

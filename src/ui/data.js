@@ -60,9 +60,16 @@ function terapkanFeed(entri) {
       D.base[kid] = b;
       if (b.k.UpdatedBy && S.me && b.k.UpdatedBy !== S.me.username && (!lama || lama.k.Version !== b.k.Version)) { out.orangLain.push(b); D.flash[kid] = Date.now(); }
     });
+    terimaKontrak(e.kontrak);   // v5.10.0: kontrak pengikut yang ikut induknya (baris Kontrak saja)
   });
   return out;
 }
+/** v5.10.0: baris Kontrak pengikut (tahap/status/UPDATE SI disalin dari induk) → ganti k di bundle yang sudah ada. */
+function terimaKontrak(list) {
+  (list || []).forEach(k => { const lama = D.base[k.KontrakID]; if (!lama || Number(lama.k.Version) > Number(k.Version)) return; D.base[k.KontrakID] = Object.assign({}, lama, { k }); });
+}
+/** v5.10.0: hasil aksi kelompok/preceding (bundles + kontrak) → data dasar. */
+function terimaHasilGrup(r) { (r.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; }); terimaKontrak(r.kontrak); hitungSemuaView(); }
 /** Pasang hasil data.muat (atau data yang ikut di boot). */
 function pasangData(r) {
   terimaRef(r.ref, r.cfg, r.users, r.targets, r.antrianBaru);
@@ -166,6 +173,7 @@ async function prosesAntre() {
     const real = r.bundle.k.KontrakID;
     if (a.op === 'kontrak.buat') { gantiTemp(a.kid, real); }
     D.base[real] = r.bundle;
+    if ((r.ikut || []).length) { terimaKontrak(r.ikut); r.ikut.forEach(k => hitungView(k.KontrakID)); }
     hitungView(real);
     D.tersimpan = Date.now();
     // v4.6.1: Riwayat kontrak dimuat ulang setelah perubahan tersimpan (sebelumnya bisa tampil versi lama sampai 60 dtk)

@@ -159,7 +159,7 @@ test('migrasi skema 12: kontrak lama diberi nama baku (urut tanggal dibuat), nam
   g.props.SKEMA_TERPASANG = '11'; g.ctx.Repo.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '11' });
   g.ctx.Repo.lupakan('Kontrak');
   g.ctx.doGet({ parameter: {} });
-  assert.equal(g.props.SKEMA_TERPASANG, '12');
+  assert.equal(g.props.SKEMA_TERPASANG, '13');
   const k1 = KN(g, 'KL.1/2026'), k2 = KN(g, 'KL.2/2026');
   assert.ok(k1.CustID); assert.equal(k1.EndCustID, k1.CustID);
   assert.equal(k2.CustID, ''); assert.equal(k2.CustMirip, 'pel:' + k1.CustID);

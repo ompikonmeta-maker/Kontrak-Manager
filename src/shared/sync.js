@@ -149,10 +149,19 @@ var SKD = (function () {
   }
   function hidup(r) { return (r || []).filter(function (x) { return s(x.Dihapus).toUpperCase() !== 'TRUE'; }); }
   /** Nilai satu field TULIS untuk satu kontrak (sama untuk semua target, §8.4). null = jangan tulis (alarm). */
-  function nilaiField(b, field, ref, o) {
+  function nilaiField(b, field, ref, o, hit) {
     o = o || {};
     var k = b.k, bast = hidup(b.bast).slice().sort(function (x, y) { return Number(x.Urutan) - Number(y.Urutan); });
-    if (field === 'UPDATE_SI') return k.KendalaUmum ? s(k.KendalaUmum) + (t(k.KendalaDetil) ? '; ' + t(k.KendalaDetil) : '') : null;   // F4a.2: "Kendala/Tahap; Update detil"
+    if (field === 'UPDATE_SI') {
+      if (!k.KendalaUmum) return null;
+      var dep = s(k.KendalaUmum);
+      // v5.10.0: baris sheet masih memakai nomor sebelum adendum → "BAST diproses berdasarkan nomor kontrak addendum [no] tahap/kendala …"
+      if (hit && hit.adendum && !t(k.IndukID) && !t(k.Grup)) {
+        var kend = s(k.StatusKontrak) !== 'CLOSE' && (b.kend || []).some(function (x) { return x.Status === 'AKTIF'; });
+        dep = 'BAST diproses berdasarkan nomor kontrak addendum ' + t(k.NoKontrak) + ' ' + (kend ? 'kendala ' : 'tahap ') + dep;
+      }
+      return dep + (t(k.KendalaDetil) ? '; ' + t(k.KendalaDetil) : '');   // F4a.2: "Kendala/Tahap; Update detil"
+    }
     if (field === 'KENDALA_UMUM') return k.KendalaUmum ? s(k.KendalaUmum) : null;
     if (field === 'KENDALA_DETIL') return s(k.KendalaDetil);
     if (field === 'TAHAP') { var tt = ref && ref.T && ref.T[k.TahapKontrak]; return tt ? tt.Label : s(k.TahapKontrak); }
@@ -174,9 +183,21 @@ var SKD = (function () {
     return '';
   }
   /** Sel kunci berisi lebih dari satu nomor kontrak? (pisah baris baru, koma, titik koma, atau " / "). */
-  function multiNomor(raw) {
-    var p = s(raw).split(/\n|;|,|\s+\/\s+/).map(t).filter(function (x) { return x.length >= 5 && /\d/.test(x); });
-    return p.length > 1;
+  function pecahSel(raw) { return s(raw).split(/\n|;|,|\s+\/\s+/).map(t).filter(function (x) { return x.length >= 5 && /\d/.test(x); }); }
+  function multiNomor(raw) { return pecahSel(raw).length > 1; }
+  /**
+   * v5.10.0: satu sel banyak nomor. Semua nomor dikenal dan satu kelompok (BAKD / BAST Eksepsi; nomor induk boleh ikut) → {hit} kontrak pertama, baris ditulis biasa.
+   * Selain itu {st: 'MULTI', nomor: [{no, kid, induk}], semuaAda, bebas} → Perlu Perhatian.
+   */
+  function cekMulti(raw, cari) {
+    var nomor = pecahSel(raw).map(function (no) {
+      var h = cari(normKey(no)), k = h && h.bundle ? h.bundle.k : null;
+      return { no: no, kid: h ? (h.kid || (k && k.KontrakID)) : '', status: h ? h.status : '', induk: k ? (t(k.Grup) ? k.KontrakID : s(k.IndukID)) : '', ikut: k ? s(k.Ikut) : '', h: h };
+    });
+    var semuaAda = nomor.every(function (x) { return x.h && x.status === 'AKTIF'; }), induk = nomor[0] && nomor[0].induk;
+    if (semuaAda && induk && nomor.every(function (x) { return x.induk === induk && x.ikut !== 'PRECEDING'; })) return { hit: nomor[0].h, n: nomor.length };
+    var bebas = semuaAda && nomor.every(function (x) { return !x.induk; });
+    return { st: 'MULTI', semuaAda: semuaAda, bebas: bebas, nomor: nomor.map(function (x) { return { no: x.no, kid: x.kid, induk: x.induk, ikut: x.ikut }; }) };
   }
 
   /**
@@ -211,9 +232,15 @@ var SKD = (function () {
       var raw = t(b.kunci); if (!raw) return;
       out.n.baris++;
       var row = { r: b.r, raw: raw, sel: [], st: '' };
-      if (multiNomor(raw)) { row.st = 'MULTI'; out.n.multi++; out.alarm.push({ j: 'MULTI_NOMOR', r: b.r, txt: 'Sel kunci berisi lebih dari satu nomor: "' + raw + '". Baris ini tidak ditulis.' }); out.rows.push(row); return; }
+      var mu = multiNomor(raw) ? cekMulti(raw, o.cari) : null;
+      if (mu && mu.st) {
+        row.st = 'MULTI'; row.multi = mu; out.n.multi++;
+        out.alarm.push({ j: 'MULTI_NOMOR', r: b.r, txt: 'Sel kunci berisi ' + mu.nomor.length + ' nomor: "' + raw + '". ' + (mu.bebas ? 'Semua sudah ada di SKM tapi belum dikelompokkan (BAKD / BAST Eksepsi).' : 'Ada nomor yang belum dikenal SKM atau dari kelompok berbeda.') + ' Baris ini tidak ditulis; lihat Perlu Perhatian.' });
+        out.rows.push(row); return;
+      }
       if (!/\d/.test(raw)) { row.st = 'BUKAN'; out.rows.push(row); return; }
-      var nk = normKey(raw), hit = o.cari(nk);
+      var nk = normKey(mu ? mu.hit.bundle.k.NoKontrakNorm || pecahSel(raw)[0] : raw), hit = mu ? mu.hit : o.cari(nk);
+      if (mu) row.grup = mu.n;
       if (!hit) { row.st = 'BARU'; out.n.baru++; out.rows.push(row); return; }
       row.kid = hit.kid || (hit.bundle && hit.bundle.k.KontrakID);
       if (hit.status !== 'AKTIF') { row.st = hit.status; out.n.arsip++; out.rows.push(row); return; }
@@ -224,7 +251,7 @@ var SKD = (function () {
         var cur = (b.sel || {})[f] || {}, now = t(cur.v);
         // v4.7.0: pindah unit → hanya UIC (nilai benar) dan UPDATE SI (kosong) yang ditulis, sekali; kolom lain dibiarkan
         if (pindah && f !== 'UIC' && f !== 'UPDATE_SI') { row.sel.push({ field: f, now: now, next: now, act: 'ARSIP_DITULIS' }); return; }
-        var kosongSI = pindah && f === 'UPDATE_SI', asli = kosongSI ? '' : nilaiField(hit.bundle, f, o.ref, o), tj = kosongSI ? null : (o.terjemah || {})[f], next = asli;
+        var kosongSI = pindah && f === 'UPDATE_SI', asli = kosongSI ? '' : nilaiField(hit.bundle, f, o.ref, o, hit), tj = kosongSI ? null : (o.terjemah || {})[f], next = asli;
         var tidakAda = !!(asli !== null && tj && tj[asli] === TIDAK_ADA);
         if (asli !== null && tj && !tidakAda) next = Object.prototype.hasOwnProperty.call(tj, asli) && t(tj[asli]) ? t(tj[asli]) : undefined;
         var jj = (o.jejak || {})[nkK + '|' + f], c = { field: f, now: now, next: next === undefined ? asli : next };
@@ -253,6 +280,6 @@ var SKD = (function () {
 
   return { TIDAK_ADA: TIDAK_ADA, fieldLama: fieldLama, normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
            cariBarisHeader: cariBarisHeader, petakan: petakan, validasi: validasi, polaRegex: polaRegex, tabCocok: tabCocok, pilihTab: pilihTab,
-           fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, rencana: rencana };
+           fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, pecahSel: pecahSel, cekMulti: cekMulti, rencana: rencana };
 })();
 if (typeof module !== 'undefined') module.exports = SKD;

@@ -89,7 +89,7 @@ function viewImport() {
      <div class="note info">${ic('log', 's')}<span class="tx">Sheet lama tidak punya tanggal masuk tahap, jadi <b>aging BAST hasil import dimulai hari ini</b>. ${closeN ? `<b>${closeN}</b> kontrak berstatus Takeout / Sertim AR berhenti di BAST Done, menunggu tanggal BAST. ` : ''}${tanpaCust ? `${tanpaCust} kontrak tanpa Customer (direct): jenis customer BELUM TERDEFINISI sampai dilengkapi saat verifikasi.` : ''}</span></div>
      <div class="tbl-wrap"><table class="t utbl"><thead><tr><th>Baris</th><th>Hasil</th><th style="min-width:200px;max-width:300px">Kontrak</th><th style="min-width:170px">Dari status lama</th><th style="min-width:170px">Jadi di SKM</th><th style="min-width:220px">Catatan</th></tr></thead><tbody>
       ${flt.slice(0, I.batas).map(o => `<tr class="u-${o.st}"><td class="tnum muted">${o.baris}</td><td><span class="pill ${ST_IMP[o.st][0]}">${ST_IMP[o.st][1]}</span></td>
-        <td style="max-width:300px"><span class="no" style="overflow-wrap:anywhere">${esc(o.no) || '<span class="muted">(kosong)</span>'}</span><span class="sub">${esc(o.end || '')}${o.judul ? ' · ' + esc(o.judul) : ''}</span>${o.pic ? `<span class="sub">PIC ${esc(o.pic)}</span>` : ''}</td>
+        <td style="max-width:300px"><span class="no" style="overflow-wrap:anywhere">${esc(o.no) || '<span class="muted">(kosong)</span>'}</span><span class="sub">${esc(o.end || '')}${o.judul ? ' · ' + esc(o.judul) : ''}</span>${o.pic ? `<span class="sub">PIC ${esc(o.pic)}</span>` : ''}${o.st !== 'ada' ? pilihJenisSel(o, 'data-igrup') : ''}</td>
         <td class="muted" style="font-size:12px">${(o.asal || []).map(esc).join('<br>')}</td>
         <td>${o.st === 'error' || o.st === 'ada' ? '<span class="muted">—</span>' : `${tahapPill(o.tahap)}${o.parsial ? ' <span class="pill p-warn">parsial</span>' : ''}${o.kend.length ? `<div style="font-size:12.5px;margin-top:3px;color:var(--crit)">${o.kend.map(k => esc(labelKendala(k.Jenis)) + ': ' + esc(k.Keterangan)).join('<br>')}</div>` : ''}`}</td>
         <td><ul class="umsg">${o.err.map(e => `<li class="e">${esc(e)}</li>`).join('')}${o.warn.map(e => `<li class="w">${esc(e)}</li>`).join('')}${infoBaris(o).map(e => `<li>${esc(e)}</li>`).join('')}${!o.err.length && !o.warn.length && !infoBaris(o).length && o.st === 'baru' ? '<li class="ok">Lengkap</li>' : ''}</ul></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada baris di kategori ini.</td></tr>'}
@@ -128,6 +128,7 @@ function bindImport() {
   if ($i('#impLanjut')) $i('#impLanjut').onclick = () => { I.step = 3; I.f = 'all'; I.batas = 300; renderImport(); window.scrollTo(0, 0); };
   if ($i('#impKembali')) $i('#impKembali').onclick = () => { I.step = 2; renderImport(); };
   if ($i('#impMore')) $i('#impMore').onclick = () => { I.batas += 300; renderImport(); };
+  $$i('[data-igrup]').forEach(s => s.onchange = () => { const r = I.rows.find(x => String(x.baris) === s.dataset.igrup); if (r) { r.grupJenis = s.value; renderImport(); } });   // v5.10.0
   $$i('[data-if]').forEach(b => b.onclick = () => { I.f = b.dataset.if; I.batas = 300; renderImport(); });
   $$i('[data-openk]').forEach(b => b.onclick = () => openDrawer(b.dataset.openk));
   if ($i('#impSimpan')) $i('#impSimpan').onclick = () => {

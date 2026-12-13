@@ -98,9 +98,16 @@ var LAP = (function () {
              (!f.populasi || t(k.Populasi) === f.populasi) && (!f.customer || t(KD.namaBaku(k, 'pel', ref)) === f.customer);
     };
 
+    // v5.10.0: BAKD dihitung 1 kontrak (nomor BAKD); kontrak terkait BAKD & perpanjangan ber-preceding tidak dihitung; BAST Eksepsi per kontrak, nilai total sekali.
+    // Kontrak BAST Eksepsi memakai BAST & riwayat induknya; kendala induk hanya ikut di kontrak pertama.
+    var peran = KD.peranHitung(semuaK);
+    semuaK.forEach(function (k) {
+      var pr = peran[k.KontrakID], ik = s(k.Ikut) === 'EKSEPSI' ? perK[s(k.IndukID)] : null;
+      if (ik) perK[k.KontrakID] = { k: k, bast: ik.bast, riw: ik.riw, kend: pr && pr.pertama ? ik.kend : [] };
+    });
     // fakta per kontrak
-    var fakta = semuaK.filter(cocok).map(function (k) {
-      var x = perK[k.KontrakID], o = { k: k, x: x, lokasi: lok[k.KontrakID] || 'AKTIF', nilai: num(k.NilaiKontrak, 0) };
+    var fakta = semuaK.filter(function (k) { return peran[k.KontrakID].dihitung; }).filter(cocok).map(function (k) {
+      var x = perK[k.KontrakID], o = { k: k, x: x, lokasi: lok[k.KontrakID] || 'AKTIF', nilai: peran[k.KontrakID].nilai };
       o.masuk = tglMasuk(k, x.bast, x.riw);
       var r0 = x.riw.slice().sort(function (a, b) { return s(a.Masuk) < s(b.Masuk) ? -1 : s(a.Masuk) > s(b.Masuk) ? 1 : 0; })[0];
       o.r0 = r0;

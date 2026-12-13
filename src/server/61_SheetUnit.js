@@ -5,7 +5,7 @@
  * kontrak CLOSE/arsip ditandai FF lagi, data kontrak berubah di sheet, Antrian, galat, tab baru.
  */
 var BANDING_ = { PELANGGAN: 'NamaPelanggan', END_CUSTOMER: 'EndCustomer', JUDUL: 'JudulKontrak', NILAI: 'NilaiKontrak', TAHUN: 'TahunProject', SEGMENT: 'Segment', NO_ORDER: 'OrderInternal' };
-var JENIS_SHEET_ = ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH'];
+var JENIS_SHEET_ = ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH', 'NOMOR_SHEET'];   // v5.10.0: NOMOR_SHEET = satu sel banyak nomor belum jelas
 
 function normTeks_(v) { return String(v == null ? '' : v).normalize('NFKC').replace(/\s+/g, ' ').trim().toUpperCase(); }
 /** Nilai field kontrak di SKM (teks) untuk dibandingkan dengan kolom BACA sheet. */
@@ -128,6 +128,18 @@ function notifSinkron_(id, r, galat) {
           data: { tab: r.tab, r: x0.r, now: vU, lokasi: ix.Lokasi || '' } });
       }
     }
+  });
+  // v5.10.0: satu sel banyak nomor yang belum jelas (belum dikelompokkan / ada nomor belum dikenal / dari kelompok berbeda) → Perlu Perhatian
+  r.rencana.rows.forEach(function (x) {
+    if (x.st !== 'MULTI' || !x.multi) return;
+    var m = x.multi, ada = m.nomor.filter(function (n) { return n.kid; }), pics = [];
+    ada.forEach(function (n) { var h = r.idx[SKD.normKey(n.no)]; if (h && h.bundle) pics = Notif.gabung(pics, Notif.pic(h.bundle.k.PIC)); });
+    var belum = m.nomor.filter(function (n) { return !n.kid; }).map(function (n) { return n.no; });
+    kirim({ jenis: 'NOMOR_SHEET', kunci: 'MULTI|' + id + '|' + m.nomor.map(function (n) { return SKD.normKey(n.no); }).sort().join(','), untuk: Notif.gabung(admin, pics), kid: ada.length ? ada[0].kid : '', tid: id,
+      judul: m.bebas ? 'Satu sel berisi ' + m.nomor.length + ' nomor: jadikan BAKD / BAST Eksepsi?' : 'Nomor di sheet belum jelas',
+      pesan: t.Nama + ' · tab ' + r.tab + ' baris ' + x.r + ': "' + String(x.raw).replace(/\s*\n\s*/g, ', ') + '". ' + (m.bebas ? 'Semua nomor sudah ada di SKM tapi belum dikelompokkan. Pilih jenis & nilai total.'
+        : belum.length ? belum.length + ' nomor belum dikenal SKM: ' + belum.join(', ') + '. Daftarkan dulu, catat sebagai adendum, atau abaikan.' : 'Nomor-nomornya dari kelompok berbeda. Periksa sel ini.') + ' Baris ini tidak ditulis SKM sampai jelas.',
+      data: { tab: r.tab, r: x.r, raw: x.raw, nomor: m.nomor, bebas: m.bebas, belum: belum } });
   });
   // baris kontrak OPEN yang kini di luar filter FF (kolom penanda diganti unit lain)
   (r.luar || []).forEach(function (x) {

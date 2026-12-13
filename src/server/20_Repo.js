@@ -16,7 +16,8 @@ var Repo = (function () {
     Kontrak: ['KontrakID', 'NoKontrak', 'NoKontrakNorm', 'JenisDok', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'JudulKontrak', 'Segment',
       'NilaiKontrak', 'JumlahLokasi', 'PIC', 'JenisCustomer', 'TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah',
       'TglClose', 'PerluVerifikasi', 'Arsip', 'AlasanArsip', 'SumberAwal', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version', 'UIC', 'InfoSumber', 'UpdateDetil', 'SOBelum', 'JenisArsip',
-      'CustID', 'EndCustID', 'CustMirip'],   // v5.9.0: nama customer baku (tab Customer) + nama mirip yang menunggu keputusan
+      'CustID', 'EndCustID', 'CustMirip',
+      'IndukID', 'Ikut', 'Grup', 'KodeGrup'],   // v5.10.0: kontrak terkait (pengikut → induk BAKD/Eksepsi/preceding) · v5.9.0: nama customer baku (tab Customer) + nama mirip yang menunggu keputusan
     OrderInternal: ['OrderID', 'KontrakID', 'JenisOrder', 'NoOrder', 'NoOrderNorm', 'JenisLayanan', 'JenisPekerjaan', 'JumlahLokasi', 'Keterangan', 'Dihapus',
       'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],
     BAST: ['BASTID', 'KontrakID', 'Urutan', 'DokTagih', 'KodeTahap', 'Siklus', 'CakupanOrder', 'CakupanLokasi', 'DaftarLokasi', 'NoDokBAST', 'TglTahapMulai',
@@ -633,6 +634,7 @@ var Repo = (function () {
     if (!meta('F4B3_DATA')) { if (typeof migrasiF4b3_ === 'function') migrasiF4b3_(catatan, oleh); setMeta('F4B3_DATA', sekarang()); }
     // F5 · pemicu harian (backup mingguan, backup tahunan, laporan tahunan otomatis)
     if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup mingguan, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
+    if (!meta('F510_DATA')) { if (typeof migrasiF510_ === 'function') migrasiF510_(catatan, oleh); setMeta('F510_DATA', sekarang()); }
     if (!meta('F59_DATA')) { if (typeof migrasiF59_ === 'function') migrasiF59_(catatan, oleh); setMeta('F59_DATA', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }

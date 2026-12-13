@@ -260,7 +260,7 @@ test('migrasi skema 10: Config BACKUP_* ditambah, pemicu harian dipasang; config
   const { g, t } = siapkan();
   const cfg = Object.fromEntries(g.tab('Config').map(c => [c.Key, c.Nilai]));
   assert.equal(cfg.BACKUP_HARI, 'MINGGU'); assert.equal(cfg.BACKUP_JAM, '2'); assert.equal(cfg.BACKUP_SIMPAN, '8');
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '12');
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '13');
   assert.equal(g.api(t, 'config.simpan', { key: 'BACKUP_HARI', nilai: 'Libur' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'config.simpan', { key: 'BACKUP_SIMPAN', nilai: '99' }).kode, 'VALIDASI');
   ok(g.api(t, 'config.simpan', { key: 'BACKUP_JAM', nilai: '4' }));

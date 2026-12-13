@@ -78,7 +78,7 @@ function viewUpload() {
      ${U.tab === 'kontrak' ? `<div class="tbl-wrap"><table class="t utbl"><thead><tr><th>Baris</th><th>Hasil</th><th style="min-width:260px">Kontrak</th><th style="min-width:280px">Catatan pemeriksaan</th><th class="num">Nilai</th><th>BAST-1 &amp; PIC</th></tr></thead><tbody>
       ${flt.map(o => { const kAda = o.ada && kontrak(o.ada.KontrakID), ch = U.mode === 'perbarui' && o.ada && o.ada.lokasi === 'AKTIF' ? KD.perubahanUpload(o, kAda ? kAda.k : null) : [];
         return `<tr class="u-${o.st}"><td class="tnum muted">${o.baris}</td><td><span class="pill ${ST_UP[o.st][0]}">${o.st === 'ada' && ch.length ? 'Diperbarui' : o.st === 'ada' ? 'Dilewati' : ST_UP[o.st][1]}</span></td>
-        <td><span class="no">${esc(o.no) || '<span class="muted">(kosong)</span>'}</span><span class="sub">${esc(o.judul) || (kAda ? esc(kAda.k.JudulKontrak) : '')}</span><span class="sub">${o.ada ? esc(kAda ? custName(kAda.k) : (o.ada.NoKontrak || '')) : `${esc(o.end || o.pel || '—')} ${custPill({ NamaPelanggan: o.pel, EndCustomer: o.end })}`}</span>${(o.orders || []).length ? `<span class="sub mono" style="font-size:12.5px">${o.orders.map(x => esc(x.JenisOrder + ' ' + x.NoOrder)).join(', ')}</span>` : ''}
+        <td><span class="no">${esc(o.no) || '<span class="muted">(kosong)</span>'}</span><span class="sub">${esc(o.judul) || (kAda ? esc(kAda.k.JudulKontrak) : '')}</span><span class="sub">${o.ada ? esc(kAda ? custName(kAda.k) : (o.ada.NoKontrak || '')) : `${esc(o.end || o.pel || '—')} ${custPill({ NamaPelanggan: o.pel, EndCustomer: o.end })}`}</span>${(o.orders || []).length ? `<span class="sub mono" style="font-size:12.5px">${o.orders.map(x => esc(x.JenisOrder + ' ' + x.NoOrder)).join(', ')}</span>` : ''}${o.st !== 'ada' ? pilihJenisSel(o, 'data-ugrup') : ''}
          ${o.ada ? `<span class="ahit">${ic('link', 's')}<span>${o.ada.viaAlias ? `Nomor lama dari <b>${esc(o.ada.KontrakID)}</b>; nomor sekarang <span class="mono">${esc(o.ada.NoKontrak)}</span>` : `Sudah terdaftar sebagai <b>${esc(o.ada.KontrakID)}</b>`}${o.ada.lokasi && o.ada.lokasi !== 'AKTIF' ? ' · di arsip ' + esc(o.ada.lokasi.replace('ARSIP_', '')) : ''}</span></span>` : ''}</td>
         <td><ul class="umsg">${o.err.map(e => `<li class="e">${esc(e)}</li>`).join('')}${o.warn.map(e => `<li class="w">${esc(e)}</li>`).join('')}${o.info.map(e => `<li>${esc(e)}</li>`).join('')}
           ${ch.map(([c, a, b]) => `<li>${LBL_KOL[c] || c}: <s class="muted">${esc(a === '' ? '(kosong)' : c === 'NilaiKontrak' ? rp(a) : a)}</s> → <b>${esc(c === 'NilaiKontrak' ? rp(b) : b)}</b></li>`).join('')}
@@ -121,6 +121,7 @@ function bindUpload() {
     try { const r = await call('upload.template'); unduhBase64(r.nama, r.base64); toast('Template diunduh. Cek folder Downloads.'); }
     catch (e) { modalGagal(e); } finally { busy(b, false); }
   };
+  $$u('[data-ugrup]').forEach(s => s.onchange = () => { const r = U.rowsRaw.find(x => String(x.baris) === s.dataset.ugrup); if (r) { r.grupJenis = s.value; periksaUlang(); renderUpload(); } });   // v5.10.0
   $$u('[data-uf]').forEach(b => b.onclick = () => { U.f = b.dataset.uf; U.tab = 'kontrak'; renderUpload(); });
   $$u('[data-umode]').forEach(b => b.onclick = () => { U.mode = b.dataset.umode; renderUpload(); });
   $$u('[data-utab]').forEach(b => b.onclick = () => { U.tab = b.dataset.utab; renderUpload(); });

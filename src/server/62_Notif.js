@@ -118,7 +118,7 @@ AKSI['notif.baca'] = { ubah: true, fn: function (ctx) {
 AKSI['notif.putus'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
   var p = ctx.payload, pilih = String(p.pilih || ''), catatan = String(p.catatan || '').trim();
   var n0 = Repo.cari('Notifikasi', String(p.id || '')); wajib_(n0, 'Notifikasi tidak ditemukan.', 'TIDAK_ADA');
-  var boleh = { DATA_BERUBAH: ['SALIN', 'TIDAK'], KEMBALI_FF: ['TETAP_CLOSE', 'BUKA'], PINDAH_UIC: ['IKUTI', 'TETAP_FF'] }[n0.Jenis] || [];
+  var boleh = { DATA_BERUBAH: ['SALIN', 'TIDAK'], KEMBALI_FF: ['TETAP_CLOSE', 'BUKA'], PINDAH_UIC: ['IKUTI', 'TETAP_FF'], NOMOR_SHEET: ['GRUP', 'ADENDUM', 'ABAIKAN'] }[n0.Jenis] || [];
   wajib_(boleh.indexOf(pilih) >= 0, 'Pilihan tidak sesuai untuk notifikasi ini.');
   if (pilih === 'IKUTI') wajib_(catatan, 'Keterangan wajib diisi.');
   var data = {}; try { data = JSON.parse(n0.Data || '{}'); } catch (e) { data = {}; }
