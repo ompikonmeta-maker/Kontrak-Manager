@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>BAKD dan BAST Eksepsi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 920px; box-sizing: border-box; padding: 44px 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none">2</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">BAKD / BAST Eksepsi: banyak kontrak, satu pengurusan BAST</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Rev 4. Kata "bundle" tidak dipakai di SKM; yang tampil: <b>BAKD</b> atau <b>BAST Eksepsi</b>. Tahap, BAST parsial, kendala, update detil diurus sekali, semua kontrak ikut.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2A</span><b style="font-size: 15px">Tambah kontrak: kotak BAKD / BAST Eksepsi</b></div>
+<div style="background: #E9EDF0; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; color: #5E6F73">… No. Kontrak, Judul, Customer, Nilai, Segment seperti sekarang …</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b1" style="font-size: 12.5px; font-weight: 600; color: #155E63">BAKD / BAST Eksepsi (opsional)</label><select id="b1" style="height: 44px; border: 1px solid #155E63; box-shadow: 0 0 0 2px #DCEBEC; border-radius: 14px; padding: 0 12px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"><option>+ Buat baru…</option><option>— kontrak biasa —</option><option>BAKD-0007 · Bank Contoh SSS (18 kontrak)</option></select></div>
+<div style="background: #FFFFFF; border: 1px dashed #155E63; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<b style="font-size: 13px; color: #155E63">Buat baru (muncul bila "+ Buat baru…" dipilih)</b>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b2" style="font-size: 12.5px; font-weight: 600; color: #155E63">Jenis *</label><select id="b2" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 12px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"><option>BAKD</option><option>BAST Eksepsi</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b3" style="font-size: 12.5px; font-weight: 600; color: #155E63">Nilai total *</label><input id="b3" value="Rp 2.350.000.000" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b4" style="font-size: 12.5px; font-weight: 600; color: #155E63">No. BAKD Perikatan (khusus BAKD)</label><input id="b4" value="" placeholder="belum keluar — boleh diisi nanti" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"><span style="font-size: 12px; color: #9A5B00">Selama kosong: tahap BAST terkunci (gembok) &amp; masuk Perlu Perhatian "BAKD belum ada nomor perikatan".</span></div>
+</div>
+<ol style="margin: 0; padding-left: 18px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px">
+<li>Kontrak pertama: pilih <b>+ Buat baru…</b> → SKM beri kode <b>BAKD-0007</b> (atau EKS-0003). Nilai total awal = nilai kontrak ini. Setelah No. BAKD Perikatan diisi, nomor itu yang tampil.</li>
+<li>Kontrak berikutnya: pilih BAKD-0007 dari daftar (cari nomor / customer). Nilai, tahap, BAST, PIC ikut; kotaknya abu.</li>
+<li>Kontrak yang sudah ada: centang di daftar Kontrak → menu <b>BAKD / Eksepsi ▾</b> → buat baru / masukkan ke yang ada.</li>
+</ol>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2C</span><b style="font-size: 15px">Detail kontrak anggota</b></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 600">TEL.1024-0202/P8/LG.270/SDA-0H000000/SSS/2024</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="background: #DCEBEC; color: #155E63; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600">BAKD-0007 · 19 kontrak</span></div>
+</div>
+<div style="background: #EEF1F3; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><b>BAST-1</b><span style="color: #1E7A4E; font-weight: 600">BAST Done 20/11</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><b>BAST-2 (parsial)</b><span style="color: #155E63; font-weight: 600">Sirkulir · 6 hari</span></div>
+<p style="margin: 0; font-size: 12px; color: #5E6F73">BAST milik BAKD-0007. Di sini hanya tampil; diubah di BAKD-0007.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button style="height: 38px; border-radius: 99px; border: 0; background: #155E63; color: #FFFFFF; padding: 0 16px; font: inherit; font-size: 12.5px; font-weight: 600">Buka BAKD-0007</button><button style="height: 38px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 16px; font: inherit; font-size: 12.5px">Keluarkan dari BAKD</button></div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2D</span><b style="font-size: 15px">Detail BAKD-0007 = tampilan detail kontrak</b></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><b style="font-size: 14px">BAKD-0007 · Bank Contoh SSS</b><span style="font-size: 12.5px; color: #5E6F73; white-space: nowrap">19 kontrak · Rp 2,35 M</span></div>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px">
+<li>Stepper tahap, <b>+ BAST parsial</b>, Kendala, Update detil, Riwayat: sama seperti kontrak biasa.</li>
+<li>Tab <b>Kontrak</b>: daftar 19 nomor.</li>
+<li>Pindah tahap → "Berlaku untuk 19 kontrak" → semua ikut. Hanya ADMIN dan PIC.</li>
+<li><b>BAKD tanpa No. BAKD Perikatan:</b> stepper terkunci, tooltip "Isi No. BAKD Perikatan dulu, baru BAST bisa diproses." BAST Eksepsi tidak terkunci.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":920}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
