@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kendala BAST Preceding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 880px; box-sizing: border-box; padding: 44px 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none">3</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Kendala BAST Preceding: cukup isi 4 kotak</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Rev 2. Kontrak preceding hampir sama dengan perpanjangannya. Yang diisi hanya nomor, judul, tahun, nilai; sisanya disalin. Tahap preceding menggerakkan perpanjangan.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">3A</span><b style="font-size: 15px">Detail kontrak perpanjangan › Kendala</b></div>
+<p style="margin: 0; font-size: 12.5px; color: #5E6F73">Kontrak: <span style="font-family: ui-monospace, Menlo, monospace">TEL.0917-0135/P8/LG.270/DES-A2027000/2017</span></p>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="p1" style="font-size: 12.5px; font-weight: 600; color: #155E63">Kendala</label><select id="p1" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 12px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"><option>BAST Preceding</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="p2" style="font-size: 12.5px; font-weight: 600; color: #155E63">No. kontrak preceding *</label><input id="p2" value="TEL.0521-0576/P8/LG.270/SDA-A4040000/ES/2021" style="height: 44px; border: 1px solid #155E63; box-shadow: 0 0 0 2px #DCEBEC; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="p3" style="font-size: 12.5px; font-weight: 600; color: #155E63">Judul kontrak preceding *</label><input id="p3" value="Penyediaan Link DES 2021" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="p4" style="font-size: 12.5px; font-weight: 600; color: #155E63">Tahun project</label><input id="p4" value="2021" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="p5" style="font-size: 12.5px; font-weight: 600; color: #155E63">Nilai kontrak</label><input id="p5" value="Rp 186.000.000" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+</div>
+<div style="background: #EEF1F3; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: #5E6F73">Disalin dari perpanjangan: Customer, End customer, Segment, Jumlah lokasi, PIC, tahap sekarang. Bisa diubah nanti di detail preceding.</div>
+<div style="display: flex; justify-content: flex-end; gap: 10px"><button style="height: 40px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 18px; font: inherit; font-size: 13px">Batal</button><button style="height: 40px; border-radius: 99px; border: 0; background: #C94127; color: #FFFFFF; padding: 0 18px; font: inherit; font-size: 13px; font-weight: 600">Simpan</button></div>
+<p style="margin: 0; font-size: 12px; color: #5E6F73">Nomor sudah ada di SKM → kotak judul/tahun/nilai disembunyikan, langsung ditautkan.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">3B</span><b style="font-size: 15px">Preceding menggerakkan perpanjangan</b></div>
+<div style="background: #EEF1F3; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px"><b>Preceding · …0576/ES/2021</b><span style="background: #DCEBEC; color: #155E63; border-radius: 99px; padding: 1px 9px; font-weight: 600; white-space: nowrap">Sirkulir</span></div>
+<span style="font-size: 12px; color: #5E6F73">Tahap, BAST parsial, update detil diisi di sini.</span>
+</div>
+<div style="text-align: center; color: #155E63; font-size: 13px; font-weight: 600">↓ ikut otomatis, sampai CLOSE</div>
+<div style="background: #EEF1F3; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px"><b>Perpanjangan · …0135/DES/2017</b><span style="background: #DCEBEC; color: #155E63; border-radius: 99px; padding: 1px 9px; font-weight: 600; white-space: nowrap">Sirkulir</span></div>
+<span style="font-size: 12px; color: #5E6F73">Stepper hanya tampil. Preceding Sertim AR → perpanjangan ikut <b>CLOSE</b>, tanggal BAST Done &amp; Sertim sama.</span>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">3C</span><b style="font-size: 15px">Sheet unit, daftar, Laporan</b></div>
+<span style="font-size: 12.5px">UPDATE SI di baris perpanjangan:</span>
+<span style="background: #FCEBC7; color: #5A3A00; border-radius: 10px; padding: 8px 10px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px">BAST PRECEDING TEL.0521-0576/P8/LG.270/SDA-A4040000/ES/2021 · SIRKULIR</span>
+<ul style="margin: 0; padding-left: 18px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px">
+<li>Nilai kontrak tidak ditulis ke sheet. Preceding tidak punya baris di sheet.</li>
+<li>Kontrak: chip <b>Kontrak baru · preceding</b> (7 hari) + filter "Preceding".</li>
+<li>Laporan: preceding dihitung sebagai kontrak sendiri. Perpanjangan ditandai "selesai lewat preceding", tidak menambah Selesai &amp; Nilai (tidak dobel).</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":880}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bundle BAST</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 920px; box-sizing: border-box; padding: 44px 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none">2</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Bundle: banyak kontrak, diurus seperti satu kontrak</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Rev 2. Bundle bisa dipilih sejak input kontrak, atau dibuat belakangan dari daftar. Tahap, BAST parsial, kendala, update detil persis seperti kontrak biasa, diisi sekali di bundle.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2A</span><b style="font-size: 15px">Sejak input: form Tambah kontrak</b></div>
+<div style="background: #E9EDF0; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; color: #5E6F73">… No. Kontrak, Judul, Customer, Segment seperti sekarang …</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b1" style="font-size: 12.5px; font-weight: 600; color: #155E63">Bundle BAST (opsional)</label><select id="b1" style="height: 44px; border: 1px solid #155E63; box-shadow: 0 0 0 2px #DCEBEC; border-radius: 14px; padding: 0 12px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"><option>BDL-0007 · BAKD Bank Contoh SSS (18 kontrak)</option><option>— tidak di-bundle —</option><option>+ Bundle baru…</option></select></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b2" style="font-size: 12.5px; font-weight: 600; color: #155E63">Nilai Kontrak</label><input id="b2" value="Rp 2.350.000.000" disabled style="height: 44px; border: 1px solid #DDE3E6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #5E6F73; background: #F4F6F7"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b3" style="font-size: 12.5px; font-weight: 600; color: #155E63">Tahap awal</label><input id="b3" value="ikut bundle: Sirkulir" disabled style="height: 44px; border: 1px solid #DDE3E6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #5E6F73; background: #F4F6F7"></div>
+</div>
+<span style="font-size: 12px; color: #5E6F73">Pilih bundle → Nilai, tahap, BAST, PIC ikut bundle (abu = tidak diisi). "+ Bundle baru…" membuka 2B.</span>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2B</span><b style="font-size: 15px">Belakangan: Kontrak › centang › Jadikan bundle</b></div>
+<div style="display: flex; align-items: center; gap: 10px; background: #DCEBEC; border-radius: 14px; padding: 8px 12px; font-size: 13px; flex-wrap: wrap">
+<b style="color: #155E63">3 dipilih</b><span style="flex: 1"></span>
+<button style="height: 34px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 14px; font: inherit; font-size: 12.5px">Atur PIC</button>
+<button style="height: 34px; border-radius: 99px; border: 0; background: #C94127; color: #FFFFFF; padding: 0 14px; font: inherit; font-size: 12.5px; font-weight: 600">Bundle ▾</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b4" style="font-size: 12.5px; font-weight: 600; color: #155E63">Nama / No. BAKD *</label><input id="b4" value="BAKD Bank Contoh SSS" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="b5" style="font-size: 12.5px; font-weight: 600; color: #155E63">Nilai bundle *</label><input id="b5" value="Rp 2.350.000.000" style="height: 44px; border: 1px solid #C9D2D6; border-radius: 14px; padding: 0 14px; font: inherit; font-size: 13px; color: #24393C; background: #FFFFFF"></div>
+</div>
+<span style="font-size: 12px; color: #5E6F73">Menu Bundle ▾: Buat bundle baru · Masukkan ke bundle yang ada. Tahap beda-beda → bundle ikut tahap paling awal (tercatat di Riwayat). Hanya ADMIN dan PIC kontrak.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2C</span><b style="font-size: 15px">Detail kontrak anggota</b></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 600">TEL.1024-0202/P8/LG.270/SDA-0H000000/SSS/2024</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="background: #DCEBEC; color: #155E63; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600">Bundle BDL-0007 · 19 kontrak</span></div>
+</div>
+<div style="background: #EEF1F3; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><b>BAST-1</b><span style="color: #1E7A4E; font-weight: 600">BAST Done 20/11</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><b>BAST-2 (parsial)</b><span style="color: #155E63; font-weight: 600">Sirkulir · 6 hari</span></div>
+<p style="margin: 0; font-size: 12px; color: #5E6F73">BAST milik bundle. Di sini hanya tampil; diubah di bundle.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button style="height: 38px; border-radius: 99px; border: 0; background: #155E63; color: #FFFFFF; padding: 0 16px; font: inherit; font-size: 12.5px; font-weight: 600">Buka bundle</button><button style="height: 38px; border-radius: 99px; border: 1px solid #C9D2D6; background: #FFFFFF; padding: 0 16px; font: inherit; font-size: 12.5px">Keluarkan dari bundle</button></div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">2D</span><b style="font-size: 15px">Detail bundle = tampilan detail kontrak</b></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><b style="font-size: 14px">BDL-0007 · BAKD Bank Contoh SSS</b><span style="font-size: 12.5px; color: #5E6F73; white-space: nowrap">19 kontrak · Rp 2,35 M</span></div>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px">
+<li>Stepper tahap, tombol <b>+ BAST parsial</b>, Kendala, Update detil, Riwayat: sama seperti kontrak biasa.</li>
+<li>Tab <b>Anggota</b>: daftar 19 nomor, tahap masing-masing (selalu sama).</li>
+<li>Pindah tahap → konfirmasi "Berlaku untuk 19 kontrak" → semua ikut, sheet unit di-update.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":920}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
