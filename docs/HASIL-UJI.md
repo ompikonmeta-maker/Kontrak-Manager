@@ -677,3 +677,7 @@ bagian simpan yang dikunci dipersingkat.
 - Otomatis: `npm test` 223/223 lulus (baru: `test/f59.test.js` 8 tes — kunci nama baku, upload 14 kolom + template lama, kunci Sertim AR, cocok/mirip/Pakai/Customer beda, ubah nama baku + Log per kontrak + izin MASTER, migrasi skema 12, template & export, rata-rata susulan; tes UI: gembok Sertim AR di detail, Perlu Perhatian "Sertim ada, tanggal BAST kosong" setelah import sheet lama).
 - Belum diukur: kecepatan upload besar dengan banyak nama customer baru (cek kemiripan).
 - Uji pengguna: H1 (pasang v5.9.0), H54–H67 — belum.
+
+## Hasil uji pengguna v5.9.0 — 13 Des 2026
+- H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
+- v5.9.0 **LULUS**. Tidak ada bug terbuka.
