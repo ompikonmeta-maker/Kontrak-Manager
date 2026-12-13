@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Nomor di sheet unit dan jawaban</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#155E63}a:hover{color:#0E4246}
+</style>
+</helmet>
+<div style="width: 1200px; height: 960px; box-sizing: border-box; padding: 44px 48px; background: #D9DFE3; font-family: Poppins, system-ui, sans-serif; color: #24393C; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 18px; border-radius: 12px; width: 44px; height: 44px; display: grid; place-items: center; flex: none">4</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em">Sheet unit: isi UPDATE SI per kasus</h1>
+<p style="margin: 0; font-size: 14px; color: #5E6F73">Rev 3. SKM hanya meng-update baris yang ada di sheet. Format dasar tetap: <b>tahap / kendala; update detil</b>.</p>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">4A</span><b style="font-size: 15px">Nomor di sheet → isi UPDATE SI</b></div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 12px">
+<thead><tr><th style="text-align: left; padding: 6px 8px; border-bottom: 1px solid #C9D2D6; color: #5E6F73">Di sheet unit</th><th style="text-align: left; padding: 6px 8px; border-bottom: 1px solid #C9D2D6; color: #5E6F73">UPDATE SI</th></tr></thead>
+<tbody>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Kontrak biasa / salah satu kontrak BAKD atau Eksepsi</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; font-family: ui-monospace, Menlo, monospace; font-size: 11px">Sirkulir; Menunggu TTD GM</td></tr>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Perpanjangan, preceding belum selesai</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; font-family: ui-monospace, Menlo, monospace; font-size: 11px">BAST Preceding [no. preceding] tahap Sirkulir; detil<br>BAST Preceding [no. preceding] kendala Revisi Dokumen; detil</td></tr>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Nomor adendum (sudah ADD)</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; font-family: ui-monospace, Menlo, monospace; font-size: 11px">Sirkulir; detil (biasa)</td></tr>
+<tr><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; vertical-align: top">Nomor lama sebelum adendum</td><td style="padding: 7px 8px; border-bottom: 1px solid #DDE3E6; font-family: ui-monospace, Menlo, monospace; font-size: 11px">BAST diproses berdasarkan nomor kontrak addendum [no. ADD] tahap Sirkulir; detil<br>… addendum [no. ADD] kendala Revisi Dokumen; detil</td></tr>
+</tbody>
+</table>
+</div>
+<span style="font-size: 12px; color: #5E6F73">BAST Done / Sertim AR tetap memakai teks sekarang ("BAST DONE tanggal …", "BAST serah terima AR tanggal … oleh …"), didahului awalan di atas bila ada.</span>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">4B</span><b style="font-size: 15px">Perlu Perhatian · Nomor di sheet belum jelas</b></div>
+<span style="font-size: 12.5px">Hanya bila nomor di sheet belum dikenal atau satu sel berisi nomor dari 2 BAKD berbeda. Tombol: <b>BAKD / Eksepsi</b> · <b>Preceding</b> · <b>Adendum dari…</b> · Abaikan.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #C94127; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">4C</span><b style="font-size: 15px">Satu sel banyak nomor = langsung BAKD / Eksepsi</b></div>
+<div style="background: #EEF1F3; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px">
+<b>Upload Excel / Import · pratinjau baris 23</b>
+<span>Sel No. Kontrak berisi <b>19 nomor</b> → 19 kontrak + 1 BAKD baru. Nilai total = kolom Nilai baris itu. Judul, customer, tanggal disalin ke semua.</span>
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><label for="s1" style="font-size: 12.5px; font-weight: 600; color: #155E63">Jenis</label><select id="s1" style="height: 38px; border: 1px solid #C9D2D6; border-radius: 12px; padding: 0 10px; font: inherit; font-size: 12.5px; background: #FFFFFF; color: #24393C"><option>BAKD</option><option>BAST Eksepsi</option></select><span style="color: #5E6F73; font-size: 12px">berlaku untuk baris ini</span></div>
+</div>
+<span style="font-size: 12.5px"><b>Sinkron sheet unit:</b> sel berisi 2+ nomor yang semuanya ada di SKM dan belum dikelompokkan → dikelompokkan otomatis, lalu muncul di Perlu Perhatian "Dikelompokkan otomatis · pilih jenis &amp; nilai total". Nomor yang belum ada → 4B.</span>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="background: #155E63; color: #FFFFFF; font-weight: 700; font-size: 12px; border-radius: 8px; padding: 3px 8px">5</span><b style="font-size: 15px">Sudah disetujui + sisa pertanyaan</b></div>
+<span style="font-size: 12.5px; color: #5E6F73">Disetujui: Laporan preceding (3C), kolom Nilai dihitung (2E), satu sel banyak nomor = BAKD/Eksepsi (4C), satu baris di Perlu Perhatian (2F). Cara buat via Tambah kontrak: 2A.</span>
+<ol style="margin: 0; padding-left: 20px; font-size: 13px; display: flex; flex-direction: column; gap: 8px">
+<li><b>Ejaan di sheet:</b> "BAST Preceding" atau "BAST Preceeding"? "addendum" atau "adendum"?</li>
+<li><b>Nomor preceding</b> ikut ditulis di UPDATE SI (seperti 4A)? Atau cukup "BAST Preceding tahap …"?</li>
+<li><b>Adendum + kendala:</b> saya tulis "BAST diproses berdasarkan nomor kontrak addendum [no] kendala [kendala]; detil". Benar?</li>
+<li><b>4C jenis bawaan</b> saat terdeteksi otomatis: BAKD? Atau wajib dipilih dulu?</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":960}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
