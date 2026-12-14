@@ -69,18 +69,21 @@ test('reopen mengosongkan Update detil; tahap lain tetap "Tahap; Update detil"',
   assert.equal(b.k.UpdateDetil, 'draft v2');
 });
 
-test('SO/MI disimpan persis seperti diketik; data lama ikut ditulis ulang tanpa dihapus; SO-A ≠ MI-A', () => {
+test('v5.10.1: SO/MI disimpan angkanya saja; data lama ikut ditulis ulang tanpa dihapus; SO-A ≠ MI-A', () => {
   let b = buat({}).bundle;
   b = jalan('order.daftar', b, { teks: '123456, MI.9800' });
-  assert.deepEqual(KD.hidup(b.order).map(o => [o.JenisOrder, o.NoOrder]), [['SO', '123456'], ['MI', 'MI.9800']]);
-  assert.deepEqual(KD.hidup(b.order).map(KD.teksOrder), ['123456', 'MI.9800']);
-  // data lama (sebelum F4b.1): MI tersimpan tanpa awalan
-  b.order[1].NoOrder = '9800'; b.order[1].NoOrderNorm = '9800';
-  assert.equal(KD.teksOrder(b.order[1]), 'MI 9800');
+  assert.deepEqual(KD.hidup(b.order).map(o => [o.JenisOrder, o.NoOrder]), [['SO', '123456'], ['MI', '9800']]);
+  assert.deepEqual(KD.hidup(b.order).map(KD.teksOrder), ['123456', 'MI 9800']);
+  // data lama (F4b.1–v5.10.0): tersimpan dengan awalan
+  b.order[1].NoOrder = 'MI.9800'; b.order[1].NoOrderNorm = 'MI.9800';
+  assert.equal(KD.teksOrder(b.order[1]), 'MI.9800');
   const r = KD.jalankan('order.daftar', b, { teks: '123456, MI.9800' }, ctx());
   assert.equal(KD.hidup(r.bundle.order).length, 2, 'tidak dihapus/ditambah ulang');
-  assert.equal(r.bundle.order[1].NoOrder, 'MI.9800');
-  assert.ok(r.log.some(l => l.aksi === 'UBAH_ORDER' && l.baru === 'MI.9800'));
+  assert.equal(r.bundle.order[1].NoOrder, '9800');
+  assert.ok(r.log.some(l => l.aksi === 'UBAH_ORDER' && l.baru === '9800'));
+  // bentuk dari gambar pengguna
+  b = jalan('order.daftar', buat({}).bundle, { teks: 'so-010272\nSO 10271\nSO.10222\nSO 11323\nSO11323' });
+  assert.deepEqual(KD.hidup(b.order).map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:010272', 'SO:10271', 'SO:10222', 'SO:11323']);
   b = jalan('order.daftar', buat({}).bundle, { teks: 'SO-A, MI-A' });
   assert.deepEqual(KD.hidup(b.order).map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:SO-A', 'MI:MI-A']);
 });

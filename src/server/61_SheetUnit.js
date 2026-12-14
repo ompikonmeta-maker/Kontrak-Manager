@@ -13,7 +13,7 @@ function nilaiSkm_(b, f) {
   if (f === 'NO_ORDER') return KD.hidup(b.order || []).map(function (o) { return o.NoOrder; }).join(', ');
   return String(b.k[BANDING_[f]] || '');
 }
-function setNomor_(v) { var o = {}; KD.pecahNomor(v).forEach(function (x) { var m = x.match(/^(SO|MI)\b[\s:.\-]*(.+)$/i); o[KD.normKey(m ? m[2] : x)] = 1; }); return Object.keys(o).sort().join(','); }
+function setNomor_(v) { var o = {}; KD.pecahNomor(v).forEach(function (x) { o[KD.normKey(KD.angkaOrder(x))] = 1; }); return Object.keys(o).sort().join(','); }
 /** Sama secara arti: nilai rupiah selisih < 1, daftar SO/MI sama isinya, teks lain tanpa beda huruf besar/spasi. */
 function samaNilai_(f, a, b) {
   if (f === 'NILAI') { var x = KD.bacaRupiah(a).v, y = KD.bacaRupiah(b).v; if (x !== null && x !== undefined && x !== '' && y !== null && y !== undefined && y !== '') return Math.abs(Number(x) - Number(y)) < 1; }

@@ -218,3 +218,21 @@ function migrasiF510_(catatan, oleh) {
     UicOtomatis: 'MANUAL', DetilOtomatis: '', Arsipkan: 'FALSE', UpdatedBy: oleh });
   catatan.push('Kendala baru "BAST Preceding" (kontrak perpanjangan yang BAST-nya lewat kontrak preceding)');
 }
+
+/** v5.10.1 (sekali): nomor SO/MI yang tersimpan dengan awalan ("SO 10271", "so-010272", "MI.9800") → angkanya saja. Tiap perubahan tercatat di Log. */
+function migrasiSOAngka_(catatan, oleh) {
+  var rows = Repo.semua('OrderInternal'); if (!rows.length) return;
+  var maks = 1, peta = {}, n = 0, blok = [], log = [];
+  rows.forEach(function (r) { maks = Math.max(maks, r._row); peta[r._row] = r; });
+  for (var i = 2; i <= maks; i++) {
+    var r = peta[i]; if (!r) { blok.push(['', '']); continue; }
+    var lama = String(r.NoOrder || ''), baru = KD.angkaOrder(lama);
+    if (baru && baru !== KD.t(lama)) { n++; log.push({ user: oleh || 'sistem', aksi: 'UBAH_ORDER', entitas: 'OrderInternal', id: r.OrderID, field: 'NoOrder', lama: lama, baru: baru, catatan: 'migrasi v5.10.1: angka saja' }); }
+    else baru = lama;
+    blok.push([baru, KD.normKey(baru)]);
+  }
+  if (!n) return;
+  Repo.besarTulisKolom('OrderInternal', 'NoOrder', blok); Repo.lupakan('OrderInternal');
+  log.forEach(function (x) { try { Repo.tulisLog(x); } catch (e) {} });
+  catatan.push(n + ' nomor SO/MI ditulis angkanya saja (awalan "SO"/"MI" dibuang)');
+}

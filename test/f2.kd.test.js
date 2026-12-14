@@ -43,7 +43,7 @@ test('buat kontrak: BAST-1 otomatis, dok tagih usulan, turunan & UPDATE SI', () 
   assert.equal(b.bast[0].BASTID, b.k.KontrakID + '-B1');
   assert.equal(b.bast[0].DokTagih, 'BAA');
   assert.equal(b.bast[0].KodeTahap, 'KOMPULIR');
-  assert.equal(b.bast[0].CakupanOrder, 'SO-1');
+  assert.equal(b.bast[0].CakupanOrder, '1');
   assert.equal(b.order[0].OrderID, b.k.KontrakID + '-O1');
   assert.equal(b.k.StatusKontrak, 'OPEN');
   assert.equal(b.k.TahapKontrak, 'KOMPULIR');
@@ -188,10 +188,10 @@ test('celah aturan & field kurang', () => {
   let x = KD.jalankan('kontrak.ubah', b, { f: { SOBelum: true } }, ctx()).bundle;
   assert.ok(!KD.fieldKurang(x, {}).includes('OrderInternal'));
   x = KD.jalankan('order.daftar', x, { teks: 'SO 4100012345, MI 22-0451, 4100099999' }, ctx()).bundle;
-  assert.deepEqual(KD.hidup(x.order).map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:SO 4100012345', 'MI:MI 22-0451', 'SO:4100099999'], 'F4b.1: disimpan persis seperti diketik');
+  assert.deepEqual(KD.hidup(x.order).map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:4100012345', 'MI:22-0451', 'SO:4100099999'], 'v5.10.1: angka saja');
   assert.equal(x.k.SOBelum, '', 'tanda belum ditemukan hilang setelah SO/MI diisi');
   x = KD.jalankan('order.daftar', x, { teks: 'MI 22-0451' }, ctx()).bundle;
-  assert.deepEqual(KD.hidup(x.order).map(o => o.NoOrder), ['MI 22-0451']);
+  assert.deepEqual(KD.hidup(x.order).map(o => o.NoOrder), ['22-0451']);
 });
 
 test('baca rupiah & tanggal Excel', () => {
@@ -237,7 +237,7 @@ test('upload: SO/MI di tab Kontrak, banyak nomor dipisah koma (C18)', () => {
   const aoa = [['No. Kontrak *', 'Judul Kontrak *', 'No. SO', 'No. MI'], ['KL.1', 'A', 'SO-1, SO-2;SO-2', 'MI-9'], ['KL.2', 'B', 'SO-1', '']];
   const rows = KD.barisDariAoa(aoa, KD.KOL_UPLOAD);
   const h = KD.periksaUpload(rows, { ref, cfg, pic: [], bolehPic: true, alias: '', hariIni: '2026-11-20', cariNomor: () => null });
-  assert.deepEqual(h[0].orders, [{ JenisOrder: 'SO', NoOrder: 'SO-1' }, { JenisOrder: 'SO', NoOrder: 'SO-2' }, { JenisOrder: 'MI', NoOrder: 'MI-9' }]);
+  assert.deepEqual(h[0].orders, [{ JenisOrder: 'SO', NoOrder: '1' }, { JenisOrder: 'SO', NoOrder: '2' }, { JenisOrder: 'MI', NoOrder: '9' }]);
   assert.equal(h[1].st, 'error');
-  assert.match(h[1].err[0], /SO SO-1 juga ada di baris 2/);
+  assert.match(h[1].err[0], /SO 1 juga ada di baris 2/);
 });

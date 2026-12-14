@@ -351,9 +351,13 @@ var KD = (function () {
   /** Teks SO/MI untuk tampilan: apa adanya; data lama (MI tanpa awalan) diberi "MI ". */
   function teksOrder(o) { var no = s(o.NoOrder); return /^(SO|MI)\b/i.test(no) || s(o.JenisOrder).toUpperCase() !== 'MI' ? no : 'MI ' + no; }
   /** Kunci pencocokan SO/MI di daftar teks: jenis + nomor tanpa awalan ("MI.9800" = "MI 9800" = MI "9800"). */
-  function kunciOrder(j, no) { var m = s(no).match(/^(SO|MI)\b[\s:.\-]*(.+)$/i); return s(j).toUpperCase() + '|' + normKey(m ? m[2] : no); }
+  function kunciOrder(j, no) { return s(j).toUpperCase() + '|' + normKey(angkaOrder(no)); }
+  /** v5.10.1: nomor SO/MI disimpan tanpa awalan: "so-010272", "SO 10271", "SO.10222", "SO11323", "MI-9800" → angkanya saja (jenis di kolom JenisOrder). */
+  var RE_AWALAN_ORDER = /^(SO|MI)(?=[\s.:\-_#\/]*[0-9])[\s.:\-_#\/]*/i;
+  function angkaOrder(no) { return t(s(no).replace(RE_AWALAN_ORDER, '')); }
+  function jenisDariTeks(no) { var m = t(no).match(/^(SO|MI)(?=\b|[\s.:\-_#\/]*[0-9])/i); return m ? m[1].toUpperCase() : ''; }
   function barisOrder(kid, n, o, ctx) {
-    var j = t(o.JenisOrder).toUpperCase(), no = t(o.NoOrder);
+    var j = t(o.JenisOrder).toUpperCase(), no = angkaOrder(o.NoOrder);
     wajib(j === 'SO' || j === 'MI', 'Jenis order harus SO atau MI.');
     wajib(no, 'No. order wajib diisi.');
     if (t(o.JumlahLokasi) !== '') wajib(/^\d+$/.test(t(o.JumlahLokasi)), 'Jumlah lokasi order harus angka.');
@@ -557,9 +561,9 @@ var KD = (function () {
       cekIzin(ctx, 'kontrak.update');
       var mau = [], lihat = {};
       pecahNomor(data.teks).forEach(function (x) {
-        // F4b.1: disimpan persis seperti diketik ("123456", "MI.9800"); pencocokan memakai nomornya saja
-        var m = x.match(/^(SO|MI)\b[\s:.\-]*(.+)$/i), j = m ? m[1].toUpperCase() : 'SO', no = t(x), nn = kunciOrder(j, no);
-        wajib(t(m ? m[2] : x), 'Nomor SO/MI kosong.'); if (lihat[nn]) return; lihat[nn] = 1; mau.push({ JenisOrder: j, NoOrder: no, nn: nn });
+        // v5.10.1: disimpan angkanya saja ("SO 10271" → "10271", "MI.9800" → MI "9800"); tanpa awalan = SO
+        var j = jenisDariTeks(x) || 'SO', no = angkaOrder(x), nn = kunciOrder(j, no);
+        wajib(no, 'Nomor SO/MI kosong.'); if (lihat[nn]) return; lihat[nn] = 1; mau.push({ JenisOrder: j, NoOrder: no, nn: nn });
       });
       var hid = hidup(b.order), adaUbahO = false;
       hid.forEach(function (x) { if (!lihat[kunciOrder(x.JenisOrder, x.NoOrder)]) { x.Dihapus = 'TRUE'; x.UpdatedAt = ctx.now; x.UpdatedBy = ctx.user; x.Version = s(num(x.Version) + 1); lg('HAPUS_ORDER', 'OrderInternal', x.OrderID, 'NoOrder', x.NoOrder, '', ''); adaUbahO = true; } });
@@ -568,7 +572,7 @@ var KD = (function () {
         if (lama2) {
           var ub = false;
           if (lama2.JenisOrder !== o2.JenisOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'JenisOrder', lama2.JenisOrder, o2.JenisOrder); lama2.JenisOrder = o2.JenisOrder; ub = true; }
-          if (s(lama2.NoOrder) !== o2.NoOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'NoOrder', lama2.NoOrder, o2.NoOrder, 'ditulis seperti diketik'); lama2.NoOrder = o2.NoOrder; lama2.NoOrderNorm = normKey(o2.NoOrder); ub = true; }
+          if (s(lama2.NoOrder) !== o2.NoOrder) { lg('UBAH_ORDER', 'OrderInternal', lama2.OrderID, 'NoOrder', lama2.NoOrder, o2.NoOrder, 'angka saja'); lama2.NoOrder = o2.NoOrder; lama2.NoOrderNorm = normKey(o2.NoOrder); ub = true; }
           if (ub) { lama2.UpdatedAt = ctx.now; lama2.Version = s(num(lama2.Version) + 1); adaUbahO = true; }
           return;
         }
@@ -838,6 +842,7 @@ var KD = (function () {
       [['so', 'SO'], ['mi', 'MI']].forEach(function (x) {
         var dalam = {};
         pecahNomor(r[x[0]]).forEach(function (no) {
+          no = angkaOrder(no); if (!no) return;
           var on = normKey(no);
           if (dalam[on]) return; dalam[on] = 1;
           if (seenOrder[on] && seenOrder[on] !== r.baris) o.err.push('No. ' + x[1] + ' ' + no + ' juga ada di baris ' + seenOrder[on]); else seenOrder[on] = r.baris;
@@ -867,7 +872,7 @@ var KD = (function () {
     rows.forEach(function (o) { var nk = normKey(o.no); if (o.st !== 'error') ok[nk] = o; });
     rows.forEach(function (o) { var nk = normKey(o.no); if (o.st === 'error' && o.no && !ok[nk] && !err[nk]) err[nk] = o.baris; });
     return so.map(function (r) {
-      var x = { baris: r.baris, no: t(r.no), j: t(r.j).toUpperCase(), ono: t(r.ono), lay: t(r.lay), pek: t(r.pek), lok: t(r.lok).replace(/\.0+$/, ''), ket: t(r.ket), err: [] }, nk = normKey(x.no);
+      var x = { baris: r.baris, no: t(r.no), j: t(r.j).toUpperCase(), ono: angkaOrder(r.ono), lay: t(r.lay), pek: t(r.pek), lok: t(r.lok).replace(/\.0+$/, ''), ket: t(r.ket), err: [] }, nk = normKey(x.no);
       if (!x.no) x.err.push('No. kontrak kosong');
       else if (err[nk]) x.err.push('Kontraknya error di baris ' + err[nk] + ' tab Kontrak, ikut tidak disimpan');
       else if (!ok[nk] && !cariNomor(nk)) x.err.push('No. kontrak tidak ada di tab Kontrak maupun di SKM');
@@ -1004,7 +1009,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
     LABEL_GRUP: LABEL_GRUP, LABEL_IKUT: LABEL_IKUT, KENDALA_PRECEDING: KENDALA_PRECEDING, awalanSI: awalanSI, turunanIkut: turunanIkut, adendumKe: adendumKe, peranHitung: peranHitung,

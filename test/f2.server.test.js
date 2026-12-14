@@ -41,7 +41,7 @@ test('kontrak: buat → tersimpan di semua tab + Indeks + Log + feed; nomor dobe
   assert.equal(g.tab('Kontrak')[0].NilaiKontrak, '1250000000');
   assert.equal(g.tab('BAST')[0].BASTID, 'K-000001-B1');
   assert.equal(g.tab('BAST')[0].DokTagih, 'BAST');
-  assert.equal(g.tab('OrderInternal')[0].NoOrder, 'SO-2026-1');
+  assert.equal(g.tab('OrderInternal')[0].NoOrder, '2026-1');
   assert.equal(g.tab('RiwayatTahap')[0].KodeTahap, 'KOMPULIR');
   assert.deepEqual([g.tab('Indeks')[0].KontrakID, g.tab('Indeks')[0].Lokasi, g.tab('Indeks')[0].StatusKontrak], [kid, 'AKTIF', 'OPEN']);
   assert.ok(g.tab('Log').some(l => l.Aksi === 'BUAT_KONTRAK' && l.EntitasID === kid));

@@ -636,6 +636,7 @@ var Repo = (function () {
     if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup mingguan, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
     if (!meta('F510_DATA')) { if (typeof migrasiF510_ === 'function') migrasiF510_(catatan, oleh); setMeta('F510_DATA', sekarang()); }
     if (!meta('F59_DATA')) { if (typeof migrasiF59_ === 'function') migrasiF59_(catatan, oleh); setMeta('F59_DATA', sekarang()); }
+    if (!meta('SO_ANGKA')) { if (typeof migrasiSOAngka_ === 'function') migrasiSOAngka_(catatan, oleh); setMeta('SO_ANGKA', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);
