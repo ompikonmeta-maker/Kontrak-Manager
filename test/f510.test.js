@@ -207,22 +207,23 @@ test('upload Excel: sel berisi beberapa nomor → wajib pilih jenis; N kontrak +
   assert.match(r.gagal[0].err.join('|'), /sudah ada di SKM/);
 });
 
-test('v5.10.1: No. SO/MI disimpan angkanya saja (so-010272, SO 10271, SO.10222, SO11323); data lama ikut dirapikan saat setup; banding sheet tetap sama', () => {
+test('v5.10.2: No. SO disimpan angkanya saja, MI tidak diubah (so-010272, SO 10271, SO.10222, SO11323); data lama ikut dirapikan saat setup; banding sheet tetap sama', () => {
   const { g, t } = siapkan();
   const kid = ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: { NoKontrak: 'KL.SO1/2026', JudulKontrak: 'J', NamaPelanggan: 'Bank Jateng' },
-    orders: [{ JenisOrder: 'SO', NoOrder: 'so-010272' }, { JenisOrder: 'SO', NoOrder: 'SO 10271' }, { JenisOrder: 'SO', NoOrder: 'SO.10222' }, { JenisOrder: 'MI', NoOrder: 'MI-9800' }] } })).bundle.k.KontrakID;
+    orders: [{ JenisOrder: 'SO', NoOrder: 'so-010272' }, { JenisOrder: 'SO', NoOrder: 'SO 10271' }, { JenisOrder: 'SO', NoOrder: 'SO.10222' }, { JenisOrder: 'MI', NoOrder: 'MI.9801/ABC/DEF/GHI/2026' }] } })).bundle.k.KontrakID;
   const O = () => g.tab('OrderInternal').filter(o => o.KontrakID === kid);
-  assert.deepEqual(O().map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:010272', 'SO:10271', 'SO:10222', 'MI:9800']);
-  assert.equal(KD.angkaOrder('SO11323'), '11323'); assert.equal(KD.angkaOrder('SO-A'), 'SO-A');
+  assert.deepEqual(O().map(o => o.JenisOrder + ':' + o.NoOrder), ['SO:010272', 'SO:10271', 'SO:10222', 'MI:MI.9801/ABC/DEF/GHI/2026']);
+  assert.equal(KD.angkaOrder('SO11323'), '11323'); assert.equal(KD.angkaOrder('MI.9801/X/2026'), 'MI.9801/X/2026'); assert.equal(KD.angkaOrder('SO-A'), 'SO-A');
   // upload: kolom No. SO
   const h = KD.periksaUpload(KD.barisDariAoa([['No. Kontrak *', 'Judul Kontrak *', 'No. SO'], ['KL.SO2/2026', 'B', 'SO 11323, so-1']], KD.KOL_UPLOAD), { ref: KD.siapkanRef({}), cfg: {}, pic: [], bolehPic: true, alias: '', hariIni: '2026-12-14', cariNomor: () => null });
   assert.deepEqual(h[0].orders.map(o => o.NoOrder), ['11323', '1']);
   // data lama dengan awalan → setup merapikan + Log
   const R = g.ctx.Repo;
   R.besarTulis('OrderInternal', Object.assign({}, O()[1], { NoOrder: 'SO 10271', NoOrderNorm: 'SO10271' }));
+  R.besarTulis('OrderInternal', Object.assign({}, O()[3], { NoOrder: 'MI.9801/ABC/DEF/GHI/2026' }));
   R.ubah('_Meta', 'SO_ANGKA', { Nilai: '' }, 'uji'); R._reset();
   g.ctx.setup(); g.baru();
-  assert.equal(O()[1].NoOrder, '10271'); assert.equal(O()[1].NoOrderNorm, '10271');
+  assert.equal(O()[1].NoOrder, '10271'); assert.equal(O()[3].NoOrder, 'MI.9801/ABC/DEF/GHI/2026', 'MI tidak disentuh'); assert.equal(O()[1].NoOrderNorm, '10271');
   assert.ok(g.tab('Log').some(l => l.Aksi === 'UBAH_ORDER' && l.NilaiLama === 'SO 10271' && l.NilaiBaru === '10271'));
   // sheet unit menulis "SO 10271" → dianggap sama dengan SKM "10271"
   assert.equal(g.ctx.samaNilai_('NO_ORDER', 'SO 10271, so-010272', '010272, 10271'), true);

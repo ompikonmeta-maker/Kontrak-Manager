@@ -465,7 +465,7 @@ AKSI['upload.simpan'] = { izin: 'kontrak.import', ubah: true, fn: function (ctx)
     if (o.st === 'error') { out.gagal.push({ baris: o.baris, no: o.no, err: o.err }); return; }
     var orders = (o.orders || []).concat(so.filter(function (x) { return x.st === 'ok' && x.kontrak && KD.normKey(x.kontrak.no) === KD.normKey(o.no); })
       .map(function (x) { return { JenisOrder: x.j, NoOrder: x.ono, JenisLayanan: x.lay, JenisPekerjaan: x.pek, JumlahLokasi: x.lok, Keterangan: x.ket }; }));
-    var dlm = {}; orders = orders.filter(function (x) { var k = KD.normKey(KD.angkaOrder(x.NoOrder)); if (dlm[k]) return false; dlm[k] = 1; return true; });
+    var dlm = {}; orders = orders.filter(function (x) { var k = KD.normKey(KD.tanpaAwalan(x.NoOrder)); if (dlm[k]) return false; dlm[k] = 1; return true; });
     if (o.st === 'ada') {
       if (mode !== 'perbarui' || !o.ada || o.ada.lokasi !== 'AKTIF') { out.dilewati++; return; }
       semuaB = semuaB || bundleSemua_();

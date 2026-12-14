@@ -682,6 +682,11 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.10.2 — No. MI tidak diubah (patch), 14 Des 2026
+
+- Koreksi pengguna: "klo MI udah bener ya. jangan diutak atik lagi. karena format nomor MI itu memang MI.9801/xxx/xxx/xxx/2026." → hanya SO yang dibuang awalannya.
+- `npm test` lulus (lihat catatan rilis). Uji pengguna: H1 (pasang v5.10.2), H81 — belum.
+
 ## v5.10.1 — No. SO/MI angka saja (patch), 14 Des 2026
 
 - Permintaan pengguna (gambar kolom No. SO: so-010272, SO 10271, SO.10222, SO 11323): simpan angkanya saja.

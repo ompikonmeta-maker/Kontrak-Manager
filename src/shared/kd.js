@@ -351,10 +351,13 @@ var KD = (function () {
   /** Teks SO/MI untuk tampilan: apa adanya; data lama (MI tanpa awalan) diberi "MI ". */
   function teksOrder(o) { var no = s(o.NoOrder); return /^(SO|MI)\b/i.test(no) || s(o.JenisOrder).toUpperCase() !== 'MI' ? no : 'MI ' + no; }
   /** Kunci pencocokan SO/MI di daftar teks: jenis + nomor tanpa awalan ("MI.9800" = "MI 9800" = MI "9800"). */
-  function kunciOrder(j, no) { return s(j).toUpperCase() + '|' + normKey(angkaOrder(no)); }
-  /** v5.10.1: nomor SO/MI disimpan tanpa awalan: "so-010272", "SO 10271", "SO.10222", "SO11323", "MI-9800" → angkanya saja (jenis di kolom JenisOrder). */
-  var RE_AWALAN_ORDER = /^(SO|MI)(?=[\s.:\-_#\/]*[0-9])[\s.:\-_#\/]*/i;
-  function angkaOrder(no) { return t(s(no).replace(RE_AWALAN_ORDER, '')); }
+  function kunciOrder(j, no) { return s(j).toUpperCase() + '|' + normKey(tanpaAwalan(no)); }
+  /** v5.10.1: nomor SO disimpan angkanya saja ("so-010272", "SO 10271", "SO.10222", "SO11323" → tanpa "SO").
+   *  v5.10.2: nomor MI TIDAK diubah (format resminya memang "MI.9801/xxx/xxx/xxx/2026"). */
+  var RE_AWALAN_SO = /^SO(?=[\s.:\-_#\/]*[0-9])[\s.:\-_#\/]*/i, RE_AWALAN_SOMI = /^(SO|MI)(?=[\s.:\-_#\/]*[0-9])[\s.:\-_#\/]*/i;
+  function angkaOrder(no) { return t(s(no).replace(RE_AWALAN_SO, '')); }
+  /** Hanya untuk mencocokkan (tidak disimpan): "MI.9800" = "MI 9800" = "9800", "SO 10271" = "10271". */
+  function tanpaAwalan(no) { return t(s(no).replace(RE_AWALAN_SOMI, '')); }
   function jenisDariTeks(no) { var m = t(no).match(/^(SO|MI)(?=\b|[\s.:\-_#\/]*[0-9])/i); return m ? m[1].toUpperCase() : ''; }
   function barisOrder(kid, n, o, ctx) {
     var j = t(o.JenisOrder).toUpperCase(), no = angkaOrder(o.NoOrder);
@@ -1009,7 +1012,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
     LABEL_GRUP: LABEL_GRUP, LABEL_IKUT: LABEL_IKUT, KENDALA_PRECEDING: KENDALA_PRECEDING, awalanSI: awalanSI, turunanIkut: turunanIkut, adendumKe: adendumKe, peranHitung: peranHitung,

@@ -75,7 +75,7 @@ test('UI F4a.2: detail ringkas, Update detil + Kendala → UPDATE SI, SO/MI teks
     await page.fill('#fSoTeks', 'SO 4100012345, MI 22-0451'); await page.click('#kfSave');
     await tunggu(page, () => D.antre.length === 0 && KD.hidup(kontrak('K-000004').order).length === 2);
     assert.match(await page.textContent('.drawer'), /4100012345, MI 22-0451/);
-    assert.deepEqual(g.tab('OrderInternal').map(o => o.NoOrder), ['4100012345', '22-0451'], 'v5.10.1: angka saja');
+    assert.deepEqual(g.tab('OrderInternal').map(o => o.NoOrder), ['4100012345', 'MI 22-0451'], 'v5.10.2: SO angka saja, MI seperti diketik');
     // CLOSE → UIC AR
     // v5.9.0: Sertim AR terkunci sampai BAST Done bertanggal
     assert.equal(await page.$eval('.ost[data-t="TAKEOUT"]', b => b.disabled && b.classList.contains('kunci')), true);
