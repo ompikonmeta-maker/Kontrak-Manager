@@ -86,7 +86,32 @@ const can = p => !!(S.me && S.me.izin && S.me.izin.indexOf(p) >= 0);
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 
 /* ---------------- panggilan server ---------------- */
-function call(aksi, payload) {
+/* v5.10.3 · ANTRE: server sedang dipakai orang lain (kunci belum didapat, belum ada yang ditulis) → kirim ulang sendiri,
+   tidak ditolak. Selama menunggu tampil "Menunggu giliran menyimpan…". Berlaku untuk SEMUA aksi yang menyimpan. */
+const ANTRE_MAKS = 15;   // ±15 percobaan × (tunggu server s.d. 45 dtk + jeda 1–8 dtk) ≈ 10+ menit
+const ANTRE = new Map();
+function tandaAntre(id, n, siapa) {
+  if (n) ANTRE.set(id, { n, siapa: siapa || '' }); else ANTRE.delete(id);
+  let el = document.getElementById('antrePill');
+  if (!ANTRE.size) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'antrePill'; el.className = 'antre-pill'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  const x = [...ANTRE.values()].sort((a, b) => b.n - a.n)[0], jml = ANTRE.size;
+  el.innerHTML = `<span class="antre-dot" aria-hidden="true"></span><span><b>Menunggu giliran menyimpan…</b> ${jml > 1 ? jml + ' perubahan antre. ' : ''}Tidak hilang, tidak perlu klik ulang. Biarkan halaman ini terbuka.${x.siapa ? `<small>Sedang dipakai: ${esc(x.siapa)} · percobaan ke-${x.n + 1}</small>` : `<small>Percobaan ke-${x.n + 1}</small>`}</span>`;
+}
+window.addEventListener('beforeunload', e => { if (ANTRE.size) { e.preventDefault(); e.returnValue = ''; } });
+let antreId = 0;
+async function call(aksi, payload) {
+  const id = ++antreId;
+  for (let i = 1; ; i++) {
+    try { const d = await callSekali(aksi, payload); tandaAntre(id, 0); return d; }
+    catch (e) {
+      if (!(e && e.kode === 'SIBUK' && e.antre) || i >= ANTRE_MAKS) { tandaAntre(id, 0); throw e; }
+      tandaAntre(id, i, e.siapa);
+      await new Promise(r => setTimeout(r, Math.min(8000, 1000 * i) * (window.__jedaAntre ?? 1)));
+    }
+  }
+}
+function callSekali(aksi, payload) {
   return new Promise((resolve, reject) => {
     if (!window.google || !google.script || !google.script.run) {
       reject({ kode: 'TANPA_SERVER', pesan: 'Halaman ini harus dibuka lewat URL web app.' }); return;

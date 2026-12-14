@@ -79,6 +79,7 @@ class Sheet {
   setColumnWidth() { return this; }
   setFrozenRows(n) { if (n >= this.maxRows) throw new Error("You can't freeze all visible rows on the sheet."); this.frozen = n; }
   deleteRow(r) { OPS.n++; this.data.splice(r - 1, 1); }
+  appendRow(v) { OPS.n++; const r = this._lastRow() + 1; if (r > this.maxRows) this.maxRows = r; this.data[r - 1] = v.map(x => x === undefined || x === null ? '' : x); return this; }
 }
 
 class Spreadsheet {

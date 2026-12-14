@@ -682,6 +682,12 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.10.3 — antre simpan (patch), 14 Des 2026
+
+- Laporan pengguna: 14 user ganti password bersamaan → Rizal Hardi dapat "Server sedang sibuk (sedang dipakai: aksi users.simpan, sudah 1 menit 43 detik)". Penyebab pasti belum diverifikasi (screenshot Eksekusi belum ada); dugaan: banyak permintaan bersamaan membuat Google Sheet lambat, giliran lama, yang menunggu >20 dtk ditolak.
+- Perbaikan: semua aksi simpan antre di browser (kirim ulang sendiri), tunggu server 45 dtk, Log ditulis sesudah kunci dilepas.
+- Tes baru `test/f5103.test.js` (server SIBUK+antre, Log tanpa kunci, UI tanda antre). Uji pengguna H1 (pasang v5.10.3), H82 — belum. Lama giliran di akun FF belum diukur.
+
 ## v5.10.2 — No. MI tidak diubah (patch), 14 Des 2026
 
 - Koreksi pengguna: "klo MI udah bener ya. jangan diutak atik lagi. karena format nomor MI itu memang MI.9801/xxx/xxx/xxx/2026." → hanya SO yang dibuang awalannya.

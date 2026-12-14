@@ -341,10 +341,10 @@ var Repo = (function () {
   }
   function tambahKeFile(f, kunciFile, tab, kolom, vals) {
     if (!vals.length) return;
-    var sh = tabFile(f, tab, kolom, true), ck = 'n:' + kunciFile + ':' + tab, r = (Number(cache().get(ck)) || sh.getLastRow() || 1) + 1;
+    // v5.10.3: baris terakhir selalu dibaca langsung (tidak dari cache), karena Log kini juga ditambah tanpa kunci (appendRow)
+    var sh = tabFile(f, tab, kolom, true), r = (sh.getLastRow() || 1) + 1;
     pastikanBaris(kunciFile + ':' + tab, sh, r + vals.length - 1, kolom.length);
     sh.getRange(r, 1, vals.length, kolom.length).setValues(vals);
-    cache().put(ck, String(r + vals.length - 1), CACHE_LAMA);
   }
 
   // ---------- Log per bulan (§4.3) ----------
@@ -353,14 +353,29 @@ var Repo = (function () {
     _logBuf.push({ Timestamp: sekarang(), Username: e.user || 'sistem', Aksi: e.aksi, Entitas: e.entitas || '', EntitasID: e.id || '',
                    Field: e.field || '', NilaiLama: e.lama || '', NilaiBaru: e.baru || '', Catatan: e.catatan || '', Hasil: e.hasil || 'BERHASIL' });
   }
+  var LOG_TANPA_KUNCI = 40;   // v5.10.3: Log sampai 40 baris ditulis TANPA kunci (appendRow = aman bila bersamaan), sesudah kunci dilepas
   function flushLog() {
     if (!_logBuf.length) return;
     var buf = _logBuf, lock = LockService.getScriptLock(), punya = lock.hasLock();
     _logBuf = [];
-    if (!punya && !lock.tryLock(30000)) { console.error('Log tidak tertulis (kunci tidak didapat): ' + JSON.stringify(buf)); return; }
+    var per = {};
+    buf.forEach(function (o) { var ym = o.Timestamp.slice(0, 7); (per[ym] = per[ym] || []).push(barisNilai(KOL_LOG, o)); });
+    if (!punya && buf.length <= LOG_TANPA_KUNCI) {
+      var sisa = {};
+      Object.keys(per).forEach(function (ym) {
+        var k = 'LOG_' + ym.slice(0, 4), f = bukaFile(k, false), sh = f && f.getSheetByName('Log-' + ym);
+        if (!sh) { sisa[ym] = per[ym]; return; }   // file / tab bulan baru belum ada → dibuat lewat jalur berkunci
+        // baris kosong berformat teks harus sudah ada di bawah isi; perkiraan baris terakhir dari cache (posisi tulis tetap ditentukan appendRow)
+        var ck = 'nlog:' + k + ':' + ym, kira = Number(cache().get(ck)) || sh.getLastRow(), akhir = kira + per[ym].length;
+        pastikanBaris(k + ':Log-' + ym, sh, akhir + 20, KOL_LOG.length);
+        per[ym].forEach(function (v) { sh.appendRow(v); });
+        try { cache().put(ck, String(akhir), CACHE_LAMA); } catch (e) { /* abaikan */ }
+      });
+      per = sisa;
+      if (!Object.keys(per).length) return;
+    }
+    if (!punya && !lock.tryLock(30000)) { console.error('Log tidak tertulis (kunci tidak didapat): ' + JSON.stringify(per)); return; }
     try {
-      var per = {};
-      buf.forEach(function (o) { var ym = o.Timestamp.slice(0, 7); (per[ym] = per[ym] || []).push(barisNilai(KOL_LOG, o)); });
       Object.keys(per).forEach(function (ym) { var k = 'LOG_' + ym.slice(0, 4); tambahKeFile(bukaFile(k, true), k, 'Log-' + ym, KOL_LOG, per[ym]); });
     } finally { if (!punya) lock.releaseLock(); }
   }
@@ -523,15 +538,22 @@ var Repo = (function () {
   function lepasTanda() { try { cache().remove('kunciOleh'); } catch (e) { /* abaikan */ } }
   function kunci(fn, tunggu) {
     var lock = LockService.getScriptLock(), sudah = lock.hasLock();
-    if (!lock.tryLock(tunggu || 20000)) {
+    if (!lock.tryLock(tunggu || 45000)) {   // v5.10.3: tunggu giliran 45 dtk (dulu 20); lewat itu browser mencoba ulang sendiri (antre)
       var siapa = pemegangKunci();
       console.error('Kunci tidak didapat (' + _label + '); dipegang: ' + (siapa || 'tidak diketahui'));
-      throw galat('SIBUK', 'Server sedang sibuk' + (siapa ? ' (sedang dipakai: ' + siapa + ')' : '') + '. Coba lagi beberapa detik lagi.');
+      var e = galat('SIBUK', 'Server sedang sibuk' + (siapa ? ' (sedang dipakai: ' + siapa + ')' : '') + '. Coba lagi beberapa detik lagi.');
+      e.antre = true; e.siapa = siapa;   // belum ada yang ditulis → aman dikirim ulang
+      throw e;
     }
     if (!sudah) tandaiKunci();
     _memo = {}; _idx = {}; if (typeof Notif !== 'undefined') Notif.lupakan();   // baca ulang dari cache yang sudah diperbarui permintaan lain sebelum kita mendapat kunci
     try { return fn(); }
-    finally { try { flushLog(); } finally { if (!sudah) lepasTanda(); lock.releaseLock(); } }   // log ikut ditulis selagi kunci masih dipegang
+    finally {
+      if (sudah) { try { flushLog(); } catch (e1) { console.error('Log gagal ditulis: ' + e1.message); } }
+      if (!sudah) lepasTanda(); lock.releaseLock();
+      // v5.10.3: Log ditulis SESUDAH kunci dilepas → giliran berikutnya tidak menunggu penulisan Log
+      if (!sudah) { try { flushLog(); } catch (e2) { console.error('Log gagal ditulis: ' + e2.message); } }
+    }
   }
   function nomorBaru(jenis) {
     var k = 'SEQ_' + jenis, n = Number(props().getProperty(k) || 0) + 1;

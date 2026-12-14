@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.44 · 14 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.45 · 14 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.10.3** (patch, 14 Des; laporan 14 user ganti password bersamaan → "Server sedang sibuk") · **antre simpan**. `Repo.kunci` menunggu 45 dtk (dulu 20); gagal → galat SIBUK dengan `antre: true` + `siapa` (dikirim `api` ke browser; kunci belum didapat = belum ada yang ditulis, aman dikirim ulang). Browser `call()` (app.js) mengirim ulang sendiri aksi ber-`antre` sampai 15× (jeda 1–8 dtk) dengan tanda `#antrePill` "Menunggu giliran menyimpan…" (+ peringatan saat tab ditutup); galat lain tetap langsung. Log: `flushLog` dijalankan SESUDAH kunci dilepas; ≤40 baris → `appendRow` tanpa kunci ke tab Log bulan yang sudah ada (baris berformat teks disiapkan dulu), selain itu / tab bulan baru → jalur berkunci. `tambahKeFile` membaca baris terakhir langsung (tanpa cache n:). Ganti password tetap lewat giliran (tab Users di-cache utuh; menulis tanpa kunci berisiko menimpa perubahan user lain di cache) tetapi kini antre, tidak ditolak.
 
 **v5.10.2** (patch, 14 Des; koreksi pengguna) · **No. MI tidak diubah**: format resmi MI memang "MI.9801/xxx/xxx/xxx/2026", jadi `KD.angkaOrder` hanya membuang awalan **SO**; MI disimpan persis seperti diketik (aturan F4b.1). Pencocokan tetap tanpa awalan (`KD.tanpaAwalan`, SO & MI) di `kunciOrder`, banding sheet `NO_ORDER`, saring dobel import. Migrasi `migrasiSOAngka_` hanya menyentuh baris JenisOrder SO.
 

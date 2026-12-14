@@ -43,7 +43,7 @@ test('UI F4b.2: salin nomor, arsip massal, UIC otomatis dari kendala, Kontrak Pe
     assert.equal(g.tab('KontrakAlias').find(a => a.KontrakID === 'K-000003').NoAsli, 'KL.2/2026');
     await page.keyboard.press('Escape');
     // detail: UIC & Kendala di atas Update detil; kendala → UIC otomatis
-    await page.click('tr[data-k="K-000001"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #dkend');
+    await page.click('tr[data-k="K-000001"] td:nth-child(2) .sub'); await page.waitForSelector('.drawer #dkend'); await page.waitForSelector('.drawer #dupd');
     const atas = await page.evaluate(() => document.querySelector('#dkend').getBoundingClientRect().top < document.querySelector('#dupd').getBoundingClientRect().top);
     assert.ok(atas, 'Kendala di atas kotak Update detil');
     assert.match(await page.textContent('.drawer'), /Rp 15\.968\.600/);

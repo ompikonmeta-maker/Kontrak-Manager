@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 14 Des 2026 (v5.10.2, menunggu uji H1, H68–H81)
+# Serah terima SKM — status per 14 Des 2026 (v5.10.3, menunggu uji H1, H68–H82)
 
 ## 1. Posisi sekarang
+- **v5.10.3 (14 Des, patch)**: antre simpan — `call()` kirim ulang SIBUK ber-`antre` (tanda #antrePill), kunci 45 dtk, Log sesudah kunci (appendRow ≤40 baris). Tes `test/f5103.test.js`. Panduan uji H82.
 - **v5.10.2 (14 Des, patch)**: MI tidak diubah (format MI.9801/…/2026); `angkaOrder` hanya SO, pencocokan pakai `tanpaAwalan`.
 - **v5.10.1 (14 Des, patch)**: No. SO/MI disimpan angkanya saja (`KD.angkaOrder`), migrasi data sekali `migrasiSOAngka_` (_Meta SO_ANGKA). Panduan uji H81.
 - **v5.10.0 (13 Des, skema 13; Mockup v5.10 rev 4 https://claude.ai/artifact/WKZqrPdXB2TosAw4rRLirf, salinan `mockup/v510-rev4`)**: kontrak saling terkait. kd.js: `turunan` melewati pengikut, `turunanIkut`, `awalanSI`, `peranHitung`, `adendumKe`, `pecahSel`, `adaPerikatan`, op `kontrak.ubah` + `data.adendum`, tolak `IKUT_INDUK` / `BAKD_PERIKATAN`. Server `65_Terkait.js`: `grup.atur`, `preceding.atur`, `buatInduk_`, `buatGrupDariSel_`, `ikutInduk_` (dipanggil `terapkanHasil_` bila induk berubah), `migrasiF510_`. Sinkron: `SKD.cekMulti` (MULTI → notif NOMOR_SHEET), prefix adendum via `indeksSync_` (alias ADENDUM). LAP & Export pakai `KD.peranHitung`. UI `src/ui/terkait.js` (chip, detail pengikut/tab Kontrak, modal kelompok/preceding/perikatan, form adendum & kelompok, pilihan jenis di upload/import). Tes `test/f510.test.js`, `test/f510.ui.test.js`. **Sinkron tidak membuat kelompok sendiri** (notif minta orang memilih). Tombol "Preceding" di notif sel multi belum ada (tidak jelas nomor mana preceding).

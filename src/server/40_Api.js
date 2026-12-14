@@ -45,7 +45,9 @@ function api(token, aksi, payload) {
       e = Repo.galat('IZIN_GOOGLE', 'Izin Google untuk aplikasi belum lengkap. Admin: di editor Apps Script jalankan fungsi mintaIzin, centang semua izin (Select all), lalu muat ulang halaman.');
     }
     if (!e.kode) console.error(aksi + ': ' + (e.stack || e.message));
-    return { ok: false, kode: e.kode || 'ERROR', pesan: e.kode ? e.message : 'Terjadi kesalahan di server: ' + e.message };
+    var gagal = { ok: false, kode: e.kode || 'ERROR', pesan: e.kode ? e.message : 'Terjadi kesalahan di server: ' + e.message };
+    if (e.antre) { gagal.antre = true; gagal.siapa = e.siapa || ''; }   // v5.10.3: browser mengantre & mengirim ulang sendiri
+    return gagal;
   } finally {
     try { Repo.flushLog(); } catch (e2) { console.error('Log gagal ditulis: ' + e2.message); }
   }

@@ -930,3 +930,12 @@ details.more[open] summary{display:none}
 /* v5.9.0 · nama customer baku di detail kontrak */
 .kv .ikon{padding:0 8px;min-height:26px;margin-left:6px;font-size:14px;line-height:1}
 .bakuMirip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+
+/* v5.10.3 · tanda antre simpan (server dipakai orang lain → dikirim ulang sendiri) */
+.antre-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:10px;align-items:flex-start;max-width:min(520px,calc(100vw - 32px));padding:10px 16px;border-radius:16px;background:var(--card,#fff);color:var(--fg,#0c1a24);border:1px solid var(--line,#d9e3e9);box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13px;line-height:1.45}
+.antre-pill b{font-weight:700}
+.antre-pill small{display:block;color:var(--dim,#7b8d99);font-size:12px;margin-top:2px}
+.antre-dot{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;background:var(--warn,#d6961e);animation:antreDenyut 1.2s ease-in-out infinite}
+@keyframes antreDenyut{0%,100%{opacity:1}50%{opacity:.3}}
+@media (max-width:700px){.antre-pill{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){.antre-dot{animation:none}}
