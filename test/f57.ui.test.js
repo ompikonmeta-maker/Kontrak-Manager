@@ -61,7 +61,7 @@ test('UI v5.7.0: login tongkat — form muncul setelah tongkat menyala, padam la
     assert.equal(await page.isVisible('#lu'), false);
     assert.equal(await page.textContent('.lm-hint'), 'Ayunkan tongkatnya');
     assert.equal(await page.$eval('#lform', f => f.inert), true, 'form tidak bisa diisi sebelum tongkat menyala');
-    assert.match(await page.textContent('#versi'), /v5\.10\.3/);
+    assert.match(await page.textContent('#versi'), /v5\.11\.0/);
     // ketuk tongkat (Enter) → Lumos: form muncul
     await nyalakan(page);
     assert.equal(await page.getAttribute('#wand', 'aria-pressed'), 'true');
