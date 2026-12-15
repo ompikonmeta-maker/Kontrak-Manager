@@ -1,0 +1,189 @@
+<title>Mockup buka sheet unit</title>
+<meta name="claude:search" content="Mockup SKM rev 1: tombol Buka sheet untuk membuka file Google Sheet unit dari halaman Google Sheet, hasil Cek, notifikasi lonceng, dan detail kontrak. Setiap bagian diberi nomor label.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: alat kerja harian tim FF, tenang dan rapi (gaya SKM v5)
+   IDEA layar SKM sendiri dengan satu tombol baru "Buka sheet"
+   PICTURE daftar sheet unit SKM dengan tombol buka file
+   COLOUR alas abu SKM, kartu putih, teal c2, aksen bata, merah/kuning/hijau status
+   TYPE Poppins
+   LAYOUT label nomor + judul; layar utuh di atas; catatan di sampingnya; HP bertumpuk */
+:root{color-scheme:light;--out:#D9DFE3;--bg:#E4E8EB;--card:#FFFFFF;--soft:#EEF1F3;--line:#DDE3E6;--line2:#C9D2D6;--fg:#24393C;--mute:#5E6F73;--c2:#155E63;--c2ink:#fff;--c2soft:#DCEBEC;--acc:#C94127;--ok:#1E7A4E;--okbg:#DCF1E4;--warn:#9A5B00;--warnbg:#FCEBC7;--crit:#B42318;--critbg:#FBDDD9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF6B5E;--critbg:#45211F}}
+:root[data-theme=dark]{color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF6B5E;--critbg:#45211F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:13px}
+.num{display:inline-grid;place-items:center;background:var(--c2);color:var(--c2ink);font-weight:700;border-radius:10px;min-width:36px;height:36px;padding:0 8px;font-size:15px;flex:none}
+.lb{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:12px;border-radius:7px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.head{display:flex;gap:12px;align-items:center}
+.sec{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.notes{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.was{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tab{display:flex;flex-direction:column;gap:2px;text-align:left;padding:11px 14px;border-radius:14px;border:0;background:var(--soft);color:var(--fg);font:inherit;cursor:pointer;position:relative}
+.tab b{font-size:24px;line-height:1.1}
+.tab span{font-size:12.5px;color:var(--mute)}
+.tab i{font-style:normal;font-size:12px;font-weight:600;color:var(--c2);margin-top:2px}
+.tab.on{box-shadow:0 0 0 2px var(--c2);background:var(--card)}
+.tab.on i{visibility:hidden}
+.tab.crit b{color:var(--crit)}.tab.warn b{color:var(--warn)}.tab.ok b{color:var(--ok)}.tab.dim b{color:var(--mute)}
+.tab:hover{box-shadow:0 0 0 1px var(--line2)}.tab.on:hover{box-shadow:0 0 0 2px var(--c2)}
+.sub2{font-size:12px;color:var(--mute);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.grp{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);font-weight:600;font-size:14px;flex-wrap:wrap;cursor:default}
+summary.gh{cursor:pointer;list-style:none}
+summary.gh::-webkit-details-marker{display:none}
+.gh .c{font-weight:500;color:var(--mute);font-size:13px}
+.gh .sp{flex:1}
+.gh .tg{font-size:12.5px;font-weight:600;color:var(--c2)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.row{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1.2fr);gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;align-items:start}
+.row .no{font-weight:600;overflow-wrap:anywhere}
+.row ul{margin:0;padding-left:16px}
+.row li.e{color:var(--crit)}.row li.w{color:var(--warn)}
+.why{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);background:var(--card)}
+.chip{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--critbg);color:var(--crit);font-weight:500;border:0;font-family:inherit;cursor:pointer}
+.chip.w{background:var(--warnbg);color:var(--warn)}
+.chip.on{outline:2px solid currentColor}
+.more{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--c2soft);border-radius:16px;padding:10px 14px;font-size:13px}
+.bar .sp{flex:1}
+.btn{height:38px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:0 16px;font:inherit;font-size:13px}
+.btn.pri{background:var(--acc);border:0;color:#fff;font-weight:600}
+.q{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.q ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.hp{max-width:380px;border:8px solid var(--fg);border-radius:34px;padding:14px 12px;background:var(--bg);display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+.hp .tabsH{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.hp .tabsH span{flex:none;border-radius:99px;padding:6px 12px;background:var(--soft);font-weight:600}
+.hp .tabsH span.on{background:var(--c2);color:var(--c2ink)}
+.hp .kc{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.hp .kc .e{color:var(--crit)}
+@media(max-width:600px){.row{grid-template-columns:36px minmax(0,1fr)}.row>div:last-child{grid-column:2}}
+</style><style>
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-dim{background:var(--soft);color:var(--mute)}
+.lnk{display:inline-flex;align-items:center;gap:5px;height:30px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--c2);padding:0 12px;font:600 12.5px Poppins,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.lnk:hover{background:var(--c2soft)}
+.lnk.new{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.b{height:30px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:0 12px;font:500 12.5px Poppins,system-ui,sans-serif}
+.b.pri{background:var(--acc);border:0;color:#fff}
+.nt{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);color:var(--fg);border-radius:14px;padding:10px 12px;font-size:13px}
+.nt .tx{flex:1}
+.notif{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.tip{font-size:12px;color:var(--mute)}
+</style>
+<div class="wrap">
+ <header style="display:flex;flex-direction:column;gap:8px">
+  <p class="mute sm">Mockup · <b>rev 1</b> · 15 Des 2026 · usulan v5.11.1</p>
+  <h1>Buka file sheet unit langsung dari SKM</h1>
+  <p class="mute" style="max-width:820px">Tombol baru <b>Buka sheet ↗</b> membuka file Google Sheet unit di tab baru. Hanya ke file-nya, tidak ke tab atau sel tertentu. Tombol baru diberi lingkar merah muda di mockup ini supaya mudah dilihat; di aplikasi tanpa lingkar.</p>
+ </header>
+
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">1</span><h2>Halaman Google Sheet · daftar sheet unit</h2></div>
+  <div class="sec">
+   <div class="card">
+    <div><span class="lb">1A</span><b>Tombol di kolom Aksi</b></div>
+    <div class="scroll"><table class="t"><thead><tr><th>Sheet unit</th><th>Tab</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
+     <tr><td><b>Billcom Telkomsat 2026</b><div class="tip">script penerima v4 · filter FF</div></td><td class="mono">NOV 2026</td><td><span class="pill p-ok">OK</span></td><td><div class="btns"><a class="lnk new" href="#1A">Buka sheet ↗</a><button class="b">Cek</button><button class="b pri">Update</button><button class="b">⋯</button></div></td></tr>
+     <tr><td><b>Monitoring BAST Regional 3</b><div class="tip">script penerima v4</div></td><td class="mono">DES 2026</td><td><span class="pill p-warn">2 alarm</span></td><td><div class="btns"><a class="lnk new" href="#1A">Buka sheet ↗</a><button class="b">Cek</button><button class="b pri">Update</button><button class="b">⋯</button></div></td></tr>
+     <tr><td><b>Rekap SSS Jatim</b><div class="tip">script penerima v4</div></td><td class="mono">Rekap</td><td><span class="pill p-ok">OK</span></td><td><div class="btns"><span class="lnk" style="color:var(--mute);border-style:dashed;cursor:default" title="Jalankan Tes koneksi sekali">Buka sheet · tes koneksi dulu</span><button class="b">Cek</button><button class="b pri">Update</button><button class="b">⋯</button></div></td></tr>
+    </tbody></table></div>
+    <div><span class="lb">1B</span><b>Baris ketiga: sheet lama yang ID file-nya belum tersimpan</b></div>
+    <p class="sm mute">Tombol tampil abu bertulisan <b>tes koneksi dulu</b>. Setelah <b>⋯ › Tes koneksi</b> sekali, ID tersimpan dan tombol jadi biru.</p>
+   </div>
+   <div class="notes">
+    <b>Cara kerja</b>
+    <ul>
+     <li>Klik <b>Buka sheet ↗</b> → file Google Sheet unit terbuka di <b>tab browser baru</b>. SKM tetap terbuka.</li>
+     <li>Yang terbuka: file-nya saja (tab terakhir yang dibuka Google). Tab dan baris yang dimaksud tetap ditulis di SKM.</li>
+     <li>Akun Google Anda harus punya akses ke file itu. Kalau tidak: halaman <b>Minta akses</b> dari Google (bukan error SKM).</li>
+     <li>Siapa yang melihat tombol: semua yang bisa membuka halaman Google Sheet di SKM.</li>
+    </ul>
+    <div class="was"><b>Sekarang:</b> nama sheet hanya tulisan. ID file sebenarnya sudah tersimpan saat sheet disambungkan.</div>
+   </div>
+  </div>
+ </section>
+
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">2</span><h2>Detail sheet unit &amp; hasil Cek / Update</h2></div>
+  <div class="sec">
+   <div class="card">
+    <div><span class="lb">2A</span><b>Kepala detail (baris dibuka)</b></div>
+    <div class="btns" style="justify-content:flex-start"><button class="b">Tes koneksi</button><a class="lnk new" href="#2A">Buka sheet ↗</a><span class="tip" style="align-self:center">Billcom Telkomsat 2026 · tab NOV 2026</span></div>
+    <dl class="kv"><dt>Mode tab</dt><dd>Tab terbaru · pola <span class="mono">MMM yyyy</span></dd><dt>Tab dipakai</dt><dd class="mono">NOV 2026</dd><dt>File</dt><dd>Billcom Telkomsat 2026</dd></dl>
+    <div><span class="lb">2B</span><b>Alarm di hasil Cek</b></div>
+    <div class="nt"><span>⚠</span><span class="tx"><b>Diubah di luar SKM</b> · baris 96 · TEL.0525-0190/P8/LG.270/SSS/2025 · sheet "Sirkulir GM", SKM "Sirkulir; Menunggu TTD GM"</span><a class="lnk new" href="#2B">Buka sheet ↗</a></div>
+   </div>
+   <div class="notes">
+    <ul>
+     <li><span class="lb">2A</span>Tombol di samping <b>Tes koneksi</b> saat baris sheet dibuka.</li>
+     <li><span class="lb">2B</span>Setiap alarm hasil Cek (diubah di luar SKM, rumus, banyak nomor) punya tombol yang sama. Nomor baris tetap tertulis, jadi mudah dicari setelah file terbuka.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">3</span><h2>Notifikasi lonceng dari sheet unit</h2></div>
+  <div class="sec">
+   <div class="card">
+    <div><span class="lb">3A</span><b>Notif "diubah di luar SKM"</b></div>
+    <div class="notif"><b>Sel diubah di luar SKM</b><span class="mute">Monitoring BAST Regional 3 · tab DES 2026 · baris 41 · oleh Rina · 10.42</span><span>TEL.0926-0118/P8/LG.270/2026: "BAST DONE" → "Sirkulir"</span><div class="btns" style="justify-content:flex-start"><button class="b pri">Ikuti sheet…</button><button class="b">Tetap SKM</button><a class="lnk new" href="#3A">Buka sheet ↗</a></div></div>
+   </div>
+   <div class="notes">
+    <ul>
+     <li><span class="lb">3A</span>Notif yang berasal dari sheet unit (diubah di luar SKM, pindah UIC, kembali FF, data berubah, nomor di sheet belum jelas, tab berganti, kolom berubah) diberi tombol <b>Buka sheet ↗</b> di samping tombol yang sudah ada.</li>
+     <li>Tombol lama tidak berubah.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">4</span><h2>Detail kontrak · tab Sheet unit</h2></div>
+  <div class="sec">
+   <div class="card">
+    <div><span class="lb">4A</span><b>Per sheet tempat kontrak ini tercatat</b></div>
+    <div class="scroll"><table class="t"><thead><tr><th>Sheet unit</th><th>Tab · baris</th><th>Isi sel</th><th></th></tr></thead><tbody>
+     <tr><td><b>Billcom Telkomsat 2026</b></td><td class="mono">NOV 2026 · 96</td><td>Sirkulir; Menunggu TTD GM</td><td><a class="lnk new" href="#4A">Buka sheet ↗</a></td></tr>
+     <tr><td><b>Monitoring BAST Regional 3</b></td><td class="mono">DES 2026 · 41</td><td>Sirkulir</td><td><a class="lnk new" href="#4A">Buka sheet ↗</a></td></tr>
+    </tbody></table></div>
+   </div>
+   <div class="notes">
+    <ul>
+     <li><span class="lb">4A</span>Di laci detail kontrak, tab <b>Sheet unit</b>: tiap baris sheet punya tombol. Berguna saat mau cek isi sel kontrak itu di file aslinya.</li>
+     <li><b>HP</b>: tombol sama, ukuran sentuh 44 px, tulisan dipendekkan jadi <b>Buka ↗</b> di kartu.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <div class="q">
+  <b>Pertanyaan (jawab nomor saja)</b>
+  <ol>
+   <li><b>Q1.</b> Tempat tombol: 1 daftar, 2 detail &amp; alarm, 3 notifikasi, 4 detail kontrak — semua dipakai, atau ada yang dibuang?</li>
+   <li><b>Q2.</b> Semua role yang bisa membuka halaman Google Sheet boleh melihat tombol — setuju? (Google tetap menolak kalau akunnya tidak punya akses ke file.)</li>
+   <li><b>Q3.</b> Tulisan tombol: <b>Buka sheet ↗</b> — oke, atau mau kata lain (mis. "Buka GSheet")?</li>
+  </ol>
+  <p class="mute sm">Yang harus diganti nanti: Code.gs saja. Script penerima tidak berubah. Database tidak berubah. Koreksi per label (1A, 2B, …), lalu tulis <b>"build"</b>.</p>
+ </div>
+</div>
