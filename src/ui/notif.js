@@ -49,7 +49,12 @@ function notifItem(n) {
     <span class="nic ${m[0]}">${ic(m[1], 's')}</span><div style="min-width:0;flex:1"><b>${esc(n.Judul)}</b><div style="overflow-wrap:anywhere">${esc(n.Pesan)}</div>
     <div class="w">${esc(waktuPendek(n.Waktu))}${d.kids && d.kids.length > 1 ? ' · ' + d.kids.length + ' kontrak' : ''}</div>${tombol ? `<div class="row" style="margin-top:8px;gap:6px">${tombol}</div>` : ''}</div></div>`;
 }
+/** v5.11.1: notif dari sheet unit → tombol Buka sheet (file saja) di samping tombol lama. */
 function aksiNotifHtml(n) {
+  const t = n.Jenis !== 'MODE_CEK' && n.TargetID ? targetById(n.TargetID) : null;
+  return aksiNotifHtml0(n) + (t && urlFileSheet(t) ? tombolSheet(t, 'data-nlink="1"') : '');
+}
+function aksiNotifHtml0(n) {
   const d = n.Data || {}, id = n.NotifID, boleh = can('kontrak.update'), b = (a, l, pri) => `<button class="btn sm ${pri ? 'pri' : ''}" data-nact="${id}|${a}">${l}</button>`;
   if (n.Jenis === 'DATA_BERUBAH' && boleh) return b('SALIN', 'Salin ke SKM', 1) + b('TIDAK', 'Tidak perlu');
   if (n.Jenis === 'KEMBALI_FF' && boleh) return b('BUKA', 'Buka kembali…', 1) + b('TETAP_CLOSE', 'Tetap CLOSE…');

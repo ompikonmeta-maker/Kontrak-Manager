@@ -72,6 +72,29 @@ test('UI: upload dibuka di Error, alasan bisa disaring, pesan dobel diringkas, "
     assert.deepEqual([s.a, s.b, s.c], ['baru', 'alarm', 'tulis']);
     assert.match(s.semua, /data-gbuka="T9"/); assert.doesNotMatch(s.semua, /SAMA-1/); assert.match(s.semua, /BARU-1[\s\S]*LUAR-1[\s\S]*TULIS-1/);
     assert.match(s.alarm, /LUAR-1/); assert.doesNotMatch(s.alarm, /BARU-1|TULIS-1/);
+    // v5.11.1: kelompok "Tidak perlu" bisa dibuka (dulu salah memakai S.gsBuka)
+    assert.match(await page.evaluate(() => { S.gsLipat.T9 = true; return hasilCekHtml({ TargetID: 'T9', kolom: [] }, { tab: 'NOV', rows: [{ r: 2, raw: 'SAMA-1', st: 'SAMA', sel: [] }], tulis: [], alarm: [], n: { baris: 1 }, huruf: {} }, 'semua'); }), /SAMA-1/);
+    // v5.11.1: tombol Buka sheet → file Google Sheet di tab baru; tanpa ID → abu "tes koneksi dulu"; alarm & notif sheet ikut
+    const b = await page.evaluate(() => {
+      const t = { TargetID: 'T9', Nama: 'Sheet Uji', SpreadsheetID: '1AbC_xyz-9' };
+      D.targets = [t, { TargetID: 'T8', Nama: 'Lama', SpreadsheetID: '' }];
+      const res = { tab: 'NOV', rows: [], tulis: [], alarm: [{ j: 'DIUBAH_LUAR', r: 9, txt: 'diubah' }], n: { baris: 0 }, huruf: {} };
+      return { ada: tombolSheet(t), tanpa: tombolSheet(D.targets[1]), alarm: hasilCekHtml(t, res, 'semua'),
+        notif: aksiNotifHtml({ NotifID: 'N1', Jenis: 'DIUBAH_LUAR', TargetID: 'T9', Data: {} }), notifMode: aksiNotifHtml({ NotifID: 'N2', Jenis: 'MODE_CEK', TargetID: 'T9', Data: {} }),
+        notifLama: aksiNotifHtml({ NotifID: 'N3', Jenis: 'DIUBAH_LUAR', TargetID: 'T8', Data: {} }) };
+    });
+    assert.match(b.ada, /href="https:\/\/docs\.google\.com\/spreadsheets\/d\/1AbC_xyz-9\/edit" target="_blank" rel="noopener"/);
+    assert.match(b.ada, /Buka sheet/); assert.match(b.tanpa, /tes koneksi dulu/); assert.doesNotMatch(b.tanpa, /href=/);
+    assert.match(b.alarm, /DIUBAH_LUAR[\s\S]*docs\.google\.com\/spreadsheets\/d\/1AbC_xyz-9/);
+    assert.match(b.notif, /data-nlink="1"/); assert.doesNotMatch(b.notifMode, /docs\.google/); assert.doesNotMatch(b.notifLama, /Buka sheet/);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
+});
+
+test('server v5.11.1: daftar sheet unit membawa SpreadsheetID (untuk tombol Buka sheet), tanpa kode rahasia', () => {
+  const { g } = siapkan();
+  g.ctx.Repo.tambah('Target', { TargetID: 'T01', Nama: 'Sheet Uji', ModeKoneksi: 'RECEIVER', WebAppUrl: 'https://script.google.com/macros/s/x/exec', SpreadsheetID: '1AbC_xyz-9', Aktif: 'TRUE' });
+  const t = g.ctx.daftarTargetKlien_(false).find(x => x.TargetID === 'T01');
+  assert.equal(t.SpreadsheetID, '1AbC_xyz-9');
+  assert.ok(!JSON.stringify(t).match(/RAHASIA|rahasia/));
 });

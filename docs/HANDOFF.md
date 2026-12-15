@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 15 Des 2026 (v5.11.0, menunggu uji H1, H68–H84)
+# Serah terima SKM — status per 15 Des 2026 (v5.11.1, menunggu uji H1, H68–H85)
 
 ## 1. Posisi sekarang
+- **v5.11.1 (15 Des, patch; Mockup https://claude.ai/artifact/CSJv5C5cKiuZk1fDRgTTR1)**: tombol Buka sheet (`urlFileSheet`, `tombolSheet`, `targetById` di sync.js; notif `aksiNotifHtml`→`aksiNotifHtml0`); `SpreadsheetID` di `daftarTargetKlien_`. Lipatan Tidak perlu pakai `S.gsLipat` (bug v5.11.0). Nama `urlSheet` sudah dipakai laporan.js — jangan dobel nama global antar file UI (semua file digabung satu script).
 - **v5.11.0 (15 Des; Mockup rev 1 https://claude.ai/artifact/37xVhJ8r3rAiB3BYi8rdgf)**: hasil pemeriksaan per kelompok (Upload, Import, Sinkron) — helper di awal `src/ui/upload.js` (`alasanErr`, `ringkasPesan`, `tabKelompok`, `judulKelompok`, `chipAlasan`, `gagalPerAlasan`), `barisUp`, `barisImp`, sync `kelGs`/`fAwalGs`/`S.gsBuka`. CSS di akhir ui5.css. Tes `test/f511.ui.test.js`. Panduan uji H83–H84. Catatan terbuka: bug kecil PIC induk BAKD/preceding (ambil PIC kontrak pertama saja; lihat percakapan "Belum ada PIC") belum diperbaiki, menunggu pengguna.
 - **v5.10.3 (14 Des, patch)**: antre simpan — `call()` kirim ulang SIBUK ber-`antre` (tanda #antrePill), kunci 45 dtk, Log sesudah kunci (appendRow ≤40 baris). Tes `test/f5103.test.js`. Panduan uji H82.
 - **v5.10.2 (14 Des, patch)**: MI tidak diubah (format MI.9801/…/2026); `angkaOrder` hanya SO, pencocokan pakai `tanpaAwalan`.

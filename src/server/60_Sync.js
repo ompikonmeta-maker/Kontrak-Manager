@@ -281,7 +281,7 @@ function daftarTargetKlien_(lengkap) {
   var auto = null; try { auto = JSON.parse(PropertiesService.getScriptProperties().getProperty('AUTO_TERAKHIR') || 'null'); } catch (e) { auto = null; }
   return Repo.semua('Target').map(function (t) {
     var o = { TargetID: t.TargetID, Nama: t.Nama, ModeTab: t.ModeTab, TabNama: t.TabNama, Tab: t.TabTerakhirDipakai, TabBaru: t.TabBaru, Aktif: Domain.bool(t.Aktif),
-              TerakhirCek: t.TerakhirCek, TerakhirUpdate: t.TerakhirUpdate, StatusTerakhir: t.StatusTerakhir, PesanTerakhir: t.PesanTerakhir, Otomatis: t.Otomatis || 'CEK', TerakhirOtomatis: t.TerakhirOtomatis, alarm: [] };
+              TerakhirCek: t.TerakhirCek, TerakhirUpdate: t.TerakhirUpdate, StatusTerakhir: t.StatusTerakhir, PesanTerakhir: t.PesanTerakhir, Otomatis: t.Otomatis || 'CEK', TerakhirOtomatis: t.TerakhirOtomatis, SpreadsheetID: t.SpreadsheetID || '', alarm: [] };   // v5.11.1: SpreadsheetID untuk tombol Buka sheet
     try { o.alarm = JSON.parse(t.AlarmTerakhir || '[]'); } catch (e) { o.alarm = []; }
     // v5.2.1: putaran otomatis terakhir yang melihat sheet ini (LEWAT = tidak ada perubahan, jadi tidak dicek ulang)
     var a = auto && auto.waktu ? (auto.sheet || []).filter(function (s) { return s.id === t.TargetID; })[0] : null;

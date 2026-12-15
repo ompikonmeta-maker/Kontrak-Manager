@@ -956,3 +956,10 @@ details.more[open] summary{display:none}
 .ugagal .ugh{background:var(--soft);padding:9px 12px;font-size:13.5px}
 .ugagal ul{margin:0;padding:8px 12px 10px 30px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
 .ugagal .mono{overflow-wrap:anywhere}
+
+/* ---------- v5.11.1 · tombol Buka sheet (file Google Sheet unit) ---------- */
+.bsheet{color:var(--c2);text-decoration:none;white-space:nowrap;gap:6px}
+.bsheet .bss{display:none}
+.bsheet.off{color:var(--mute);border:1px dashed var(--line2);background:none;cursor:default;font-weight:500}
+.note .bsheet{flex:none;align-self:center}
+@media (max-width:760px){.bsheet .bsl{display:none}.bsheet .bss{display:inline}.bsheet{min-height:44px}.bsheet.off{font-size:12px}}
