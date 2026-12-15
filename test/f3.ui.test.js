@@ -107,7 +107,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     await page.uncheck('[data-iref="Populasi:MARITIM"]');
     await page.click('#impLanjut'); await page.waitForSelector('.utbl');
     const tiles = await page.$$eval('.utile b', e => e.map(x => x.textContent));
-    assert.deepEqual(tiles, ['9', '4', '3', '0', '2'], 'semua / baru / catatan / ada / error');
+    assert.deepEqual(tiles, ['2', '3', '4', '0', '9'], 'v5.11.0: error / catatan / siap / ada / semua');
     assert.match(await page.textContent('#content'), /1 kontrak berstatus Takeout \/ Sertim AR berhenti di BAST Done/);
     await page.click('#impSimpan'); await page.waitForSelector('#overlay-root .scrim');
     await page.click('#overlay-root .acts .btn.pri');
@@ -128,7 +128,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     await page.click('[data-go2="import"]'); await page.waitForSelector('#impFile', { state: 'attached' });
     await page.setInputFiles('#impFile', FF_LAMA); await page.waitForSelector('#impLanjut', { timeout: 15000 });
     await page.click('#impLanjut'); await page.waitForSelector('.utbl');
-    assert.deepEqual(await page.$$eval('.utile b', e => e.map(x => x.textContent)), ['9', '0', '0', '7', '2']);
+    assert.deepEqual(await page.$$eval('.utile b', e => e.map(x => x.textContent)), ['2', '0', '0', '7', '9']);
 
     // --- Users: izin tambahan untuk Edo
     await page.click('[data-go="users"]'); await page.waitForSelector('[data-row="edo01"]');

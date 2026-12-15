@@ -175,26 +175,44 @@ function kartuTarget(t) {
    ${res ? hasilCekHtml(t, res, f) : jmlAlarm(t.TargetID).length ? `<div id="galm-${esc(t.TargetID)}" style="display:flex;flex-direction:column;gap:6px"><b>Alarm terakhir</b>${jmlAlarm(t.TargetID).slice(0, 30).map(a => { const b = a.kid && kontrak(a.kid); return `<div class="note ${a.j === 'DIUBAH_LUAR' || a.j === 'PINDAH_UIC' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx"><b>${esc(kalAlarm(a.j))}</b>${b ? ' · ' + esc(b.k.NoKontrak) : ''}${a.r ? ' · baris ' + esc(a.r) : ''} · ${esc(a.txt)}</span></div>`; }).join('')}</div>` : ''}
   </div>`;
 }
+/* v5.11.0: kelompok hasil Cek / Update: nomor baru → alarm → ditulis → tidak perlu */
+const GS_ALARM = ['LUAR', 'FORMULA', 'MULTI', 'TANPA_ATURAN', 'TANPA_TERJEMAH'];
+const kelGs = st => st === 'BARU' ? 'baru' : GS_ALARM.includes(st) ? 'alarm' : st === 'TULIS' ? 'tulis' : 'sama';
+function fAwalGs(res) { const r = (res && res.rows) || []; return r.some(x => x.st === 'BARU') ? 'baru' : r.some(x => GS_ALARM.includes(x.st)) ? 'alarm' : 'tulis'; }
+S.gsBuka = S.gsBuka || {};
 function hasilCekHtml(t, res, f) {
   const tulis = res.tulis || [], n = res.n || {};
-  const rowsF = res.rows.filter(r => f === 'semua' || (f === 'tulis' ? r.st === 'TULIS' : f === 'alarm' ? ['LUAR', 'FORMULA', 'MULTI', 'TANPA_ATURAN', 'TANPA_TERJEMAH'].includes(r.st) : f === 'baru' ? r.st === 'BARU' : f === 'abai' ? r.st === 'ABAI' : ['SAMA', 'SELESAI', 'TIDAK_ADA', 'ARSIP', 'DIARSIPKAN', 'BUKAN'].includes(r.st)));
+  const kel = { baru: [], alarm: [], tulis: [], sama: [] }; res.rows.forEach(r => kel[kelGs(r.st)].push(r));
+  kel.alarm.sort((a, b) => GS_ALARM.indexOf(a.st) - GS_ALARM.indexOf(b.st) || a.r - b.r);
   const besar = ['KOLOM_BERUBAH', 'TAB_BERGANTI'];
+  const barisGs = r => { const k = r.kid && kontrak(r.kid); return `<tr><td class="num">${r.r}</td><td><span class="no" style="overflow-wrap:anywhere">${esc(r.raw)}${copyNo(r.raw)}</span>${r.kid ? `<span class="sub"><a href="#" data-gk="${esc(r.kid)}">${esc(r.kid)}</a>${k ? ' · ' + esc(custName(k.k)) : ''}</span>` : ''}</td>
+     ${r.sel.length ? r.sel.map(c => `<td class="mono" style="font-size:12.5px">${c.act === 'TULIS' ? `<span class="diff-old">${esc(c.now) || 'Kosong'}</span><br>→ <span class="diff-new">${esc(c.next) || 'Kosong'}</span>${c.asli ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">dari SKM: ${esc(c.asli)}</div>` : ''}${c.why ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">${esc(c.why)}</div>` : ''}`
+       : c.act === 'LUAR' ? `<span style="color:var(--warn)">${esc(c.now)}</span><div class="muted" style="font-family:var(--font);font-size:12.5px">SKM: ${esc(c.next)}</div>` : c.act === 'FORMULA' ? `<span style="color:var(--crit)">${esc(c.now) || '(rumus)'}</span><div class="muted" style="font-family:var(--font);font-size:12.5px">rumus · tidak ditimpa</div>` : esc(c.now) || '<span class="dim">Kosong</span>'}</td>`).join('')
+       : `<td colspan="${tulis.length}" class="muted" style="font-size:12px">${r.st === 'BARU' ? 'Masuk Antrian: daftarkan di SKM, atau aliaskan bila beda penulisan.' : r.st === 'ABAI' ? 'Nomor ini pernah diabaikan di Antrian (lihat Antrian › Sudah diproses). Tidak dihitung sebagai nomor baru.' : r.st === 'VERIF' ? 'Kontrak masih perlu verifikasi PIC; dikirim setelah diverifikasi.' : r.st === 'MULTI' ? (r.multi && r.multi.bebas ? 'Sel berisi beberapa nomor yang belum dikelompokkan: jadikan BAKD / BAST Eksepsi lewat notifikasi atau daftar Kontrak. Tidak ditulis.' : 'Sel berisi beberapa nomor yang belum jelas (ada yang belum dikenal SKM atau beda kelompok). Lihat notifikasi. Tidak ditulis.') : r.st === 'BUKAN' ? 'Bukan nomor kontrak; dilewati.' : 'Tidak ditulis.'}</td>`}
+     <td><span class="pill ${(ACT_GS[r.st] || ['p-dim'])[0]}" style="white-space:normal">${(ACT_GS[r.st] || [0, r.st])[1]}</span></td></tr>`; };
+  const cols = tulis.length + 3;
+  const tbodyGs = [['baru', 'Nomor baru → Antrian'], ['alarm', 'Tidak ditulis (alarm)'], ['tulis', 'Akan ditulis'], ['sama', 'Tidak perlu · sudah sama / CLOSE / arsip / diabaikan']].filter(([k]) => f === 'semua' || f === k).map(([k, l]) => {
+    const rs = kel[k]; if (!rs.length) return '';
+    const lipat = k === 'sama' && f === 'semua' ? !S.gsBuka[t.TargetID] : null;
+    const h = judulKelompok(cols, k, l, rs.length, lipat, 'data-gbuka').replace('data-gbuka="sama"', `data-gbuka="${esc(t.TargetID)}"`);
+    if (lipat) return h;
+    let prev = '';
+    return h + rs.slice(0, 300).map(r => { let sub = '';
+      if (k === 'alarm' && r.st !== prev) { prev = r.st; sub = `<tr class="ugh2"><td colspan="${cols}"><b style="color:var(--warn)">${esc((ACT_GS[r.st] || [0, r.st])[1])}</b> <span class="muted">${rs.filter(x => x.st === r.st).length} baris</span></td></tr>`; }
+      return sub + barisGs(r); }).join('') + (rs.length > 300 ? `<tr><td colspan="${cols}" class="muted" style="font-size:12px">Menampilkan 300 dari ${rs.length} baris di kelompok ini.</td></tr>` : '');
+  }).join('');
   return `<div style="display:flex;flex-direction:column;gap:10px;animation:rise .45s var(--ease) both">
    <div class="row"><b>${res.ditulis !== undefined ? 'Hasil Update' : 'Hasil Cek saja'}</b><span class="muted">· tab ${esc(res.tab || '—')}${res.hdrRow ? ' · judul di baris ' + res.hdrRow : ''}${res.ditulis !== undefined ? ' · <b>' + res.ditulis + ' sel ditulis</b>' : ' · tidak ada yang ditulis'}${res.titikAwal && res.ditulis === undefined ? ' · tab pertama kali dipakai: nilai yang ada jadi titik awal' : ''}${res.filter && n.diluarFilter ? ` · <b>${n.diluarFilter} baris bukan milik FF dilewati</b>` : ''}${res.info && res.info.panggilan ? ` · ${res.info.panggilan} panggilan ke sheet` : ''}</span><span class="sp"></span><button class="btn sm ghost" data-gtutup="${t.TargetID}">Tutup</button></div>
    ${res.waktu ? `<div class="muted" style="font-size:12px">${waktuHtml(res.waktu)}</div>` : ''}
    ${res.antrianBersih ? `<div class="note">${ic('check', 's')}<span class="tx">${res.antrianBersih} nomor di Antrian ternyata milik unit lain (bukan FF) dan ditutup otomatis (status BUKAN_FF).</span></div>` : ''}
    ${res.baru ? `<div class="note info">${ic('inbox', 's')}<span class="tx" style="flex:1"><b>${res.baru} nomor kontrak baru</b> (baris milik FF yang belum ada di SKM)${res.pratinjau || t.TargetID === 'WZ' ? ' · pratinjau, masuk Antrian setelah target disimpan' : res.antrianBaru ? ` · ${res.antrianBaru} baru masuk Antrian` : ' · sudah ada di Antrian'}.</span>${t.TargetID !== 'WZ' ? '<button class="btn sm ton" data-go2="antrian">Buka Antrian</button>' : ''}</div>` : ''}
    ${res.batalTulis ? `<div class="note crit">${ic('warn', 's')}<span class="tx"><b>${esc(res.batalTulis.kode)}</b> · ${esc(res.batalTulis.pesan)}</span></div>` : ''}
-   ${res.batal ? '' : `<div class="utiles">${[['semua', n.baris || 0, 'Baris dibaca', ''], ['tulis', res.ditulis !== undefined ? res.ditulis : n.tulis || 0, res.ditulis !== undefined ? 'Sel ditulis' : 'Sel akan ditulis', 'ok'], ['sama', (n.sama || 0) + (n.selesai || 0) + (n.arsip || 0) + (n.barisTidakAda || 0), 'Sudah sama / selesai / tidak tersedia', 'dim'], ['alarm', (n.luar || 0) + (n.formula || 0) + (n.multi || 0) + (n.terjemah || 0), 'Tidak ditulis (alarm)', 'warn'], ['abai', n.abai || 0, 'Sudah diabaikan di Antrian', 'dim'], ['baru', n.baru || 0, 'Nomor baru → Antrian', 'crit']].map(([k, v, l, c]) => `<button class="utile ${c} ${f === k ? 'on' : ''}" data-gf="${t.TargetID}|${k}"><b class="tnum">${v}</b><span>${l}</span></button>`).join('')}</div>`}
+   ${res.batal ? '' : tabKelompok([['baru', kel.baru.length, 'Nomor baru → Antrian', 'crit'], ['alarm', kel.alarm.length, 'Tidak ditulis (alarm)', 'warn'], ['tulis', res.ditulis !== undefined ? res.ditulis : n.tulis || 0, res.ditulis !== undefined ? 'Sel ditulis' : 'Sel akan ditulis', 'ok'], ['sama', kel.sama.length, 'Tidak perlu · sudah sama / CLOSE / arsip / diabaikan', 'dim'], ['semua', n.baris || res.rows.length, 'Baris dibaca', '']], f, k => `data-gf="${t.TargetID}|${k}"`, false)}
    ${res.alarm.filter(a => besar.includes(a.j)).map(a => `<div class="note crit">${ic('warn', 's')}<span class="tx"><b>${esc(kalAlarm(a.j))}</b> · ${esc(a.txt)}</span></div>`).join('')}
    ${(res.warn || []).length ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Kolom BACA tidak ditemukan: ${res.warn.map(esc).join('; ')}. Tidak mengganggu penulisan.</span></div>` : ''}
    ${!res.batal && f === 'tulis' && res.ditulisSel ? (res.ditulisSel.length ? daftarSelHtml(res.ditulisSel, 'gsalin-' + t.TargetID) : '<div class="muted" style="font-size:13px">Tidak ada sel yang ditulis.</div>') : res.batal ? '' : `<div class="tbl-wrap"><table class="t"><thead><tr><th class="num">Baris</th><th style="min-width:220px">Kontrak</th>${tulis.map(fl => `<th style="min-width:160px">${esc(labelField(fl))}${res.huruf[fl] ? ` <span class="mono dim" style="font-weight:500">· ${res.huruf[fl]}</span>` : ''}</th>`).join('')}<th style="min-width:150px">Hasil</th></tr></thead><tbody>
-    ${rowsF.slice(0, 300).map(r => { const k = r.kid && kontrak(r.kid); return `<tr><td class="num">${r.r}</td><td><span class="no" style="overflow-wrap:anywhere">${esc(r.raw)}${copyNo(r.raw)}</span>${r.kid ? `<span class="sub"><a href="#" data-gk="${esc(r.kid)}">${esc(r.kid)}</a>${k ? ' · ' + esc(custName(k.k)) : ''}</span>` : ''}</td>
-     ${r.sel.length ? r.sel.map(c => `<td class="mono" style="font-size:12.5px">${c.act === 'TULIS' ? `<span class="diff-old">${esc(c.now) || 'Kosong'}</span><br>→ <span class="diff-new">${esc(c.next) || 'Kosong'}</span>${c.asli ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">dari SKM: ${esc(c.asli)}</div>` : ''}${c.why ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">${esc(c.why)}</div>` : ''}`
-       : c.act === 'LUAR' ? `<span style="color:var(--warn)">${esc(c.now)}</span><div class="muted" style="font-family:var(--font);font-size:12.5px">SKM: ${esc(c.next)}</div>` : c.act === 'FORMULA' ? `<span style="color:var(--crit)">${esc(c.now) || '(rumus)'}</span><div class="muted" style="font-family:var(--font);font-size:12.5px">rumus · tidak ditimpa</div>` : esc(c.now) || '<span class="dim">Kosong</span>'}</td>`).join('')
-       : `<td colspan="${tulis.length}" class="muted" style="font-size:12px">${r.st === 'BARU' ? 'Masuk Antrian: daftarkan di SKM, atau aliaskan bila beda penulisan.' : r.st === 'ABAI' ? 'Nomor ini pernah diabaikan di Antrian (lihat Antrian › Sudah diproses). Tidak dihitung sebagai nomor baru.' : r.st === 'VERIF' ? 'Kontrak masih perlu verifikasi PIC; dikirim setelah diverifikasi.' : r.st === 'MULTI' ? (r.multi && r.multi.bebas ? 'Sel berisi beberapa nomor yang belum dikelompokkan: jadikan BAKD / BAST Eksepsi lewat notifikasi atau daftar Kontrak. Tidak ditulis.' : 'Sel berisi beberapa nomor yang belum jelas (ada yang belum dikenal SKM atau beda kelompok). Lihat notifikasi. Tidak ditulis.') : r.st === 'BUKAN' ? 'Bukan nomor kontrak; dilewati.' : 'Tidak ditulis.'}</td>`}
-     <td><span class="pill ${(ACT_GS[r.st] || ['p-dim'])[0]}" style="white-space:normal">${(ACT_GS[r.st] || [0, r.st])[1]}</span></td></tr>`; }).join('') || `<tr><td colspan="${tulis.length + 3}" class="muted" style="text-align:center;padding:20px">Tidak ada baris di kategori ini.</td></tr>`}
-    </tbody></table></div>${rowsF.length > 300 ? `<div class="muted" style="font-size:12px">Menampilkan 300 dari ${rowsF.length} baris.</div>` : ''}`}
+    ${tbodyGs || `<tr><td colspan="${tulis.length + 3}" class="muted" style="text-align:center;padding:20px">Tidak ada baris di kategori ini.</td></tr>`}
+    </tbody></table></div>`}
    ${res.alarm.filter(a => !besar.includes(a.j)).slice(0, 30).map(a => `<div class="note ${a.j === 'DIUBAH_LUAR' || a.j === 'PINDAH_UIC' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx"><b>${esc(a.j)}</b>${a.r ? ' · baris ' + a.r : ''} · ${esc(a.txt)}</span></div>`).join('')}
   </div>`;
 }
@@ -209,14 +227,15 @@ function bindGsheet() {
   const bukaBaris = id => { S.gsBuka = id; store.set('skm-gs-buka', id); };
   $$g('[data-galarm]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.galarm; bukaBaris(id); if (S.gsCek[id]) S.gsF[id] = 'alarm'; renderGs();
     setTimeout(() => { const el = document.getElementById('galm-' + id) || document.querySelector(`#content tr.grow[data-grow="${id}"]`); if (el) el.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); }, 60); });
-  $$g('[data-gcek]').forEach(b => b.onclick = () => { bukaBaris(b.dataset.gcek); jalan(b.dataset.gcek, 'cek', async () => { S.gsCek[b.dataset.gcek] = await call('target.cek', { id: b.dataset.gcek }); S.gsF[b.dataset.gcek] = 'semua'; toast('Cek saja selesai. Tidak ada yang ditulis.'); }); });
+  $$g('[data-gcek]').forEach(b => b.onclick = () => { bukaBaris(b.dataset.gcek); jalan(b.dataset.gcek, 'cek', async () => { S.gsCek[b.dataset.gcek] = await call('target.cek', { id: b.dataset.gcek }); S.gsF[b.dataset.gcek] = fAwalGs(S.gsCek[b.dataset.gcek]); toast('Cek saja selesai. Tidak ada yang ditulis.'); }); });
   $$g('[data-gupd]').forEach(b => b.onclick = () => { const t = cariT(b.dataset.gupd), res = S.gsCek[t.TargetID];
     modal('Update ke GSheet?', `<div>SKM memeriksa ulang <b>${esc(t.Nama)}</b>, lalu menulis kolom milik FF dalam satu kali kirim${res && res.n && res.ditulis === undefined ? ` (Cek saja terakhir: <b>${res.n.tulis} sel</b>)` : ''}.</div><div class="muted" style="font-size:12.5px">Script penerima mengunci sheet, membaca ulang judul kolom dan kolom nomor kontrak, lalu menulis. Bila judul berubah atau urutan baris bergeser, seluruh tab dibatalkan dan tidak ada yang ditulis. Sel berisi rumus, sel yang diubah di luar SKM, dan kontrak CLOSE yang sudah tertulis dilewati.</div>`,
-      [{ l: 'Batal' }, { l: 'Update ke GSheet', pri: true, fn: () => { bukaBaris(t.TargetID); jalan(t.TargetID, 'update', async () => { const r = await call('target.update', { id: t.TargetID }); S.gsCek[t.TargetID] = r; S.gsF[t.TargetID] = 'tulis';
+      [{ l: 'Batal' }, { l: 'Update ke GSheet', pri: true, fn: () => { bukaBaris(t.TargetID); jalan(t.TargetID, 'update', async () => { const r = await call('target.update', { id: t.TargetID }); S.gsCek[t.TargetID] = r; S.gsF[t.TargetID] = fAwalGs(r);
         toast(r.ditahan ? 'Update ditahan: ' + (r.alarm[0] ? r.alarm[0].j : 'alarm') + '. Tidak ada yang ditulis.' : r.batalTulis ? 'Update dibatalkan: ' + r.batalTulis.kode + '. Tidak ada yang ditulis.' : r.ditulis + ' sel ditulis ke ' + t.Nama + '.', !!(r.ditahan || r.batalTulis)); }); } }]); });
   $$g('[data-gtab]').forEach(b => b.onclick = () => { const t = cariT(b.dataset.gtab); modal('Pakai tab baru?', `<div>Mulai sekarang <b>${esc(t.Nama)}</b> memakai tab <b class="mono">${esc(t.TabBaru)}</b>. Nilai yang sudah ada di tab itu dianggap titik awal (tidak dianggap "diubah di luar SKM").</div>`,
     [{ l: 'Batal' }, { l: 'Pakai tab baru', pri: true, fn: () => { jalan(t.TargetID, 'tab', async () => { await call('target.tabBaru', { id: t.TargetID }); delete S.gsCek[t.TargetID]; toast('Tab ' + t.TabBaru + ' dipakai. Jalankan Cek saja lalu Update.'); }); } }]); });
   $$g('[data-gf]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.gf.split('|'); S.gsF[id] = k; renderGs(); });
+  $$g('[data-gbuka]').forEach(b => { b.onclick = () => { S.gsBuka[b.dataset.gbuka] = !S.gsBuka[b.dataset.gbuka]; renderGs(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; });   // v5.11.0
   // F4a.3 · buka/tutup baris (satu per satu), Cek/Update semua, detail sel, riwayat tulis
   $$g('tr[data-grow]').forEach(tr => tr.onclick = e => { if (e.target.closest('button,a,input,select,label')) return; const id = tr.dataset.grow; S.gsBuka = document.querySelector('#content tr.grow.open[data-grow="' + id + '"]') ? '__tutup' : id; store.set('skm-gs-buka', S.gsBuka); renderGs(); });
   if (document.getElementById('gsCekSemua')) document.getElementById('gsCekSemua').onclick = () => jalankanSemua('cek');
@@ -253,7 +272,7 @@ async function jalankanSemua(jenis) {
     const t0 = Date.now();
     try {
       const r = await call(jenis === 'update' ? 'target.update' : 'target.cek', { id: t.TargetID });
-      S.gsCek[t.TargetID] = r; S.gsF[t.TargetID] = jenis === 'update' ? 'tulis' : 'semua';
+      S.gsCek[t.TargetID] = r; S.gsF[t.TargetID] = fAwalGs(r);   // v5.11.0: buka di yang perlu diperiksa
       if (r.ditahan || r.batal) { x.st = 'ditahan'; x.ket = 'ditahan: ' + ((r.alarm[0] || {}).j || 'alarm') + ' · tidak ada yang ditulis'; }
       else if (r.batalTulis) { x.st = 'gagal'; x.ket = r.batalTulis.kode + ' · tidak ada yang ditulis'; }
       else { durSimpan(t.TargetID, jenis, Date.now() - t0); x.st = 'ok'; x.ket = jenis === 'update' ? r.ditulis + ' sel ditulis' : (r.n ? r.n.tulis + ' sel akan ditulis · ' + r.alarm.length + ' alarm' : ''); x.sel = r.ditulisSel || null; }
@@ -408,6 +427,7 @@ function bindWizard() {
   wzKolom().forEach(k => { if (W.terjemah[k.Field] && k.Arah === 'TULIS' && (!W.pilihan[k.Field] || W.pilihan[k.Field].kol !== k.JudulHeader)) muatPilihan(k.Field); });
   if ($w('#wUpd')) $w('#wUpd').onchange = e => { W.jalankanUpdate = e.target.checked; };
   $$w('[data-gf]').forEach(b => b.onclick = () => { S.gsF.WZ = b.dataset.gf.split('|')[1]; renderWz(); });
+  $$w('[data-gbuka]').forEach(b => b.onclick = () => { S.gsBuka.WZ = !S.gsBuka.WZ; renderWz(); });
   $$w('[data-gk]').forEach(a => a.onclick = e => { e.preventDefault(); if (kontrak(a.dataset.gk)) openDrawer(a.dataset.gk); });
   $w('#wNext').onclick = () => {
     if (W.step === 1) { W.step = 2; renderWz(); return; }
@@ -428,7 +448,7 @@ function bindWizard() {
       const jalan = W.jalankanUpdate; S.wz = null; S.gs = null; muatUlangRefDiam();
       toast(W.edit ? 'Perubahan target disimpan.' : 'Target disimpan.');
       go('gsheet');
-      if (jalan) { S.gsSibuk[r.id] = 'update'; S.gsMulai[r.id] = Date.now(); try { await muatGs(); renderGs(); S.gsCek[r.id] = await call('target.update', { id: r.id }); S.gsF[r.id] = 'tulis'; toast(S.gsCek[r.id].ditulis !== undefined ? S.gsCek[r.id].ditulis + ' sel ditulis ke sheet unit.' : 'Update ditahan, lihat alarm.'); } catch (e) { modalGagal(e); } finally { delete S.gsSibuk[r.id]; try { await muatGs(); } catch (e2) { /* biarkan */ } renderGs(); muatUlangRefDiam(); } }
+      if (jalan) { S.gsSibuk[r.id] = 'update'; S.gsMulai[r.id] = Date.now(); try { await muatGs(); renderGs(); S.gsCek[r.id] = await call('target.update', { id: r.id }); S.gsF[r.id] = fAwalGs(S.gsCek[r.id]); toast(S.gsCek[r.id].ditulis !== undefined ? S.gsCek[r.id].ditulis + ' sel ditulis ke sheet unit.' : 'Update ditahan, lihat alarm.'); } catch (e) { modalGagal(e); } finally { delete S.gsSibuk[r.id]; try { await muatGs(); } catch (e2) { /* biarkan */ } renderGs(); muatUlangRefDiam(); } }
     });
   };
 }

@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 14 Des 2026 (v5.10.3, menunggu uji H1, H68–H82)
+# Serah terima SKM — status per 15 Des 2026 (v5.11.0, menunggu uji H1, H68–H84)
 
 ## 1. Posisi sekarang
+- **v5.11.0 (15 Des; Mockup rev 1 https://claude.ai/artifact/37xVhJ8r3rAiB3BYi8rdgf)**: hasil pemeriksaan per kelompok (Upload, Import, Sinkron) — helper di awal `src/ui/upload.js` (`alasanErr`, `ringkasPesan`, `tabKelompok`, `judulKelompok`, `chipAlasan`, `gagalPerAlasan`), `barisUp`, `barisImp`, sync `kelGs`/`fAwalGs`/`S.gsBuka`. CSS di akhir ui5.css. Tes `test/f511.ui.test.js`. Panduan uji H83–H84. Catatan terbuka: bug kecil PIC induk BAKD/preceding (ambil PIC kontrak pertama saja; lihat percakapan "Belum ada PIC") belum diperbaiki, menunggu pengguna.
 - **v5.10.3 (14 Des, patch)**: antre simpan — `call()` kirim ulang SIBUK ber-`antre` (tanda #antrePill), kunci 45 dtk, Log sesudah kunci (appendRow ≤40 baris). Tes `test/f5103.test.js`. Panduan uji H82.
 - **v5.10.2 (14 Des, patch)**: MI tidak diubah (format MI.9801/…/2026); `angkaOrder` hanya SO, pencocokan pakai `tanpaAwalan`.
 - **v5.10.1 (14 Des, patch)**: No. SO/MI disimpan angkanya saja (`KD.angkaOrder`), migrasi data sekali `migrasiSOAngka_` (_Meta SO_ANGKA). Panduan uji H81.

@@ -1,6 +1,6 @@
 /* ================= F3 · Import sheet FF format lama (§11.1) ================= */
 const IMP_MAKS = 3000, IMP_BAGIAN = 150;
-function resetImport() { S.imp = { step: 1, file: '', h: [], rows: [], map: {}, nilai: {}, pic: {}, refBaru: {}, ada: {}, f: 'all', batas: 300, hasil: null, progres: null, ringkas: null }; }
+function resetImport() { S.imp = { step: 1, file: '', h: [], rows: [], map: {}, nilai: {}, pic: {}, refBaru: {}, ada: {}, f: 'all', alasan: '', bukaAda: false, batas: 300, hasil: null, progres: null, ringkas: null }; }
 resetImport();
 const ST_IMP = { baru: ['p-ok', 'Baru'], peringatan: ['p-warn', 'Baru · catatan'], ada: ['p-dim', 'Dilewati'], error: ['p-crit', 'Error'] };
 
@@ -80,23 +80,29 @@ function viewImport() {
      <div class="row"><span class="sp"></span><button class="btn pri" id="impLanjut" ${I.map.no >= 0 ? '' : 'disabled'}>Lihat pratinjau ${ic('chevR', 's')}</button></div></div>`;
   }
   if (I.step === 3) {
-    const H = hasilImportKlien(), c = s => H.filter(o => o.st === s).length, flt = H.filter(o => I.f === 'all' || o.st === I.f), simpanN = c('baru') + c('peringatan'), sib = !!I.progres;
+    const H = hasilImportKlien(), c = s => H.filter(o => o.st === s).length, simpanN = c('baru') + c('peringatan'), sib = !!I.progres;
     const closeN = H.filter(o => (o.st === 'baru' || o.st === 'peringatan') && T(o.tahap) && T(o.tahap).Penutup).length;
-    const tanpaCust = H.filter(o => (o.st === 'baru' || o.st === 'peringatan') && !o.pel).length, infoBaris = o => o.info.filter(x => x.indexOf('Customer kosong') !== 0);
-    const tile = (f, n, l, cls) => `<button class="utile ${cls} ${I.f === f ? 'on' : ''}" data-if="${f}" ${sib ? 'disabled' : ''}><b class="tnum">${n.toLocaleString('id-ID')}</b><span>${l}</span></button>`;
+    const tanpaCust = H.filter(o => (o.st === 'baru' || o.st === 'peringatan') && !o.pel).length;
+    // v5.11.0: kelompok error → catatan → siap → sudah ada; batas tampil per kelompok
+    let lebih = false;
+    const tbody = [['error', 'Error · tidak disimpan'], ['peringatan', 'Diimport dengan catatan'], ['baru', 'Siap diimport'], ['ada', 'Sudah ada · dilewati']].filter(([k]) => I.f === 'all' || I.f === k).map(([k, l]) => {
+      let rs = H.filter(o => o.st === k); if (!rs.length) return '';
+      const lipat = k === 'ada' && I.f === 'all' ? !I.bukaAda : null;
+      let h = judulKelompok(6, k === 'baru' ? 'siap' : k, l, rs.length, lipat, 'data-ibuka');
+      if (k === 'error') { h += chipAlasan(6, rs, I.alasan, 'data-ial'); if (I.alasan) rs = rs.filter(o => alasanErr(o.err[0]) === I.alasan); }
+      if (lipat) return h;
+      if (rs.length > I.batas) lebih = true;
+      return h + rs.slice(0, I.batas).map(barisImp).join('');
+    }).join('');
     return `<div class="card" style="display:flex;flex-direction:column;gap:14px">${stepperImport(3)}
-     <div class="utiles">${tile('all', H.length, 'Semua baris', '')}${tile('baru', c('baru'), 'Siap diimport', 'ok')}${tile('peringatan', c('peringatan'), 'Diimport dengan catatan', 'warn')}${tile('ada', c('ada'), 'Sudah ada · dilewati', 'dim')}${tile('error', c('error'), 'Error · tidak disimpan', 'crit')}</div>
+     ${tabKelompok([['error', c('error'), 'Error · tidak disimpan', 'crit'], ['peringatan', c('peringatan'), 'Diimport dengan catatan', 'warn'], ['baru', c('baru'), 'Siap diimport', 'ok'], ['ada', c('ada'), 'Sudah ada · dilewati', 'dim'], ['all', H.length, 'Semua baris', '']], I.f, 'data-if', sib)}
      <div class="note info">${ic('log', 's')}<span class="tx">Sheet lama tidak punya tanggal masuk tahap, jadi <b>aging BAST hasil import dimulai hari ini</b>. ${closeN ? `<b>${closeN}</b> kontrak berstatus Takeout / Sertim AR berhenti di BAST Done, menunggu tanggal BAST. ` : ''}${tanpaCust ? `${tanpaCust} kontrak tanpa Customer (direct): jenis customer BELUM TERDEFINISI sampai dilengkapi saat verifikasi.` : ''}</span></div>
      <div class="tbl-wrap"><table class="t utbl"><thead><tr><th>Baris</th><th>Hasil</th><th style="min-width:200px;max-width:300px">Kontrak</th><th style="min-width:170px">Dari status lama</th><th style="min-width:170px">Jadi di SKM</th><th style="min-width:220px">Catatan</th></tr></thead><tbody>
-      ${flt.slice(0, I.batas).map(o => `<tr class="u-${o.st}"><td class="tnum muted">${o.baris}</td><td><span class="pill ${ST_IMP[o.st][0]}">${ST_IMP[o.st][1]}</span></td>
-        <td style="max-width:300px"><span class="no" style="overflow-wrap:anywhere">${esc(o.no) || '<span class="muted">(kosong)</span>'}</span><span class="sub">${esc(o.end || '')}${o.judul ? ' · ' + esc(o.judul) : ''}</span>${o.pic ? `<span class="sub">PIC ${esc(o.pic)}</span>` : ''}${o.st !== 'ada' ? pilihJenisSel(o, 'data-igrup') : ''}</td>
-        <td class="muted" style="font-size:12px">${(o.asal || []).map(esc).join('<br>')}</td>
-        <td>${o.st === 'error' || o.st === 'ada' ? '<span class="muted">—</span>' : `${tahapPill(o.tahap)}${o.parsial ? ' <span class="pill p-warn">parsial</span>' : ''}${o.kend.length ? `<div style="font-size:12.5px;margin-top:3px;color:var(--crit)">${o.kend.map(k => esc(labelKendala(k.Jenis)) + ': ' + esc(k.Keterangan)).join('<br>')}</div>` : ''}`}</td>
-        <td><ul class="umsg">${o.err.map(e => `<li class="e">${esc(e)}</li>`).join('')}${o.warn.map(e => `<li class="w">${esc(e)}</li>`).join('')}${infoBaris(o).map(e => `<li>${esc(e)}</li>`).join('')}${!o.err.length && !o.warn.length && !infoBaris(o).length && o.st === 'baru' ? '<li class="ok">Lengkap</li>' : ''}</ul></td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada baris di kategori ini.</td></tr>'}
+      ${tbody || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Tidak ada baris di kategori ini.</td></tr>'}
      </tbody></table></div>
-     ${flt.length > I.batas ? `<div class="row" style="justify-content:center"><button class="btn" id="impMore">Tampilkan 300 lagi <span class="muted">(${I.batas} dari ${flt.length.toLocaleString('id-ID')})</span></button></div>` : ''}
+     ${lebih ? `<div class="row" style="justify-content:center"><button class="btn" id="impMore">Tampilkan 300 lagi <span class="muted">(${I.batas} per kelompok)</span></button></div>` : ''}
      ${I.progres ? `<div class="bulk" style="position:sticky;bottom:12px"><span class="bspin"></span><b>Mengimport bagian ${I.progres.ke} dari ${I.progres.dari}…</b><div class="upbar"><i style="width:${Math.round((I.progres.ke - 1) / I.progres.dari * 100)}%"></i></div><span class="muted" style="font-size:12.5px">Jangan tutup halaman ini.</span></div>`
-     : `<div class="bulk" style="position:sticky;bottom:12px"><b>${simpanN.toLocaleString('id-ID')} kontrak akan diimport</b><span class="muted" style="font-size:12.5px">langsung dipakai · ${c('ada')} dilewati · ${c('error')} error</span><span class="sp"></span><button class="btn sm" id="impKembali">Kembali ke pemetaan</button><button class="btn sm pri" id="impSimpan" ${simpanN ? '' : 'disabled'}>Import ${simpanN.toLocaleString('id-ID')} kontrak</button></div>`}
+     : `<div class="bulk" style="position:sticky;bottom:12px"><b>${simpanN.toLocaleString('id-ID')} kontrak akan diimport</b><span class="muted" style="font-size:12.5px">${c('baru').toLocaleString('id-ID')} lengkap + ${c('peringatan').toLocaleString('id-ID')} dengan catatan · langsung dipakai · ${c('ada')} dilewati · ${c('error')} error</span><span class="sp"></span><button class="btn sm" id="impKembali">Kembali ke pemetaan</button><button class="btn sm pri" id="impSimpan" ${simpanN ? '' : 'disabled'}>Import ${simpanN.toLocaleString('id-ID')} kontrak</button></div>`}
     </div>`;
   }
   const R = I.hasil, closeN = R.dibuat.filter(x => x.status === 'CLOSE').length;
@@ -104,8 +110,17 @@ function viewImport() {
    <div class="udone"><div class="uic big ok">${ic('check')}</div><div><h3>Import selesai</h3><div class="muted">${esc(I.file)} · atas nama ${esc(S.me.nama)} · tercatat di Log</div></div></div>
    <div class="utiles">${[['ok', R.dibuat.length, 'Kontrak masuk'], ['', closeN, 'Di antaranya langsung CLOSE'], ['dim', R.dilewati, 'Sudah ada, dilewati'], ['crit', R.gagal.length, 'Error, tidak disimpan'], ['', R.refBaru.length, 'Referensi baru ditambahkan']].map(([cl, n, l]) => `<div class="utile ${cl}"><b class="tnum">${n.toLocaleString('id-ID')}</b><span>${l}</span></div>`).join('')}</div>
    ${R.dibuat.length ? `<div class="row">${R.dibuat.slice(0, 60).map(x => `<button class="chipf" data-openk="${esc(x.KontrakID)}"><b class="mono" style="font-size:12.5px">${esc(x.KontrakID)}</b> ${esc(x.no)}</button>`).join('')}${R.dibuat.length > 60 ? `<span class="muted">… dan ${R.dibuat.length - 60} lainnya</span>` : ''}</div>` : ''}
-   ${R.gagal.length ? `<div class="note warn">${ic('warn', 's')}<span class="tx">${R.gagal.length} baris tidak disimpan: ${R.gagal.slice(0, 5).map(g => 'baris ' + g.baris + ' (' + esc(g.err[0]) + ')').join('; ')}${R.gagal.length > 5 ? '; …' : ''}</span></div>` : ''}
+   ${gagalPerAlasan(R.gagal)}
    <div class="row"><button class="btn pri" data-go2="perhatian">Buka Perlu Perhatian</button><button class="btn" id="impLagi">Import file lain</button></div></div>`;
+}
+/** v5.11.0: satu baris tabel pratinjau import. */
+function barisImp(o) {
+  const infoBaris = o => o.info.filter(x => x.indexOf('Customer kosong') !== 0);
+  return `<tr class="u-${o.st}"><td class="tnum muted">${o.baris}</td><td><span class="pill ${ST_IMP[o.st][0]}">${ST_IMP[o.st][1]}</span></td>
+        <td style="max-width:300px"><span class="no" style="overflow-wrap:anywhere">${esc(o.no) || '<span class="muted">(kosong)</span>'}</span><span class="sub">${esc(o.end || '')}${o.judul ? ' · ' + esc(o.judul) : ''}</span>${o.pic ? `<span class="sub">PIC ${esc(o.pic)}</span>` : ''}${o.st !== 'ada' ? pilihJenisSel(o, 'data-igrup') : ''}</td>
+        <td class="muted" style="font-size:12px">${(o.asal || []).map(esc).join('<br>')}</td>
+        <td>${o.st === 'error' || o.st === 'ada' ? '<span class="muted">—</span>' : `${tahapPill(o.tahap)}${o.parsial ? ' <span class="pill p-warn">parsial</span>' : ''}${o.kend.length ? `<div style="font-size:12.5px;margin-top:3px;color:var(--crit)">${o.kend.map(k => esc(labelKendala(k.Jenis)) + ': ' + esc(k.Keterangan)).join('<br>')}</div>` : ''}`}</td>
+        <td><ul class="umsg">${ringkasPesan(o.err).map(e => `<li class="e">${esc(e)}</li>`).join('')}${o.warn.map(e => `<li class="w">${esc(e)}</li>`).join('')}${infoBaris(o).map(e => `<li>${esc(e)}</li>`).join('')}${!o.err.length && !o.warn.length && !infoBaris(o).length && o.st === 'baru' ? '<li class="ok">Lengkap</li>' : ''}</ul></td></tr>`;
 }
 function renderImport() { const c = document.getElementById('content'); if (!c || S.page !== 'import') return; const sc = window.scrollY; c.innerHTML = viewImport(); bindImport(); window.scrollTo(0, sc); }
 function bindImport() {
@@ -125,11 +140,13 @@ function bindImport() {
   $$i('[data-inil]').forEach(s => s.onchange = () => { const v = s.value, i = v.indexOf(':'); I.nilai[s.dataset.inil] = i > 0 ? { jenis: v.slice(0, i), kode: v.slice(i + 1) } : { jenis: v }; renderImport(); });
   $$i('[data-ipic]').forEach(s => s.onchange = () => { I.pic[s.dataset.ipic] = s.value; renderImport(); });
   $$i('[data-iref]').forEach(c => c.onchange = () => { I.refBaru[c.dataset.iref] = c.checked; });
-  if ($i('#impLanjut')) $i('#impLanjut').onclick = () => { I.step = 3; I.f = 'all'; I.batas = 300; renderImport(); window.scrollTo(0, 0); };
+  if ($i('#impLanjut')) $i('#impLanjut').onclick = () => { I.step = 3; I.batas = 300; I.alasan = ''; I.bukaAda = false; const H = hasilImportKlien(), c = s => H.some(o => o.st === s); I.f = c('error') ? 'error' : c('peringatan') ? 'peringatan' : c('baru') ? 'baru' : 'all'; renderImport(); window.scrollTo(0, 0); };   // v5.11.0: buka di yang perlu diperiksa
   if ($i('#impKembali')) $i('#impKembali').onclick = () => { I.step = 2; renderImport(); };
   if ($i('#impMore')) $i('#impMore').onclick = () => { I.batas += 300; renderImport(); };
   $$i('[data-igrup]').forEach(s => s.onchange = () => { const r = I.rows.find(x => String(x.baris) === s.dataset.igrup); if (r) { r.grupJenis = s.value; renderImport(); } });   // v5.10.0
-  $$i('[data-if]').forEach(b => b.onclick = () => { I.f = b.dataset.if; I.batas = 300; renderImport(); });
+  $$i('[data-if]').forEach(b => b.onclick = () => { I.f = b.dataset.if; I.batas = 300; I.alasan = ''; renderImport(); });
+  $$i('[data-ial]').forEach(b => b.onclick = () => { I.alasan = b.dataset.ial; renderImport(); });   // v5.11.0
+  $$i('[data-ibuka]').forEach(b => { b.onclick = () => { I.bukaAda = !I.bukaAda; renderImport(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; });
   $$i('[data-openk]').forEach(b => b.onclick = () => openDrawer(b.dataset.openk));
   if ($i('#impSimpan')) $i('#impSimpan').onclick = () => {
     const H = hasilImportKlien(), n = H.filter(o => o.st === 'baru' || o.st === 'peringatan').length, closeN = H.filter(o => (o.st === 'baru' || o.st === 'peringatan') && T(o.tahap) && T(o.tahap).Penutup).length;

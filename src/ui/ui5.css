@@ -939,3 +939,20 @@ details.more[open] summary{display:none}
 @keyframes antreDenyut{0%,100%{opacity:1}50%{opacity:.3}}
 @media (max-width:700px){.antre-pill{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.antre-dot{animation:none}}
+
+/* ---------- v5.11.0 · hasil pemeriksaan per kelompok (upload, import, sinkron) ---------- */
+.utile .ulihat{font-style:normal;font-size:12px;font-weight:600;color:var(--c2);margin-top:2px}
+.utile:not(.on):not(:disabled):hover{box-shadow:0 0 0 1px var(--line2)}
+.t tr.ugh>td{background:var(--soft);font-size:13.5px;padding:9px 12px}
+.t tr.ugh.lipat{cursor:pointer}
+.t tr.ugh.lipat:focus-visible{outline:2.5px solid var(--teal);outline-offset:-2px}
+.t tr.ugh .utog{float:right;font-size:12.5px;font-weight:600;color:var(--c2)}
+.t tr.ugh2>td{padding:8px 12px;font-size:12.5px}
+.udot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.ualasan{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ualasan .chipf.on{border-color:var(--c2);color:var(--c2);box-shadow:0 0 0 1px var(--c2)}
+.ugagal{display:flex;flex-direction:column;gap:10px}
+.ugagal .ugrp{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ugagal .ugh{background:var(--soft);padding:9px 12px;font-size:13.5px}
+.ugagal ul{margin:0;padding:8px 12px 10px 30px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.ugagal .mono{overflow-wrap:anywhere}

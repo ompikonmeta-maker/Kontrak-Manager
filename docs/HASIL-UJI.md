@@ -682,6 +682,10 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.11.0 — hasil pemeriksaan per kelompok, 15 Des 2026
+- Permintaan pengguna: daftar hasil Upload/Import/Sinkron terlalu panjang, yang dilewati tidak perlu dilihat. Mockup rev 1 (https://claude.ai/artifact/37xVhJ8r3rAiB3BYi8rdgf). Jawaban: Q1 setuju dibuka di yang perlu diperiksa; Q2 Error dan Peringatan dibuat kelompok/tab sendiri; Q3 setuju ringkas pesan dobel; Q4 layar hasil juga per alasan. Koreksi 1E: angka di bilah simpan sudah termasuk peringatan, tulisan sekarang menyebut rinciannya.
+- Tes baru `test/f511.ui.test.js`. Uji pengguna H1 (pasang v5.11.0), H83, H84 — belum.
+
 ## v5.10.3 — antre simpan (patch), 14 Des 2026
 
 - Laporan pengguna: 14 user ganti password bersamaan → Rizal Hardi dapat "Server sedang sibuk (sedang dipakai: aksi users.simpan, sudah 1 menit 43 detik)". Penyebab pasti belum diverifikasi (screenshot Eksekusi belum ada); dugaan: banyak permintaan bersamaan membuat Google Sheet lambat, giliran lama, yang menunggu >20 dtk ditolak.
