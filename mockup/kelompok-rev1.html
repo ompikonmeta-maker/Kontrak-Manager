@@ -1,0 +1,231 @@
+<title>Mockup cek per kelompok</title>
+<meta name="claude:search" content="Mockup SKM rev 1: layar pemeriksaan Upload template, Import Excel dan Sinkronisasi Google Sheet unit dikelompokkan menjadi Perlu diperiksa, Siap disimpan, dan Dilewati. Setiap bagian diberi nomor label. Tab bisa diklik, kelompok dilewati dilipat.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: alat kerja harian tim FF, tenang dan rapi (gaya SKM v5)
+   IDEA layar pemeriksaan SKM sendiri, dibuka langsung di yang perlu dicek
+   PICTURE layar pemeriksaan upload yang bekerja: tab kelompok + daftar berkelompok
+   COLOUR alas abu SKM, kartu putih, teal c2, aksen bata, merah/kuning/hijau status
+   TYPE Poppins
+   LAYOUT label nomor + judul; layar utuh di atas; catatan di sampingnya; HP bertumpuk */
+:root{color-scheme:light;--out:#D9DFE3;--bg:#E4E8EB;--card:#FFFFFF;--soft:#EEF1F3;--line:#DDE3E6;--line2:#C9D2D6;--fg:#24393C;--mute:#5E6F73;--c2:#155E63;--c2ink:#fff;--c2soft:#DCEBEC;--acc:#C94127;--ok:#1E7A4E;--okbg:#DCF1E4;--warn:#9A5B00;--warnbg:#FCEBC7;--crit:#B42318;--critbg:#FBDDD9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF6B5E;--critbg:#45211F}}
+:root[data-theme=dark]{color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF6B5E;--critbg:#45211F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:13px}
+.num{display:inline-grid;place-items:center;background:var(--c2);color:var(--c2ink);font-weight:700;border-radius:10px;min-width:36px;height:36px;padding:0 8px;font-size:15px;flex:none}
+.lb{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:12px;border-radius:7px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.head{display:flex;gap:12px;align-items:center}
+.sec{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.notes{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.was{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tab{display:flex;flex-direction:column;gap:2px;text-align:left;padding:11px 14px;border-radius:14px;border:0;background:var(--soft);color:var(--fg);font:inherit;cursor:pointer;position:relative}
+.tab b{font-size:24px;line-height:1.1}
+.tab span{font-size:12.5px;color:var(--mute)}
+.tab i{font-style:normal;font-size:12px;font-weight:600;color:var(--c2);margin-top:2px}
+.tab.on{box-shadow:0 0 0 2px var(--c2);background:var(--card)}
+.tab.on i{visibility:hidden}
+.tab.crit b{color:var(--crit)}.tab.warn b{color:var(--warn)}.tab.ok b{color:var(--ok)}.tab.dim b{color:var(--mute)}
+.tab:hover{box-shadow:0 0 0 1px var(--line2)}.tab.on:hover{box-shadow:0 0 0 2px var(--c2)}
+.sub2{font-size:12px;color:var(--mute);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.grp{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);font-weight:600;font-size:14px;flex-wrap:wrap;cursor:default}
+summary.gh{cursor:pointer;list-style:none}
+summary.gh::-webkit-details-marker{display:none}
+.gh .c{font-weight:500;color:var(--mute);font-size:13px}
+.gh .sp{flex:1}
+.gh .tg{font-size:12.5px;font-weight:600;color:var(--c2)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.row{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1.2fr);gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;align-items:start}
+.row .no{font-weight:600;overflow-wrap:anywhere}
+.row ul{margin:0;padding-left:16px}
+.row li.e{color:var(--crit)}.row li.w{color:var(--warn)}
+.why{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);background:var(--card)}
+.chip{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--critbg);color:var(--crit);font-weight:500;border:0;font-family:inherit;cursor:pointer}
+.chip.w{background:var(--warnbg);color:var(--warn)}
+.chip.on{outline:2px solid currentColor}
+.more{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--c2soft);border-radius:16px;padding:10px 14px;font-size:13px}
+.bar .sp{flex:1}
+.btn{height:38px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:0 16px;font:inherit;font-size:13px}
+.btn.pri{background:var(--acc);border:0;color:#fff;font-weight:600}
+.q{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.q ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.hp{max-width:380px;border:8px solid var(--fg);border-radius:34px;padding:14px 12px;background:var(--bg);display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+.hp .tabsH{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.hp .tabsH span{flex:none;border-radius:99px;padding:6px 12px;background:var(--soft);font-weight:600}
+.hp .tabsH span.on{background:var(--c2);color:var(--c2ink)}
+.hp .kc{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.hp .kc .e{color:var(--crit)}
+@media(max-width:600px){.row{grid-template-columns:36px minmax(0,1fr)}.row>div:last-child{grid-column:2}}
+</style>
+
+<div class="wrap">
+ <header style="display:flex;flex-direction:column;gap:8px">
+  <p class="mute sm">Mockup · <b>rev 1</b> · 15 Des 2026 · usulan v5.11.0</p>
+  <h1>Hasil pemeriksaan dibuka langsung di yang perlu dicek</h1>
+  <p class="mute" style="max-width:820px">Berlaku di 3 layar: <b>Upload template</b>, <b>Import Excel</b>, <b>Sinkronisasi Google Sheet unit</b>. Hanya tampilan yang berubah. Cara simpan, database dan script penerima tetap.</p>
+ </header>
+
+ <!-- 1 -->
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">1</span><h2>Upload template / Import Excel · layar pemeriksaan</h2></div>
+  <div class="sec">
+   <div class="card">
+    <div><span class="lb">1A</span><b>Tab kelompok di atas daftar</b></div>
+    <div class="tabs" id="tabs1"></div>
+    <div><span class="lb">1B</span><b>Daftar per kelompok</b> <span class="mute sm">(contoh data; klik tab di atas — 1D ada di tab "Sudah ada" dan "Semua")</span></div>
+    <div id="list1" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div><span class="lb">1E</span><b>Bilah simpan (tetap seperti sekarang)</b></div>
+    <div class="bar"><b>152 kontrak akan dibuat</b><span class="mute">7 error dilewati · 512 sudah ada dilewati · 140 SO/MI ikut</span><span class="sp"></span><button class="btn">Unduh laporan error</button><button class="btn pri">Simpan 152 kontrak</button></div>
+   </div>
+   <div class="notes">
+    <b>Yang berubah</b>
+    <ul>
+     <li><span class="lb">1A</span>Tab baru: <b>Perlu diperiksa</b> (Error + Peringatan), <b>Siap disimpan</b>, <b>Sudah ada · dilewati</b>, <b>Semua</b>. Layar <b>langsung dibuka di "Perlu diperiksa"</b>. Kalau tidak ada yang perlu diperiksa, dibuka di "Siap disimpan".</li>
+     <li>Setiap kotak tab yang belum dipilih ada tulisan <b>Lihat ›</b>, supaya jelas bisa diklik.</li>
+     <li><span class="lb">1B</span>Di dalam tab, baris dikelompokkan dengan judul + jumlah. Urutan: <b>Error → Peringatan → Siap disimpan → Sudah ada</b>.</li>
+     <li><span class="lb">1C</span>Kelompok <b>Error</b> punya tombol alasan (mis. "Dobel di file 3", "Pilih BAKD/Eksepsi 2"). Klik satu alasan → hanya baris itu yang tampil.</li>
+     <li><span class="lb">1D</span>Kelompok <b>Sudah ada · dilewati</b> selalu <b>dilipat</b>. Dibuka hanya kalau diklik. Di tab "Semua" juga dilipat.</li>
+     <li><span class="lb">1E</span>Bilah simpan, tombol Simpan, laporan error: tidak berubah.</li>
+    </ul>
+    <div class="was"><b>Sekarang:</b> dibuka di "Semua baris", urut nomor baris Excel, 512 baris dilewati bercampur dengan 7 error. Kotak angka sudah bisa diklik, tapi tidak terlihat seperti tombol.</div>
+    <div class="was">Mode <b>"Perbarui kolom yang diisi"</b>: baris "Sudah ada" yang <b>ada perubahan</b> pindah ke "Siap disimpan" (ditandai Diperbarui). Yang tanpa perbedaan tetap di "dilewati".</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 2 -->
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">2</span><h2>Sinkronisasi Google Sheet unit · hasil Cek / Update</h2></div>
+  <div class="sec">
+   <div class="card">
+    <div><span class="lb">2A</span><b>Tab kelompok</b></div>
+    <div class="tabs" id="tabs2"></div>
+    <div><span class="lb">2B</span><b>Daftar per kelompok</b></div>
+    <div id="list2" style="display:flex;flex-direction:column;gap:12px"></div>
+   </div>
+   <div class="notes">
+    <b>Yang berubah</b>
+    <ul>
+     <li><span class="lb">2A</span>Tab: <b>Perlu diperiksa</b> = Nomor baru → Antrian + Tidak ditulis (alarm) + Belum ada terjemahan. <b>Akan ditulis</b>. <b>Tidak perlu</b> = sudah sama, CLOSE, arsip, sudah diabaikan. <b>Semua</b>.</li>
+     <li>Dibuka langsung di "Perlu diperiksa". Kosong → dibuka di "Akan ditulis".</li>
+     <li><span class="lb">2B</span>Dalam tab, kelompok dengan judul: <b>Nomor baru</b> → <b>Alarm</b> (dipecah per jenis: diubah orang lain, rumus, banyak nomor) → <b>Akan ditulis</b> → <b>Tidak perlu</b> (dilipat).</li>
+     <li>Batas tampil 300 baris dihitung <b>per kelompok</b>, jadi baris penting tidak terpotong oleh baris "sudah sama".</li>
+     <li>Tombol Cek saja / Update, alarm besar (tab berganti, kolom berubah): tidak berubah.</li>
+    </ul>
+    <div class="was"><b>Sekarang:</b> dibuka di "Baris dibaca" (semua), urut nomor baris sheet, maksimal 300 baris pertama.</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 3 -->
+ <section style="display:flex;flex-direction:column;gap:14px">
+  <div class="head"><span class="num">3</span><h2>Tampilan HP</h2></div>
+  <div class="sec">
+   <div class="hp">
+    <b>Pemeriksaan upload</b>
+    <div class="tabsH"><span class="on">Perlu diperiksa 19</span><span>Siap 145</span><span>Dilewati 512</span><span>Semua</span></div>
+    <div style="font-weight:600;color:var(--crit)">● Error · 7</div>
+    <div class="kc"><b>Baris 189 · 7 nomor</b><span class="mute">K.TEL.1119-0407/…/2020, TEL.0424-0071/…</span><span class="e">Dobel dengan baris 168 (7 nomor, 6 MI)</span></div>
+    <div class="kc"><b>Baris 204</b><span class="mute">TEL.0825-0311/P8/…/2025</span><span class="e">Nilai kontrak "dua juta" bukan angka</span></div>
+    <div style="font-weight:600;color:var(--warn)">● Peringatan · 12</div>
+    <div class="kc"><b>Baris 12</b><span class="mute">K.TEL.0326-0144/…/2026</span><span style="color:var(--warn)">Tahun "2024-2025" tidak valid, dikosongkan</span></div>
+   </div>
+   <div class="notes">
+    <ul>
+     <li><span class="lb">3</span>Tab jadi pil yang bisa digeser ke samping. Kelompok dan urutan sama dengan laptop.</li>
+     <li>Pesan error yang berulang diringkas: 7 pesan "sama dengan baris 168" → 1 baris <b>"Dobel dengan baris 168 (7 nomor, 6 MI)"</b>. Di laptop juga.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <div class="q">
+  <b>Pertanyaan (jawab nomor saja, mis. "Q1 ya, Q2 tidak")</b>
+  <ol>
+   <li><b>Q1.</b> Layar langsung dibuka di "Perlu diperiksa" — setuju?</li>
+   <li><b>Q2.</b> Peringatan (kuning) ikut masuk "Perlu diperiksa", atau cukup Error saja? Peringatan tetap ikut tersimpan.</li>
+   <li><b>Q3.</b> Ringkas pesan dobel jadi satu baris (bagian 3) — setuju?</li>
+   <li><b>Q4.</b> Layar <b>Hasil</b> setelah Simpan (daftar baris gagal) juga dikelompokkan per alasan?</li>
+  </ol>
+  <p class="mute sm">Tulis koreksi per nomor label (1A, 2B, …). Kalau sudah oke, tulis <b>"build"</b>.</p>
+ </div>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R1=[
+ {b:189,st:'error',r:'dobel',no:'K.TEL.1119-0407/…/2020, TEL.0424-0071/…/2024 (+5)',j:'Work Order Relokasi/Relayout VSAT IP · BRI',m:['Dobel dengan baris 168 (7 nomor, 6 MI)'],w:['Tahun "2024-2025" tidak valid, dikosongkan']},
+ {b:211,st:'error',r:'dobel',no:'TEL.0625-0459/P8/LG.270/SDA-0H000000/SSS/2025',j:'Sewa Link VSAT · BRI',m:['Nomor sama dengan baris 168 di file ini']},
+ {b:233,st:'error',r:'dobel',no:'TEL.0311-0071/P8/LG.270/SDA-C404/VSS/2024',j:'Perangkat Jaringan · Bank Contoh',m:['Nomor sama dengan baris 97 di file ini']},
+ {b:77,st:'error',r:'grup',no:'K.TEL.0225-0101/…, K.TEL.0225-0102/… (+2)',j:'Pemeliharaan VSAT 4 lokasi',m:['Sel No. kontrak berisi 4 nomor: pilih BAKD atau BAST Eksepsi'],sel:1},
+ {b:140,st:'error',r:'grup',no:'TEL.0924-0331/…, TEL.0924-0332/…',j:'Relokasi Link · Pertamina',m:['Sel No. kontrak berisi 2 nomor: pilih BAKD atau BAST Eksepsi'],sel:1},
+ {b:204,st:'error',r:'nilai',no:'TEL.0825-0311/P8/LG.270/SDA-0H000000/2025',j:'Upgrade Bandwidth · Kemenkes',m:['Nilai kontrak "dua juta" bukan angka']},
+ {b:250,st:'error',r:'judul',no:'TEL.1025-0412/P8/LG.270/SDA/2025',j:'(kosong)',m:['Judul kontrak wajib diisi']},
+ {b:12,st:'peringatan',no:'K.TEL.0326-0144/HK.810/DES/2026',j:'Penyediaan SD-WAN · Bank Contoh',w:['Tahun "2024-2025" tidak valid, dikosongkan']},
+ {b:33,st:'peringatan',no:'TEL.0126-0021/P8/LG.270/2026',j:'Managed Service · PLN',w:['PIC "Andi S" tidak ada di Users → kontrak tanpa PIC']},
+ {b:58,st:'peringatan',no:'TEL.0226-0090/P8/LG.270/2026',j:'Link Metro · Pemda Contoh',w:['End customer kosong → jenis customer BELUM TERDEFINISI']},
+ {b:3,st:'baru',no:'TEL.0126-0003/P8/LG.270/2026',j:'Internet Dedicated · BNI',ok:'Lengkap · BAST-1 tahap Draft'},
+ {b:4,st:'baru',no:'TEL.0126-0004/P8/LG.270/2026',j:'VPN IP · Mandiri',ok:'Lengkap · BAST-1 tahap Draft'},
+ {b:5,st:'ada',no:'TEL.0525-0190/P8/LG.270/SSS/2025',j:'Sudah terdaftar sebagai K-0412',ok:'tidak diubah'},
+ {b:6,st:'ada',no:'TEL.0325-0306/P8/LG.270/SSS/2025',j:'Sudah terdaftar sebagai K-0388',ok:'tidak diubah'}];
+const N1={error:7,peringatan:12,baru:140,ada:512};
+const RSN={dobel:'Dobel di file',grup:'Pilih BAKD / Eksepsi',nilai:'Nilai bukan angka',judul:'Judul kosong'};
+const G1=[['error','Error · tidak disimpan','var(--crit)'],['peringatan','Peringatan · tetap disimpan','var(--warn)'],['baru','Siap disimpan','var(--ok)'],['ada','Sudah ada · dilewati','var(--mute)']];
+const T1=[['cek','Perlu diperiksa',N1.error+N1.peringatan,'crit',['error','peringatan'],`${N1.error} error · ${N1.peringatan} peringatan`],['siap','Siap disimpan',N1.baru,'ok',['baru']],['ada','Sudah ada · dilewati',N1.ada,'dim',['ada']],['semua','Semua baris',671,'',['error','peringatan','baru','ada']]];
+let tab1='cek',rsn='';
+function row1(o){return `<div class="row"><span class="mute">${o.b}</span><div><div class="no">${esc(o.no)}</div><div class="mute">${esc(o.j)}</div>${o.sel?'<select class="btn" style="margin-top:6px;height:34px" aria-label="Jenis kelompok"><option>— pilih BAKD / BAST Eksepsi —</option><option>BAKD</option><option>BAST Eksepsi</option></select>':''}</div><div><ul>${(o.m||[]).map(x=>`<li class="e">${esc(x)}</li>`).join('')}${(o.w||[]).map(x=>`<li class="w">${esc(x)}</li>`).join('')}${o.ok?`<li class="mute">${esc(o.ok)}</li>`:''}</ul></div></div>`}
+function draw1(){
+ document.getElementById('tabs1').innerHTML=T1.map(t=>`<button class="tab ${t[3]} ${tab1===t[0]?'on':''}" data-t1="${t[0]}"><b>${t[2]}</b><span>${t[1]}</span>${t[5]?`<span>${t[5]}</span>`:''}<i>Lihat ›</i></button>`).join('');
+ const sel=T1.find(t=>t[0]===tab1)[4];
+ document.getElementById('list1').innerHTML=G1.filter(g=>sel.includes(g[0])).map(g=>{
+  let rows=R1.filter(o=>o.st===g[0]);
+  const n=N1[g[0]];
+  if(g[0]==='ada')return `<details class="grp"><summary class="gh"><span class="lb">1D</span><span class="dot" style="background:${g[2]}"></span>${g[1]} <span class="c">${n} baris</span><span class="sp"></span><span class="tg">Tampilkan ▾</span></summary>${rows.map(row1).join('')}<div class="more">… ${n-rows.length} baris lagi</div></details>`;
+  let chips='';
+  if(g[0]==='error'){const c={};R1.filter(o=>o.st==='error').forEach(o=>c[o.r]=(c[o.r]||0)+1);chips=`<div class="why"><span class="lb">1C</span><span class="mute sm" style="align-self:center">Alasan:</span>${Object.keys(c).map(k=>`<button class="chip ${rsn===k?'on':''}" data-r="${k}">${RSN[k]} ${c[k]}</button>`).join('')}${rsn?'<button class="chip" data-r="" style="background:var(--soft);color:var(--fg)">Semua alasan</button>':''}</div>`;if(rsn)rows=rows.filter(o=>o.r===rsn)}
+  const lagi=n-R1.filter(o=>o.st===g[0]).length;
+  return `<div class="grp"><div class="gh"><span class="dot" style="background:${g[2]}"></span>${g[1]} <span class="c">${n} baris</span></div>${chips}${rows.map(row1).join('')}${lagi>0&&!rsn?`<div class="more">… ${lagi} baris lagi</div>`:''}</div>`}).join('');
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-t1]');if(a){tab1=a.dataset.t1;rsn='';draw1()}const r=e.target.closest('[data-r]');if(r){rsn=r.dataset.r;draw1()}const b=e.target.closest('[data-t2]');if(b){tab2=b.dataset.t2;draw2()}});
+draw1();
+
+const R2=[
+ {g:'baru',r:412,no:'TEL.1125-0533/P8/LG.270/SDA/2025',t:'Masuk Antrian: daftarkan di SKM, atau aliaskan bila beda penulisan.'},
+ {g:'baru',r:418,no:'K.TEL.1125-0540/HK.810/2025',t:'Masuk Antrian.'},
+ {g:'alarm',a:'Diubah orang lain',r:96,no:'TEL.0525-0190/P8/LG.270/SSS/2025',t:'Sheet: "Sirkulir GM" · SKM: "Sirkulir; Menunggu TTD GM" — tidak ditimpa'},
+ {g:'alarm',a:'Sel berisi rumus',r:131,no:'TEL.0325-0306/P8/LG.270/SSS/2025',t:'Rumus · tidak ditimpa'},
+ {g:'alarm',a:'Banyak nomor dalam satu sel',r:160,no:'K.TEL.1119-0407/…, TEL.0424-0071/… (+5)',t:'Pilih BAKD / Eksepsi di Perlu Perhatian'},
+ {g:'tulis',r:44,no:'TEL.0126-0021/P8/LG.270/2026',t:'Kosong → "Draft BAST; menunggu data lokasi"'},
+ {g:'tulis',r:45,no:'TEL.0126-0003/P8/LG.270/2026',t:'"Draft" → "Sirkulir; TTD customer"'},
+ {g:'sama',r:2,no:'TEL.0124-0001/P8/LG.270/2024',t:'Sudah sama'},
+ {g:'sama',r:3,no:'TEL.0124-0002/P8/LG.270/2024',t:'CLOSE · tidak ditulis lagi'}];
+const N2={baru:6,alarm:9,tulis:38,sama:1142};
+const G2=[['baru','Nomor baru → Antrian','var(--crit)'],['alarm','Tidak ditulis (alarm)','var(--warn)'],['tulis','Akan ditulis','var(--ok)'],['sama','Tidak perlu · sudah sama / CLOSE / arsip / diabaikan','var(--mute)']];
+const T2=[['cek','Perlu diperiksa',15,'crit',['baru','alarm'],'6 nomor baru · 9 alarm'],['tulis','Akan ditulis',38,'ok',['tulis']],['sama','Tidak perlu',1142,'dim',['sama']],['semua','Baris dibaca',1195,'',['baru','alarm','tulis','sama']]];
+let tab2='cek';
+function row2(o){return `<div class="row"><span class="mute">${o.r}</span><div class="no">${esc(o.no)}</div><div class="mute">${o.a?`<b style="color:var(--warn)">${esc(o.a)}</b><br>`:''}${esc(o.t)}</div></div>`}
+function draw2(){
+ document.getElementById('tabs2').innerHTML=T2.map(t=>`<button class="tab ${t[3]} ${tab2===t[0]?'on':''}" data-t2="${t[0]}"><b>${t[2]}</b><span>${t[1]}</span>${t[5]?`<span>${t[5]}</span>`:''}<i>Lihat ›</i></button>`).join('');
+ const sel=T2.find(t=>t[0]===tab2)[4];
+ document.getElementById('list2').innerHTML=G2.filter(g=>sel.includes(g[0])).map(g=>{
+  const rows=R2.filter(o=>o.g===g[0]),n=N2[g[0]],lagi=n-rows.length,body=rows.map(row2).join('')+(lagi>0?`<div class="more">… ${lagi} baris lagi</div>`:'');
+  if(g[0]==='sama')return `<details class="grp"><summary class="gh"><span class="dot" style="background:${g[2]}"></span>${g[1]} <span class="c">${n} baris</span><span class="sp"></span><span class="tg">Tampilkan ▾</span></summary>${body}</details>`;
+  return `<div class="grp"><div class="gh"><span class="dot" style="background:${g[2]}"></span>${g[1]} <span class="c">${n} baris</span></div>${body}</div>`}).join('');
+}
+draw2();
+}
+</script>
