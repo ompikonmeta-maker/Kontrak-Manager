@@ -1,0 +1,388 @@
+<title>Penilaian review UX 3</title>
+<meta name="claude:search" content="Mockup SKM rev 1: penilaian setiap temuan Review UX 3 (SKM v5.11). Tiap temuan diberi nomor, putusan relevan atau tidak, bukti dari kode, dan contoh tampilan sekarang dan usulan. Ada daftar pertanyaan untuk pemilik.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: lembar penilaian untuk pemilik SKM, tenang dan rapi (gaya SKM v5)
+   IDEA rapor temuan: tiap temuan dapat putusan, bukti kode, dan contoh sekarang vs usulan
+   PICTURE papan ringkasan 23 temuan berwarna menurut putusan, lalu layar sekarang/usulan per temuan
+   COLOUR alas abu SKM, kartu putih, teal c2, aksen bata; hijau=layak, kuning=keputusan, abu=tidak perlu
+   TYPE Poppins
+   LAYOUT papan ringkasan di atas; tiap temuan: kiri sekarang/usulan, kanan putusan+bukti; HP bertumpuk */
+:root{color-scheme:light;--out:#D9DFE3;--bg:#E4E8EB;--card:#FFFFFF;--soft:#EEF1F3;--line:#DDE3E6;--line2:#C9D2D6;--fg:#24393C;--mute:#5E6F73;--c2:#155E63;--c2ink:#fff;--c2soft:#DCEBEC;--acc:#C94127;--ok:#1E7A4E;--okbg:#DCF1E4;--warn:#9A5B00;--warnbg:#FCEBC7;--crit:#B42318;--critbg:#FBDDD9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF6B5E;--critbg:#45211F}}
+:root[data-theme=dark]{color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF6B5E;--critbg:#45211F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;margin:0;letter-spacing:-.01em}
+h3{font-size:15px;margin:0}
+p{margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:13px}
+.num{display:inline-grid;place-items:center;background:var(--c2);color:var(--c2ink);font-weight:700;border-radius:10px;min-width:40px;height:36px;padding:0 8px;font-size:15px;flex:none}
+.lb{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:12px;border-radius:7px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sec{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.notes{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.v{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:600}
+.v-ok{background:var(--okbg);color:var(--ok)}.v-q{background:var(--warnbg);color:var(--warn)}.v-no{background:var(--soft);color:var(--mute)}.v-bug{background:var(--critbg);color:var(--crit)}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:640px){.ba{grid-template-columns:minmax(0,1fr)}}
+.pane{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.pane.now{background:var(--soft)}
+.pane .cap{font-size:12px;font-weight:600;color:var(--mute)}
+.pane.new{box-shadow:0 0 0 2px var(--c2) inset}
+.pane.new .cap{color:var(--c2)}
+code{font-size:12px;background:var(--soft);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.hb{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:12.5px}
+.hb .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{height:9px;border-radius:99px;background:var(--line)}
+.hb .f{height:9px;border-radius:99px}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums}
+.tl{display:flex;flex-direction:column;gap:8px}
+.tl div{border-left:3px solid var(--line2);padding-left:10px}
+.tl small{display:block;color:var(--mute);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--mute)}
+/* papan ringkasan */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid transparent}
+.tile b{font-size:13px}
+.tile span{font-size:12px}
+.tile.ok{background:var(--okbg)}.tile.ok b{color:var(--ok)}
+.tile.bug{background:var(--critbg)}.tile.bug b{color:var(--crit)}
+.tile.q{background:var(--warnbg)}.tile.q b{color:var(--warn)}
+.tile.no{background:var(--soft)}.tile.no b{color:var(--mute)}
+.tile:hover{border-color:var(--line2)}
+.tally{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+.tally span{display:flex;align-items:center;gap:6px}
+.tally i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.q{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.q ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.part{font-size:13px;font-weight:700;color:var(--c2);margin-top:6px}
+</style>
+
+<div class="wrap">
+ <div class="head"><span class="num">R3</span><div><h1>Penilaian Review UX 3</h1><p class="mute">Mockup rev 1 · 17 Des 2026 · temuan reviewer dicek satu per satu ke kode SKM v5.11.1. Belum ada yang diubah.</p></div></div>
+
+ <div class="card">
+  <h2><span class="lb">0</span>Hasilnya: sebagian besar relevan</h2>
+  <p class="sm">Dari 23 temuan: <b>6 bug nyata</b> (angka/teks salah), <b>8 layak dirapikan</b>, <b>7 butuh keputusan omPik</b>, <b>2 sudah beres / tidak perlu</b>. Klik kotak untuk loncat ke temuannya.</p>
+  <div class="tally"><span><i style="background:var(--crit)"></i>Bug, layak segera</span><span><i style="background:var(--ok)"></i>Layak dirapikan</span><span><i style="background:var(--warn)"></i>Keputusan omPik</span><span><i style="background:var(--mute)"></i>Sudah beres / tidak perlu</span></div>
+  <div class="board">
+   <a class="tile bug" href="#s11"><b>1.1 Update SI</b><span>tanggal jadi kategori</span></a>
+   <a class="tile bug" href="#s12"><b>1.2 Umur di tahap</b><span>Detail ≠ Riwayat</span></a>
+   <a class="tile q" href="#s13"><b>1.3 Semua merah</b><span>batas BAST Done</span></a>
+   <a class="tile q" href="#s14"><b>1.4a BAST OPEN</b><span>kartu kembar</span></a>
+   <a class="tile ok" href="#s14"><b>1.4b Laporan</b><span>label BAST Done</span></a>
+   <a class="tile bug" href="#s14"><b>1.4c Rata-rata</b><span>dari 1 kontrak</span></a>
+   <a class="tile ok" href="#s15"><b>1.5 Customer baku</b><span>kalimat dobel</span></a>
+   <a class="tile bug" href="#s21"><b>2.1 Tanggal mentah</b><span>GMT+0700</span></a>
+   <a class="tile ok" href="#s22"><b>2.2 Sistem</b><span>nama tab DB</span></a>
+   <a class="tile ok" href="#s23"><b>2.3 Dua nomor</b><span>K-000010</span></a>
+   <a class="tile bug" href="#s24"><b>2.4 Setting lama</b><span>tidak dipakai lagi</span></a>
+   <a class="tile q" href="#s31"><b>3.1 Format tanggal</b><span>titik / titik dua</span></a>
+   <a class="tile ok" href="#s32"><b>3.2 Data kosong</b><span>5 tulisan beda</span></a>
+   <a class="tile q" href="#s33"><b>3.3a Nama menu</b><span>Dash, Users…</span></a>
+   <a class="tile q" href="#s33"><b>3.3b Istilah kerja</b><span>Master, Cek saja, bantu</span></a>
+   <a class="tile q" href="#s33"><b>3.3c Singkatan</b><span>tooltip UIC, FF…</span></a>
+   <a class="tile ok" href="#s34"><b>3.4 Info bertumpuk</b><span>maks 2 per baris</span></a>
+   <a class="tile ok" href="#s4"><b>4a Teks GSheet</b><span>Kapan diproses</span></a>
+   <a class="tile ok" href="#s4"><b>4b Teks lain</b><span>Perhatian, Dashboard</span></a>
+   <a class="tile bug" href="#s4"><b>4c Laporan susulan</b><span>usulan reviewer keliru</span></a>
+   <a class="tile q" href="#s13"><b>1.3b Data lama</b><span>tanda impor</span></a>
+   <a class="tile no" href="#s5"><b>5a Beres-beres</b><span>centang awal</span></a>
+   <a class="tile no" href="#s5"><b>5b Tur, HP, gelap</b><span>belum dicek reviewer</span></a>
+  </div>
+ </div>
+
+ <!-- 1.1 -->
+ <div class="head" id="s11"><span class="num">1.1</span><h2>Update SI: tiap tanggal jadi kategori</h2></div>
+ <div class="sec">
+  <div class="card">
+   <div class="ba">
+    <div class="pane now"><span class="cap"><span class="lb">1A</span>Sekarang</span>
+     <div class="hb"><span class="lbl">BAST DONE tanggal 19/02/2026</span><div class="tr"><div class="f" style="width:100%;background:var(--c2)"></div></div><span class="n">15</span></div>
+     <div class="hb"><span class="lbl">BAST DONE tanggal 26/02/2026</span><div class="tr"><div class="f" style="width:70%;background:var(--c2)"></div></div><span class="n">11</span></div>
+     <div class="hb"><span class="lbl">BAST DONE tanggal 03/03/2026</span><div class="tr"><div class="f" style="width:50%;background:var(--c2)"></div></div><span class="n">8</span></div>
+     <div class="hb"><span class="lbl">Menunggu TTD; BAST DONE tanggal 05/03/2026</span><div class="tr"><div class="f" style="width:15%;background:var(--warn)"></div></div><span class="n">2</span></div>
+     <div class="hb"><span class="lbl">BAST DONE tanggal 11/03/2026</span><div class="tr"><div class="f" style="width:7%;background:var(--mute)"></div></div><span class="n">1</span></div>
+     <p class="mute sm">… ± 65 baris lagi. Warna juga salah: label berawalan "BAST DONE tanggal" tidak dikenali sebagai tahap, jadi abu "Belum diproses".</p>
+    </div>
+    <div class="pane new"><span class="cap"><span class="lb">1B</span>Usulan</span>
+     <div class="hb"><span class="lbl">BAST Done</span><div class="tr"><div class="f" style="width:100%;background:var(--c2)"></div></div><span class="n">121</span></div>
+     <div class="hb"><span class="lbl">Menunggu TTD (kendala)</span><div class="tr"><div class="f" style="width:6%;background:var(--warn)"></div></div><span class="n">7</span></div>
+     <div class="hb"><span class="lbl">Review customer</span><div class="tr"><div class="f" style="width:3%;background:var(--c2)"></div></div><span class="n">4</span></div>
+     <div class="hb"><span class="lbl">Sedang dikonfirmasi…</span><div class="tr"><div class="f" style="width:2%;background:var(--mute)"></div></div><span class="n">3</span></div>
+     <div class="hb"><span class="lbl">Lainnya</span><div class="tr"><div class="f" style="width:1%;background:var(--mute)"></div></div><span class="n">1</span></div>
+     <p class="mute sm">Paling banyak 6 kelompok + Lainnya. Klik baris = daftar kontraknya (tetap jalan). Tanggal BAST sudah ada di detail kontrak.</p>
+    </div>
+   </div>
+  </div>
+  <div class="notes"><span class="v v-bug">Bug nyata · layak segera</span>
+   <ul><li>Benar. Sejak v4.6 (F4b.1) isi UPDATE SI tahap BAST Done = <code>BAST DONE tanggal dd/mm/yyyy</code> (<code>kd.js teksBastDone</code>). Grafik memakai isi itu mentah (<code>dashboard.js</code> baris 106).</li>
+   <li>[cek] dijawab: ada isi lain juga: kendala + tanggal (<code>Kendala; BAST DONE tanggal …</code>) dan awalan BAKD / preceding. Semua dikelompokkan ke <b>kendala</b> atau <b>tahap</b>-nya.</li>
+   <li>Tanggal tidak perlu disimpan baru: sudah ada di BAST (Tgl BAST Done).</li>
+   <li>Isi kolom UPDATE SI di sheet unit <b>tidak berubah</b>. Hanya grafik.</li></ul></div>
+ </div>
+
+ <!-- 1.2 -->
+ <div class="head" id="s12"><span class="num">1.2</span><h2>Umur di tahap: dua angka untuk satu kontrak</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">2A</span>Sekarang · Riwayat</span>
+    <div class="tl"><div><b>Riwayat tahap</b> Masuk <b>BAST Done</b> 14 Des, 19:06 · 3 hari · RDI</div></div>
+    <p class="mute sm">Tab Detail di kontrak yang sama: <b>350 hari</b> di tahap ini.</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">2B</span>Usulan · Riwayat</span>
+    <div class="tl"><div><b>BAST Done sejak 1 Jan 2026 · 350 hari</b><small>Dicatat di SKM 14 Des 2026 oleh RDI (dari import)</small></div></div>
+    <p class="mute sm">Satu angka: 350 hari, sama dengan Detail, Dashboard, Perlu Perhatian.</p></div>
+  </div></div>
+  <div class="notes"><span class="v v-bug">Bug nyata · layak segera</span>
+   <ul><li>[cek] dijawab, tebakan reviewer <b>benar</b>. Detail/Dashboard/Perhatian hitung dari <code>TglTahapMulai</code> BAST (tanggal dokumen, aturan v5.9). Riwayat hitung dari waktu dicatat (<code>Riwayat.Masuk</code>).</li>
+   <li>Yang benar = tanggal dokumen (sudah keputusan v5.9). Riwayat ikut itu; waktu dicatat jadi baris kecil.</li>
+   <li>Riwayat dengan banyak perpindahan: tiap baris dapat dua tanggal yang sama caranya.</li></ul></div>
+ </div>
+
+ <!-- 1.3 -->
+ <div class="head" id="s13"><span class="num">1.3</span><h2>Semua kontrak merah</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">3A</span>Sekarang · Tahap &amp; aturan</span>
+    <table class="t"><tr><th>Tahap</th><th>Batas</th><th>Lewat</th></tr><tr><td>BAST Done</td><td>14 hari</td><td style="color:var(--crit);font-weight:600">136 / 136</td></tr></table>
+    <p class="mute sm">Kontrak impor membawa tanggal BAST lama (Jan–Mar 2026), jadi umurnya ratusan hari. Semua merah.</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">3B</span>Usulan (tanpa build)</span>
+    <table class="t"><tr><th>Tahap</th><th>Batas</th><th>Lewat</th></tr><tr><td>BAST Done</td><td>… hari (pilihan omPik)</td><td>hanya yang benar telat</td></tr></table>
+    <p class="mute sm">Batas sudah bisa diubah sendiri di menu <b>Tahap &amp; aturan</b>. Tidak perlu kode.</p></div>
+  </div></div>
+  <div class="notes"><span class="v v-q">Keputusan omPik</span>
+   <ul><li>Relevan: kalau semua merah, merah tidak berarti apa-apa.</li>
+   <li>Tapi ini <b>setting</b>, bukan kode. Batas per tahap ada di Tahap &amp; aturan sejak v5.5.</li>
+   <li>Tanda "data lama" untuk impor: saya <b>tidak sarankan</b>. Kontrak lama yang belum Sertim AR memang perlu dikejar; kalau disembunyikan, yang telat sungguhan ikut hilang.</li>
+   <li>Lihat Q1, Q2.</li></ul></div>
+ </div>
+
+ <!-- 1.4 -->
+ <div class="head" id="s14"><span class="num">1.4</span><h2>Angka sama, arti beda</h2></div>
+ <div class="sec">
+  <div class="card">
+   <p class="part">4A–4B · Kartu Dashboard</p>
+   <div class="ba">
+    <div class="pane now"><span class="cap"><span class="lb">4A</span>Sekarang</span>
+     <div class="kpis"><div class="kpi"><span>Kontrak OPEN</span><b>136</b><span>dari 222 kontrak aktif</span></div><div class="kpi"><span>BAST OPEN</span><b>136</b><span>termasuk BAST/BAA parsial</span></div></div></div>
+    <div class="pane new"><span class="cap"><span class="lb">4B</span>Usulan</span>
+     <div class="kpis"><div class="kpi"><span>Kontrak OPEN</span><b>136</b><span>dari 222 kontrak aktif</span></div><div class="kpi"><span>BAST OPEN</span><b>136</b><span>0 kontrak punya BAST parsial</span></div></div>
+     <p class="mute sm">Subjudul menjelaskan kenapa sama. Angka beda saat ada BAST parsial.</p></div>
+   </div>
+   <p class="part">4C–4D · Laporan rata-rata</p>
+   <div class="ba">
+    <div class="pane now"><span class="cap"><span class="lb">4C</span>Sekarang</span>
+     <p>Rata-rata pengurusan BAST <b>0 hari</b> (… median 0 hari). Rata-rata dari 1 kontrak; 85 kontrak input susulan tidak ikut.</p></div>
+    <div class="pane new"><span class="cap"><span class="lb">4D</span>Usulan</span>
+     <p>Rata-rata pengurusan BAST: <b>belum cukup data</b> (baru 1 kontrak, minimal 5).</p>
+     <p class="mute sm">85 kontrak tidak dihitung karena masuk SKM sudah di tahap lanjut, jadi tanggal mulainya tidak diketahui.</p></div>
+   </div>
+  </div>
+  <div class="notes">
+   <span class="v v-q">4A–4B: keputusan omPik</span>
+   <ul><li>Sama hanya karena sekarang tiap kontrak punya 1 BAST. Saat ada parsial, angkanya beda. Jadi kartu jangan dibuang; cukup subjudul (Q7).</li></ul>
+   <span class="v v-ok">Laporan "BAST Done 203": layak kecil</span>
+   <ul><li>Bukan salah. Dashboard = kontrak yang sedang di tahap BAST Done; Laporan = BAST yang tanggal BAST Done-nya di 2026 (termasuk yang sudah CLOSE). Label diganti: "BAST selesai di 2026, termasuk yang sudah CLOSE".</li></ul>
+   <span class="v v-bug">4C–4D: layak segera</span>
+   <ul><li>Rata-rata dari 1 kontrak menyesatkan. Di bawah 5 kontrak tulis "belum cukup data".</li></ul></div>
+ </div>
+
+ <!-- 1.5 -->
+ <div class="head" id="s15"><span class="num">1.5</span><h2>Riwayat customer baku: kalimat dobel</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">5A</span>Sekarang</span><div class="tl"><div><b>RDI</b> customer baku Customer baku: Telkom DCS → Telkom DCS</div></div></div>
+   <div class="pane new"><span class="cap"><span class="lb">5B</span>Usulan</span><div class="tl"><div><b>RDI</b> menyamakan nama customer ke nama baku <b>Telkom DCS</b><small>Nama mirip yang tadi ditanyakan: dipakai nama yang sudah ada</small></div></div></div>
+  </div></div>
+  <div class="notes"><span class="v v-ok">Layak dirapikan</span>
+   <ul><li>Bukan perubahan kosong. Ini catatan <b>keputusan</b> nama mirip (v5.9): kontrak dipasang ke nama baku. Jadi tetap dicatat.</li>
+   <li>Yang salah: kalimatnya. Kata "customer baku" dobel dan panah "A → A" terlihat tidak ada perubahan.</li></ul></div>
+ </div>
+
+ <!-- 2.1 -->
+ <div class="head" id="s21"><span class="num">2.1</span><h2>Tanggal mentah JavaScript</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">6A</span>Sekarang</span><div class="tl"><div>Mon Dec 14 2026 19:09:07 GMT+0700 (Western Indonesia Time)</div></div></div>
+   <div class="pane new"><span class="cap"><span class="lb">6B</span>Usulan</span><div class="tl"><div>14 Des, 19.09</div></div></div>
+  </div></div>
+  <div class="notes"><span class="v v-bug">Bug nyata · layak segera</span>
+   <ul><li>Fungsi tampil tanggal (<code>wkt</code>) hanya kenal <code>yyyy-mm-dd</code> dan <code>dd/mm/yyyy</code>. Bentuk lain ditampilkan mentah.</li>
+   <li>Kemungkinan Google Sheet mengubah teks tanggal di Log jadi objek tanggal. Tempat pastinya saya cari saat build. Perbaikan: fungsi tampil tanggal mengenal semua bentuk, tidak pernah tampil mentah.</li></ul></div>
+ </div>
+
+ <!-- 2.2 -->
+ <div class="head" id="s22"><span class="num">2.2</span><h2>Sistem: nama tab database, riwayat migrasi, kolom Kode</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">7A</span>Sekarang · Sistem</span>
+    <p>Info versi <code>_Meta</code> · Akun pengguna <code>Users</code> · Role &amp; izin <code>Ref_Role</code> …</p>
+    <p>v12 → v13 · setup() · menambah kolom IndukID, Ikut, Grup, KodeGrup di Kontrak; …</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">7B</span>Usulan</span>
+    <p>Info versi · Akun pengguna · Role &amp; izin …</p>
+    <p>Versi 13 · 14 Des 2026 · kontrak saling terkait</p>
+    <p class="mute sm">▸ Detail teknis (tertutup): nama tab, daftar kolom.</p></div>
+  </div></div>
+  <div class="notes"><span class="v v-ok">Layak, prioritas rendah</span>
+   <ul><li>Halaman Sistem hanya untuk admin. Nama tab berguna saat buka database langsung, jadi pindah ke "Detail teknis", jangan dihapus.</li>
+   <li>Kolom Kode di Tahap &amp; aturan: jadi tulisan kecil abu di bawah nama tahap.</li></ul></div>
+ </div>
+
+ <!-- 2.3 -->
+ <div class="head" id="s23"><span class="num">2.3</span><h2>Dua nomor kontrak</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">8A</span>Sekarang</span><p><b style="font-size:17px">EL1602/2025/12</b> &nbsp;<code>K-000010</code></p><p>Kartu dokumen: <b>K-000010-B1</b> · BAST</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">8B</span>Usulan</span><p><b style="font-size:17px">EL1602/2025/12</b> <span class="mute sm">ID K-000010</span></p><p>Kartu dokumen: <b>BAST 1</b></p></div>
+  </div></div>
+  <div class="notes"><span class="v v-ok">Layak kecil</span>
+   <ul><li>ID internal tetap perlu (nomor kontrak bisa berubah, nomor lama disimpan). Cukup dikecilkan.</li>
+   <li>"BAST 1": Riwayat tahap sudah memakai B1 pendek. Kartu dokumen ikut.</li></ul></div>
+ </div>
+
+ <!-- 2.4 -->
+ <div class="head" id="s24"><span class="num">2.4</span><h2>Setting yang sudah tidak dipakai</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">9A</span>Sekarang · Config › Aging</span><p class="mute">Batas Fresh/Warm/Stale · tidak dipakai lagi · 7,14,30</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">9B</span>Usulan</span><p class="mute">(baris hilang dari layar, nilai tetap di database)</p></div>
+  </div></div>
+  <div class="notes"><span class="v v-bug">Layak segera, kecil</span>
+   <ul><li>Skala aging tunggal sejak v5.5. Baris lama sengaja ditampilkan abu "tidak dipakai lagi" agar admin tahu. Sekarang tidak perlu lagi.</li></ul></div>
+ </div>
+
+ <!-- 3.1 -->
+ <div class="head" id="s31"><span class="num">3.1</span><h2>Satu format tanggal</h2></div>
+ <div class="sec">
+  <div class="card">
+   <div class="scroll"><table class="t"><tr><th>Kapan</th><th>Sekarang (campur)</th><th>Usulan</th></tr>
+    <tr><td>Hari ini</td><td>Hari ini 08:07</td><td>Hari ini 08.07</td></tr>
+    <tr><td>Kemarin</td><td>Kemarin 19:06</td><td>Kemarin 19.06</td></tr>
+    <tr><td>Tahun ini</td><td>15 Des, 08:28 · 2026-12-14 18:55:58</td><td>14 Des, 19.06</td></tr>
+    <tr><td>Tanggal dokumen</td><td>01/01/2026 · 1 Jan 2026</td><td>1 Jan 2026</td></tr>
+   </table></div>
+   <p class="mute sm"><span class="lb">10</span>Isian tanggal (form) tetap <b>dd/mm/yyyy</b> karena itu cara ketik. Isi UPDATE SI di sheet unit juga tetap <b>dd/mm/yyyy</b> (dibaca tim unit).</p>
+  </div>
+  <div class="notes"><span class="v v-q">Layak · satu keputusan omPik</span>
+   <ul><li>Sudah ada satu fungsi (<code>wkt</code>, <code>tglId</code>) tapi beberapa tempat masih menampilkan teks asli (mis. hasil sinkron, Sistem).</li>
+   <li>Jam pakai titik (08.07) atau titik dua (08:07)? Sekarang titik dua. Q3.</li></ul></div>
+ </div>
+
+ <!-- 3.2 -->
+ <div class="head" id="s32"><span class="num">3.2</span><h2>Satu tulisan untuk data kosong</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">11A</span>Sekarang</span><p>— · Belum diisi · -- Tidak ada kendala -- · -- Belum diisi -- · Belum diproses</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">11B</span>Usulan</span><p>Tabel: — · Isian: Belum diisi · Kendala: Tidak ada kendala</p></div>
+  </div></div>
+  <div class="notes"><span class="v v-ok">Layak kecil</span>
+   <ul><li>"Belum diproses" di legenda Update SI <b>bukan</b> data kosong; itu arti lain dan tetap.</li></ul></div>
+ </div>
+
+ <!-- 3.3 -->
+ <div class="head" id="s33"><span class="num">3.3</span><h2>Nama menu dan istilah</h2></div>
+ <div class="sec">
+  <div class="card">
+   <div class="scroll"><table class="t"><tr><th>#</th><th>Sekarang</th><th>Usulan reviewer</th><th>Pendapat saya</th></tr>
+    <tr><td>12A</td><td>Dash</td><td>Dashboard</td><td>"Dash" hanya muncul saat menu dikecilkan (kurang tempat). Bisa "Beranda".</td></tr>
+    <tr><td>12B</td><td>GSheet</td><td>Sheet unit</td><td>Setuju.</td></tr>
+    <tr><td>12C</td><td>Users</td><td>Pengguna</td><td>Setuju.</td></tr>
+    <tr><td>12D</td><td>Role &amp; izin</td><td>Peran &amp; izin</td><td>Boleh; "role" sudah biasa dipakai tim.</td></tr>
+    <tr><td>12E</td><td>Aging (kolom tabel)</td><td>Umur di tahap</td><td>Setuju; judul grafik sudah "Umur di tahap".</td></tr>
+    <tr><td>12F</td><td>Master / Viewer</td><td>PIC / Hanya lihat</td><td>Nama role tersimpan di database. Hanya label tampilan yang bisa diganti.</td></tr>
+    <tr><td>12G</td><td>Cek saja / Update</td><td>Hanya cek / Tulis ke sheet</td><td>Istilah kerja omPik sejak F4. Saran: tetap.</td></tr>
+    <tr><td>12H</td><td>bantu</td><td>?</td><td>Artinya: perubahan oleh orang lain, bukan PIC (keputusan v4.9). Saran: "dibantu RDI".</td></tr>
+    <tr><td>12I</td><td>UIC, FF, SO/MI, AR, Sertim, INDIRECT</td><td>tooltip</td><td>INDIRECT sudah ada ⓘ. Yang lain istilah kerja tim. Tooltip boleh, isi dari omPik.</td></tr>
+   </table></div>
+  </div>
+  <div class="notes"><span class="v v-q">Keputusan omPik</span>
+   <ul><li>Dulu omPik menolak ganti istilah kerja (UIC, FF, SO/MI, BAST). Jadi saya tidak ubah tanpa izin.</li>
+   <li>Lihat Q4, Q5, Q6.</li></ul></div>
+ </div>
+
+ <!-- 3.4 -->
+ <div class="head" id="s34"><span class="num">3.4</span><h2>Jangan menumpuk info dalam satu baris</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">13A</span>Sekarang</span>
+    <p>0 sheet dicek, 0 di-update, 0 sel, 0,3 dtk</p>
+    <div class="tl"><div>upload Excel SKM Log BAST 2026.xlsx baris 14; PIC Akhmad · bantu (PIC Akhmad)</div></div></div>
+   <div class="pane new"><span class="cap"><span class="lb">13B</span>Usulan</span>
+    <p>Terakhir dicek hari ini 08.00 · tidak ada perubahan</p>
+    <div class="tl"><div><b>RDI</b> membuat kontrak dari file Excel<small>SKM Log BAST 2026.xlsx, baris 14 · dibantu, PIC Akhmad</small></div></div></div>
+  </div></div>
+  <div class="notes"><span class="v v-ok">Layak</span>
+   <ul><li>Angka sel dan detik tetap ada, pindah ke ⓘ atau riwayat sinkron.</li></ul></div>
+ </div>
+
+ <!-- 4 -->
+ <div class="head" id="s4"><span class="num">4</span><h2>Teks menjelaskan sistem → teks memandu</h2></div>
+ <div class="sec">
+  <div class="card"><div class="scroll"><table class="t"><tr><th>#</th><th>Sekarang</th><th>Usulan</th></tr>
+   <tr><td>14A</td><td>GSheet › Kapan diproses: "Tiap 15 menit, hanya bila ada perubahan … minimal tiap 6 jam."</td><td>"Sheet diperbarui otomatis saat ada perubahan." Detail ke ⓘ.</td></tr>
+   <tr><td>14B</td><td>GSheet › Dijalankan oleh: "Pemicu waktu di akun FF…"</td><td>Pindah ke Sistem › Detail teknis.</td></tr>
+   <tr><td>14C</td><td>Perlu Perhatian: "Aging terus bertambah; batas hanya menentukan…"</td><td>"Kontrak muncul di sini setelah melewati batas hari di tahapnya."</td></tr>
+   <tr><td>14D</td><td>Dashboard subjudul: "kontrak ber-BAST", "termasuk BAST/BAA parsial"</td><td>Hapus atau ke ⓘ (lihat 4B).</td></tr>
+   <tr><td>14E</td><td>Laporan: "85 kontrak input susulan tidak ikut"</td><td>"85 kontrak masuk SKM sudah di tahap lanjut, jadi tanggal mulainya tidak diketahui."</td></tr>
+  </table></div></div>
+  <div class="notes"><span class="v v-ok">14A–14D layak</span>
+   <span class="v v-bug">14E: usulan reviewer keliru</span>
+   <ul><li>Reviewer menulis "karena tanggal awalnya tidak ada". Itu tidak tepat. "Susulan" = kontrak yang masuk SKM <b>tidak dari tahap pertama</b> (keputusan v5.9). Kalimat saya di 14E sesuai kode (<code>lap.js</code>).</li></ul></div>
+ </div>
+
+ <!-- 5 -->
+ <div class="head" id="s5"><span class="num">5</span><h2>Yang belum dicek reviewer</h2></div>
+ <div class="sec">
+  <div class="card"><div class="ba">
+   <div class="pane now"><span class="cap"><span class="lb">15A</span>Sekarang · Beres-beres selesai</span><p><b>Selesai</b> ✓ 0 kontrak dilengkapi, 3 dilewati.</p></div>
+   <div class="pane new"><span class="cap"><span class="lb">15B</span>Usulan</span><p><b>Tidak ada yang dilengkapi</b> · 3 dilewati, tetap ada di Perlu Perhatian.</p></div>
+  </div></div>
+  <div class="notes"><span class="v v-no">Centang awal: sudah beres</span>
+   <ul><li>"Semua baris tercentang dari awal" sudah diperbaiki di v5.4.1 (centang awal mati). Temuan lama, tidak relevan lagi.</li></ul>
+   <span class="v v-ok">15B layak kecil</span>
+   <ul><li>Kata "Selesai ✓" saat 0 terisi memang membingungkan.</li></ul>
+   <span class="v v-no">HP, mode gelap, Tur</span>
+   <ul><li>Reviewer belum mengecek. Tidak ada temuan untuk dinilai.</li></ul></div>
+ </div>
+
+ <!-- Q -->
+ <div class="q">
+  <h2><span class="lb">Q</span>Pertanyaan untuk omPik</h2>
+  <ol>
+   <li><b>Q1</b> (1.3) Batas BAST Done 14 hari benar? Biasanya BAST Done → Sertim AR berapa lama? Angka ini bisa omPik ubah sendiri di Tahap &amp; aturan, tanpa build.</li>
+   <li><b>Q2</b> (1.3) Tanda "data lama" untuk kontrak impor supaya tidak ikut merah: setuju saran saya <b>tidak usah</b>?</li>
+   <li><b>Q3</b> (3.1) Jam pakai titik (08.07) atau tetap titik dua (08:07)?</li>
+   <li><b>Q4</b> (12A–12E) Setuju ganti: Dash → Beranda, GSheet → Sheet unit, Users → Pengguna, Role → Peran, Aging → Umur di tahap?</li>
+   <li><b>Q5</b> (12F–12H) Master/Viewer dan Cek saja/Update: tetap? "bantu" jadi "dibantu RDI": setuju?</li>
+   <li><b>Q6</b> (12I) Tooltip singkatan UIC, FF, SO, MI, AR, Sertim: perlu? Kalau perlu, tulis arti satu kalimat masing-masing.</li>
+   <li><b>Q7</b> (4B) Kartu BAST OPEN: cukup ganti subjudul, atau dibuang?</li>
+   <li><b>Q8</b> Mana yang dibuild? Saran: semua merah + hijau dulu (v5.12.0), sisanya setelah Q dijawab.</li>
+  </ol>
+ </div>
+
+ <div class="card">
+  <h2><span class="lb">16</span>Perkiraan yang harus diganti kalau dibuild</h2>
+  <div class="scroll"><table class="t"><tr><th>Bagian</th><th>Ganti?</th></tr>
+   <tr><td>Code.gs</td><td><b>Ya</b> (tampilan; sedikit server untuk kalimat log customer baku)</td></tr>
+   <tr><td>appsscript.json</td><td>Tidak</td></tr>
+   <tr><td>Script penerima (sheet unit)</td><td>Tidak. Isi UPDATE SI di sheet unit tetap sama.</td></tr>
+   <tr><td>Database</td><td>Tidak. Tidak ada kolom baru; setting aging lama tetap tersimpan.</td></tr>
+  </table></div>
+  <p class="mute sm">Ini perkiraan. Penyebab pasti 2.1 (tanggal mentah) baru saya pastikan saat build.</p>
+ </div>
+</div>
