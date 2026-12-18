@@ -124,7 +124,16 @@ var Repo = (function () {
     if (_hdr[tab].length) cache().put('hdr:' + tab, JSON.stringify(_hdr[tab]), CACHE_LAMA);
     return _hdr[tab];
   }
-  function keObjek(h, v, row) { var o = row ? { _row: row } : {}; for (var j = 0; j < h.length; j++) o[h[j]] = v[j] === null || v[j] === undefined ? '' : String(v[j]); return o; }
+  /** v5.12.0 (2.1): sel yang diubah Google Sheet jadi tanggal (bukan teks) dibaca kembali sebagai yyyy-MM-dd[ HH:mm:ss], bukan "Mon Dec 14 2026 … GMT+0700". */
+  function teksSel(x) {
+    if (x === null || x === undefined) return '';
+    if (Object.prototype.toString.call(x) === '[object Date]' && !isNaN(x.getTime())) {
+      var j = Utilities.formatDate(x, APP.TZ, 'HH:mm:ss');
+      return Utilities.formatDate(x, APP.TZ, 'yyyy-MM-dd') + (j === '00:00:00' ? '' : ' ' + j);
+    }
+    return String(x);
+  }
+  function keObjek(h, v, row) { var o = row ? { _row: row } : {}; for (var j = 0; j < h.length; j++) o[h[j]] = teksSel(v[j]); return o; }
   function bacaSemua(sh) {
     var v = sh.getDataRange().getValues(), h = (v[0] || []).map(String), rows = [];
     for (var i = 1; i < v.length; i++) { if (v[i].join('') === '') continue; rows.push(keObjek(h, v[i], i + 1)); }

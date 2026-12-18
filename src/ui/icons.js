@@ -76,6 +76,10 @@ function urai_(x) {
   if (m) return { y: +m[1], m: +m[2], d: +m[3], j: m[4] ? m[4] + ':' + m[5] : '' };
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
   if (m) return { y: +m[3], m: +m[2], d: +m[1], j: m[4] ? m[4] + ':' + m[5] : '' };
+  // v5.12.0 (2.1): teks tanggal mentah JavaScript ("Mon Dec 14 2026 19:09:07 GMT+0700 …") yang sudah terlanjur tersimpan
+  m = s.match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})(?: (\d{2}):(\d{2}):\d{2})?/);
+  const bi = m ? 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1]) : -1;
+  if (m && bi >= 0 && bi % 3 === 0) { const j = m[4] && !(m[4] === '00' && m[5] === '00') ? m[4] + ':' + m[5] : ''; return { y: +m[3], m: bi / 3 + 1, d: +m[2], j }; }
   return null;
 }
 const hariKe_ = o => Date.UTC(o.y, o.m - 1, o.d) / 864e5;

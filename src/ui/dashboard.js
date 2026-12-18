@@ -67,8 +67,8 @@ function timTabel() {
   });
   const noPic = S.dMine ? 0 : open.filter(b => !b.k.PIC).length;
   const upd = t => !r7 ? '<span class="bspin" style="width:12px;height:12px;color:var(--accent)"></span>' : !t.u ? '<span class="dim">0</span>'
-    : `<div class="row" style="flex-wrap:nowrap;gap:10px"><span class="spark" title="Perubahan per hari, 7 hari terakhir">${t.u.n.map(v => `<i style="height:${4 + Math.min(18, v * 2)}px"></i>`).join('')}</span><b class="tnum">${t.u.n.reduce((a, b) => a + b, 0)}</b>${t.u.bantu ? `<span class="muted" style="font-size:12px;white-space:nowrap">· ${t.u.bantu} bantu</span>` : ''}</div>`;
-  return `<div id="timTbl"><div class="tbl-wrap"><table class="t"><thead><tr><th>PIC</th><th class="num">OPEN</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Aging</th><th>Update 7 hari</th></tr></thead><tbody>
+    : `<div class="row" style="flex-wrap:nowrap;gap:10px"><span class="spark" title="Perubahan per hari, 7 hari terakhir">${t.u.n.map(v => `<i style="height:${4 + Math.min(18, v * 2)}px"></i>`).join('')}</span><b class="tnum">${t.u.n.reduce((a, b) => a + b, 0)}</b>${t.u.bantu ? `<span class="muted" style="font-size:12px;white-space:nowrap" title="Perubahan di kontrak milik PIC lain (membantu)">· membantu ${t.u.bantu}</span>` : ''}</div>`;
+  return `<div id="timTbl"><div class="tbl-wrap"><table class="t"><thead><tr><th>PIC</th><th class="num">OPEN</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Umur di tahap</th><th>Update 7 hari</th></tr></thead><tbody>
     ${team.map(t => `<tr class="click" data-dpic="${esc(t.p)}"><td><div class="row" style="flex-wrap:nowrap">${avatarPic(t.p, 1)}<b>${esc(t.p)}</b></div></td><td class="num"><b>${t.open}</b></td>
       <td class="num">${t.kend ? `<span class="pill p-crit">${t.kend}</span>` : '<span class="dim">0</span>'}</td><td class="num">${t.lewat ? `<span class="pill p-warn">${t.lewat}</span>` : '<span class="dim">0</span>'}</td>
       <td><div class="agebar" title="Aman ${t.ag.fresh} · mendekati batas ${t.ag.stale} · lewat batas ${t.ag.cold}">${AG3.map(([k, q, w]) => t.ag[k] ? `<i style="flex:${t.ag[k]};background:var(--${w})"></i>` : '').join('')}</div></td>
@@ -93,6 +93,7 @@ function bukaPerhatianGrup(id) {
   S.pMine = S.dMine; go('perhatian');
   setTimeout(() => { const el = document.querySelector(`[data-grp="${id}"]`); if (el) el.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); }, 120);
 }
+const SI_LAIN = 'Lainnya';
 function viewDash() {
   if (!can('kontrak.lihat')) return `<div class="card"><h2>Belum ada menu untuk role Anda</h2><p class="muted">Hubungi admin bila Anda perlu melihat kontrak.</p></div>`;
   if (!D.siap) return '<div class="loading"><div class="spinner"></div>Memuat data aktif…</div>';
@@ -100,31 +101,35 @@ function viewDash() {
   const mine = b => !S.dMine || b.k.PIC === S.me.alias;
   const AK = kontrakAktif().filter(mine), open = AK.filter(b => b.k.StatusKontrak === 'OPEN'), bulan = (D.hariIni || hariIniStr()).slice(0, 7);
   const bastOpen = open.reduce((a, b) => a + KD.bastOpen(b, D.ref).length, 0) + AK.filter(b => b.k.StatusKontrak !== 'OPEN').reduce((a, b) => a + KD.bastOpen(b, D.ref).length, 0);
+  const nLebih = AK.filter(b => KD.bastOpen(b, D.ref).length > 1).length;   // v5.12.0 (1.4)
   const nilai = open.reduce((a, b) => a + (Number(b.k.NilaiKontrak) || 0), 0);
   const kend = AK.reduce((a, b) => a + KD.kendalaAktif(b).length, 0), kendLama = AK.reduce((a, b) => a + KD.kendalaAktif(b).filter(x => (KD.hariSejak(x.Mulai, D.hariIni) || 0) > kendBatas()).length, 0);
   const closeN = AK.filter(b => bulanTakeout(b) === bulan).length;   // v5.9.0: bulan tanggal Sertim AR, bukan tanggal input
-  const ku = {}; open.forEach(b => { if (b.k.KendalaUmum) ku[b.k.KendalaUmum] = (ku[b.k.KendalaUmum] || 0) + 1; });
-  const kuArr = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), maxK = Math.max(1, ...kuArr.map(x => ku[x]));
+  // v5.12.0 (1.1): dikelompokkan (tanpa tanggal/awalan), paling banyak 6 kelompok + "Lainnya"
+  const ku = {}; open.forEach(b => { const g = kelompokSI(b.k.KendalaUmum); if (g) ku[g] = (ku[g] || 0) + 1; });
+  const kuUrut = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), kuLain = kuUrut.slice(6);
+  const kuArr = kuUrut.slice(0, 6); if (kuLain.length) { ku[SI_LAIN] = kuLain.reduce((a, x) => a + ku[x], 0); kuArr.push(SI_LAIN); S.kuLain = kuLain; }
+  const maxK = Math.max(1, ...kuArr.map(x => ku[x]));
   // v5.5.0 (4C): teal = tahap, oranye = kendala, abu = belum diproses (belum ada BAST / nilai lain)
-  const jenisKu = v => D.ref.kendala.some(x => x.Label === v) ? 'kend' : D.ref.tahap.some(x => x.Label === v) ? 'tahap' : 'belum';
+  const jenisKu = v => v === SI_LAIN ? 'belum' : D.ref.kendala.some(x => x.Label === v) ? 'kend' : D.ref.tahap.some(x => x.Label === v) ? 'tahap' : 'belum';
   const warnaKu = v => ({ kend: 'var(--warn)', tahap: 'var(--teal)', belum: 'var(--dim)' })[jenisKu(v)];
   const belum = open.filter(b => !KD.hidup(b.bast).length).length, sisa = open.filter(b => KD.statusKontrak(b, D.ref).menunggu).length;
   const kpi = (l, v, s, g, col) => `<div class="kpi"><div class="t"><span class="ic">${ic(g, 's')}</span>${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''}>${v}</div><div class="s">${s}</div></div>`;
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
-  return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim SI'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+  return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim SI'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>${tip(artiIstilah('FF', 'UIC'))}
     ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div></div>
   <div class="kpis bkpis">
    ${kpi('Kontrak OPEN', open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc')}
-   ${kpi('BAST OPEN', bastOpen.toLocaleString('id-ID'), 'termasuk BAST/BAA parsial', 'flag')}
+   ${kpi('BAST OPEN' + tip('Jumlah dokumen BAST/BAA yang belum selesai. Satu kontrak bisa punya lebih dari satu BAST (parsial, mis. per lokasi), jadi angka ini bisa lebih besar dari Kontrak OPEN.'), bastOpen.toLocaleString('id-ID'), nLebih ? nLebih.toLocaleString('id-ID') + ' kontrak punya lebih dari 1 BAST' : 'tiap kontrak punya 1 BAST', 'flag')}
    ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart')}
    ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'alert', kend ? 'var(--crit)' : '')}
    ${kpi('Close bulan ini', closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '')}
   </div>
   <div class="g2v">
-   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST OPEN paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas aging tahap itu. Takeout = kontrak yang tanggal Sertim AR-nya di bulan ini (bukan tanggal input).')}</h3><small class="muted">dihitung per kontrak</small></div>
+   <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST OPEN paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas aging tahap itu. Takeout = kontrak yang tanggal Sertim AR-nya di bulan ini (bukan tanggal input).')}</h3></div>
      <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
     ${tahapBars(AK)}<div class="only-hp bclose"><span>Close ${esc(new Date().toLocaleDateString('id-ID', { month: 'long' }))}</span><b class="tnum" ${closeN ? 'style="color:var(--ok)"' : ''}>${closeN.toLocaleString('id-ID')} kontrak</b></div></div>
-   <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan. ' + TIP_AGING + ' Kuning mulai ' + agingPersen() + '% dari batas tahap. Klik potong atau legenda untuk melihat kontraknya.')}</h3><small class="muted">kontrak ber-BAST</small></div></div>${agingDonut(open)}</div>
+   <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan. ' + TIP_AGING + ' Kuning mulai ' + agingPersen() + '% dari batas tahap. Klik potong atau legenda untuk melihat kontraknya.')}</h3></div></div>${agingDonut(open)}</div>
   </div>
    <div class="g2w dcols">
     <div class="dcol">
@@ -312,7 +317,7 @@ function openPalette() {
   d.querySelector('#palX').onclick = close;   // v5.4.1: tombol tutup (di HP tampil sebagai ×)
   const CMD = [['tambah', 'Tambah kontrak', 'add', () => { go('kontrak'); openKontrakForm(null); }, 'kontrak.daftar'], ['upload', 'Upload Excel (template SKM)', 'up2', null, 'kontrak.import'],
     ['import', 'Import data lama (sheet FF)', 'dl', null, 'kontrak.import'], ['beranda', 'Dashboard', 'dash'], ['kontrak', 'Kontrak', 'doc', null, 'kontrak.lihat'], ['perhatian', 'Perlu Perhatian', 'warn', null, 'kontrak.lihat'],
-    ['gsheet', 'Google Sheet (sinkron)', 'sync', null, 'sinkron.jalankan'], ['pengaturan', 'Tahap & aturan', 'tune', null, 'pengaturan.kelola'], ['users', 'Users', 'users', null, 'user.kelola'], ['sistem', 'Sistem', 'db', null, 'user.kelola'],
+    ['gsheet', 'Sheet unit (Google Sheet)', 'sync', null, 'sinkron.jalankan'], ['pengaturan', 'Tahap & aturan', 'tune', null, 'pengaturan.kelola'], ['users', 'Pengguna', 'users', null, 'user.kelola'], ['sistem', 'Sistem', 'db', null, 'user.kelola'],
     ['laporan', 'Laporan pengurusan kontrak', 'chart', null, 'export'], ['__export', 'Export kontrak ke Excel', 'dl', () => { if (S.page !== 'kontrak') go('kontrak'); bukaExportModal(); }, 'export'],
     ['__backup', 'Backup database sekarang', 'db', () => backupSekarang(null), 'user.kelola'], ['__beres', 'Beres-beres data (lengkapi kontrak satu per satu)', 'edit', () => bukaBeres(), 'kontrak.update']].filter(c => !c[4] || can(c[4]));
   const pick = () => { const it = items[idx]; if (!it) return; close(); if (it.type === 'k') { if (S.page !== 'kontrak' && S.page !== 'perhatian' && S.page !== 'beranda') go('kontrak'); openDrawer(it.id); } else if (it.type === 'lama') bukaLama(it.id); else if (it.type === 'antr') bukaAntrianModal(it.a); else if (it.fn) it.fn(); else go(it.id); };
@@ -415,7 +420,7 @@ function bbRender(st) {
     const sisa = antreBeres(o).length;   // v5.4.1: keluar di tengah jalan = "Dihentikan", bukan "Selesai"
     m.innerHTML = (st.henti
       ? `<div class="bbdone henti"><div class="ok">${ic('info')}</div><h3>Dihentikan</h3><p class="muted">${st.isi} dilengkapi · ${st.lewat} dilewati · sisa ${sisa} kontrak. Bisa dilanjutkan kapan saja lewat Beres-beres data.</p>`
-      : `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>Selesai</h3><p class="muted">${st.isi} kontrak dilengkapi, ${st.lewat} dilewati. Yang dilewati tetap ada di Perlu Perhatian.</p>`) + `
+      : `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>${st.isi ? 'Selesai' : 'Tidak ada yang dilengkapi'}</h3><p class="muted">${st.isi ? st.isi + ' kontrak dilengkapi' + (st.lewat ? ', ' + st.lewat + ' dilewati' : '') + '.' : st.lewat + ' dilewati.'}${st.lewat ? ' Yang dilewati tetap ada di Perlu Perhatian.' : ''}</p>`) + `
      <div class="acts"><button type="button" class="btn pri" id="bbTutup">Tutup</button></div></div>`;
     st.d._close = () => { st.d.classList.add('closing'); setTimeout(() => st.d.remove(), 200); };
     m.querySelector('#bbTutup').onclick = st.d._close; setTimeout(() => m.querySelector('#bbTutup').focus(), 30);

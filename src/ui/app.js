@@ -68,7 +68,7 @@ const MENGERTI = {
   antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
 };
 // v5.5.0 (6B/11K): banner cukup 1 kalimat; penjelasan lengkap di ⓘ
-const MENGERTI_PENDEK = { perhatian: 'Aging terus bertambah; batas hanya menentukan kapan kontrak muncul di sini.', antrian: 'Nomor kontrak FF di sheet unit yang belum ada di SKM.' };
+const MENGERTI_PENDEK = { perhatian: 'Kontrak muncul di sini setelah melewati batas hari di tahapnya.', antrian: 'Nomor kontrak FF di sheet unit yang belum ada di SKM.' };
 const mengertiTeks = id => typeof MENGERTI[id] === 'function' ? MENGERTI[id]() : MENGERTI[id] || '';
 function bannerMengerti(id, isi) {
   if (S.ux['m:' + id]) return '';
@@ -201,19 +201,19 @@ const PAGES = {
   upload: { title: () => 'Upload Excel', crumb: 'Kontrak · tambah banyak kontrak sekaligus', izin: 'kontrak.import', nav: 'kontrak' },
   import: { title: () => 'Import data lama', crumb: 'Kontrak · sheet FF format lama → SKM', izin: 'kontrak.import', nav: 'kontrak' },
   pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, referensi, config', izin: 'pengaturan.kelola' },
-  users: { title: () => 'Users', crumb: 'Akun tim SI', izin: 'user.kelola' },
-  role: { title: () => 'Role & izin', crumb: 'Hak akses berupa data, bisa diubah tanpa ubah kode', izin: 'user.kelola' },
+  users: { title: () => 'Pengguna', crumb: 'Akun tim SI', izin: 'user.kelola' },
+  role: { title: () => 'Peran & izin', crumb: 'Hak akses berupa data, bisa diubah tanpa ubah kode', izin: 'user.kelola' },
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
   laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
   antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit · daftarkan atau aliaskan', izin: 'kontrak.lihat', info: 'antrian' },
-  gsheet: { title: () => 'Google Sheet', crumb: 'Sinkron ke sheet unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
-  wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Google Sheet · wizard', izin: 'target.kelola', nav: 'gsheet' },
+  gsheet: { title: () => 'Sheet unit', crumb: 'Google Sheet milik unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
+  wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Sheet unit · wizard', izin: 'target.kelola', nav: 'gsheet' },
   log: { title: () => 'Log audit', crumb: 'Catatan teknis semua aksi (hanya ditambah)', izin: 'log.semua', nav: 'sistem' }
 };
 const SOON = [];
 /** v5.5.0 (11E/11F): label pendek bottom nav HP; salam pendek di HP (nama disembunyikan). */
 // v5.6.1: label pendek di bawah ikon menu kiri saat tertutup (nama lengkap muncul saat kursor di ikon)
-const MENU_PENDEK = { beranda: 'Dash', kontrak: 'Kontrak', perhatian: 'Perhatian', antrian: 'Antrian', laporan: 'Laporan', gsheet: 'GSheet', pengaturan: 'Aturan', users: 'Users', role: 'Role', sistem: 'Sistem' };
+const MENU_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', antrian: 'Antrian', laporan: 'Laporan', gsheet: 'Sheet unit', pengaturan: 'Aturan', users: 'Pengguna', role: 'Peran', sistem: 'Sistem' };   // v5.12.0 (3.3)
 const BNAV_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', laporan: 'Laporan' };
 function judulHp(title) { const sl = salam() + ', '; return String(title).indexOf(sl) === 0 ? esc(salam()) + `<span class="hpx">, ${esc(String(title).slice(sl.length))}</span>` : esc(title); }
 /** v5.7.2: sapaan Beranda: Admin/MASTER + Alias PIC (tanpa alias → nama); Viewer → Senior */
@@ -302,11 +302,11 @@ function menuList() {
   const L = [['beranda', 'Dashboard', 'dash']];
   if (can('kontrak.lihat')) L.push(['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn', 1], ['antrian', 'Antrian', 'inbox', 1]);
   if (can('export')) L.push(['laporan', 'Laporan', 'chart']);
-  if (can('sinkron.jalankan')) L.push(['gsheet', 'Google Sheet', 'sync']);
+  if (can('sinkron.jalankan')) L.push(['gsheet', 'Sheet unit', 'sync']);
   if (can('user.kelola') || can('pengaturan.kelola')) {
     L.push('Pengaturan');
     if (can('pengaturan.kelola')) L.push(['pengaturan', 'Tahap & aturan', 'tune']);
-    if (can('user.kelola')) L.push(['users', 'Users', 'users'], ['role', 'Role & izin', 'shield'], ['sistem', 'Sistem', 'db']);
+    if (can('user.kelola')) L.push(['users', 'Pengguna', 'users'], ['role', 'Peran & izin', 'shield'], ['sistem', 'Sistem', 'db']);
   }
   return L;
 }
@@ -1046,6 +1046,11 @@ function bindLog() {
 
 /* ---------------- sistem ---------------- */
 /** v5.5.0 (10B): label manusia untuk nama tab database. */
+/** v5.12.0 (2.2): satu kalimat per migrasi; daftar kolom ada di Detail teknis. */
+function ringkasMigrasi(l) {
+  l = l || []; const baru = l.filter(x => / dibuat /.test(x)).length, kol = l.filter(x => /kolom ditambah/.test(x)).length;
+  return [baru ? baru + ' tab baru' : '', kol ? 'kolom baru di ' + kol + ' tab' : ''].filter(Boolean).join(', ') || 'tidak ada perubahan tab';
+}
 const TAB_LABEL = { _Meta: 'Info versi', Users: 'Akun pengguna', Ref_Role: 'Role & izin', Config: 'Pengaturan', Kontrak: 'Kontrak', KontrakAlias: 'Nomor lama kontrak', Indeks: 'Indeks semua kontrak',
   BAST: 'BAST', RiwayatTahap: 'Riwayat tahap', Kendala: 'Kendala', Ref_Tahap: 'Daftar tahap', Ref_Kendala: 'Daftar kendala', Ref_NilaiPush: 'Nilai Push', Ref_JenisDok: 'Jenis dokumen',
   Ref_UIC: 'Daftar UIC', Ref_Segment: 'Daftar segment', Ref_Populasi: 'Daftar populasi', Ref_DokTagih: 'Dokumen tagih', OrderInternal: 'SO/MI', Target: 'Sheet unit (target)', TargetKolom: 'Kolom sheet unit',
@@ -1071,8 +1076,10 @@ function viewSistem() {
    ${can('log.semua') ? `<div class="card" data-fold="s-log" data-fsum="Catatan teknis semua aksi, per tahun"><h2>${ic('log', 's')} Log audit ${tip('Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file SKM_LOG_&lt;tahun&gt; sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab Riwayat setiap kontrak.')}<span class="sp"></span><button class="btn sm" data-go2="log">Buka log audit</button></h2></div>` : ''}
   </section>
   <section class="grid g2 sysg" data-sys="db" ${h('db')}>
-   <div class="card" data-fold="s-tab" data-fsum="${I.db.tabs.length} tab · ${I.db.tabs.reduce((a, t) => a + (Number(t.baris) || 0), 0).toLocaleString('id-ID')} baris data"><h2>Tab di database ${tip('Tab baru ditambahkan otomatis oleh migrasi. Log ada di file SKM_LOG_&lt;tahun&gt;; kontrak lama di SKM_ARSIP_&lt;tahun&gt;.')}</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Tab</th><th class="num">Baris data</th></tr></thead><tbody>${I.db.tabs.map(t => `<tr><td>${TAB_LABEL[t.tab] ? esc(TAB_LABEL[t.tab]) + ' ' : ''}<span class="mono dim" style="font-size:12px">${esc(t.tab)}</span></td><td class="num">${t.baris}</td></tr>`).join('')}</tbody></table></div></div>
-   <div class="card" data-fold="s-mig" data-fsum="${I.riwayat.length ? 'Terakhir v' + esc(I.riwayat[I.riwayat.length - 1].dari) + ' → v' + esc(I.riwayat[I.riwayat.length - 1].ke) + ' · ' + esc(wkt(I.riwayat[I.riwayat.length - 1].waktu)) : 'Belum ada'}"><h2>Riwayat migrasi ${tip('Migrasi hanya menambah tab/kolom, tidak pernah menghapus data.')}</h2><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">${esc(e.waktu)}</span><span><b>v${e.dari} → v${e.ke}</b> · ${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc(e.langkah.join(' · '))}</span></span></div>`).join('')}</div></div>
+   <div class="card" data-fold="s-tab" data-fsum="${I.db.tabs.length} tab · ${I.db.tabs.reduce((a, t) => a + (Number(t.baris) || 0), 0).toLocaleString('id-ID')} baris data"><h2>Tab di database ${tip('Tab baru ditambahkan otomatis oleh migrasi. Log ada di file SKM_LOG_&lt;tahun&gt;; kontrak lama di SKM_ARSIP_&lt;tahun&gt;.')}</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Tab</th><th class="num">Baris data</th></tr></thead><tbody>${I.db.tabs.map(t => `<tr><td>${esc(TAB_LABEL[t.tab] || t.tab)}</td><td class="num">${t.baris}</td></tr>`).join('')}</tbody></table></div>
+    <details class="dtek"><summary>Detail teknis · nama tab di file database</summary><div class="muted" style="font-size:12.5px">${I.db.tabs.map(t => `${esc(TAB_LABEL[t.tab] || t.tab)} = <span class="mono">${esc(t.tab)}</span>`).join(' · ')}</div></details></div>
+   <div class="card" data-fold="s-mig" data-fsum="${I.riwayat.length ? 'Terakhir versi ' + esc(I.riwayat[I.riwayat.length - 1].ke) + ' · ' + esc(wkt(I.riwayat[I.riwayat.length - 1].waktu)) : 'Belum ada'}"><h2>Riwayat migrasi ${tip('Migrasi hanya menambah tab/kolom, tidak pernah menghapus data.')}</h2><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">${esc(wkt(e.waktu))}</span><span><b>Versi ${esc(e.ke)}</b> · ${esc(ringkasMigrasi(e.langkah))}</span></div>`).join('')}</div>
+    <details class="dtek"><summary>Detail teknis · isi tiap migrasi</summary><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">v${esc(e.dari)} → v${esc(e.ke)}</span><span>${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc((e.langkah || []).join(' · '))}</span></span></div>`).join('')}</div></details></div>
   </section>
   <section data-sys="config" ${h('config')}>
    <div class="card" data-fold="s-cfg" data-fsum="${I.config.length} pengaturan"><h2>Config</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Key</th><th>Nilai</th><th>Arti</th><th></th></tr></thead><tbody>${I.config.map(c => `<tr><td class="mono" style="font-size:12px">${esc(c.key)}</td><td><input class="inp" data-cfg="${esc(c.key)}" value="${esc(c.nilai)}" aria-label="${esc(c.key)}" style="max-width:240px" ${can('pengaturan.kelola') ? '' : 'disabled'}></td><td class="muted" style="font-size:12.5px">${esc(c.ket)}</td><td>${can('pengaturan.kelola') ? `<button class="btn sm" data-cfgsave="${esc(c.key)}">Simpan</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>

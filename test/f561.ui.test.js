@@ -62,8 +62,9 @@ test('UI v5.6.1: Google Sheet di HP terlipat rapi; menu kiri pakai label pendek'
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'tidak melebar');
     // laptop: tetap terbuka seperti dulu
     await page.setViewportSize({ width: 1300, height: 820 }); await page.evaluate(() => { S.gsBuka = ''; go('gsheet'); }); await page.waitForSelector('tr.gdet');
-    assert.equal(await page.$eval('[data-go="gsheet"] .sl', e => e.textContent), 'GSheet');
+    assert.equal(await page.$eval('[data-go="gsheet"] .sl', e => e.textContent), 'Sheet unit');
     assert.equal(await page.$eval('[data-go="gsheet"] .sl', e => getComputedStyle(e).display), 'block');
+    assert.ok(await page.$eval('[data-go="gsheet"] .sl', e => e.scrollWidth <= e.clientWidth + 1), 'v5.12.0: label "Sheet unit" tidak terpotong');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

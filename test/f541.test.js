@@ -41,7 +41,7 @@ async function buka(g, user, pw, vp) {
   return { browser, page, errors };
 }
 
-test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.11.1'); });
+test('v5.4.1: versi', () => { const { g } = siapkan(); assert.equal(g.ctx.APP.VERSI, '5.12.0'); });
 
 test('Sheet unit: baris ada tapi kolom penanda bukan FF → luarFF (bukan "belum ditemukan"); tetap ada setelah diputus, hilang bila kembali FF', () => {
   const { g, t, unit, id } = siapkan();
@@ -96,7 +96,7 @@ test('UI v5.4.1: menu samping (v5.6.1: buka dengan klik logo), panel Filter di a
     await page.hover('[data-go="pengaturan"]'); await page.waitForTimeout(400);
     assert.equal(await terbuka(), false, 'hover tidak membuka');
     assert.equal(await page.$eval('#railTip', t => !t.hidden && t.textContent), 'Tahap & aturan');
-    assert.equal(await page.$eval('[data-go="beranda"] .sl', e => e.textContent), 'Dash');
+    assert.equal(await page.$eval('[data-go="beranda"] .sl', e => e.textContent), 'Beranda');
     assert.ok(await page.$eval('[data-go="pengaturan"] svg', e => !e.innerHTML.includes('circle cx="12" cy="12" r="3"')), 'ikon Tahap & aturan bukan bentuk matahari');
     // klik logo membuka; isi bergeser; klik menu → pindah halaman dan menu menutup
     const x0 = await page.$eval('#content', e => e.getBoundingClientRect().left);

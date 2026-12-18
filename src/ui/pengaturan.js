@@ -59,8 +59,8 @@ function setTahap() {
   const L = S.set.draft, open = jumlahOpenPerTahap(), nK = semuaKontrak().filter(b => KD.bastOpen(b, D.ref).length).length, totB = Object.keys(open).reduce((a, k) => a + open[k], 0);
   return `<div class="card"><h2>Tahapan BAST/BAA ${tip('Urutan menentukan maju/mundur. Kode tidak bisa diubah setelah dibuat. Tahap tidak dihapus, hanya dinonaktifkan (ditolak selama masih ada BAST OPEN di tahap itu). Harus ada tepat satu tahap penutup aktif. Mengubah urutan atau penutup menghitung ulang semua kontrak.')} <small>${L.length} tahap</small><span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="tAdd">${ic('add', 's')}Tahap baru</button></h2>
    ${saranHuruf(L)}
-   <div class="tbl-wrap"><table class="t" data-hpk="tahap" data-rk="2,6"><thead><tr><th>Urutan</th><th>Kode</th><th style="width:40%">Label</th><th>Batas aging (hari)</th><th>Penutup</th><th>Aktif</th><th class="num">BAST berjalan ${tip('Satu kontrak bisa punya beberapa BAST. Grafik Dashboard dihitung per kontrak, jadi angkanya bisa lebih kecil.', 1)}</th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono" style="font-size:12px">${esc(x.Kode)}</span>`}</td>
+   <div class="tbl-wrap"><table class="t" data-hpk="tahap" data-rk="2,6"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th style="width:40%">Label</th><th>Batas umur (hari)</th><th>Penutup</th><th>Aktif</th><th class="num">BAST berjalan ${tip('Satu kontrak bisa punya beberapa BAST. Grafik Dashboard dihitung per kontrak, jadi angkanya bisa lebih kecil.', 1)}</th></tr></thead><tbody>
+   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
      <td><input class="inp setlbl" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="60"></td><td><input class="inp tnum" data-tf="BatasAgingHari" data-i="${i}" value="${esc(x.BatasAgingHari)}" style="max-width:90px" inputmode="numeric"></td>
      <td><input type="radio" name="penutup" data-pen="${i}" ${KD.bool(x.Penutup) ? 'checked' : ''} aria-label="Penutup"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td>
      <td class="num">${KD.bool(x.Penutup) ? '<span class="pill p-dim">penutup</span> <span class="muted">—</span>' : open[x.Kode] ? `<button class="btn sm ghost" data-pindah="${esc(x.Kode)}" title="Pindahkan BAST OPEN ke tahap lain">${open[x.Kode]} · pindahkan</button>` : '<span class="muted">0</span>'}</td></tr>`).join('')}
@@ -71,8 +71,8 @@ function setKendala() {
   const L = S.set.draft, aktif = {}; semuaKontrak().forEach(b => KD.kendalaAktif(b).forEach(k => { aktif[k.Jenis] = (aktif[k.Jenis] || 0) + 1; }));
   return `<div class="card"><h2>Jenis kendala ${tip('Kendala tidak mengubah tahap; pemicu reopen membuka lagi BAST yang sudah close. <b>Dipakai kontrak</b>: masih ada kontrak yang kendala ini belum selesai (klik → menu Kontrak disaring kendala itu). <b>UIC otomatis</b>: saat kendala dipilih, UIC kontrak diganti (COMM-[segment] = COMM- + segment kontrak; Pilih manual = tidak diubah); tanpa kendala = SO-FF. <b>Update detil otomatis</b>: isi Update detil saat kendala dipilih. <b>Arsipkan otomatis</b>: kontrak langsung diarsipkan (bisa dibuka lagi), nilai akhirnya tetap ditulis sekali ke sheet unit. Jenis lama tidak dihapus, hanya dinonaktifkan, supaya riwayat tetap terbaca.')}<span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="kAdd">${ic('add', 's')}Jenis baru</button></h2>
    ${saranHuruf(L)}
-   <div class="tbl-wrap"><table class="t" data-hpk="kendala" data-rk="2,9"><thead><tr><th>Urutan</th><th>Kode</th><th>Label</th><th>Wajib keterangan</th><th>Memicu reopen</th><th>UIC otomatis</th><th>Update detil otomatis</th><th>Arsipkan otomatis</th><th>Aktif</th><th>Dipakai kontrak</th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono" style="font-size:12px">${esc(x.Kode)}</span>`}</td>
+   <div class="tbl-wrap"><table class="t" data-hpk="kendala" data-rk="2,9"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th>Label</th><th>Wajib keterangan</th><th>Memicu reopen</th><th>UIC otomatis</th><th>Update detil otomatis</th><th>Arsipkan otomatis</th><th>Aktif</th><th>Dipakai kontrak</th></tr></thead><tbody>
+   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
      <td><input class="inp setlbl" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="60"></td><td>${tog('wajib', i, x.WajibKeterangan, 'Wajib keterangan')}</td><td>${tog('reopen', i, x.MemicuReopen, 'Memicu reopen')}</td>
      <td><select class="inp" data-tf="UicOtomatis" data-i="${i}" aria-label="UIC otomatis" style="padding:5px 8px;width:auto">${opsi([['MANUAL', 'Pilih manual'], ['COMM-SEG', 'COMM-[segment]']].concat((D.ref.uic || []).map(u => [u.Kode, u.Kode + (KD.bool(u.Aktif) ? '' : ' (nonaktif)')])), x.UicOtomatis || 'MANUAL')}</select></td>
      <td><input class="inp" data-tf="DetilOtomatis" data-i="${i}" value="${esc(x.DetilOtomatis || '')}" maxlength="200" placeholder="—" style="min-width:140px"></td>
@@ -116,8 +116,8 @@ function setRef() {
   const L = S.set.draft, j = S.set.refJenis;
   return `<div class="card"><h2>Referensi ${tip('Kode tidak dihapus, hanya dinonaktifkan. Daftar ini dipakai dropdown form dan template upload.')}<span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}</h2>
    <div class="dtabs sm" role="tablist">${Object.keys(NAMA_REF).map(k => `<button role="tab" data-rj="${k}" class="${j === k ? 'on' : ''}">${NAMA_REF[k]}</button>`).join('')}</div>
-   <div class="tbl-wrap" style="margin-top:12px"><table class="t"><thead><tr><th>Urutan</th><th>Kode</th><th>Label</th><th>Aktif</th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:180px">` : `<span class="mono" style="font-size:12px">${esc(x.Kode)}</span>`}</td>
+   <div class="tbl-wrap" style="margin-top:12px"><table class="t"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th>Label</th><th>Aktif</th></tr></thead><tbody>
+   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:180px">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
      <td><input class="inp setlbl" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="80"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td></tr>`).join('')}</tbody></table></div>
    <div class="row" style="margin-top:10px"><button class="btn sm" id="rAdd">${ic('add', 's')}Tambah ${NAMA_REF[j]}</button></div></div>`;
 }
@@ -125,7 +125,7 @@ function setRef() {
 const FIELD_WAJIB_OPS = [['Customer', 'Customer'], ['EndCustomer', 'End customer'], ['NilaiKontrak', 'Nilai'], ['OrderInternal', 'SO/MI'], ['TahunProject', 'Tahun'], ['Segment', 'Segment'], ['Populasi', 'Populasi'], ['JumlahLokasi', 'Jumlah lokasi'], ['PIC', 'PIC']];
 const HARI_OPS = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'].map(h => [h, h.charAt(0) + h.slice(1).toLowerCase()]);
 const CFG_GRUP = [
-  ['aging', 'Aging', [['AGING_MENDEKATI_PERSEN', 'Mendekati batas mulai', 'persen dari batas tahap / kendala (warna kuning)', 'num', 50, 95, '%'],
+  ['aging', 'Umur di tahap', [['AGING_MENDEKATI_PERSEN', 'Mendekati batas mulai', 'persen dari batas tahap / kendala (warna kuning)', 'num', 50, 95, '%'],
     ['KENDALA_BATAS_HARI', 'Batas kendala', 'hari sebelum kendala aktif masuk Perlu Perhatian', 'num', 1, 365, 'hari'],
     ['TAHAP_REOPEN', 'Tahap tujuan saat reopen', 'tahap bawaan saat BAST dibuka lagi', 'tahap'],
     ['AGING_BATAS', 'Batas Fresh/Warm/Stale', 'dulu untuk warna donut', 'lama']]],
@@ -169,7 +169,7 @@ function setConfig() {
   const lain = S.set.cfg.filter(c => !dikenal.has(c.key)).map(c => [c.key, c.key, c.ket || '', 'text']);
   const grup = CFG_GRUP.concat(lain.length ? [['lain', 'Lainnya', lain]] : []);
   return `<div class="cfgg">${grup.map(([gid, gl, ms]) => { const st = S.set.cfgSt[gid] || {}; return `<div class="card" data-cfgg="${gid}"><h2>${esc(gl)}<span class="sp"></span>${tandaSimpan(st.st, st.jam, st.pesan, `data-cfgst="${gid}"`)}</h2>
-    ${ms.filter(m => m[3] !== 'lama' || nilai[m[0]] !== undefined).map(m => `<div class="cfgr ${m[3] === 'lama' ? 'old' : ''} ${m[3] === 'multi' ? 'wide' : ''}"><div class="cfgl"><b>${esc(m[1])}</b>${m[3] === 'lama' ? ' <span class="pill p-dim">tidak dipakai lagi</span>' : ''}<small>${esc(m[2])}</small></div>
+    ${ms.filter(m => m[3] !== 'lama').map(m => `<div class="cfgr ${m[3] === 'lama' ? 'old' : ''} ${m[3] === 'multi' ? 'wide' : ''}"><div class="cfgl"><b>${esc(m[1])}</b>${m[3] === 'lama' ? ' <span class="pill p-dim">tidak dipakai lagi</span>' : ''}<small>${esc(m[2])}</small></div>
       <div class="cfgv">${isianConfig(m, nilai[m[0]] !== undefined ? nilai[m[0]] : '')}${S.set.cfgErr[m[0]] ? `<div class="cfge">${esc(S.set.cfgErr[m[0]])}</div>` : ''}</div></div>`).join('')}</div>`; }).join('')}</div>`;
 }
 async function simpanConfig(key, v, el) {

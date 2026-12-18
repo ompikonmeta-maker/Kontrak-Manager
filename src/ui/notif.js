@@ -282,19 +282,21 @@ const MODE_OTO = [['UPDATE', 'Update'], ['CEK', 'Cek saja'], ['MATI', 'Mati']];
 function otomatisKartu(G) {
   const o = G.otomatis || {}, t = o.terakhir, kelola = can('target.kelola');
   const berikut = (() => { if (!o.aktif) return 'mati'; if (!t || !t.waktu) return '±15 menit lagi'; const d = new Date(t.waktu.replace(' ', 'T')); d.setMinutes(d.getMinutes() + 15); return '±' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })();
-  const ringkas = t ? (t.catatan ? t.catatan : `${t.dicek || 0} sheet dicek, ${t.diupdate || 0} di-update, ${t.sel || 0} sel${t.ms ? ', ' + dtk(t.ms) : ''}`) : 'belum pernah jalan';
+  // v5.12.0 (3.4): paling banyak dua info; angka lengkap di title
+  const ringkas = t ? (t.catatan ? t.catatan : t.diupdate ? `${t.diupdate} sheet diperbarui · ${t.sel || 0} sel` : t.dicek ? 'tidak ada perubahan' : 'tidak ada yang perlu dicek') : 'belum pernah jalan';
+  const ringkasLengkap = t && !t.catatan ? `${t.dicek || 0} sheet dicek, ${t.diupdate || 0} diperbarui, ${t.sel || 0} sel${t.ms ? ', ' + dtk(t.ms) : ''}` : '';
   // v5.0.4: tata letak rapi & teks dipersingkat — kepala (judul, saklar, tombol), baris status, lalu 3 kolom sama lebar
   const brk = o.aktif && o.dalamJam ? berikut : o.aktif ? 'saat jam aktif' : '—';
   return `<div class="card oto" data-fold="g-oto" data-fsum="${o.aktif ? `Berikutnya ${esc(brk)} · terakhir ${esc(t ? waktuPendek(t.waktu) : '—')} · ${esc(String(o.jam || '').replace('-', '–'))}${o.hari === 'KERJA' ? ' Senin–Jumat' : ' setiap hari'}` : 'Mati · Cek/Update manual tetap bisa'}"><div class="oto-h"><h2>Sinkron otomatis</h2>
     <label class="sw ${o.aktif ? '' : 'off'}" style="cursor:${kelola ? 'pointer' : 'default'}"><input type="checkbox" id="otoAktif" ${o.aktif ? 'checked' : ''} ${kelola ? '' : 'disabled'} hidden><i></i>${o.aktif ? 'Aktif' : 'Mati'}</label><span class="sp"></span>
     ${kelola ? `<button class="btn sm" id="otoJalan">${ic('sync', 's')}Jalankan sekarang</button>` : ''}</div>
-   <div class="oto-st"><span><small>Berikutnya</small><b>${esc(brk)}</b></span><span><small>Terakhir</small><b>${esc(t ? waktuPendek(t.waktu) : '—')}</b></span><span class="oto-rk"><small>Hasil terakhir</small><b>${esc(ringkas)}</b></span></div>
+   <div class="oto-st"><span><small>Berikutnya</small><b>${esc(brk)}</b></span><span><small>Terakhir</small><b>${esc(t ? waktuPendek(t.waktu) : '—')}</b></span><span class="oto-rk"><small>Hasil terakhir</small><b title="${esc(ringkasLengkap)}">${esc(ringkas)}</b></span></div>
    ${o.pemicu === false ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Pemicu 15 menit belum terpasang. Jalankan <span class="mono">setup()</span> sekali di editor Apps Script${kelola ? ', atau klik <b>Pasang pemicu</b>' : ''}.</span>${kelola ? '<button class="btn sm" id="otoPasang">Pasang pemicu</button>' : ''}</div>` : ''}
    <div class="oto-g">
     <div class="otob"><b>Jam aktif</b><div class="oto-sel"><select class="inp" id="otoJam" aria-label="Jam aktif" ${kelola ? '' : 'disabled'}>${opsi([['07:00-20:00', '07:00–20:00'], ['06:00-21:00', '06:00–21:00'], ['00:00-23:59', '24 jam']].concat([[o.jam, String(o.jam).replace('-', '–')]]).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i), o.jam)}</select>
      <select class="inp" id="otoHari" aria-label="Hari aktif" ${kelola ? '' : 'disabled'}>${opsi([['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']], o.hari)}</select></div><small>Di luar jam ini tidak ada yang dijalankan.</small></div>
-    <div class="otob"><b>Kapan diproses</b><small>Tiap 15 menit, <b>hanya bila ada perubahan</b> (data SKM, edit di sheet, atau error). Tetap dicek minimal <b>tiap 6 jam</b>.</small></div>
-    <div class="otob"><b>Dijalankan oleh</b><small>Pemicu waktu di akun FF, tercatat <span class="pill p-dim">otomatis</span> di riwayat. Cek/Update manual tetap bisa kapan saja.</small></div></div>
+    <div class="otob"><b>Kapan diproses ${tip('Dicek tiap 15 menit, hanya diproses bila ada perubahan (data SKM, edit di sheet, atau error), dan tetap dicek minimal tiap 6 jam. Dijalankan oleh pemicu waktu di akun FF; tercatat &quot;otomatis&quot; di riwayat.')}</b><small>Sheet diperbarui otomatis saat ada perubahan.</small></div>
+    <div class="otob"><b>Manual</b><small>Cek saja / Update tetap bisa kapan saja di bawah.</small></div></div>
    ${t && t.sheet && t.sheet.length ? `<div class="muted" style="font-size:12px">Putaran terakhir: ${t.sheet.map(x => `${esc(x.nama)} <b>${esc({ CEK: 'dicek', UPDATE: 'di-update' + (x.sel ? ' (' + x.sel + ' sel)' : ''), LEWAT: 'tidak ada perubahan', NANTI: 'putaran berikutnya', GAGAL: 'gagal', DITAHAN: 'ditahan' }[x.st] || x.st)}</b>`).join(' · ')}</div>` : ''}</div>`;
 }
 /** Dropdown kolom filter FF: judul dari Cek terakhir, yang mirip pilihan sekarang di atas (tanggal terbaru dulu). */

@@ -48,7 +48,7 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     // v5.4.0: kartu Rata-rata disembunyikan bila belum ada data (rata-rata mulai RATA_MULAI 2027) → 6 kartu + catatan
     assert.equal(kpi.length, 6, 'v5.5.0: 3 + 3 kartu'); assert.ok(kpi.some(x => /^Nilai selesai=Rp 1 jt$/.test(x)) && !kpi.some(x => /^Rata-rata/.test(x)), kpi.join(' | '));
     // v5.9.0 (4D): RATA_MULAI dihapus; rata-rata ikut tanggal dokumen, kontrak susulan tidak ikut
-    assert.match(await page.textContent('.lp-cat'), /Rata-rata dari 1 kontrak; 0 kontrak input susulan tidak ikut\./);
+    assert.match(await page.textContent('.lp-cat'), /Rata-rata pengurusan BAST: belum cukup data \(baru 1 kontrak, minimal 5\)\./);   // v5.12.0 (1.4)
     assert.match(await page.textContent('.lp-doc h2'), new RegExp('Laporan Tahunan ' + th));
     const nBln = await page.$$eval('#lpCh rect.hit', r => r.length);   // v5.4.0: grafik mulai bulan pertama ada data
     assert.ok(nBln >= 1 && nBln <= 12, 'grafik tahunan: 1–12 bulan, dapat ' + nBln);

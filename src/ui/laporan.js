@@ -2,6 +2,7 @@
 
 /* ---------- halaman Laporan ---------- */
 const LP_JENIS = [['TAHUN', 'Tahunan'], ['TRIWULAN', 'Triwulan'], ['BULAN', 'Bulanan'], ['RENTANG', 'Pilih bulan']];
+const RATA_MIN = 5;   // v5.12.0 (1.4): rata-rata dari kurang dari 5 kontrak tidak ditampilkan
 const nf = n => Number(n || 0).toLocaleString('id-ID');
 const hr = v => v === null || v === undefined || v === '' ? '—' : nf(v) + ' hari';
 const lpNama = n => n === '(tanpa PIC)' ? 'Belum ada PIC' : n === '(kosong)' ? 'Belum diisi' : n;   // v5.4.0 (1D): kosong ditulis seragam
@@ -57,6 +58,7 @@ function lpHasil() {
   if (!L) return `<div class="card lp-load"><div class="spinner"></div><div><b>Menyiapkan laporan…</b></div></div>`;
   const R = L.ringkas, aktifF = [['pic', 'PIC'], ['segment', 'Segment'], ['populasi', 'Populasi'], ['customer', 'Customer']].filter(([k]) => L.filter[k]);
   const kpi = (l, v, s) => `<div class="kpi"><div class="l">${l}</div><div class="v tnum">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+  const lpSusulan = R => R.nSusulan ? `<br>${nf(R.nSusulan)} kontrak tidak dihitung karena masuk SKM sudah di tahap lanjut, jadi tanggal mulainya tidak diketahui.` : '';
   const adaRata = R.rataLama !== null && R.rataLama !== undefined && R.rataLama !== '', di = lpDi(L);
   return `<div class="lp-doc" style="display:flex;flex-direction:column;gap:16px">
    <div class="row lp-head"><div style="min-width:0;flex:1 1 320px"><h2 style="margin:0;font-size:20px;letter-spacing:-.02em">${esc(L.judul)}</h2>
@@ -66,12 +68,13 @@ function lpHasil() {
    <div class="kpis lp-kpis">
     ${kpi('Kontrak terdaftar', nf(R.totalKontrak || 0), lpTerdaftar(R.terdaftar))}
     ${kpi('Masuk', nf(R.masuk), di)}
-    ${kpi('BAST Done', nf(R.bastDone), 'BAST selesai ' + di)}
+    ${kpi('BAST Done', nf(R.bastDone), 'BAST selesai ' + di + ', termasuk yang sudah CLOSE')}
     ${kpi('Selesai (CLOSE)', nf(R.selesai), 'kontrak' + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari masuk' : ''))}
     ${kpi('Nilai selesai', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', 'kontrak CLOSE ' + di)}
     ${kpi('Keluar dari FF', nf(R.keluar), 'CANCEL / pindah unit' + (R.batal ? ' · ' + nf(R.batal) + ' CANCEL' : ''))}
    </div>
-   ${adaRata ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST <b>${hr(R.rataLama)}</b> (tahap pertama → tanggal Sertim AR · median ${hr(R.medianLama)}). Rata-rata dari ${nf(R.nRata)} kontrak; ${nf(R.nSusulan || 0)} kontrak input susulan tidak ikut.</p>`
+   ${adaRata && (Number(R.nRata) || 0) < RATA_MIN ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST: <b>belum cukup data</b> (baru ${nf(R.nRata)} kontrak, minimal ${RATA_MIN}).${lpSusulan(R)}</p>`
+     : adaRata ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST <b>${hr(R.rataLama)}</b> (median ${hr(R.medianLama)}), dari ${nf(R.nRata)} kontrak.${lpSusulan(R)}</p>`
      : `<p class="muted lp-cat"><b>${R.selesai ? 'Kontrak selesai ' + esc(di) + ' semuanya input susulan (tidak mulai dari tahap pertama).' : 'Belum ada kontrak selesai ' + esc(di) + '.'}</b> Rata-rata lama muncul setelah ada.</p>`}
    ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak CLOSE belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
    ${lpKartu(L, p)}
