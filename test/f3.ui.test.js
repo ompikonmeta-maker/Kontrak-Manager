@@ -71,8 +71,8 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     assert.ok(Number(badge) >= 3, 'badge Perlu Perhatian: ' + badge);
     await page.click('[data-go="perhatian"]'); await page.waitForSelector('.attn');
     const isi = await page.textContent('#content');
-    assert.match(isi, /BAST lewat batas aging tahap/);
-    assert.match(isi, /K-000001-B1 di Kompulir Eviden sudah \d+ hari/);
+    assert.match(isi, /BAST lewat batas umur di tahap/);
+    assert.match(isi, /Di Kompulir Eviden sudah \d+ hari \(batas \d+ hari\)/);
     assert.match(isi, /Kontrak tanpa PIC/);
     const kid = await page.$eval('[data-ppic]', s => s.dataset.ppic);
     await page.click(`[data-ppic="${kid}"]`); await page.click('.menu [role=menuitem]:has-text("Baim")');   // v5.5.0: tombol Atur PIC ▾ → menu

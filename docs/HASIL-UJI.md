@@ -682,6 +682,11 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.12.1 — sisa Review UX 4 (patch), 19 Des 2026
+- Review UX 4 (reviewer, 18 Des, pada v5.12.0): bagian "sudah beres" dikonfirmasi. Dinilai di chat: P1 & 2.4 Cek saja/Update/dibantu, 3.2 jam sudah diputuskan; usulan "script penerima → kirim tautan" keliru (pemilik sheet memang memasang script); temuan Beres-beres lama sudah beres sejak v5.4.1/v5.12.0. Sisanya dibuild. 3.1 Tim per PIC melebar = bug dari v5.12.0.
+- Jawaban: Q1 Takeout sudah biasa dipakai, tetap; Q2 batas BAST Done diatur sendiri di Aturan, aman.
+- Tes ditambah di `test/f512.ui.test.js` (sisa teks, BAST 1, tautan Sheet unit). Uji pengguna H1 (pasang v5.12.1), H86–H91 — belum.
+
 ## v5.12.0 — rapikan hasil Review UX 3, 18 Des 2026
 - Pengguna mengirim Review UX 3 (reviewer lain, 17 Des) dan minta dinilai. Mockup penilaian rev 1 (https://claude.ai/artifact/KiX2S55utLomQqiisMjRx1): 23 temuan → 6 bug, 8 layak dirapikan, 7 keputusan pemilik, 2 sudah beres. Klaim [cek] dipastikan di kode: 1.1 benar (UPDATE SI "BAST DONE tanggal …" dipakai mentah), 1.2 benar (Detail dari tanggal dokumen, Riwayat dari waktu dicatat), 2.1 penyebab: sel Log/DB yang diubah Google Sheet jadi tipe tanggal dibaca `String(date)`. Usulan reviewer 14E keliru (susulan = tidak mulai dari tahap pertama).
 - Jawaban: Q1 setuju (batas BAST Done diatur sendiri di Tahap & aturan), Q2 kontrak impor tetap ikut alarm (bisa memang belum Sertim AR), Q3 jam pakai ":", Q4 setuju, Q5 setuju, Q6 arti UIC/FF/SO/MI/AR/Sertim diberikan, Q7 ditanya bedanya Kontrak OPEN vs BAST OPEN (dijawab; kartu tetap, subjudul + ⓘ), Q8 semua dibuild.

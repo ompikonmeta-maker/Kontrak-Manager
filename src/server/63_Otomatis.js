@@ -49,7 +49,7 @@ function putaranOtomatis_(paksa) {
       if (Date.now() - mulai > BATAS_PUTARAN_MS_) { baris.st = 'NANTI'; hasil.sheet.push(baris); return; }
       if (mode === 'CEK' && t.CekSampai && Repo.sekarang() >= t.CekSampai) Repo.kunci(function () {
         Notif.kirim({ jenis: 'MODE_CEK', kunci: 'MODE|' + t.TargetID, untuk: Notif.admin(), tid: t.TargetID, judul: t.Nama + ': ganti sinkron otomatis ke Update?',
-          pesan: t.Nama + ' sudah ' + Repo.config('CEK_SAJA_HARI', '2') + ' hari dicek otomatis (Cek saja, tidak menulis). Bila hasilnya sudah benar, ganti mode Otomatis ke Update di halaman Google Sheet.' });
+          pesan: t.Nama + ' sudah ' + Repo.config('CEK_SAJA_HARI', '2') + ' hari dicek otomatis (Cek saja, tidak menulis). Bila hasilnya sudah benar, ganti mode Otomatis ke Update di menu Sheet unit.' });
         Notif.simpan();
       });
       var c = targetLengkap_(t.TargetID); if (!c.secret) return;

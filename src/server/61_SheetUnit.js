@@ -52,7 +52,7 @@ function notifSinkron_(id, r, galat) {
   if (!r || r.pratinjau || !r.rencana) { Notif.simpan(); return; }
   Notif.selesai(function (n) { return n.Jenis === 'SINKRON_ERROR' && n.TargetID === id; });
   if (r.tabBaru && r.tab !== r.tabBaru) Notif.kirim({ jenis: 'TAB_BERGANTI', kunci: 'TAB|' + id + '|' + r.tabBaru, untuk: admin, tid: id, judul: 'Tab baru di ' + t.Nama,
-    pesan: 'Tab "' + r.tabBaru + '" terdeteksi. Klik "Pakai tab baru" di halaman Google Sheet supaya SKM menulis ke tab itu.' });
+    pesan: 'Tab "' + r.tabBaru + '" terdeteksi. Klik "Pakai tab baru" di menu Sheet unit supaya SKM menulis ke tab itu.' });
   if (r.antrianBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'ANTRIAN|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.antrianBaru + ' nomor baru masuk Antrian',
     pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, aliaskan, atau abaikan di menu Antrian.', data: { nk: (r.baru || []).map(function (x) { return SKD.normKey(x.raw); }) } });
   if (r.miripBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'MIRIP|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.miripBaru + ' nomor mirip perlu dikonfirmasi',
@@ -252,7 +252,7 @@ AKSI['target.filter'] = { izin: 'target.kelola', ubah: true, fn: function (ctx) 
 function migrasiF4b_(catatan) {
   var n = 0, sampai = tanggalPlusHari_(Domain.num(Repo.config('CEK_SAJA_HARI', '2'), 2));
   Repo.semua('Target').forEach(function (t) { if (!t.Otomatis) { Repo.ubah('Target', t.TargetID, { Otomatis: 'CEK', CekSampai: sampai }); n++; } });
-  if (n) catatan.push(n + ' target: sinkron otomatis mulai "Cek saja" sampai ' + sampai + ' (ganti ke Update di halaman Google Sheet)');
+  if (n) catatan.push(n + ' target: sinkron otomatis mulai "Cek saja" sampai ' + sampai + ' (ganti ke Update di menu Sheet unit)');
 }
 function tanggalPlusHari_(h) { return Utilities.formatDate(new Date(Date.now() + h * 864e5), APP.TZ, 'yyyy-MM-dd HH:mm:ss'); }
 

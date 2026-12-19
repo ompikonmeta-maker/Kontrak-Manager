@@ -64,12 +64,12 @@ const waktuPendek = w => w ? wkt(w) : '—';   // v5.5.0: satu format waktu (3A)
 /* ---------------- ringkasan untuk Dashboard, Perlu Perhatian, panel detail ---------------- */
 function syncKartu() {
   const ts = (D.targets || []).filter(t => t.Aktif);
-  return `<div class="card"><h2>Status sinkron ke sheet unit<span class="sp"></span>${can('sinkron.jalankan') ? `<button class="btn sm" data-go2="gsheet">Google Sheet ${ic('chevR', 's')}</button>` : ''}</h2>
+  return `<div class="card"><h2>Status sinkron ke sheet unit<span class="sp"></span>${can('sinkron.jalankan') ? `<button class="btn sm" data-go2="gsheet">Sheet unit ${ic('chevR', 's')}</button>` : ''}</h2>
    ${ts.length ? `<div class="syncs">${ts.map(t => { const dicek = [t.TerakhirCek || '', t.DilihatOtomatis || ''].sort().pop(), takUbah = t.HasilOtomatis === 'LEWAT' && t.DilihatOtomatis > (t.TerakhirCek || '');
      return `<div class="sync"><span class="pulse ${t.StatusTerakhir === 'OK' ? '' : 'warn'}"></span><div style="min-width:0;flex:1"><b>${esc(t.Nama)}</b> <span class="pill p-dim" style="margin-left:4px">${t.ModeTab === 'TERBARU' ? 'tab terbaru' : 'tab'} · ${esc(t.Tab || t.TabNama)}</span>
       <div class="muted tnum swkt">Dicek ${esc(waktuPendek(dicek))}${takUbah ? ' · tak berubah' : ''}<span class="sep"> · </span><br class="only-hpi">Terakhir menulis ${esc(waktuPendek(t.TerakhirUpdate))}</div>${t.PesanTerakhir ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(t.PesanTerakhir)}</div>` : ''}</div></div>`; }).join('')}</div>
    `
-   : `<div class="muted" style="font-size:13px">Belum ada sheet unit yang terhubung.${can('target.kelola') ? ' Tambahkan dari menu <b>Google Sheet</b>.' : ''}</div>`}</div>`;
+   : `<div class="muted" style="font-size:13px">Belum ada sheet unit yang terhubung.${can('target.kelola') ? ' Tambahkan dari menu ' + linkMenuSheet() + '.' : ''}</div>`}</div>`;
 }
 function syncPerhatianItems() {
   const it = [];
@@ -77,12 +77,12 @@ function syncPerhatianItems() {
   return it;
 }
 function posisiSheetHtml(kid) {
-  if (!(D.targets || []).length) return `<div class="note info" style="margin-top:10px;font-size:12px">${ic('sync', 's')}<span class="tx">Belum ada sheet unit yang terhubung. Nilai di atas akan dikirim setelah target ditambahkan di menu Google Sheet.</span></div>`;
+  if (!(D.targets || []).length) return `<div class="note info" style="margin-top:10px;font-size:12px">${ic('sync', 's')}<span class="tx">Belum ada sheet unit yang terhubung. Nilai di atas akan dikirim setelah sheet unit ditambahkan di menu ${linkMenuSheet()}.</span></div>`;
   const p = S.posisi[kid];
   if (!p) return `<div id="posSheet" class="muted" style="font-size:12px;margin-top:10px"><span class="bspin" style="width:10px;height:10px"></span> Memuat posisi di sheet unit…</div>`;
   return `<div id="posSheet" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">${p.posisi.length ? p.posisi.map(x => `<div class="note info" style="font-size:12px">${ic('sync', 's')}<span class="tx"><b>${esc(x.Nama)}</b> · tab ${esc(x.Tab)} · baris ${x.Baris.map(esc).join(', ') || '—'} · terakhir ditulis ${esc(waktuPendek(x.Waktu))}${x.Nilai.KENDALA_UMUM ? ` · <span class="mono">${esc(x.Nilai.KENDALA_UMUM)}</span>` : ''}</span></div>`).join('')
     : (p.luarFF || []).length ? p.luarFF.map(z => `<div class="note warn" style="font-size:12px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
-    : `<div class="note warn" style="font-size:12px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit yang sudah di-update (biasanya penulisan nomor berbeda → aliaskan, atau belum ada Update).</span></div>`}
+    : `<div class="note warn" style="font-size:12px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit yang sudah ditulis (biasanya penulisan nomor berbeda → aliaskan, atau belum ada Update).</span></div>`}
    ${p.push.length ? `<details><summary class="muted" style="cursor:pointer;font-size:12px;font-weight:600">Riwayat di sheet unit bulan ini (${p.push.length})</summary><div class="tbl-wrap" style="margin-top:6px"><table class="t" style="font-size:12px"><thead><tr><th>Waktu</th><th>Sheet · baris</th><th>Kolom</th><th>Lama → baru</th></tr></thead><tbody>
      ${p.push.map(r => `<tr><td class="tnum">${esc(waktuPendek(r.Waktu))}</td><td>${esc((p.nama[r.TargetID] || r.TargetID).split(' ')[0])} · ${esc(r.Baris)}</td><td>${esc(labelField(r.Field))}</td><td class="mono" style="font-size:12.5px"><span class="diff-old">${esc(r.NilaiLama) || 'Kosong'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || 'Kosong'}</span></td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>`;
 }
@@ -94,13 +94,15 @@ async function muatPosisi(kid) {
 }
 
 /* ---------------- halaman Google Sheet ---------------- */
+/** v5.12.1 (R4 2.2): sebut menu "Sheet unit" sebagai tautan (bila menunya terlihat untuk akun ini). */
+function linkMenuSheet() { return can('sinkron.jalankan') ? '<button type="button" class="golink" data-go2="gsheet">Sheet unit</button>' : '<b>Sheet unit</b>'; }
 async function muatGs() { S.gs = await call('target.list'); }
 function viewGsheet() {
   if (!S.gs) return '<div class="loading"><div class="spinner"></div>Memuat target…</div>';
   const G = S.gs, bolehUbah = can('target.kelola');
   return `${bolehUbah ? `<div class="row"><span class="sp"></span><button class="btn pri" id="gsAdd">${ic('add', 's')}Tambah target</button></div>` : ''}
   ${otomatisKartu(G)}
-  ${G.targets.length ? daftarTarget(G) : `<div class="card" style="text-align:center;padding:36px"><div class="uic big" style="margin:0 auto 12px">${ic('sync')}</div><h3 style="margin:0 0 6px">Belum ada sheet unit</h3><div class="muted">Mulai dengan <b>Tambah target</b>: kirim script penerima ke pemilik sheet, lalu petakan kolomnya.</div></div>`}
+  ${G.targets.length ? daftarTarget(G) : `<div class="card" style="text-align:center;padding:36px"><div class="uic big" style="margin:0 auto 12px">${ic('sync')}</div><h3 style="margin:0 0 6px">Belum ada sheet unit</h3><div class="muted">Mulai dengan <b>Tambah target</b>: kirim script penerima ke pemilik sheet, lalu petakan kolomnya. ${tip('Script penerima = kode kecil yang dipasang pemilik sheet unit sekali di sheet-nya, supaya SKM boleh menulis ke kolom milik FF. Kodenya disalin dari wizard Tambah target.')}</div></div>`}
   ${riwayatSinkron(G)}`;
 }
 /** v5.5.0 (8A): putaran berurutan tanpa perubahan (0 ditulis, alarm sama) digabung jadi satu baris; kolom Target disembunyikan bila hanya 1 sheet. */
@@ -355,7 +357,7 @@ function viewWizard() {
     const tabs = W.tes.tabs.map(x => x.nama), cocok = W.t.ModeTab === 'TERBARU' && W.t.TabNama ? SKD.tabCocok(tabs, W.t.TabNama) : [], dipakai = wzTab();
     bisaLanjut = !!dipakai;
     body = `<div class="choice"><label class="${W.t.ModeTab === 'FIXED' ? 'on' : ''}"><input type="radio" name="wm" value="FIXED" ${W.t.ModeTab === 'FIXED' ? 'checked' : ''}><span><b>Tab tetap</b><span class="muted" style="font-size:12.5px">Data selalu di tab yang sama.</span></span></label>
-     <label class="${W.t.ModeTab === 'TERBARU' ? 'on' : ''}"><input type="radio" name="wm" value="TERBARU" ${W.t.ModeTab === 'TERBARU' ? 'checked' : ''}><span><b>Tab berganti tiap bulan</b><span class="muted" style="font-size:12.5px">Hanya tab bulan terbaru yang di-update.</span></span></label></div>
+     <label class="${W.t.ModeTab === 'TERBARU' ? 'on' : ''}"><input type="radio" name="wm" value="TERBARU" ${W.t.ModeTab === 'TERBARU' ? 'checked' : ''}><span><b>Tab berganti tiap bulan</b><span class="muted" style="font-size:12.5px">Hanya tab bulan terbaru yang ditulis.</span></span></label></div>
     ${W.t.ModeTab === 'TERBARU' ? `<div class="grid g2"><label class="of"><span>Pola nama tab</span><input class="inp mono" id="wPola" value="${esc(W.t.TabNama)}" placeholder="MMM YYYY"><small>MMM = nama bulan (NOV/Nov), MM = angka bulan, YYYY/YY = tahun. Contoh: <span class="mono">MMM YYYY</span> → NOV 2026.</small></label>
       <label class="of"><span>Cara menentukan terbaru</span><select class="inp" id="wCara"><option value="TANGGAL_DI_NAMA" ${W.t.CaraTerbaru !== 'POSISI_TERAKHIR' ? 'selected' : ''}>Baca bulan &amp; tahun dari nama tab</option><option value="POSISI_TERAKHIR" ${W.t.CaraTerbaru === 'POSISI_TERAKHIR' ? 'selected' : ''}>Tab cocok paling kanan</option></select></label></div>
      <div><div class="muted" style="font-size:12px;margin-bottom:8px">Tab yang cocok: ${cocok.length} dari ${tabs.length}</div><div class="row">${cocok.map(x => `<span class="pill ${x.nama === dipakai ? 'p-acc' : 'p-dim'} mono">${esc(x.nama)}${x.nama === dipakai ? ' · terbaru' : ''}</span>`).join('') || '<span class="muted">Belum ada tab yang cocok dengan pola.</span>'}</div>
@@ -392,7 +394,7 @@ function viewWizard() {
   }
   if (st === 5) body = `<div class="note ok">${ic('check', 's')}<span class="tx">Konfigurasi siap: <b>${esc(W.t.Nama)}</b> · ${W.t.ModeTab === 'TERBARU' ? 'tab terbaru pola ' + esc(W.t.TabNama) : 'tab ' + esc(W.t.TabNama)} · ${wzKolom().filter(k => k.Arah === 'TULIS').length} kolom TULIS.</span></div>
     <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" class="chk" id="wUpd" ${W.jalankanUpdate ? 'checked' : ''}> Jalankan <b>Update ke GSheet</b> sekarang juga</label>
-    <div class="muted" style="font-size:12.5px">Di F4a sinkron berikutnya dijalankan manual dari halaman Google Sheet. Mulai F4b target ikut sinkron otomatis tiap 15 menit.</div>`;
+    <div class="muted" style="font-size:12.5px">Di F4a sinkron berikutnya dijalankan manual dari halaman Sheet unit. Mulai F4b target ikut sinkron otomatis tiap 15 menit.</div>`;
   return `<div class="card" style="display:flex;flex-direction:column;gap:18px;max-width:980px">
    <div class="wiz-steps">${L.map((l, i) => `<span class="${i + 1 === st ? 'on' : i + 1 < st ? 'done' : ''}"><i>${i + 1 < st ? '✓' : i + 1}</i>${l}</span>`).join('')}</div>
    <div style="display:flex;flex-direction:column;gap:18px">${body}</div>
@@ -569,7 +571,7 @@ function viewAntrian() {
      <td style="font-size:12.5px">${uicSheetHtml(dt(a))}</td>
      <td style="font-size:12.5px">${[['Customer', dt(a).PELANGGAN], ['End customer', dt(a).END_CUSTOMER], ['Judul', dt(a).JUDUL], ['Nilai', nilaiTampil(dt(a).NILAI) + (dt(a).__NILAI_BARIS ? ' (jumlah ' + dt(a).__NILAI_BARIS + ' baris)' : '')], ['Tahun', dt(a).TAHUN]].filter(x => x[1]).map(x => `<div><span class="muted">${x[0]}:</span> ${esc(x[1])}</div>`).join('') || '<span class="muted">—</span>'}</td>
      <td style="font-size:12.5px">${dt(a).KET_UPDATE ? esc(dt(a).KET_UPDATE) : '<span class="muted">— (petakan kolom "Keterangan update terakhir" di target)</span>'}</td>
-     <td style="white-space:nowrap">${bisa ? `<button class="btn sm" data-anal="${esc(a.AntrianID)}">${ic('link', 's')}Aliaskan</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">Antrian kosong.</div>'}
+     <td style="white-space:nowrap">${bisa ? `<button class="btn sm" data-anal="${esc(a.AntrianID)}">${ic('link', 's')}Aliaskan</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">Belum ada nomor kontrak baru dari sheet unit. Nomor muncul di sini bila Cek saja / Update menemukan nomor milik FF yang belum ada di SKM.</div>'}
    ${bisa && S.antrSel.size ? `<div class="bulk"><b class="tnum">${S.antrSel.size} nomor dipilih</b><span class="sp"></span><button class="btn sm" id="anAbai">Abaikan…</button><button class="btn sm pri" id="anDaftar">Daftarkan ${S.antrSel.size} kontrak</button></div>` : ''}</div>
   ${A.selesai.length ? `<div class="card"><h2>Sudah diproses</h2><div class="tbl-wrap"><table class="t"><tbody>${A.selesai.map(a => `<tr><td class="no">${esc(a.NoKontrak)}${copyNo(a.NoKontrak)}</td><td><span class="pill ${({ DIDAFTARKAN: 'p-ok', DIALIASKAN: 'p-info', DIABAIKAN: 'p-warn', BUKAN_FF: 'p-vio' })[a.Status] || 'p-dim'}">${esc(({ DIDAFTARKAN: 'Didaftarkan', DIALIASKAN: 'Dialiaskan', DIABAIKAN: 'Diabaikan', BUKAN_FF: 'Bukan FF' })[a.Status] || a.Status)}</span></td><td>${a.KontrakID ? `<a href="#" data-ank="${esc(a.KontrakID)}">${esc(a.KontrakID)}</a>` : esc(a.Catatan || '')}</td><td class="muted" style="font-size:12px">${esc(namaUser(a.DiprosesOleh))} · ${esc(waktuPendek(a.DiprosesPada))}</td>
    <td style="width:40px;text-align:right">${(a.Status === 'DIABAIKAN' || a.Status === 'BUKAN_FF') && can('kontrak.daftar') ? `<button class="iconbtn" data-anmenu="${esc(a.AntrianID)}" aria-label="Aksi ${esc(a.NoKontrak)}">${ic('more', 's')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;

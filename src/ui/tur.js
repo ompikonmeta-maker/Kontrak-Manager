@@ -131,8 +131,8 @@ function babTur() {
     { judul: 'Perlu Perhatian', teks: 'Daftar kerja harian. Kontrak hilang sendiri dari daftar saat sudah beres.', buka: () => turKe('beranda'), target: nav('perhatian') },
     { judul: 'Antrian', teks: () => can('kontrak.daftar') ? 'Nomor kontrak baru dari sheet unit. Daftarkan atau aliaskan dari sini.' : 'Nomor kontrak baru dari sheet unit yang belum terdaftar di SKM.', buka: () => turKe('beranda'), target: nav('antrian') },
     { judul: 'Laporan', teks: 'Rekap per tahun, triwulan, atau bulan. Bisa dicetak dan diunduh ke Excel.', bila: () => can('export'), buka: () => turKe('beranda'), target: nav('laporan') },
-    { judul: 'Google Sheet', teks: 'SKM menulis status ke sheet unit lain. Cek saja dulu, lalu Update.', bila: () => can('sinkron.jalankan'), buka: () => turKe('beranda'), target: nav('gsheet') },
-    { judul: 'Pengaturan', teks: 'Tahap & batas aging, akun tim, izin role, dan backup database.', bila: () => can('user.kelola') || can('pengaturan.kelola'), buka: () => turKe('beranda'), target: () => $qa('[data-go="pengaturan"],[data-go="users"],[data-go="role"],[data-go="sistem"]') },
+    { judul: 'Sheet unit', teks: 'SKM menulis status ke sheet unit lain. Cek saja dulu, lalu Update.', bila: () => can('sinkron.jalankan'), buka: () => turKe('beranda'), target: nav('gsheet') },
+    { judul: 'Pengaturan', teks: 'Tahap & batas umur, akun tim, izin role, dan backup database.', bila: () => can('user.kelola') || can('pengaturan.kelola'), buka: () => turKe('beranda'), target: () => $qa('[data-go="pengaturan"],[data-go="users"],[data-go="role"],[data-go="sistem"]') },
     { judul: 'Notifikasi', teks: 'Kabar baru muncul di lonceng: antrian, perubahan di sheet, tugas PIC.', buka: () => turKe('beranda'), target: () => $q('#bellBtn') },
     { judul: 'Putar lagi kapan saja', teks: () => tampakEl($q('#turBtn')) ? 'Tombol Tur di menu kiri memutar tur ini lagi kapan saja.' : 'Tur ini bisa diputar lagi dari menu Lainnya › Tur kenalan SKM.', buka: () => turKe('beranda'), target: () => $qa('#turBtn, [data-bgo="lain"]') }
   ];

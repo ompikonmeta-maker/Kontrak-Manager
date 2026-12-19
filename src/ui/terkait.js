@@ -37,7 +37,7 @@ function dIkut(b, ro) {
     </div>
    </div>
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-    <div class="card"><h2>Tampil di sheet unit</h2><div class="push">
+    <div class="card"><h2>Tampil di sheet unit</h2><div class="muted" style="font-size:12.5px;margin:-6px 0 8px">Akan ditulis ke sheet seperti ini (tanggal mengikuti format sheet):</div><div class="push">
      <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(k.UIC) || '—'}</span></div>
      <div class="pushrow main"><span class="k">UPDATE SI</span><span class="v">${esc(siTampil(b))}</span></div></div>
      ${posisiSheetHtml(k.KontrakID)}</div>

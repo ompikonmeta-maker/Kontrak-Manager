@@ -64,11 +64,11 @@ document.addEventListener('click', e => {
 addEventListener('scroll', () => { if (TIP.cur) tipTutup(); }, true);
 /** v5.4.0 · banner penjelasan yang bisa ditutup dengan "Mengerti" (diingat per akun). Setelah ditutup: ikon ⓘ di sebelah judul halaman. */
 const MENGERTI = {
-  perhatian: 'Aging tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.',
+  perhatian: 'Umur di tahap tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.',
   antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
 };
 // v5.5.0 (6B/11K): banner cukup 1 kalimat; penjelasan lengkap di ⓘ
-const MENGERTI_PENDEK = { perhatian: 'Kontrak muncul di sini setelah melewati batas hari di tahapnya.', antrian: 'Nomor kontrak FF di sheet unit yang belum ada di SKM.' };
+const MENGERTI_PENDEK = { perhatian: 'Kontrak muncul di sini setelah melewati batas hari di tahapnya.', antrian: 'Nomor kontrak milik FF (Unit Fulfillment) di sheet unit yang belum ada di SKM.' };
 const mengertiTeks = id => typeof MENGERTI[id] === 'function' ? MENGERTI[id]() : MENGERTI[id] || '';
 function bannerMengerti(id, isi) {
   if (S.ux['m:' + id]) return '';
@@ -200,7 +200,7 @@ const PAGES = {
   kontrak: { title: () => 'Kontrak', crumb: () => D.siap ? semuaKontrak().filter(b => !KD.bool(b.k.Arsip)).length.toLocaleString('id-ID') + ' kontrak aktif · kontrak lama di arsip ikut dicari' : 'Memuat data aktif…', izin: 'kontrak.lihat' },
   upload: { title: () => 'Upload Excel', crumb: 'Kontrak · tambah banyak kontrak sekaligus', izin: 'kontrak.import', nav: 'kontrak' },
   import: { title: () => 'Import data lama', crumb: 'Kontrak · sheet FF format lama → SKM', izin: 'kontrak.import', nav: 'kontrak' },
-  pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, referensi, config', izin: 'pengaturan.kelola' },
+  pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, referensi, pengaturan', izin: 'pengaturan.kelola' },
   users: { title: () => 'Pengguna', crumb: 'Akun tim SI', izin: 'user.kelola' },
   role: { title: () => 'Peran & izin', crumb: 'Hak akses berupa data, bisa diubah tanpa ubah kode', izin: 'user.kelola' },
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
@@ -1055,7 +1055,7 @@ const TAB_LABEL = { _Meta: 'Info versi', Users: 'Akun pengguna', Ref_Role: 'Role
   BAST: 'BAST', RiwayatTahap: 'Riwayat tahap', Kendala: 'Kendala', Ref_Tahap: 'Daftar tahap', Ref_Kendala: 'Daftar kendala', Ref_NilaiPush: 'Nilai Push', Ref_JenisDok: 'Jenis dokumen',
   Ref_UIC: 'Daftar UIC', Ref_Segment: 'Daftar segment', Ref_Populasi: 'Daftar populasi', Ref_DokTagih: 'Dokumen tagih', OrderInternal: 'SO/MI', Target: 'Sheet unit (target)', TargetKolom: 'Kolom sheet unit',
   TargetNilai: 'Terjemahan nilai', Antrian: 'Antrian', JejakSel: 'Jejak sel', Notifikasi: 'Notifikasi', DataUnit: 'Data unit' };
-const SIS_TAB = [['ringkas', 'Ringkasan'], ['backup', 'Backup'], ['arsip', 'Arsip & log'], ['db', 'Tab & migrasi'], ['config', 'Config']];
+const SIS_TAB = [['ringkas', 'Ringkasan'], ['backup', 'Backup'], ['arsip', 'Arsip & log'], ['db', 'Tab & migrasi'], ['config', 'Pengaturan']];
 function viewSistem() {
   const I = S.sistem, daftar = I.db.akses || [], akses = daftar.length;
   // v5.7.3: satu kartu/kelompok per tab (seperti Tahap & aturan); semua kartu tetap dirender, tab hanya menyembunyikan
@@ -1082,7 +1082,7 @@ function viewSistem() {
     <details class="dtek"><summary>Detail teknis · isi tiap migrasi</summary><div class="tl">${I.riwayat.slice().reverse().map(e => `<div class="e"><span class="b"></span><span class="w">v${esc(e.dari)} → v${esc(e.ke)}</span><span>${esc(e.oleh)}<br><span class="muted" style="font-size:12px">${esc((e.langkah || []).join(' · '))}</span></span></div>`).join('')}</div></details></div>
   </section>
   <section data-sys="config" ${h('config')}>
-   <div class="card" data-fold="s-cfg" data-fsum="${I.config.length} pengaturan"><h2>Config</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Key</th><th>Nilai</th><th>Arti</th><th></th></tr></thead><tbody>${I.config.map(c => `<tr><td class="mono" style="font-size:12px">${esc(c.key)}</td><td><input class="inp" data-cfg="${esc(c.key)}" value="${esc(c.nilai)}" aria-label="${esc(c.key)}" style="max-width:240px" ${can('pengaturan.kelola') ? '' : 'disabled'}></td><td class="muted" style="font-size:12.5px">${esc(c.ket)}</td><td>${can('pengaturan.kelola') ? `<button class="btn sm" data-cfgsave="${esc(c.key)}">Simpan</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
+   <div class="card" data-fold="s-cfg" data-fsum="${I.config.length} pengaturan"><h2>Pengaturan</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>Key</th><th>Nilai</th><th>Arti</th><th></th></tr></thead><tbody>${I.config.map(c => `<tr><td class="mono" style="font-size:12px">${esc(c.key)}</td><td><input class="inp" data-cfg="${esc(c.key)}" value="${esc(c.nilai)}" aria-label="${esc(c.key)}" style="max-width:240px" ${can('pengaturan.kelola') ? '' : 'disabled'}></td><td class="muted" style="font-size:12.5px">${esc(c.ket)}</td><td>${can('pengaturan.kelola') ? `<button class="btn sm" data-cfgsave="${esc(c.key)}">Simpan</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
   </section>`;
 }
 function bindSistem() {

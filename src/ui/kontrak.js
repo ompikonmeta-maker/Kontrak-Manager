@@ -55,7 +55,7 @@ function bottleneck(b) {
 }
 function agingKontrak(b) { const x = bottleneck(b); return x ? KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()) : null; }
 function ageChip(h, batas) { if (h === null || h === undefined) return '<span class="dim">—</span>'; const bk = kelasAging(h, batas);   // v5.5.0: satu skala dari batas tahap
-  return `<span class="age a-${bk}" title="${LABEL_AGING[bk]}: ${h} hari di tahap sekarang (batas ${Number(batas) || 14} hari). Aging terus bertambah.">${h} hari</span>`; }
+  return `<span class="age a-${bk}" title="${LABEL_AGING[bk]}: ${h} hari di tahap sekarang (batas ${Number(batas) || 14} hari). Umur terus bertambah.">${h} hari</span>`; }
 /** v5.5.0 · aging kontrak = BAST OPEN yang paling dekat/lewat batas tahapnya (dipakai tabel, kartu HP, donut, Tim per PIC). */
 function agingInfo(b) {
   let best = null;
@@ -98,8 +98,8 @@ function kendChip(b, blok) {
 const QUICK_UTAMA = ['lewat', 'kend', 'nopic'];   // v5.4.0 (6A): 3 chip cepat; sisanya di "Lainnya"
 const QUICK = [
   ['kend', 'Ada kendala', b => KD.kendalaAktif(b).length > 0],
-  ['lewat', 'Lewat batas aging', b => kelasKontrak(b) === 'cold'],
-  ['dekat', 'Mendekati batas aging', b => kelasKontrak(b) === 'stale'],
+  ['lewat', 'Lewat batas umur', b => kelasKontrak(b) === 'cold'],
+  ['dekat', 'Mendekati batas umur', b => kelasKontrak(b) === 'stale'],
   ['aman', 'Umur aman', b => kelasKontrak(b) === 'fresh'],
   ['nopic', 'Tanpa PIC', b => !b.k.PIC],
   ['kurang', 'Data belum lengkap', b => KD.fieldKurang(b, D.cfg).length > 0],
@@ -528,6 +528,7 @@ function dProses(b, ro) {
    </div>
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
     <div class="card"><h2>Tampil di sheet unit ${tip('Pratinjau. UPDATE SI = Kendala; Update detil bila ada kendala, selain itu Tahap BAST; Update detil. BAST Done: BAST DONE tanggal dd/mm/yyyy (didahului kendala bila ada). Serah terima AR: BAST serah terima AR tanggal dd/mm/yyyy oleh nama. Update detil dikosongkan setiap pindah tahap.', 1)}</h2>
+     <div class="muted" style="font-size:12.5px;margin-top:-6px">Akan ditulis ke sheet seperti ini (tanggal mengikuti format sheet):</div>
      <div class="push">
       <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(k.UIC) || '—'}</span></div>
       <div class="pushrow main"><span class="k">UPDATE SI</span><span class="v" id="dpushSI">${esc(siTampil(b))}</span></div>
@@ -570,7 +571,7 @@ function dRiwayat(b) {
    ${logKartu(r, b)}</div>`;
 }
 function logKartu(r, b) {
-  return `<div class="card"><h2>Log perubahan <small>${r.bulan ? '3 bulan terakhir' : ''}</small></h2><div class="tl">${r.log.map(l => `<div class="e" title="${esc(l.aksi)}"><span class="b"></span><span class="w">${esc(wkt(l.waktu))}</span><span><b>${esc(namaUser(l.user))}</b> ${kalimatLog(l, b.k.KontrakID)}${l.catatan && l.aksi !== 'PUTUS_NOTIF' && catatanLog(l) ? `<br><span class="muted" style="font-size:12.5px">${esc(catatanLog(l))}</span>` : ''}</span></div>`).join('') || '<div class="muted">Belum ada log dalam 3 bulan terakhir.</div>'}</div></div>`;
+  return `<div class="card"><h2>Log perubahan <small>${r.bulan ? '3 bulan terakhir' : ''}</small></h2><div class="tl">${r.log.map(l => `<div class="e" title="${esc(l.aksi)}"><span class="b"></span><span class="w">${esc(wkt(l.waktu))}</span><span><b>${esc(namaUser(l.user))}</b> ${kalimatLog(l, b.k.KontrakID)}${l.catatan && l.aksi !== 'PUTUS_NOTIF' && catatanLog(l) ? `<br><span class="muted" style="font-size:12.5px"${/dibantu/.test(catatanLog(l)) ? ' title="Diubah oleh orang lain, bukan PIC kontrak ini"' : ''}>${esc(catatanLog(l))}</span>` : ''}</span></div>`).join('') || '<div class="muted">Belum ada log dalam 3 bulan terakhir.</div>'}</div></div>`;
 }
 /* v5.4.0 (4D): log perubahan dengan kalimat biasa; kode aksi tetap ada di title (dan di Sistem › Log) */
 /** v5.12.0 (3.4): catatan log jadi baris kecil yang mudah dibaca. Isi Log di database tidak berubah. */
@@ -584,10 +585,10 @@ function catatanLog(l) {
 /** v5.12.0 (3.1): nilai lama/baru berupa tanggal ditulis "1 Jan 2026" / "14 Des, 19:06", bukan yyyy-mm-dd atau tanggal mentah. */
 function nilaiTgl(x) { const s = String(x).trim(); return /^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$|^[A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2} \d{4}/.test(s) ? wkt(s) : s; }
 function kalimatLog(l, kid) {
-  const ada = x => KD.t(x) !== '', v = x => ada(x) ? esc(nilaiTgl(x)) : 'kosong', pd = x => esc(String(x || '').replace(kid + '-', '')), ub = `${v(l.lama)} → ${v(l.baru)}`, f = esc(l.field || '');
+  const ada = x => KD.t(x) !== '', v = x => ada(x) ? esc(nilaiTgl(x)) : 'kosong', pd = x => esc(/-B\d+$/.test(String(x || '')) ? namaBast(x) : String(x || '').replace(kid + '-', '')), ub = `${v(l.lama)} → ${v(l.baru)}`, f = esc(l.field || '');
   switch (l.aksi) {
     case 'BUAT_KONTRAK': return 'membuat kontrak' + (/^upload Excel /.test(l.catatan || '') ? ' dari file Excel' : /^import data lama /.test(l.catatan || '') ? ' dari data lama' : '');
-    case 'BUAT_BAST': return `membuat BAST ${pd(l.id)}${ada(l.baru) ? ' (' + esc(l.baru) + ')' : ''}`;
+    case 'BUAT_BAST': return `membuat ${/-B\d+$/.test(String(l.id || '')) ? '' : 'BAST '}${pd(l.id)}${ada(l.baru) ? ' (' + esc(l.baru) + ')' : ''}`;
     case 'UBAH_TAHAP': return `memindah ${pd(l.id)} ke <b>${esc(labelTahap(l.baru))}</b>${ada(l.lama) ? ' dari ' + esc(labelTahap(l.lama)) : ''}`;
     case 'UBAH_BAST': return `mengubah ${f} ${pd(l.id)}: ${ub}`;
     case 'REOPEN': return `membuka kembali ${pd(l.id)} (siklus ${esc(l.baru)})`;

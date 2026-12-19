@@ -1,7 +1,7 @@
 /* ================= F2 · Pengaturan: tahap, kendala, referensi, config (§5.1, §5.2, §5.5) ================= */
 S.set = { tab: 'tahap', draft: null, refJenis: 'uic', cfg: null, st: '', stJam: '', stPesan: '', cfgSt: {}, cfgErr: {} };
 // F4a.2: tab Nilai Push disembunyikan (UPDATE SI = kendala atau tahap; update detil). Data aturan lama tetap tersimpan.
-const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['config', 'Config']];
+const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['config', 'Pengaturan']];
 const NAMA_REF = { uic: 'UIC', segment: 'Segment', populasi: 'Populasi', dokTagih: 'Dokumen tagih' };   // v5.9.0: Jenis dokumen dihapus   // v5.5.0 (3G): selalu mulai dari UIC
 const salinList = l => (l || []).map(x => Object.assign({}, x));
 function draftAwal() {
@@ -132,7 +132,7 @@ const CFG_GRUP = [
   ['dok', 'Dokumen tagih', [['FIELD_WAJIB', 'Kolom wajib "data lengkap"', 'harus terisi pada kontrak OPEN', 'multi', FIELD_WAJIB_OPS],
     ['DOKTAGIH_DEFAULT_DIRECT', 'Usulan untuk DIRECT', '', 'dok'], ['DOKTAGIH_DEFAULT_INDIRECT', 'Usulan untuk INDIRECT', '', 'dok'], ['DOKTAGIH_DEFAULT_BELUM', 'Usulan bila jenis customer belum jelas', '', 'dok']]],
   ['sinkron', 'Sinkron', [['SINKRON_OTOMATIS', 'Sinkron otomatis', 'tiap 15 menit ke sheet unit', 'bool'], ['SINKRON_JAM', 'Jam aktif', 'WIB, mis. 07:00-20:00', 'text'],
-    ['SINKRON_HARI', 'Hari sinkron', '', 'sel', [['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']]], ['KONFIRMASI_TAB_BARU', 'Tab bulan baru dikonfirmasi admin', 'sebelum di-update', 'bool'],
+    ['SINKRON_HARI', 'Hari sinkron', '', 'sel', [['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']]], ['KONFIRMASI_TAB_BARU', 'Tab bulan baru dikonfirmasi admin', 'sebelum ditulis ke sheet', 'bool'],
     ['CEK_SAJA_HARI', 'Sheet baru mulai "Cek saja"', 'lalu admin diingatkan ganti ke Update', 'num', 0, 60, 'hari'], ['SINKRON_KLIEN_DETIK', 'Tarik perubahan tim', 'browser mengambil perubahan anggota lain', 'num', 15, 300, 'detik']]],
   ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak CLOSE', 'num', 30, 3650, 'hari'], ['BACKUP_HARI', 'Hari backup mingguan', '', 'sel', HARI_OPS],
     ['BACKUP_JAM', 'Jam backup & tugas harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan']]],

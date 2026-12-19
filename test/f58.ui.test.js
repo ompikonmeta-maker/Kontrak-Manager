@@ -59,7 +59,7 @@ test('UI v5.8.0: tur Admin — otomatis sekali, sorot bagian asli, Lanjut/Kembal
     assert.equal(Math.round(garis.h), 4);
     k = await sampaiJudul(page, 'Kendala & catatan');
     assert.match(k.teks, /Update ini penting, karena ini yang akan dipush ke gsheet-gsheet unit lain/);
-    k = await sampaiJudul(page, 'Google Sheet');
+    k = await sampaiJudul(page, 'Sheet unit');
     assert.equal(await page.evaluate(() => !!document.querySelector('#sheet-root .drawer')), false, 'drawer ditutup lagi');
     k = await sampaiJudul(page, 'Putar lagi kapan saja');
     assert.match(k.teks, /menu kiri/); assert.doesNotMatch(k.teks, /PDF/);
@@ -105,7 +105,7 @@ test('UI v5.8.0: tur Viewer — tanpa langkah ubah data; Lewati menghentikan & m
       await page.click('#tur .tur-maju'); await page.waitForTimeout(150);
       await page.waitForFunction(() => document.querySelector('#tur .tur-kartu').style.visibility === 'visible');
     }
-    for (const j of ['Kontrak saya', 'Tambah kontrak', 'Upload Excel', 'Kendala & catatan', 'Google Sheet', 'Pengaturan']) assert.ok(!judul.includes(j), j);
+    for (const j of ['Kontrak saya', 'Tambah kontrak', 'Upload Excel', 'Kendala & catatan', 'Sheet unit', 'Pengaturan']) assert.ok(!judul.includes(j), j);
     assert.ok(judul.includes('Seluruh tim') && judul.includes('Tahap BAST') && judul.includes('Laporan'));
     await page.click('#tur button:has-text("Lewati")');
     await page.waitForFunction(() => !document.querySelector('#tur'));

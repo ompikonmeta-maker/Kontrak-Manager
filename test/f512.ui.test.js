@@ -21,7 +21,7 @@ test('server v5.12.0 (2.1): sel tanggal (bukan teks) dibaca sebagai yyyy-MM-dd[ 
   const k = R.semua('Kontrak').find(x => x.KontrakID === 'K-000777');
   assert.equal(k.CreatedAt, '2026-12-14 19:09:07');
   assert.equal(k.TglClose, '2026-01-01');
-  assert.equal(g.ctx.APP.VERSI, '5.12.0');
+  assert.equal(g.ctx.APP.VERSI, '5.12.1');
 });
 
 test('UI v5.12.0: kelompok Update SI, nama BAST, catatan log, tanggal, migrasi, menu', { skip: !chromium, timeout: 120000 }, async () => {
@@ -44,6 +44,7 @@ test('UI v5.12.0: kelompok Update SI, nama BAST, catatan log, tanggal, migrasi, 
       kal: [kalimatLog({ aksi: 'BUAT_KONTRAK', catatan: 'upload Excel a.xlsx baris 2' }, 'K-1'), kalimatLog({ aksi: 'BAKU_CUSTOMER', field: 'Customer baku', lama: 'Telkom DCS', baru: 'Telkom DCS', catatan: 'pakai nama baku yang sudah ada' }, 'K-1'),
         kalimatLog({ aksi: 'UBAH_BAST', field: 'TglBastDone', id: 'K-1-B1', lama: '2026-01-01', baru: 'Mon Dec 15 2025 19:09:07 GMT+0700 (Western Indonesia Time)' }, 'K-1')],
       tgl: [wkt('Mon Dec 14 2025 19:09:07 GMT+0700 (Western Indonesia Time)'), tglId('Thu Jan 01 2026 00:00:00 GMT+0700')],
+      bb: kalimatLog({ aksi: 'BUAT_BAST', id: 'K-1-B1', baru: 'BAA' }, 'K-1'), link: linkMenuSheet(),
       mig: [ringkasMigrasi(['Tab A dibuat (3 kolom)', 'Tab Kontrak: kolom ditambah X, Y', 'Tab BAST: kolom ditambah Z']), ringkasMigrasi([])],
       menu: menuList().filter(Array.isArray).map(x => x[1]), pendek: [MENU_PENDEK.beranda, MENU_PENDEK.gsheet, MENU_PENDEK.users, MENU_PENDEK.role]
     }));
@@ -53,8 +54,10 @@ test('UI v5.12.0: kelompok Update SI, nama BAST, catatan log, tanggal, migrasi, 
     assert.equal(r.cat[1], '');
     assert.equal(r.kal[0], 'membuat kontrak dari file Excel');
     assert.match(r.kal[1], /^menyamakan nama customer ke nama baku <b>Telkom DCS<\/b>$/);
-    assert.equal(r.kal[2], 'mengubah TglBastDone B1: 1 Jan 2026 → 15 Des 2025, 19:09');
+    assert.equal(r.kal[2], 'mengubah TglBastDone BAST 1: 1 Jan 2026 → 15 Des 2025, 19:09');
     assert.deepEqual(r.tgl, ['14 Des 2025, 19:09', '1 Jan 2026']);
+    assert.equal(r.bb, 'membuat BAST 1 (BAA)');   // v5.12.1
+    assert.match(r.link, /data-go2="gsheet">Sheet unit</);
     assert.deepEqual(r.mig, ['1 tab baru, kolom baru di 2 tab', 'tidak ada perubahan tab']);
     assert.ok(r.menu.includes('Sheet unit') && r.menu.includes('Pengguna') && r.menu.includes('Peran & izin') && !r.menu.includes('Users'), r.menu.join());
     assert.deepEqual(r.pendek, ['Beranda', 'Sheet unit', 'Pengguna', 'Peran']);
@@ -69,4 +72,12 @@ test('UI v5.12.0: kelompok Update SI, nama BAST, catatan log, tanggal, migrasi, 
     if (sis.dtek) assert.doesNotMatch(sis.teks, /Ref_Role|_Meta/);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
+});
+
+test('v5.12.1 (Review UX 4): tidak ada sisa "aging", "menu Google Sheet", "di-update", "Config" di teks pengguna', () => {
+  const { g } = siapkan(), h = g.ctx.UI_HTML;
+  for (const t of ['batas aging', 'Aging terus', 'menu <b>Google Sheet</b>', 'menu Google Sheet', "'di-update'", 'sebelum di-update', "['config', 'Config']", '<h2>Config</h2>', 'Antrian kosong.', 'BAST ${pd(l.id)}'])
+    assert.ok(!h.includes(t), 'masih ada: ' + t);
+  for (const t of ['linkMenuSheet', 'Akan ditulis ke sheet seperti ini', 'Nomor muncul di sini bila', "['config', 'Pengaturan']", 'membantu ${t.u.bantu}</div>'])
+    assert.ok(h.includes(t), 'belum ada: ' + t);
 });

@@ -235,8 +235,8 @@ var KOLOM_TEMPLATE_ = [
   ['Jumlah Lokasi', 0, 12, 'Total lokasi di kontrak.'],
   ['No. SO', 0, 26, 'Nomor SO. Lebih dari satu: pisahkan dengan koma, mis. SO-2026-001, SO-2026-002.'],
   ['No. MI', 0, 22, 'Nomor MI. Lebih dari satu: pisahkan dengan koma.'],
-  ['PIC BAST', 0, 12, 'Alias PIC sesuai menu Users. Kosong = tanpa PIC.', 'pic'],
-  ['Tanggal BAST', 0, 15, 'Tanggal BAST Done (tanggal dokumen). Diisi → BAST-1 di tahap BAST Done, aging dihitung dari tanggal ini. Kosong → tahap pertama.', 'tanggal'],
+  ['PIC BAST', 0, 12, 'Alias PIC sesuai menu Pengguna. Kosong = tanpa PIC.', 'pic'],
+  ['Tanggal BAST', 0, 15, 'Tanggal BAST Done (tanggal dokumen). Diisi → BAST-1 di tahap BAST Done, umur di tahap dihitung dari tanggal ini. Kosong → tahap pertama.', 'tanggal'],
   ['Tanggal Sertim BAST', 0, 17, 'Tanggal serah terima BAST ke AR. Diisi bersama Tanggal BAST & Penerima → BAST-1 langsung Sertim AR (CLOSE).', 'tanggal'],
   ['Penerima Sertim', 0, 24, 'Nama penerima di AR. Wajib bila Tanggal Sertim BAST diisi.']
 ];
@@ -635,7 +635,7 @@ AKSI['pengaturan.tahap'] = { izin: 'pengaturan.kelola', ubah: true, fn: function
               BatasAgingHari: KD.t(r.BatasAgingHari) || '14', Aktif: KD.bool(r.Aktif) ? 'TRUE' : 'FALSE' };
     wajib_(cekKode_(o.Kode), 'Kode tahap "' + o.Kode + '" harus 2–32 huruf kapital/angka/garis bawah, diawali huruf.');
     wajib_(o.Label, 'Label tahap ' + o.Kode + ' wajib diisi.');
-    wajib_(/^\d+$/.test(o.BatasAgingHari) && +o.BatasAgingHari >= 1 && +o.BatasAgingHari <= 365, 'Batas aging ' + o.Kode + ' harus 1–365 hari.');
+    wajib_(/^\d+$/.test(o.BatasAgingHari) && +o.BatasAgingHari >= 1 && +o.BatasAgingHari <= 365, 'Batas umur ' + o.Kode + ' harus 1–365 hari.');
     return o;
   });
   wajib_(list.filter(function (r) { return r.Aktif === 'TRUE' && r.Penutup === 'TRUE'; }).length === 1, 'Harus ada tepat satu tahap penutup yang aktif.');

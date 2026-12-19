@@ -963,3 +963,6 @@ details.more[open] summary{display:none}
 .bsheet.off{color:var(--mute);border:1px dashed var(--line2);background:none;cursor:default;font-weight:500}
 .note .bsheet{flex:none;align-self:center}
 @media (max-width:760px){.bsheet .bsl{display:none}.bsheet .bss{display:inline}.bsheet{min-height:44px}.bsheet.off{font-size:12px}}
+/* v5.12.1: tautan ke menu di dalam kalimat */
+.golink{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--teal);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.golink:hover{text-decoration-thickness:2px}

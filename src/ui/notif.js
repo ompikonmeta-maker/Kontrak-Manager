@@ -297,7 +297,7 @@ function otomatisKartu(G) {
      <select class="inp" id="otoHari" aria-label="Hari aktif" ${kelola ? '' : 'disabled'}>${opsi([['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']], o.hari)}</select></div><small>Di luar jam ini tidak ada yang dijalankan.</small></div>
     <div class="otob"><b>Kapan diproses ${tip('Dicek tiap 15 menit, hanya diproses bila ada perubahan (data SKM, edit di sheet, atau error), dan tetap dicek minimal tiap 6 jam. Dijalankan oleh pemicu waktu di akun FF; tercatat &quot;otomatis&quot; di riwayat.')}</b><small>Sheet diperbarui otomatis saat ada perubahan.</small></div>
     <div class="otob"><b>Manual</b><small>Cek saja / Update tetap bisa kapan saja di bawah.</small></div></div>
-   ${t && t.sheet && t.sheet.length ? `<div class="muted" style="font-size:12px">Putaran terakhir: ${t.sheet.map(x => `${esc(x.nama)} <b>${esc({ CEK: 'dicek', UPDATE: 'di-update' + (x.sel ? ' (' + x.sel + ' sel)' : ''), LEWAT: 'tidak ada perubahan', NANTI: 'putaran berikutnya', GAGAL: 'gagal', DITAHAN: 'ditahan' }[x.st] || x.st)}</b>`).join(' · ')}</div>` : ''}</div>`;
+   ${t && t.sheet && t.sheet.length ? `<div class="muted" style="font-size:12px">Putaran terakhir: ${t.sheet.map(x => `${esc(x.nama)} <b>${esc({ CEK: 'dicek', UPDATE: 'ditulis ke sheet' + (x.sel ? ' (' + x.sel + ' sel)' : ''), LEWAT: 'tidak ada perubahan', NANTI: 'putaran berikutnya', GAGAL: 'gagal', DITAHAN: 'ditahan' }[x.st] || x.st)}</b>`).join(' · ')}</div>` : ''}</div>`;
 }
 /** Dropdown kolom filter FF: judul dari Cek terakhir, yang mirip pilihan sekarang di atas (tanggal terbaru dulu). */
 function opsiFilter(t) {

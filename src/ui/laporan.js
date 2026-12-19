@@ -71,7 +71,7 @@ function lpHasil() {
     ${kpi('BAST Done', nf(R.bastDone), 'BAST selesai ' + di + ', termasuk yang sudah CLOSE')}
     ${kpi('Selesai (CLOSE)', nf(R.selesai), 'kontrak' + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari masuk' : ''))}
     ${kpi('Nilai selesai', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', 'kontrak CLOSE ' + di)}
-    ${kpi('Keluar dari FF', nf(R.keluar), 'CANCEL / pindah unit' + (R.batal ? ' · ' + nf(R.batal) + ' CANCEL' : ''))}
+    ${kpi('Keluar dari FF ' + tip(artiIstilah('FF')), nf(R.keluar), 'CANCEL / pindah unit' + (R.batal ? ' · ' + nf(R.batal) + ' CANCEL' : ''))}
    </div>
    ${adaRata && (Number(R.nRata) || 0) < RATA_MIN ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST: <b>belum cukup data</b> (baru ${nf(R.nRata)} kontrak, minimal ${RATA_MIN}).${lpSusulan(R)}</p>`
      : adaRata ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST <b>${hr(R.rataLama)}</b> (median ${hr(R.medianLama)}), dari ${nf(R.nRata)} kontrak.${lpSusulan(R)}</p>`
@@ -325,7 +325,7 @@ function pulihkanModal(b) {
      <li>Salinan yang dipilih disalin menjadi <span class="mono">SKM_DB</span> baru; salinannya sendiri tetap utuh.</li>
      <li>Perubahan sesudah ${esc(wkt(b.waktu))} tidak ada lagi di SKM (Log audit tetap ada). File arsip tahunan &amp; Log tidak berubah.</li>
      <li><b>Semua pengguna dikeluarkan</b>, termasuk Anda, lalu login ulang.</li>
-     <li>Sesudahnya, di halaman Google Sheet jalankan <b>Cek saja</b> dulu sebelum Update, karena isi sheet unit bisa lebih baru dari salinan.</li></ol>
+     <li>Sesudahnya, di menu <b>Sheet unit</b> jalankan <b>Cek saja</b> dulu sebelum Update, karena isi sheet unit bisa lebih baru dari salinan.</li></ol>
     <label class="of" style="margin-top:6px"><span>Ketik PULIHKAN untuk konfirmasi</span><input class="inp mono" id="pkKonf" autocomplete="off" placeholder="PULIHKAN"></label>
     <div id="pkErr" style="color:var(--crit);font-size:12.5px"></div></div>`,
     [{ l: 'Batal' }, { l: 'Pulihkan', pri: true, fn: d => {

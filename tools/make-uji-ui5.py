@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.12.0'
+VERSI = '5.12.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -132,6 +132,7 @@ langkah = r"""var F4=[
  ['Tanggal &amp; riwayat dirapikan (v5.12.0)','Buka Riwayat beberapa kontrak (hasil upload, impor, ubah tanggal BAST, nama customer mirip).','Tidak ada tanggal "Mon Dec 14 … GMT+0700" atau "2026-12-14". Kontrak hasil upload: "membuat kontrak dari file Excel" + baris kecil "nama file, baris N". "bantu (PIC X)" jadi "dibantu, PIC X". Customer baku: "menyamakan nama customer ke nama baku <b>…</b>" (tidak lagi "A → A").'],
  ['Angka &amp; label Dashboard / Laporan (v5.12.0)','Dashboard: kartu BAST OPEN, ⓘ di samping Tim SI / Milik saya. Laporan: kartu BAST Done dan kalimat rata-rata. Kontrak: ⓘ di SO / MI dan UIC; modal Sertim AR.','BAST OPEN: subjudul "tiap kontrak punya 1 BAST" atau "N kontrak punya lebih dari 1 BAST" + ⓘ penjelasan. Subjudul "dihitung per kontrak" / "kontrak ber-BAST" hilang. Laporan: "BAST selesai … termasuk yang sudah CLOSE"; rata-rata dari kurang dari 5 kontrak → <b>"belum cukup data"</b>. ⓘ berisi arti UIC, FF, SO, MI, AR, Sertim dari omPik.'],
  ['Menu, Sistem, Sheet unit, Config (v5.12.0)','Lihat menu kiri (terbuka &amp; terlipat). Buka Sistem › Tab &amp; migrasi, Tahap &amp; aturan, Config › Umur di tahap, halaman Sheet unit, detail kontrak (judul &amp; kartu BAST).','Menu: <b>Beranda, Sheet unit, Pengguna, Peran &amp; izin</b> (label terlipat tidak terpotong). Sistem: nama tab saja; <span class="mono">_Meta</span>/<span class="mono">Ref_…</span> dan daftar kolom migrasi hanya di <b>Detail teknis</b> (terlipat); migrasi "Versi 13 · … · kolom baru di N tab". Kolom Kode kecil abu. Baris "Batas Fresh/Warm/Stale · tidak dipakai lagi" hilang. Sheet unit: "Sheet diperbarui otomatis saat ada perubahan" (detail di ⓘ); hasil terakhir paling banyak 2 info. Detail: nomor kontrak besar, "ID K-…" kecil abu; kartu dokumen "BAST 1".'],
+ ['Sisa teks &amp; Tim per PIC (v5.12.1)','(1) Beranda: Perlu tindakan, Tim per PIC, Status sinkron. (2) Perlu Perhatian: grup BAST lewat batas. (3) Riwayat kontrak yang punya BAST. (4) Aturan dan Sistem: nama tab. (5) Laporan: kartu Keluar dari FF. (6) Antrian kosong. (7) Detail kontrak › Tampil di sheet unit.','(1) Tulisan "BAST lewat batas umur di tahap" (tidak ada kata aging). Tim per PIC <b>muat tanpa geser ke samping</b> di laptop; "membantu N" di baris kecil kedua. Tanpa sheet unit: "Tambahkan dari menu <u>Sheet unit</u>" bisa diklik. (2) "Di <b>BAST Done</b> sudah N hari (batas 14 hari)"; kontrak dengan beberapa BAST: "BAST 2 di …" (tidak ada K-000010-B1). (3) "membuat BAST 1 (BAA)", "memindah BAST 1 ke …". (4) Tab <b>Pengaturan</b> (bukan Config). (5) ⓘ arti FF. (6) Kalimat apa yang akan muncul dan kapan. (7) Judul kecil "Akan ditulis ke sheet seperti ini".'],
 ];
 """
 s = s[:i] + langkah + s[j:]

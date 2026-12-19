@@ -85,5 +85,5 @@ test('v5.9.0: Config RATA_MULAI dihapus (skema 12); config.simpan RATA_MULAI tid
   assert.equal(g.tab('Config').find(c => c.Key === 'RATA_MULAI'), undefined);
   assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '13');
   assert.equal(g.api(t, 'config.simpan', { key: 'RATA_MULAI', nilai: '2026-06-01' }).ok, false);
-  assert.equal(g.ctx.APP.VERSI, '5.12.0');
+  assert.equal(g.ctx.APP.VERSI, '5.12.1');
 });

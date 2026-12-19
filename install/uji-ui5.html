@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.12.0</div><h1>Panduan uji v5 (tampilan baru)</h1>
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.12.1</div><h1>Panduan uji v5 (tampilan baru)</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -178,6 +178,7 @@ var F4=[
  ['Tanggal &amp; riwayat dirapikan (v5.12.0)','Buka Riwayat beberapa kontrak (hasil upload, impor, ubah tanggal BAST, nama customer mirip).','Tidak ada tanggal "Mon Dec 14 … GMT+0700" atau "2026-12-14". Kontrak hasil upload: "membuat kontrak dari file Excel" + baris kecil "nama file, baris N". "bantu (PIC X)" jadi "dibantu, PIC X". Customer baku: "menyamakan nama customer ke nama baku <b>…</b>" (tidak lagi "A → A").'],
  ['Angka &amp; label Dashboard / Laporan (v5.12.0)','Dashboard: kartu BAST OPEN, ⓘ di samping Tim SI / Milik saya. Laporan: kartu BAST Done dan kalimat rata-rata. Kontrak: ⓘ di SO / MI dan UIC; modal Sertim AR.','BAST OPEN: subjudul "tiap kontrak punya 1 BAST" atau "N kontrak punya lebih dari 1 BAST" + ⓘ penjelasan. Subjudul "dihitung per kontrak" / "kontrak ber-BAST" hilang. Laporan: "BAST selesai … termasuk yang sudah CLOSE"; rata-rata dari kurang dari 5 kontrak → <b>"belum cukup data"</b>. ⓘ berisi arti UIC, FF, SO, MI, AR, Sertim dari omPik.'],
  ['Menu, Sistem, Sheet unit, Config (v5.12.0)','Lihat menu kiri (terbuka &amp; terlipat). Buka Sistem › Tab &amp; migrasi, Tahap &amp; aturan, Config › Umur di tahap, halaman Sheet unit, detail kontrak (judul &amp; kartu BAST).','Menu: <b>Beranda, Sheet unit, Pengguna, Peran &amp; izin</b> (label terlipat tidak terpotong). Sistem: nama tab saja; <span class="mono">_Meta</span>/<span class="mono">Ref_…</span> dan daftar kolom migrasi hanya di <b>Detail teknis</b> (terlipat); migrasi "Versi 13 · … · kolom baru di N tab". Kolom Kode kecil abu. Baris "Batas Fresh/Warm/Stale · tidak dipakai lagi" hilang. Sheet unit: "Sheet diperbarui otomatis saat ada perubahan" (detail di ⓘ); hasil terakhir paling banyak 2 info. Detail: nomor kontrak besar, "ID K-…" kecil abu; kartu dokumen "BAST 1".'],
+ ['Sisa teks &amp; Tim per PIC (v5.12.1)','(1) Beranda: Perlu tindakan, Tim per PIC, Status sinkron. (2) Perlu Perhatian: grup BAST lewat batas. (3) Riwayat kontrak yang punya BAST. (4) Aturan dan Sistem: nama tab. (5) Laporan: kartu Keluar dari FF. (6) Antrian kosong. (7) Detail kontrak › Tampil di sheet unit.','(1) Tulisan "BAST lewat batas umur di tahap" (tidak ada kata aging). Tim per PIC <b>muat tanpa geser ke samping</b> di laptop; "membantu N" di baris kecil kedua. Tanpa sheet unit: "Tambahkan dari menu <u>Sheet unit</u>" bisa diklik. (2) "Di <b>BAST Done</b> sudah N hari (batas 14 hari)"; kontrak dengan beberapa BAST: "BAST 2 di …" (tidak ada K-000010-B1). (3) "membuat BAST 1 (BAA)", "memindah BAST 1 ke …". (4) Tab <b>Pengaturan</b> (bukan Config). (5) ⓘ arti FF. (6) Kalimat apa yang akan muncul dan kapan. (7) Judul kecil "Akan ditulis ke sheet seperti ini".'],
 ];
 var KEY='skm-uji-ui5';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
@@ -214,10 +215,10 @@ function report(){
   var ok=[],cek=[];
   [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM v5.12.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM v5.12.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM v5.12.0'];
+  var lines=['Laporan uji SKM v5.12.1'];
   [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }
