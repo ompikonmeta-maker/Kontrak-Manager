@@ -591,6 +591,25 @@ function detakJam(now) {
   JAM.set.forEach(E => { if (E.mati || !E.svg.isConnected) { E.mati = true; JAM.set.delete(E); return; } if (E.svg.clientWidth) E.step(dt, now); });
   JAM.raf = JAM.set.size ? requestAnimationFrame(detakJam) : 0;
 }
+/* ===== v5.13.0 · bola benang: menunggu server di login → dioper dari kepala ke kepala, semua mata ikut bola =====
+   Titik oper [x, y, kucing ke-] di viewBox 440×340: oranye → biru → hijau → kuning → hijau → biru. */
+const OPER = [[96, 176, 2], [188, 66, 0], [292, 161, 1], [368, 166, 3], [292, 161, 1], [188, 66, 0]];
+const BOLA = '<g class="bola" aria-hidden="true"><path class="bn" fill="none" stroke="#e6ecf3" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><g class="bb"><circle r="15" fill="#e6ecf3"/><path d="M-13-6C-5-12 6-12 13-5M-14.4 0C-5-6 7-6 14.3 1M-13.4 6C-5 1 5 1 12 8M-5-14C2-6 3 5-2 14.6M2-14.6C9-7 10 5 5 14" fill="none" stroke="#22A99E" stroke-width="1.7" stroke-linecap="round"/></g></g>';
+/** Satu langkah bola. Mengembalikan [x, y] bola, atau null bila bola sudah tidak ada. */
+function langkahBola(b, dt, cats) {
+  if (REDUCED) { if (b.f !== 'mulai') { b.habis = true; return null; } b.x = 188; b.y = 66; }
+  else if (b.f === 'mulai') {
+    const a = b.i < 0 ? [96, 58] : OPER[b.i], z = OPER[(b.i + 1) % 6]; b.s = Math.min(1, b.s + dt / (b.i < 0 ? .45 : .66));
+    const top = Math.min(a[1], z[1]) - 46, A = Math.sqrt(a[1] - top), Z = Math.sqrt(z[1] - top);
+    b.x = a[0] + (z[0] - a[0]) * b.s; b.y = b.i < 0 ? a[1] + (z[1] - a[1]) * b.s * b.s : top + Math.pow(A - (A + Z) * b.s, 2);
+    b.p += (z[0] >= a[0] ? 1 : -1) * dt * 300;
+    if (b.s >= 1) { b.s = 0; b.i = (b.i + 1) % 6; const o = cats[OPER[b.i][2]]; o.vsq = (o.vsq || 0) - 1.7; }   // kepala mengempis sedikit
+  } else { b.vy += (b.f === 'lempar' ? 60 : 900) * dt; b.y += b.vy * dt; b.p += dt * 200; if (b.y < -110 || b.y > 420) { b.habis = true; return null; } }
+  if (b.i >= 0) { b.j.unshift([b.x, b.y]); if (b.j.length > 22) b.j.pop(); }
+  b.bb.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.p.toFixed(0)}) scale(${(b.k = REDUCED ? 1 : Math.min(1, b.k + dt * 6)).toFixed(2)})`);
+  b.bn.setAttribute('d', !REDUCED && b.j.length > 2 ? 'M' + b.j.map((q, i) => q[0].toFixed(1) + ' ' + (q[1] + Math.sin(i * .9) * Math.min(4, i * .4)).toFixed(1)).join('L') : 'M0 0');
+  return [b.x, b.y];
+}
 // ===== berdiri =====
 function berdiriK(svg, opt) {
   svg.innerHTML = KUCING.map(kucingG).join('');
@@ -600,12 +619,13 @@ function berdiriK(svg, opt) {
     step(dt, now) {
       if (opt.moodFn) E.mood = opt.moodFn();
       const m = svg.getScreenCTM(); if (!m) return;
-      const t = now / 1000, md = E.mood, sepi = opt.sepi ? opt.sepi(now) : true;
+      const bl = E.b ? langkahBola(E.b, dt, cats) : null; if (E.b && E.b.habis) { E.b.g.remove(); E.b = null; }
+      const t = now / 1000, md = E.mood, sepi = !bl && (opt.sepi ? opt.sepi(now) : true);
       atK(svg, 'data-mood', md);
       cats.forEach((o, i) => {
         const c = o.c, ey = o.Y + c.eyeY, sx = m.a * o.X + m.c * ey + m.e, sy = m.b * o.X + m.d * ey + m.f;
-        const T = (opt.look && opt.look(o, i, md)) || [sx + 140, sy + 160];
-        const dx = T[0] - sx, dy = T[1] - sy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 320);
+        const T = bl ? [m.a * bl[0] + m.e, m.d * bl[1] + m.f] : (opt.look && opt.look(o, i, md)) || [sx + 140, sy + 160];
+        const dx = T[0] - sx, dy = T[1] - sy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / (bl ? 60 * m.a : 320));
         let ux = dx / d * k, uy = dy / d * k, sk = c.sk;
         if (md === 'idle' && sepi && !REDUCED) {   // kursor diam: sesekali melirik ke tempat lain
           if (o.gl && now > o.gl.until) { o.gl = null; o.glAt = now + 2500 + Math.random() * 5000; }
@@ -616,6 +636,7 @@ function berdiriK(svg, opt) {
         if (md === 'sad') { ux *= .3; uy = .7; }
         if (md === 'peek' && c.pk) sk *= 1.4;
         if (md === 'happy') { ux *= .3; uy = -.2; }
+        if (bl) sk *= .45;   // mengikuti bola: badan cukup condong sedikit
         pegasK(o, 'lx', ux, 300, .85, dt); pegasK(o, 'ly', uy, 300, .85, dt);
         pegasK(o, 'fx', ux, 70, .72, dt); pegasK(o, 'fy', uy, 70, .72, dt);
         pegasK(o, 'lean', -ux * sk, 32, .5, dt);
@@ -635,19 +656,28 @@ function berdiriK(svg, opt) {
       });
     },
     loncat(terus) { E.terus = !!terus; const now = performance.now(); cats.forEach((o, i) => { if (!o.hop) o.hop = { f: 0, t0: now + i * 75 }; }); },
+    /** f: 'mulai' (menunggu server) · 'lempar' (berhasil: bola terbang ke atas) · 'jatuh' (gagal: bola jatuh). */
+    bola(f) {
+      if (f !== 'mulai') { if (E.b) { E.b.f = f; E.b.vy = f === 'lempar' ? -330 : -60; } return; }
+      if (E.b) E.b.g.remove();
+      svg.insertAdjacentHTML('beforeend', BOLA); const g = svg.lastElementChild;
+      E.b = { g, bb: g.querySelector('.bb'), bn: g.querySelector('.bn'), f, x: 96, y: 58, i: -1, s: 0, p: 0, k: 0, vy: 0, j: [] };   // muncul membesar di atas kucing oranye (tidak lewat nama aplikasi di HP)
+      E.b.bb.setAttribute('transform', 'translate(96 58) scale(0)');
+    },
     geleng() { if (REDUCED) return; cats.forEach((o, i) => { o.vsh = (o.vsh || 0) + (i % 2 ? -1 : 1) * (120 + Math.random() * 40); }); }
   };
   jalanJam(E); return E;
 }
 // ===== kaitan dengan halaman login / ganti password =====
 const layarHP = () => matchMedia('(max-width:760px)').matches;
-const KC = { mx: innerWidth * .8, my: innerHeight * .45, gerak: 0, mood: 'idle', ketik: 0, E: null };
+const KC = { mx: innerWidth * .8, my: innerHeight * .45, gerak: 0, mood: 'idle', ketik: 0, E: null, main: false };   // main: menunggu server login (main bola)
 addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; KC.gerak = performance.now(); }, { passive: true });
 addEventListener('input', e => { if (e.target && e.target.id === 'lu') KC.ketik = performance.now(); });
 const ukurKanvas = document.createElement('canvas').getContext('2d');
 const lebarTeks = (el, s) => { try { ukurKanvas.font = getComputedStyle(el).font; return ukurKanvas.measureText(s).width; } catch (e) { return s.length * 8.6; } };
 function moodLogin() {
   if (KC.mood === 'sad' || KC.mood === 'happy') return KC.mood;
+  if (KC.main) return 'idle';   // v5.13.0: mata terbuka mengikuti bola walau kursor masih di kolom password
   const f = document.activeElement, p = $('#lp');
   if (f && f.tagName === 'INPUT' && f.type === 'password') return 'shy';   // login & ganti password: tutup mata
   return p && p.type === 'text' && p.value ? 'peek' : 'idle';

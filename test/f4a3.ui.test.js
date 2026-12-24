@@ -62,7 +62,7 @@ test('UI F4a.3: daftar ringkas, buka satu per satu, Update semua dengan progres 
     assert.match(await page.textContent('tr.gdet'), /hari ini 1 kali · 4 sel/);
     await page.click('[data-griw="T01"]'); await page.waitForSelector('#rwQ');
     assert.match(await page.textContent('#rwIsi'), /4 sel/);
-    await page.fill('#rwQ', '0002'); await page.waitForTimeout(100);
+    await page.fill('#rwQ', '0002'); await page.waitForFunction(() => /2 sel/.test(document.querySelector('#rwIsi').textContent), null, { timeout: 5000 });
     assert.match(await page.textContent('#rwIsi'), /2 sel/);
     await page.click('#overlay-root .acts .btn.pri'); await page.waitForTimeout(300);
     assert.equal(await page.$('#rwQ'), null, 'pencarian tidak dianggap isian: tutup tanpa konfirmasi');

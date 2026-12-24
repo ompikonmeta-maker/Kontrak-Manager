@@ -682,6 +682,11 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.13.0 — animasi tunggu saat tombol Masuk ditekan, 24 Des 2026
+- Laporan pengguna: tidak ada animasi saat menunggu setelah tombol Masuk ditekan (benar: tombol hanya redup + "Masuk…"). Mockup rev 1 berisi 3 ide (https://claude.ai/artifact/FtvSn4Um7Cjfmb1eERhjVF).
+- Jawaban (dikutip apa adanya): "saya suka versi 1 tapi dengan animasi kucing di 2A saya setuju juga. Untuk 2B tidak ya. jadi build 1A ditambhan 2A untuk anismasi bola untuk tema kucing. tema tongkat tetep sama saja mekanismenya, tapi loading air pada tombol aja yg dipake".
+- Tes baru `test/f513.ui.test.js`; total 243/243 lulus. `f4a3.ui.test.js` kini menunggu hasil cari (dulu jeda tetap 0,1 dtk, kadang gagal saat komputer sibuk). Panduan uji H1 selalu ikut nomor versi (dulu tertinggal di v5.11.1). Lama login asli di server Google belum diukur. Uji pengguna H1 (pasang v5.13.0), H86–H92 — belum.
+
 ## v5.12.1 — sisa Review UX 4 (patch), 19 Des 2026
 - Review UX 4 (reviewer, 18 Des, pada v5.12.0): bagian "sudah beres" dikonfirmasi. Dinilai di chat: P1 & 2.4 Cek saja/Update/dibantu, 3.2 jam sudah diputuskan; usulan "script penerima → kirim tautan" keliru (pemilik sheet memang memasang script); temuan Beres-beres lama sudah beres sejak v5.4.1/v5.12.0. Sisanya dibuild. 3.1 Tim per PIC melebar = bug dari v5.12.0.
 - Jawaban: Q1 Takeout sudah biasa dipakai, tetap; Q2 batas BAST Done diatur sendiri di Aturan, aman.

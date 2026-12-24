@@ -90,6 +90,16 @@ html.bulu #login #lcats{opacity:1}
 #login .lm-btn:hover{background:#3ad3c6;box-shadow:0 6px 30px rgba(34,195,181,.3)}
 #login .lm-btn:active{transform:translateY(1px)}
 #login .lm-btn[disabled]{opacity:.65;cursor:progress}
+/* v5.13.0 · air di tombol selama menunggu server (gerak: Air di login.js). Tombol tetap teal di bawahnya: saat air penuh, gambar dilepas tanpa kedip */
+#login .lm-btn.air{position:relative;overflow:hidden;opacity:1;box-shadow:none;transform:none}
+#login .lm-air{display:none}
+#login .lm-btn.air .lm-air{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:99px;background:#12353b;font-size:14px;font-weight:600}
+#login .lm-btn.air::after{content:"";position:absolute;inset:0;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(34,195,181,.55);pointer-events:none}
+#login .lm-air .bl{fill:#1b6f70}
+#login .lm-air .dp{fill:var(--teal)}
+#login .lm-air .tl{fill:var(--ink)}
+#login .lm-air .tg{fill:var(--btnink)}
+#login .lm-air .gb{fill:#eafffb;opacity:.6}
 #login .lm-foot{display:flex;align-items:center;min-height:40px;margin-top:18px;font-size:12px;color:var(--mute)}
 #login :is(.lm-eye,.lm-btn,.lm-snd):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 

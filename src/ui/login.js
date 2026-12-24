@@ -131,6 +131,13 @@ function logoL() {
   const w = 'M-100 56 C-90 50 -80 50 -70 56 C-60 62 -50 62 -40 56 C-30 50 -20 50 -10 56 C0 62 10 62 20 56 C30 50 40 50 50 56 C60 62 70 62 80 56 C90 50 100 50 110 56 C120 62 130 62 140 56 V120 H-100 Z';
   return `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${LOGO_D}"/></clipPath><mask id="${id}m"><rect width="100" height="100" fill="#fff"/><polygon points="100,50 80,61 100,72" fill="#000"/></mask></defs><g mask="url(#${id}m)"><g clip-path="url(#${id})"><g class="lv"><path class="liq" d="${w}" fill="#22C3B5"/></g></g><path d="${LOGO_D}" fill="none" stroke="var(--logo)" stroke-width="8" stroke-linejoin="round"/></g></svg>`;
 }
+/* v5.13.0 · air di tombol Masuk selama menunggu server. Muka air tegak (tepi kanan berombak di x=0, isi ke kiri).
+   Teks digambar dua kali: terang di luar air, gelap di dalam air (dipotong bentuk ombak) → selalu terbaca. */
+function airTombol() {
+  let o = 'M0 -88'; for (let i = 0; i < 6; i++) o += ' q4.5 11 0 22 q-4.5 11 0 22'; o += ' H-620 V-88 Z';
+  const t = c => `<text class="${c}" x="50%" y="50%" dy=".35em" text-anchor="middle"></text>`;
+  return `<svg class="lm-air" aria-hidden="true"><defs><clipPath id="lmairc"><path class="a1" d="${o}"/></clipPath></defs><path class="a2 bl" d="${o}"/>${t('tl')}<path class="a1 dp" d="${o}"/><g clip-path="url(#lmairc)">${[[7, 2.4], [15, 1.6], [24, 2], [78, 2.6]].map(([x, r]) => `<circle class="gb" cx="${x}%" cy="70" r="${r}"/>`).join('')}${t('tg')}</g></svg>`;
+}
 /** HTML halaman login. a = { nama, sub, versi, info } (semua teks biasa; di-esc di sini). */
 function html(a) {
   return `<div id="login"><canvas id="room" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
@@ -157,7 +164,7 @@ function html(a) {
       <div class="lm-pw"><input class="lm-u" id="lp" name="password" type="password" autocomplete="current-password" aria-describedby="note">
         <button type="button" class="lm-eye" id="leye" aria-pressed="false" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button></div>
       <small>Lupa password? Minta admin FF untuk mereset.</small></div>
-    <div class="lm-rise" style="--n:4"><button class="lm-btn" id="lbtn" type="submit">Masuk</button></div>
+    <div class="lm-rise" style="--n:4"><button class="lm-btn" id="lbtn" type="submit"><span class="lm-bt" aria-live="polite">Masuk</span>${airTombol()}</button></div>
     <div class="lm-foot lm-rise" style="--n:5"><span id="versi">v${esc(a.versi)}</span></div>
   </form>
 </div></main></div>`;
@@ -513,12 +520,41 @@ function mulai(box, opt) {
   [U, P].forEach(i => i.addEventListener('input', () => { if (!note.hidden) setErr(''); }));
   function fail(text, el, kind) { setErr(text, el, kind); if (mode === 'kucing') { kucingSedih(); Sfx.purr(false); Sfx.growl(); el.focus(); return; } sput = now(); Sfx.fail(); sparks(calm ? 0 : 16, .5, 'gold'); if (!calm) S.va += 1.6; el.focus(); }
 
+  /* v5.13.0 · loading tombol (dua mode): ditekan → air surut ke kiri, lalu maju ke kanan makin pelan; penuh HANYA bila server sudah menjawab.
+     Kurangi gerakan: air diam di tengah, teks tetap memberi tahu. */
+  const LAMA = 8000;   // ms tanpa jawaban → "Masih menunggu server…"
+  const Air = (() => {
+    const b = $('#lbtn'), t = $('.lm-bt'), sv = $('.lm-air'), tx = [...sv.querySelectorAll('text')], a1 = [...sv.querySelectorAll('.a1')], a2 = sv.querySelector('.a2'), gb = [...sv.querySelectorAll('.gb')];
+    let id = 0, tm = 0, l = 1.06, v = 0, t0 = 0, lalu = 0, W = 360, isi = false;
+    const teks = s => { t.textContent = s; tx.forEach(e => { e.textContent = s; }); };
+    const tulis = (n, y) => { const x = n * W; a1.forEach(e => e.setAttribute('transform', `translate(${x.toFixed(1)} ${(-(y % 44)).toFixed(1)})`)); a2.setAttribute('transform', `translate(${(x + 9).toFixed(1)} ${(y * 1.3 % 44 - 44).toFixed(1)})`); };
+    const lepas = () => { cancelAnimationFrame(id); id = 0; clearTimeout(tm); b.classList.remove('air'); };
+    const detik = n => {
+      const dt = Math.min(.034, (n - (lalu || n)) / 1000), s = (n - t0) / 1000, y = n / 1000 * 34, L = LAMA / 1000; lalu = n;
+      const T = isi ? 1.06 : .1 + .62 * (1 - Math.exp(-s / 2.6)) + (s > L ? .18 * (1 - Math.exp(-(s - L) / 4)) : 0), K = isi || s < .6 ? 70 : 30;
+      v += (K * (T - l) - 1.8 * Math.sqrt(K) * v) * dt; l += v * dt; tulis(l, y);
+      gb.forEach((g, i) => { const d = [1.7, 2.3, 2, 1.5][i], p = ((n / 1000 + i * .45) % d) / d; g.setAttribute('cy', (54 - p * 60).toFixed(1)); });
+      if (isi && l > 1.03) { lepas(); return; }
+      id = requestAnimationFrame(detik);
+    };
+    return {
+      teks,
+      mulai() {
+        lepas(); W = b.clientWidth || 360; isi = false; l = 1.06; v = 0; lalu = 0; t0 = performance.now(); b.disabled = true; teks('Memeriksa akun…'); b.classList.add('air');
+        tm = setTimeout(() => teks('Masih menunggu server…'), LAMA);
+        if (calm) tulis(.5, 0); else { tulis(l, 0); id = requestAnimationFrame(detik); }
+      },
+      selesai(s) { clearTimeout(tm); isi = true; b.disabled = false; teks(s); if (calm) lepas(); },
+      stop: lepas
+    };
+  })();
+
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (busy || (!lit && mode !== 'kucing')) return; Sfx.unlock();
-    const u = U.value.trim(), p = P.value, b = $('#lbtn'); if (!u || !p) return fail('Isi username dan password.', u ? P : U);
-    busy = true; b.disabled = true; b.textContent = 'Masuk…'; let r;
-    try { r = await opt.login(u, p, t => { b.textContent = t; }); } catch (_) { r = { ok: false, pesan: 'Server tidak menjawab. Coba lagi.' }; }
-    b.disabled = false; b.textContent = 'Masuk';
+    const u = U.value.trim(), p = P.value; if (!u || !p) return fail('Isi username dan password.', u ? P : U);
+    busy = true; Air.mulai(); if (mode === 'kucing') { KC.mood = 'idle'; KC.main = true; if (KC.E) KC.E.bola('mulai'); } let r;
+    try { r = await opt.login(u, p, Air.teks); } catch (_) { r = { ok: false, pesan: 'Server tidak menjawab. Coba lagi.' }; }
+    Air.selesai(r && r.ok ? 'Berhasil' : 'Masuk'); KC.main = false; if (KC.E) KC.E.bola(r && r.ok ? 'lempar' : 'jatuh');
     if (!r || !r.ok) { busy = false; return fail((r && r.pesan) || 'Belum bisa masuk. Coba lagi.', P, r && r.kind); }
     masuk = true; if (document.activeElement) document.activeElement.blur(); sput = -9; setErr('');
     const lanjut = soft => { form.reset(); P.type = 'password'; $('#leye').setAttribute('aria-pressed', 'false'); opt.selesai(r, soft); };
@@ -542,7 +578,7 @@ function mulai(box, opt) {
   return {
     ptr: onPtr, gerak: onGerak, resize: onResize,
     stop() {       // dipanggil saat halaman login ditutup (berhasil masuk / pindah halaman): semua gerak & suara dengkur berhenti
-      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Sfx.purr(false); Sfx.humOff(); clearTimeout(rz);
+      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); KC.main = false; Sfx.purr(false); Sfx.humOff(); clearTimeout(rz);
       if (KC.E) KC.E.mati = true;
       try { const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
     }

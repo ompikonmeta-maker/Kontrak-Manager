@@ -21,7 +21,7 @@ test('server v5.12.0 (2.1): sel tanggal (bukan teks) dibaca sebagai yyyy-MM-dd[ 
   const k = R.semua('Kontrak').find(x => x.KontrakID === 'K-000777');
   assert.equal(k.CreatedAt, '2026-12-14 19:09:07');
   assert.equal(k.TglClose, '2026-01-01');
-  assert.equal(g.ctx.APP.VERSI, '5.12.1');
+  assert.equal(g.ctx.APP.VERSI, '5.13.0');
 });
 
 test('UI v5.12.0: kelompok Update SI, nama BAST, catatan log, tanggal, migrasi, menu', { skip: !chromium, timeout: 120000 }, async () => {
