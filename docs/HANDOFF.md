@@ -64,6 +64,7 @@ Di sesi baru, artifact dari sesi lama harus di-`read` dulu (Artifact action "rea
 |---|---|---|
 | Halaman pasang F4a (dipakai untuk semua update F4a.x) | `install/install-f4a.html` (dari `npm run build`) | https://claude.ai/artifact/TdinGB3MjMb5knXuhXz8Dv (akun baru; lama: 3YSq8XodkSaXEY5g86M1Dr) |
 | Panduan uji F4a (E1–E46) | `install/uji-f4a.html` (dari `python3 tools/make-uji-f4a.py`) | https://claude.ai/artifact/Fv3DptUofDmdusTMpEBggQ (akun baru; lama: SLhQSCXyKbYA5osK38V1Mp) |
+| Mockup rev 1: 3 ide animasi loading saat tombol Masuk ditekan (**belum di-build**, menunggu pilihan pengguna) | `mockup/loading-masuk/gen.py` | https://claude.ai/artifact/FtvSn4Um7Cjfmb1eERhjVF |
 | **Mockup UI4 rev 1** (semua kategori C review UX ke-2, bagian 1–12 + Q1–Q6; **sudah di-build jadi v5.5.0**) | `mockup/ui4.html` (ditulis langsung) | https://claude.ai/artifact/F8mfKnJBdAnktMZZD6Zt5e |
 | **Mockup UI3 rev 2** (rapikan tampilan, 7 saran review + 8 Tampilan HP; **dibangun jadi v5.4.0**) | `mockup/ui3.html` (ditulis langsung) | https://claude.ai/artifact/PUeyYq55ph8SR2DFwN5RDk |
 | **Mockup UI2 rev 10** (rev 10, **dibangun jadi v5.3.0**: kucing berbulu model baru, laptop lebih halus, HP berjajar mengintip dari garis seperti gambar 1. rev 9 = kucing tegak berebut mengintip, **dibangun jadi v5.2.0**. rev 2 dibangun v5.1.0 lalu dibatalkan) | `mockup/ui2.html` (ditulis langsung) | https://claude.ai/artifact/NTqU3TcPJCXLKdQBUCP53k |
