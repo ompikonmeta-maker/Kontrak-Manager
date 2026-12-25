@@ -1,6 +1,6 @@
 /* ================= Halaman mockup: tab, panggung login, suara, contoh animasi, usul, jawaban ================= */
 (() => {
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], KUNCI = 'skm-mockup-login-1';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], KUNCI = 'skm-mockup-login-2';
 let S = { tab: 1, jw: {}, cat: '' };
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch (e) {} };
 let kbT; const kabar = t => { const k = $('#kabar'); k.textContent = t; k.classList.add('on'); clearTimeout(kbT); kbT = setTimeout(() => k.classList.remove('on'), 2600); };
@@ -19,7 +19,7 @@ function segarJawaban() {
   $('#teks').textContent = teksJawaban(); simpan();
 }
 function teksJawaban() {
-  const b = ['Jawaban mockup Login baru rev 1']; TANYA.forEach(([j, d]) => { b.push('', j + ':'); d.forEach(([id, t]) => b.push(`${id} ${teksBiasa(t)}: ${S.jw[id] || 'belum dipilih'}`)); });
+  const b = ['Jawaban mockup Login baru rev 2']; TANYA.forEach(([j, d]) => { b.push('', j + ':'); d.forEach(([id, t]) => b.push(`${id} ${teksBiasa(t)}: ${S.jw[id] || 'belum dipilih'}`)); });
   if (S.cat.trim()) b.push('', 'Catatan: ' + S.cat.trim()); return b.join('\n');
 }
 document.addEventListener('click', e => { const b = e.target.closest('.pl button'); if (!b) return; const id = b.parentElement.dataset.q; if (S.jw[id] === b.dataset.o) delete S.jw[id]; else S.jw[id] = b.dataset.o; segarJawaban(); });

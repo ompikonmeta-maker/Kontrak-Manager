@@ -1,7 +1,7 @@
 /* ================= Tongkat sihir HD (WebGL2) =================
    Tongkat = benda 3D sungguhan: ukirannya dipahat dulu ke "kulit" yang dibentangkan (panjang × keliling) satu kali saat dibuka,
    lalu tiap layar disorot ulang oleh cahaya di ujungnya. Jadi bayangan di sela ukiran ikut bergerak bersama cahaya.
-   Bagian: pangkal biji ek berukir silang, gagang sulur & daun, dua cincin kuningan mengapit kaca teal, pita huruf S·K·M pahatan, batang beralur spiral.
+   Bagian: pangkal biji ek berukir silang, gagang sulur & daun, dua cincin kuningan mengapit kaca teal, pita jalinan & bintang pahatan, batang beralur spiral.
    Satuan bentuk: per seribu panjang tongkat ("mili"). */
 const TongkatHD = (() => {
 const DASAR = `#version 300 es
@@ -32,10 +32,6 @@ const FS_PAHAT = DASAR + `
 in vec2 vU;out vec4 o;
 float ruas(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 float busur(vec2 p,vec2 c,float r,float a0,float a1){vec2 q=p-c;float a=atan(q.y,q.x);float m=(a0+a1)*.5,h=(a1-a0)*.5;float e=mod(a-m+PI,2.*PI)-PI;if(abs(e)<h)return abs(length(q)-r);vec2 e0=c+r*vec2(cos(a0),sin(a0)),e1=c+r*vec2(cos(a1),sin(a1));return min(length(p-e0),length(p-e1));}
-/* huruf S, K, M: pahatan huruf V (makin ke tengah makin dalam). kotak ±1; tebal berubah seperti huruf pahat */
-float hS(vec2 p){float d=busur(p,vec2(.04,.46),.46,.35,4.55);d=min(d,busur(p,vec2(-.04,-.46),.46,-2.79,1.41));d=min(d,ruas(p,vec2(.47,.62),vec2(.47,.92))+.06);d=min(d,ruas(p,vec2(-.47,-.62),vec2(-.47,-.92))+.06);return d;}
-float hK(vec2 p){float d=ruas(p,vec2(-.42,-.92),vec2(-.42,.92))-.05;d=min(d,ruas(p,vec2(-.40,-.06),vec2(.46,.92)));d=min(d,ruas(p,vec2(-.12,.22),vec2(.52,-.92))-.04);d=min(d,ruas(p,vec2(-.62,.92),vec2(-.22,.92))+.05);d=min(d,ruas(p,vec2(-.62,-.92),vec2(-.22,-.92))+.05);return d;}
-float hM(vec2 p){float d=ruas(p,vec2(-.62,-.92),vec2(-.54,.92));d=min(d,ruas(p,vec2(.62,-.92),vec2(.54,.92))-.05);d=min(d,ruas(p,vec2(-.54,.92),vec2(0.,-.62))-.04);d=min(d,ruas(p,vec2(0.,-.62),vec2(.54,.92)));d=min(d,ruas(p,vec2(-.82,-.92),vec2(-.42,-.92))+.05);d=min(d,ruas(p,vec2(.42,-.92),vec2(.82,-.92))+.05);return d;}
 float bintang(vec2 p){p=abs(p);return max(0.,(p.x+p.y*3.2-.52)*.35)*step(p.y,p.x)+max(0.,(p.y+p.x*3.2-.52)*.35)*step(p.x,p.y);}
 void main(){
  float x=vU.x*1000.,f=vU.y*2.*PI,H=0.,M=0.,T=.5;
@@ -57,10 +53,11 @@ void main(){
   float tp=max(S(83.,79.,x),S(287.,291.,x));H=mix(H,1.4*S(0.,2.,abs(abs(x-(x<180.?79.:290.))-4.))-.4,tp);T=mix(T,.6,tp);
  }else if(x<332.){                                                                                    // cincin: kuningan – kaca – kuningan, butir kecil
   bool ks=x>304.2&&x<321.8;if(!ks){float a=fract(vU.y*46.)-.5;float bj=abs(x-300.)<4.2?x-300.:x-326.;H=.75*S(.42,.1,length(vec2(a,bj*.16)))-.3*vn(vec2(x*.6,vU.y*90.));T=.8;}else{H=.35*sin(vU.y*2.*PI*9.+x*.3)*.5;T=.5;}
- }else if(x<494.){                                                                                    // pita huruf S·K·M, dua kali keliling
+ }else if(x<494.){                                                                                    // pita jalinan & bintang, dua kali keliling
   float yy=(mod(f+PI*.5,PI)-PI*.5)*19.4;float gr=min(abs(x-341.),abs(x-487.));H=.55*(ser-.5)-2.2*S(1.9,.4,gr)-.25*hal;T=.60+.34*(ser-.5)-.4*S(2.2,.5,gr);
-  float d=9.;vec2 q=vec2(x,yy);d=min(d,hS((q-vec2(376.,0.))/vec2(16.5)));d=min(d,hK((q-vec2(415.,0.))/vec2(16.5)));d=min(d,hM((q-vec2(455.,0.))/vec2(16.5)));float hr=S(.185,.0,d);
-  float bs=min(min(bintang((q-vec2(395.5,0.))/8.),bintang((q-vec2(434.,0.))/8.)),min(bintang((q-vec2(354.,0.))/9.),bintang((q-vec2(477.,0.))/9.)));float hb=S(.10,.0,bs);
+  vec2 q=vec2(x,yy);float ph=(x-341.)*.06455,sn=11.*sin(ph),ls=inversesqrt(1.+sq(.710*cos(ph)));                       // dua alur bersilang seperti kepang
+  float d=min(abs(yy-sn),abs(yy+sn))*ls/16.5;d=max(d,.4*max(S(349.,345.,x),S(479.,483.,x)));d=min(d,(abs(abs(yy)-24.)+3.*S(6.,0.,min(abs(x-389.7),abs(x-438.3))))/16.5+.4*max(S(352.,346.,x),S(476.,482.,x)));float hr=S(.165,.0,d);
+  float bs=min(bintang((q-vec2(365.3,0.))/9.),min(bintang((q-vec2(414.,0.))/9.),bintang((q-vec2(462.7,0.))/9.)));float hb=S(.10,.0,bs);
   float pt=max(hr,hb);H-=5.2*pt;H+=.9*S(.30,.19,d)*S(.17,.2,d);T=mix(T,.06,S(.1,.7,pt));M=max(pow(hr,.8),.85*pow(hb,.9));
  }else if(x<503.){H=-.3*vn(vec2(x*.6,vU.y*90.));T=.8;}
  else{                                                                                                // batang: satu alur pahat melilit, serat panjang, mata kayu

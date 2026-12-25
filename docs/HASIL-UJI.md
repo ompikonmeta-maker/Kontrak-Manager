@@ -697,6 +697,13 @@ bagian simpan yang dikunci dipersingkat.
 - Usul UX yang mengubah perilaku tidak dibuild; masuk mockup login baru rev 1, bagian 5 (https://claude.ai/artifact/WMUZuFb558WYe2ejGPeqDD).
 - Tes: 246/246 lulus (3 tes baru di `test/f5131.ui.test.js`). Belum dicek: layar HP sungguhan, Chrome di Windows dengan skala 125–150 %. Uji pengguna H1 (pasang v5.13.1), H93–H96 — belum.
 
+## Mockup Login baru SKM: masukan rev 1 → rev 2 (25 Des 2026)
+- Tongkat jangan ada tulisan SKM → pita huruf diganti pahatan jalinan dan bintang.
+- Lumos/Nox terlalu bawah, posisi awal sudah bagus → salah hitung jarak bingkai mockup; rumus posisi = versi v5.13. Tulisan "Ayunkan tongkatnya" dihapus.
+- Cahaya berhasil tidak dari ujung tongkat → jarak bingkai terhitung dua kali di mockup; sekarang pusat cahaya = ujung tongkat (dicek di laptop, layar penuh, ukuran HP, HP).
+- Kucing jadi menyeramkan → wajah kembali ke gaya kucing lama: mata putih, pupil hitam besar, mulut kecil tanpa gigi, tanpa belang di muka, bulu pendek; sedih, senang, mengintip, menggaruk dibuat ulang.
+- Hapus semua animasi kucing di dalam SKM → 4E, 4F, 4H dihapus; 4B, 4C, 4J tanpa kucing.
+
 ## v5.13.0 — animasi tunggu saat tombol Masuk ditekan, 24 Des 2026
 - Laporan pengguna: tidak ada animasi saat menunggu setelah tombol Masuk ditekan (benar: tombol hanya redup + "Masuk…"). Mockup rev 1 berisi 3 ide (https://claude.ai/artifact/FtvSn4Um7Cjfmb1eERhjVF).
 - Jawaban (dikutip apa adanya): "saya suka versi 1 tapi dengan animasi kucing di 2A saya setuju juga. Untuk 2B tidak ya. jadi build 1A ditambhan 2A untuk anismasi bola untuk tema kucing. tema tongkat tetep sama saja mekanismenya, tapi loading air pada tombol aja yg dipake".

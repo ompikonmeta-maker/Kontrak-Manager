@@ -39,20 +39,20 @@ const lebur = (a, b, k) => { const h = max(0, k - abs(a - b)) / k; return min(a,
 function bentuk(K) {
   const [hy, hz, hx, hh, hd] = K.kpl, [by, bz, bx, bh, bd] = K.bdn, q = K.paha, s = K.s = hx / .5;      // s = skala wajah
   K.tinggi = hy + hh; K.dasar = K.kaki * .30;
-  const ey = hy - hh * .10, my = ey - .205 * s;                                       // tinggi mata, tinggi moncong
+  const ey = hy - hh * .06, my = ey - .190 * s;                                       // tinggi mata, tinggi moncong
   K.sd = p => {
     const a = [abs(p[0]), p[1], p[2]];
     let d = elips(p, [0, by, bz], [bx, bh, bd]);
     d = lebur(d, elips(p, [0, hy, hz], [hx, hh, hd]), .30 * s);
     d = lebur(d, elips(a, [q[0], q[1], q[2]], [q[3], q[4], q[5]]), .16);              // paha
     d = lebur(d, elips(a, [hx * .56, hy - hh * .34, hz + hd * .34], [hx * .46, hh * .46, hd * .5]), .16 * s);   // pipi
-    d = lebur(d, elips(a, [.066 * s, my - .058 * s, hz + hd * .86], [.105 * s, .092 * s, .115 * s]), .07 * s);    // moncong
-    return lebur(d, elips(p, [0, my - .125 * s, hz + hd * .76], [.085 * s, .06 * s, .10 * s]), .06 * s);          // dagu
+    d = lebur(d, elips(a, [.066 * s, my - .058 * s, hz + hd * .86], [.092 * s, .072 * s, .070 * s]), .09 * s);    // moncong
+    return lebur(d, elips(p, [0, my - .125 * s, hz + hd * .76], [.080 * s, .05 * s, .060 * s]), .09 * s);          // dagu
   };
   K.depan = (x, y) => { let z = 3; for (let i = 0; i < 60; i++) { const d = K.sd([x, y, z]); if (d < .0008) break; z -= d * .9; if (z < -2) break; } return z; };
   K.nor = p => { const e = .004, f = K.sd; return V.n([f([p[0] + e, p[1], p[2]]) - f([p[0] - e, p[1], p[2]]), f([p[0], p[1] + e, p[2]]) - f([p[0], p[1] - e, p[2]]), f([p[0], p[1], p[2] + e]) - f([p[0], p[1], p[2] - e])]); };
   // mata
-  const ex = .218 * s, re = .142 * s; K.re = re; K.mata = [-1, 1].map(k => { const c = [k * ex, ey, K.depan(k * ex, ey)], n = K.nor(c), F = V.n(V.c(n, [0, .03, 1], .52)), R = V.n(V.x([0, 1, 0], F)), U = V.x(F, R); return { c: V.t(c, V.s(F, -.012 * s)), R, U, F }; });
+  const ex = .190 * s, re = .150 * s; K.re = re; K.mata = [-1, 1].map(k => { const c = [k * ex, ey, K.depan(k * ex, ey)], n = K.nor(c), F = V.n(V.c(n, [0, .03, 1], .52)), R = V.n(V.x([0, 1, 0], F)), U = V.x(F, R); return { c: V.t(c, V.s(F, -.012 * s)), R, U, F }; });
   K.hdg = [0, my, K.depan(0, my)]; K.mul = [0, my - .066 * s];
   // jaring kulit
   const NU = 60, NV = 72, P = [], N = []; const yb = K.dasar + min(bh, .5) * .55, yt = hy;
@@ -63,7 +63,7 @@ function bentuk(K) {
   // leher: batas badan–kepala untuk menoleh
   K.lhr = [hy - hh * .72, hy - hh * 1.28, hy - hh * .42, by];
   // telinga
-  K.tel = [-1, 1].map(k => { const x = k * hx * .60, y = hy + hh * .70, z = hz - .02, U = V.n([k * .34, 1, -.03]), F = V.n([k * .20, .02, 1]), R = V.n(V.x(U, F)); return { k, pv: [x, y, z], U, F: V.x(R, U), R, w: hx * .37, h: hx * .62, d: hx * .20 }; });
+  K.tel = [-1, 1].map(k => { const x = k * hx * .56, y = hy + hh * .76, z = hz - .02, U = V.n([k * .34, 1, -.03]), F = V.n([k * .20, .02, 1]), R = V.n(V.x(U, F)); return { k, pv: [x, y, z], U, F: V.x(R, U), R, w: hx * .34, h: hx * .46, d: hx * .18 }; });
   return K;
 }
 /* corak bulu: warna linear di titik p (n = normal) */
@@ -81,14 +81,14 @@ function corak(K, p, n, W) {
     const bd = 1 - halus(K.lhr[1] - .1, K.lhr[0], y), a = Math.atan2(p[0], p[2]), t = sin(y * 15 / pow(s, .8) + 1.7 * derau(x * 1.6, y * 1.6 + 5, p[2] * 1.6) + 1.2 * abs(a)); g = max(g, bd * halus(.35, .85, t) * .82 * halus(.42, .95, abs(a)));
     g = max(g, halus(.3, -.4, n[2]) * kep * halus(.3, .8, sin(y * 17)) * .6); g *= w;
   }
+  g *= .42 * (1 - kep * halus(-.2, .5, n[2]));                                            // corak tipis di punggung; wajah polos supaya manis
   c = V.c(c, W.b, g);
   // putih: moncong, dagu, dada
-  const mx = x / (.200 * s), myy = (y - (ny - .075 * s)) / (.150 * s); let p1 = halus(1.12, .72, Math.hypot(mx, myy) + .10 * nk) * dpn;
-  p1 = max(p1, halus(.050 * s, .012 * s, abs(x)) * halus(ny - .02, ny + .05 * s, y) * halus(ny + .32 * s, ny + .16 * s, y) * dpn * (K.pola === 'polos' ? .0 : .85));
-  const dy = K.lhr[0] - .10 * s, bib = halus(1.1, .55, Math.hypot(x / (K.bdn[2] * .50), (y - dy + K.bdn[3] * .34) / (K.bdn[3] * .62)) + .12 * nk) * halus(.15, .6, n[2]); p1 = max(p1, bib * (K.pola === 'polos' ? .80 : 1));
+  const mx = x / (.200 * s), myy = (y - (ny - .075 * s)) / (.150 * s); let p1 = halus(1.10, .40, Math.hypot(mx, myy)) * dpn * .55;
+  const dy = K.lhr[0] - .10 * s, bib = halus(1.1, .55, Math.hypot(x / (K.bdn[2] * .50), (y - dy + K.bdn[3] * .34) / (K.bdn[3] * .62)) + .12 * nk) * halus(.15, .6, n[2]); p1 = max(p1, bib * .50);
   c = V.c(c, W.p, p1 * .94);
   // rona pipi
-  const rn = halus(1, .15, Math.hypot((abs(x) - .335 * s) / (.105 * s), (y - ny - .012 * s) / (.072 * s))) * dpn; c = V.c(c, [.95, .22, .22], rn * (K.id === 'tosca' ? .10 : .34));
+  const rn = halus(1, .15, Math.hypot((abs(x) - .330 * s) / (.090 * s), (y - ny + .010 * s) / (.060 * s))) * dpn; c = V.c(c, [.95, .22, .22], rn * (K.id === 'tosca' ? .16 : .30));
   return c;
 }
 const garisMulut = (K, x, y) => {                                                       // jarak ke garis mulut "ω" (skala wajah)
@@ -125,29 +125,29 @@ function* tanamBulu(K, W, padat) {
     if (y > hy && K.tel.some(e => { const q = V.k(p, e.pv); return abs(V.d(q, e.R)) < e.w * .62 && abs(q[2]) < e.d * .8; }) && R() < .8) continue;
     // arah rebah: wajah menyebar dari hidung, badan ke bawah
     const dr = V.n(V.k(p, [0, ny + .05 * s, hz + K.kpl[4] * .72])), nzx = derau(x * 5.2, y * 5.2, p[2] * 5.2 + 11), nzy = derau(x * 5.2 + 31, y * 5.2, p[2] * 5.2), gx = derau(x * 15, y * 15, p[2] * 15 + 3);
-    let f = V.c([x * .35 / K.bdn[2], -1, .05], [dr[0], dr[1] + .10, dr[2] * 1.0 - .22], kep); f = datar([f[0] + nzx * .42 + gx * .22, f[1] + nzy * .26, f[2] + nzx * .2], n);
+    let f = V.c([x * .35 / K.bdn[2], -1, .05], [dr[0], dr[1] + .10, dr[2] * 1.0 - .22], kep); f = datar([f[0] + nzx * .26 + gx * .14, f[1] + nzy * .16, f[2] + nzx * .14], n);
     const jn = Math.hypot(x, y - ny, (p[2] - K.hdg[2]) * .7) / s, muka = kep * halus(-.05, .4, n[2]);
-    let L = campur(.165, .125, kep) * pow(s, .55); L = campur(L, campur(.030, .115, halus(.05, .46, jn)) * pow(s, .8), muka);
-    const pipi = muka * halus(.30, .44, abs(x) / s) * halus(.22, .02, abs(y - ny - .01) / s); L += pipi * .085 * s;                                    // bulu pipi mengembang
-    const dada = (1 - kep) * halus(.3, .8, n[2]) * halus(K.bdn[2] * .55, 0, abs(x)) * halus(K.lhr[0] - K.bdn[3] * 1.1, K.lhr[0] - .1, y); L += dada * .065 * s;
-    L *= campur(.72, 1.22, R()) * potong * (dm < 1.35 ? campur(.62, 1, halus(.94, 1.35, dm)) : 1);
+    let L = campur(.098, .080, kep) * pow(s, .5); L = campur(L, campur(.022, .072, halus(.05, .46, jn)) * pow(s, .7), muka);
+    const pipi = muka * halus(.30, .44, abs(x) / s) * halus(.22, .02, abs(y - ny - .01) / s); L += pipi * .020 * s;                                    // bulu pipi mengembang
+    const dada = (1 - kep) * halus(.3, .8, n[2]) * halus(K.bdn[2] * .55, 0, abs(x)) * halus(K.lhr[0] - K.bdn[3] * 1.1, K.lhr[0] - .1, y); L += dada * .022 * s;
+    L *= campur(.86, 1.10, R()) * potong * (dm < 1.35 ? campur(.62, 1, halus(.94, 1.35, dm)) : 1);
     let tegak = campur(.62, .40, muka) + .16 * nzy + (R() - .5) * .22; const dkt = dpn && kep > .5 ? halus(.11, .03, garisMulut(K, x, y)) : 0; tegak *= 1 - .72 * dkt; if (dm < 1.3) { const e = K.mata[x < 0 ? 0 : 1], q = V.k(p, e.c); f = datar(V.t(f, V.s(V.n([V.d(q, e.R) * e.R[0], V.d(q, e.U), 0]), 1.6)), n); tegak *= .7; }
     if (dpn && kep > .5 && abs(x) < .17 * s && abs(y - K.mul[1]) < .16 * s) for (let q = .1; q <= 1.2; q += .1) if (garisMulut(K, x + (n[0] * tegak * q * .7 + f[0] * q * .85) * L, y + (n[1] * tegak * q * .7 + f[1] * q * .85) * L) < .021) { L *= max(.10, q * .66); break; }
-    const c = corak(K, p, n, W), tr = .86 + .28 * R() + .12 * gx; helai(p, 0, n, max(.10, tegak), L, f, V.s(c, tr), campur(.0047, .0034, muka) * pow(s, .35) * campur(.8, 1.25, R()));
+    const c = corak(K, p, n, W), tr = .93 + .14 * R() + .06 * gx; helai(p, 0, n, max(.10, tegak), L, f, V.s(c, tr), campur(.0047, .0034, muka) * pow(s, .35) * campur(.8, 1.25, R()));
   }
   // --- kumis
-  for (const k of [-1, 1]) for (let i = 0; i < 5; i++) { const a = i % 3, b = i / 3 | 0, x = k * (.105 + .034 * b + .008 * a) * s, y = ny + (-.030 - .026 * a + .006 * b) * s, p = [x, y, K.depan(x, y)], n = K.nor(p); helai(p, 10, n, .30, (.50 - .09 * b + .05 * R()) * s, V.n([k, .20 - .17 * a + .05 * b, .10]), V.s([1, 1, 1], .95), .0036); }
+  for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { const a = i % 3, b = i / 3 | 0, x = k * (.105 + .034 * b + .008 * a) * s, y = ny + (-.030 - .026 * a + .006 * b) * s, p = [x, y, K.depan(x, y)], n = K.nor(p); helai(p, 10, n, .30, (.34 - .06 * b + .03 * R()) * s, V.n([k, .20 - .17 * a + .05 * b, .10]), V.s([1, 1, 1], .95), .0036); }
   // --- telinga: punggung & tepi berbulu, dalam merah muda + jumbai
   K.tel.forEach((e, ei) => {
     const n1 = 1700 * padat * s | 0; for (let m = 0; m < n1; m++) { const u = pow(R(), 1.25), v = R() * 2 - 1, tepi = m % 5 < 2, vv = tepi ? (v < 0 ? -1 : 1) * (1 - .07 * R()) : v, q = titikTel(e, u, vv, 1), n = V.n(V.t(V.t(V.s(e.R, vv * 1.0), V.s(e.U, .55)), V.s(e.F, tepi ? .35 : -.45))), c = corak(K, V.k(q, [0, .1, 0]), [0, 1, -.4], W);
-      helai(q, 1 + ei, n, tepi ? .55 : .4, (.050 + .040 * R()) * s * (tepi ? 1 : 1), V.n(V.t(V.s(e.U, 1), V.s(e.R, vv * .5))), V.s(V.c(c, W.b, .04 + .30 * u * u), .9 + .25 * R()), .0036 * pow(s, .3)); }
-    const n2 = 420 * padat * s | 0; for (let m = 0; m < n2; m++) { const sis = R() < .62 ? -e.k : e.k, u = R() * .30, vv = sis * campur(.35, .95, R()), q = titikTel(e, u, vv, 0); helai(q, 1 + ei, e.F, .55, campur(.10, .20, R()) * s, V.n(V.t(V.s(e.U, 1), V.s(e.R, -sis * .55))), V.s(V.c(W.p, W.c, .25), 1), .0034); }
-    const n3 = 1000 * padat * s | 0; for (let m = 0; m < n3; m++) { const vv = (R() < .5 ? -1 : 1) * campur(.86, 1, R()), u = R() * .97, q = titikTel(e, u, vv, 0); helai(q, 1 + ei, V.n(V.t(V.t(e.F, V.s(e.U, .6)), V.s(e.R, vv * .8))), .50, campur(.035, .065, R()) * s, V.n(V.t(V.s(e.U, 1), V.s(e.R, vv * .75))), V.s(V.c(W.a, W.c, .30 + .3 * R()), 1.05), .0032); }
+      helai(q, 1 + ei, n, tepi ? .55 : .4, (.034 + .020 * R()) * s, V.n(V.t(V.s(e.U, 1), V.s(e.R, vv * .5))), V.s(V.c(c, W.b, .04 + .30 * u * u), .9 + .25 * R()), .0036 * pow(s, .3)); }
+    const n2 = 420 * padat * s | 0; for (let m = 0; m < n2; m++) { const sis = R() < .62 ? -e.k : e.k, u = R() * .30, vv = sis * campur(.35, .95, R()), q = titikTel(e, u, vv, 0); helai(q, 1 + ei, e.F, .55, campur(.05, .09, R()) * s, V.n(V.t(V.s(e.U, 1), V.s(e.R, -sis * .55))), V.s(V.c(W.p, W.c, .25), 1), .0034); }
+    const n3 = 1000 * padat * s | 0; for (let m = 0; m < n3; m++) { const vv = (R() < .5 ? -1 : 1) * campur(.86, 1, R()), u = R() * .97, q = titikTel(e, u, vv, 0); helai(q, 1 + ei, V.n(V.t(V.t(e.F, V.s(e.U, .6)), V.s(e.R, vv * .8))), .50, campur(.022, .038, R()) * s, V.n(V.t(V.s(e.U, 1), V.s(e.R, vv * .75))), V.s(V.c(W.a, W.c, .30 + .3 * R()), 1.05), .0032); }
   });
   // --- tabung: tangan, kaki belakang, ekor
   for (let ti = 0; ti < K.tab.length; ti++) { const T = K.tab[ti];
     const n = T.luas * (ti < 4 ? 13000 : 5600) * padat | 0; for (let m = 0; m < n; m++) { if (!(m & 511)) yield; const r = R(), th = R() * TAU, u = T.pilih(r, R()), [q, nn, c, L, buang] = T.titik(u, th, W, K); if (buang) continue; const nz = derau(u * 16 + ti * 9, cos(th) * 2.2, sin(th) * 2.2);
-      const f = V.n([1, nz * .35 + nn[1] * .1, derau(u * 16, cos(th) * 3, 7 + sin(th) * 3) * .35]); helai(q, 3 + ti, nn, .52 + .25 * nz, L * campur(.75, 1.2, R()), f, V.s(c, .86 + .28 * R()), T.lebar || .0042); }
+      const f = V.n([1, nz * .35 + nn[1] * .1, derau(u * 16, cos(th) * 3, 7 + sin(th) * 3) * .35]); helai(q, 3 + ti, nn, .52 + .25 * nz, L * .72 * campur(.86, 1.1, R()), f, V.s(c, .93 + .14 * R()), T.lebar || .0042); }
   }
   yield;
   // --- kelopak mata: tumbuh hanya di bagian yang sedang tertutup
@@ -169,14 +169,14 @@ function tabung(K) {
       const b = cos(th), c = sin(th), pipih = b > 0 ? .80 : 1, nn = V.n([nt * 1.2, b * sqrt(max(0, 1 - nt * nt * .8)), c * sqrt(max(0, 1 - nt * nt * .8))]), u2 = d / pj;
       // sela jari: alur gelap di ujung punggung telapak
       const jr = halus(.90, 1.02, u2) * halus(.018, .004, abs(abs(c * r) - rp * .34)) * halus(.35, -.2, b);
-      const putih = halus(.62, .78, u2 + .05 * derau(th * 2, d * 9, 3)), col = V.c(W0(W, .94 * putih), [.10, .05, .05], jr * .5);
+      const putih = halus(.62, .78, u2 + .05 * derau(th * 2, d * 9, 3)), col = V.c(V.c(W.a, W.c, .55 * halus(.80, 1.02, u2)), W.b, jr * .30);
       const telapak = b > .30 && u2 > .86; return [[sx, r * b * pipih, r * c], nn, col, campur(.085, .045, halus(.6, 1, u2)) * pow(s, .6) * (jr > .4 ? .4 : 1), !kulit && telapak && R0(d, th) < .93]; } }; };
   const kaki = () => { const pj = .16 * s, cap = rp * .95, r0 = rp * 1.02, tot = pj + cap; return { pj, ra: r0, rp, luas: TAU * r0 * tot, pilih: r => r * tot,
     titik(d, th, W, KK, kulit) { let sx, r, nt = 0; if (d < pj) { sx = d / pj; r = campur(r0 * .8, r0, halus(0, .6, sx)); } else { const e = (d - pj) / cap; sx = 1 + (d - pj); r = r0 * sqrt(max(kulit ? 0 : .0004, 1 - e * e)); nt = e; } const b = cos(th), c = sin(th), nn = V.n([nt * 1.2, b, c]), u2 = d / pj, jr = halus(1.05, 1.25, u2) * halus(.018, .004, abs(abs(c * r) - rp * .34)) * halus(.5, -.1, b);
-      return [[sx, r * b * .86, r * c * 1.12], nn, V.c(W0(W, .94 * halus(.2, .5, u2)), [.10, .05, .05], jr * .5), .05 * pow(s, .6), !kulit && b > .45 && u2 > .9 && R0(d, th) < .93]; } }; };
+      return [[sx, r * b * .86, r * c * 1.12], nn, V.c(V.c(W.a, W.c, .55 * halus(.4, .9, u2)), W.b, jr * .30), .05 * pow(s, .6), !kulit && b > .45 && u2 > .9 && R0(d, th) < .93]; } }; };
   const [, pjE] = K.ekor, re0 = .088 * pow(s, .8);
   const ekor = { pj: pjE, ra: re0, rp: re0, luas: TAU * re0 * (pjE * s + .1) * 1.7, lebar: .0048, pilih: r => r * (1 + re0 * .9 / pjE),
-    titik(u, th, W, KK) { let sx = min(u, 1), r = re0 * campur(.95, .82, u) * (1 + .12 * sin(u * 9)), nt = 0; if (u > 1) { const e = (u - 1) / (re0 * .9 / pjE); sx = 1 + e * re0 * .9; r *= sqrt(max(.0004, 1 - e * e)); nt = e; } const b = cos(th), c = sin(th); let col = V.c(W.a, W.c, .15); if (K.pola !== 'polos') col = V.c(col, W.b, .85 * halus(.2, .7, sin(u * 24 + .5 * derau(th, u * 5, 1)))); col = V.c(col, W.p, (K.pola === 'polos' ? 0 : .95) * halus(.80, .90, u)); return [[sx, r * b, r * c], V.n([nt, b, c]), col, .150 * pow(s, .6) * campur(.8, 1.12, halus(0, .7, u)), false]; } };
+    titik(u, th, W, KK) { let sx = min(u, 1), r = re0 * campur(.95, .82, u) * (1 + .12 * sin(u * 9)), nt = 0; if (u > 1) { const e = (u - 1) / (re0 * .9 / pjE); sx = 1 + e * re0 * .9; r *= sqrt(max(.0004, 1 - e * e)); nt = e; } const b = cos(th), c = sin(th); let col = V.c(W.a, W.c, .15); if (K.pola !== 'polos') col = V.c(col, W.b, .30 * halus(.2, .7, sin(u * 24 + .5 * derau(th, u * 5, 1)))); col = V.c(col, W.p, (K.pola === 'polos' ? 0 : .5) * halus(.70, .95, u)); return [[sx, r * b, r * c], V.n([nt, b, c]), col, .150 * pow(s, .6) * campur(.8, 1.12, halus(0, .7, u)), false]; } };
   const R0 = (a, b) => HS(a * 9973 | 0, b * 7919 | 0, 5);
   K.tab = [lengan(K.kaki), lengan(K.kaki), kaki(), kaki(), ekor]; return K;
 }
@@ -210,7 +210,7 @@ uniform vec4 uMl;    // mulut: tinggi, buka, skala wajah, senyum
 float sq(float x){return x*x;}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float lidA(float x,float a,float b){return mix(1.14,mix(-.36+.40*x*x,.17-.58*x*x,smoothstep(.25,.95,b)),a);}
+float lidA(float x,float a,float b){return mix(1.14,mix(-.36+.40*x*x,.17-.58*x*x,smoothstep(.25,.95,b)),a)-1.3*a*(1.-a)*x*x;}
 float lidB(float x,float a,float b){float s=smoothstep(.25,.95,b);return mix(-1.14,mix(-.37+.40*x*x,.15-.58*x*x,s),max(b,smoothstep(.70,1.,a)));}
 `;
 const TEMPAT = `
@@ -263,8 +263,8 @@ void main(){
  // cahaya
  vec3 al=aC.rgb;float nl=dot(N,uL1),df=clamp(nl*.62+.38,0.,1.);df*=df;float tl=dot(T,uL1),kd=sqrt(max(0.,1.-tl*tl));
  vec3 H=normalize(uL1+V);float th=dot(T,H),sp=pow(max(0.,1.-th*th),34.)*smoothstep(-.1,.6,nl);
- float ao=mix(mix(.24,.50,smoothstep(.4,.95,dot(al,vec3(.33)))),1.,pow(t,.75))*1.0,nv=clamp(dot(N,V),0.,1.),rm=pow(1.-nv,2.2);
- if(bg>=8&&bg<=9)ao=mix(.50,1.,t);float lantai=mix(.56,1.,smoothstep(-.05,.50,P.y));
+ float ao=mix(mix(.46,.66,smoothstep(.4,.95,dot(al,vec3(.33)))),1.,pow(t,.75))*1.0,nv=clamp(dot(N,V),0.,1.),rm=pow(1.-nv,2.2);
+ if(bg>=8&&bg<=9)ao=mix(.72,.92,t);float lantai=mix(.56,1.,smoothstep(-.05,.50,P.y));
  float tet=1.;for(int i=0;i<4;i++){vec3 d=uTet[i].xyz-P;float l=length(d),r=uTet[i].w;if(r>0.)tet*=1.-.62*clamp(dot(N,d/l)*.75+.25,0.,1.)*clamp(r*r/(l*l),0.,1.);}
  vec3 col=al*(vec3(1.95,1.74,1.50)*df*(.45+.55*kd)+langit(N)*1.05)*ao*lantai*tet;
  col+=mix(vec3(1.),al,.55)*vec3(1.,.95,.86)*sp*.20*t*lantai*tet;
@@ -287,9 +287,9 @@ void main(){
  if(vB<.5&&vR.z>0.){
   vec2 q=vec2(vR.x,vR.y-uMl.x)/sk;float X=abs(q.x);                          // garis mulut ω + mulut terbuka
   float bk=uMl.y,d=q.y>0.?length(vec2(X,max(0.,q.y-.030))):9.;vec2 e=vec2(X-.045,q.y);d=min(d,e.y<.004?abs(length(e)-.045):min(length(e-vec2(.045,0)),length(e+vec2(.045,0))));
-  al=mix(al,vec3(.030,.010,.012),smoothstep(.0135,.0065,d)*mix(1.,smoothstep(.088,.050,X),min(1.,bk*2.)));
-  if(bk>.02){vec2 m=(q-vec2(0.,-.055*bk))/vec2(.050+.018*bk,.010+.062*bk);float r=length(m);float dl=smoothstep(1.04,.94,r);vec3 dm=mix(vec3(.20,.022,.030),vec3(.06,.006,.010),smoothstep(.9,-.6,m.y));
-   float ld=smoothstep(.95,.70,length((m-vec2(0.,-.62))/vec2(.74,.62)));dm=mix(dm,vec3(.86,.20,.22),ld);float tr=smoothstep(.05,-.05,abs(abs(m.x)-.52)-.12*smoothstep(.40,.95,m.y))*smoothstep(.38,.46,m.y);dm=mix(dm,vec3(.95,.93,.88),tr*bk);al=mix(al,dm,dl);kil=mix(kil,.35*ld,dl);}
+  al=mix(al,vec3(.030,.010,.012),smoothstep(.0120,.0055,d)*mix(1.,smoothstep(.088,.050,X),min(1.,bk*2.)));
+  if(bk>.02){vec2 m=(q-vec2(0.,-.055*bk))/vec2(.050+.018*bk,.010+.062*bk);float r=length(m);float dl=smoothstep(1.04,.94,r);vec3 dm=mix(vec3(.34,.05,.07),vec3(.20,.03,.04),smoothstep(.9,-.6,m.y));
+   float ld=smoothstep(.95,.70,length((m-vec2(0.,-.62))/vec2(.74,.62)));dm=mix(dm,vec3(.86,.20,.22),ld);al=mix(al,dm,dl);kil=mix(kil,.35*ld,dl);}
   vec2 h=vec2(vR.x,vR.y-uMl.x-.066*sk)/sk;                                    // hidung segitiga tumpul
   float hd=max(abs(h.x)*.86-(h.y+.030)*.62-.006,abs(h.y)-.026)-.008+.35*sq(max(0.,abs(h.x)-.02)*3.);float hm=smoothstep(.004,-.003,hd);
   al=mix(al,vec3(.86,.26,.24),hm);kil=max(kil,hm*.8);N=normalize(mix(N,normalize(vec3(h.x*22.,h.y*26.,1.)),hm*.55));tebal=mix(tebal,1.7,hm);
@@ -308,23 +308,18 @@ const VS_MATA = UMUM + TEMPAT + `
 layout(location=0) in vec4 aP;layout(location=1) in vec4 aU;out vec2 vU;out vec3 vW,vN;flat out int vI;
 void main(){vec3 P=aP.xyz,N=vec3(aU.xy*.8,.75),F=vec3(0,-1,0);float w;badan(P,N,F,w);vU=aU.xy;vW=P;vN=N;vI=int(aP.w+.5);gl_Position=uVP*vec4(P,1.);}`;
 const FS_MATA = UMUM + SINAR + `
-in vec2 vU;in vec3 vW,vN;flat in int vI;out vec4 o;uniform vec3 uIr1,uIr2,uKlp;uniform float uPup,uBasah;
+in vec2 vU;in vec3 vW,vN;flat in int vI;out vec4 o;uniform vec3 uIr2,uKlp;uniform float uPup,uBasah;
 void main(){
  vec4 m=uMt[vI];vec2 u=vU;float r=length(u);
- vec3 c=vec3(.90,.92,.90)*(1.-.45*smoothstep(.55,1.05,r));                     // putih mata (tampak saat melirik)
- vec2 g=(u-m.xy)*(1.+.10*dot(u,u));float ri=length(g)/1.06,an=atan(g.y,g.x);
- float st=vn(vec2(an*7.,ri*2.2))*.6+vn(vec2(an*19.+3.,ri*4.))*.4;
- vec3 ir=mix(uIr2*.75,uIr1*1.12,smoothstep(.95,.34,ri))*(.66+.62*st);ir*=.55+.95*smoothstep(.55,-.85,g.y);ir=mix(ir,uIr2*.10,smoothstep(.78,1.,ri));
- c=mix(c,ir,smoothstep(1.02,.96,ri));
- vec2 pr=vec2(mix(.13,.80,uPup),mix(.58,.82,uPup));float pp=length(g/pr);c=mix(vec3(.004,.005,.010),c,smoothstep(.93,1.06,pp));
- c+=uIr1*.10*smoothstep(1.25,.95,pp)*smoothstep(.9,1.05,pp);
+ vec3 c=vec3(1.30,1.30,1.27)*(1.-.20*smoothstep(.45,1.05,r))*(.90+.10*smoothstep(.9,-.6,u.y));   // bola putih
+ vec2 pg=m.xy*vec2(1.55,1.40);float rp=mix(.40,.66,uPup);pg*=min(1.,(.93-rp)/max(.001,length(pg)));vec2 g=u-pg;float pp=length(g)/rp;
+ c=mix(c,vec3(.010,.009,.013),smoothstep(1.035,.965,pp));                       // pupil hitam bulat
+ c=mix(c,uIr2*.55,smoothstep(1.,.55,length((g-vec2(0.,-.46*rp))/vec2(.62*rp,.34*rp)))*.45);                     // pantulan lembut di bawah
  float ya=lidA(u.x,m.z,m.w),yb=lidB(u.x,m.z,m.w);
- c*=mix(.34,1.,smoothstep(ya+.02,ya-.42,u.y));                                // bayangan kelopak
- c*=1.18;
- vec2 k=u-m.xy*.35;c+=vec3(1.,.98,.95)*1.35*smoothstep(1.,.72,length((k-vec2(-.27,.36))/vec2(.215,.235)));c+=vec3(.80,.92,1.)*.62*smoothstep(1.,.5,length((k-vec2(.30,-.36))/vec2(.135,.115)));
- c+=vec3(.55,.70,.95)*.20*smoothstep(.62,.86,r)*smoothstep(.1,-.7,u.y)*smoothstep(1.,.9,r);
- c+=vec3(.9,.95,1.)*uBasah*.5*smoothstep(.10,.02,abs(u.y-yb-.13+.05*sin(u.x*9.+uT*2.)))*smoothstep(.9,.5,abs(u.x));   // mata berkaca-kaca
- c=mix(c,vec3(.012,.010,.014),smoothstep(.875,.955,r));                       // garis tepi mata
+ c*=mix(.72,1.,smoothstep(ya+.02,ya-.30,u.y));
+ c+=vec3(1.4)*smoothstep(1.,.80,length((g-vec2(-.30,.36)*rp)/(.30*rp)));c+=vec3(.9)*smoothstep(1.,.7,length((g-vec2(.34,-.26)*rp)/(.15*rp)));
+ c+=vec3(.9,.95,1.)*uBasah*.35*smoothstep(.10,.02,abs(u.y-yb-.13+.05*sin(u.x*9.+uT*2.)))*smoothstep(.9,.5,abs(u.x));
+ c=mix(c,uKlp*.42,smoothstep(.93,.99,r)*.8);                                   // tepi lembut sewarna bulu, bukan lingkaran hitam
  float ttp=max(smoothstep(-.012,.012,u.y-ya),smoothstep(-.012,.012,yb-u.y));
  float gr=.72+.40*vn(vec2(u.x*16.,u.y*5.));vec3 N=normalize(vN);float df=clamp(dot(N,uL1)*.6+.4,0.,1.);vec3 kl=uKlp*gr*(vec3(1.9,1.7,1.5)*df*df+langit(N))*.50;
  float tepi=min(abs(u.y-ya),m.w>.03?abs(u.y-yb):9.);kl=mix(kl,vec3(.012,.009,.010),smoothstep(.105,.055,tepi)*smoothstep(1.02,.86,abs(u.x))*step(.02,max(m.z,m.w)));

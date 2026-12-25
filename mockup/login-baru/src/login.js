@@ -123,7 +123,7 @@ function html(a) {
 </button>
 </div>
 <button id="wand" type="button" aria-pressed="false" aria-label="Tongkat sihir. Nyalakan untuk membuka form masuk."></button>
-<div class="lm-say"><p class="lm-hint">${a.info ? 'Sesi berakhir. Ayunkan tongkatnya untuk masuk lagi' : 'Ayunkan tongkatnya'}</p></div>
+<div class="lm-say" aria-hidden="true"></div>
 <main class="lm"><div class="lm-stage" id="lpentas"></div><div class="lm-side">
   <form class="lm-form" id="lform" novalidate>
     <div class="lm-logo lm-rise" style="--n:0">${logoL()}</div>
@@ -226,7 +226,7 @@ function mulai(box, opt) {
     let w = 0; if (redup) { const e = t - redup.t0; w = e < .06 ? e / .06 : Math.exp(-(e - .06) / .15) * Math.cos((e - .06) * 15); if (e > 1.1) redup = null; else w *= redup.d; }
     return [1 + .050 * n1(t * .55) + .032 * n2(t * 1.7) + .020 * n3(t * 4.3) + .012 * n4(t * 11) - w, .06 + .05 * n1(t * .8 + 9) + 1.6 * Math.max(0, w)];
   }
-  /* ---------- cahaya di dalam ukiran: cincin → S → K → M → alur spiral → ujung ---------- */
+  /* ---------- cahaya di dalam ukiran: cincin → jalinan → alur spiral → ujung ---------- */
   const TEAL = [.17, .92, .82], AMBER = [1.25, .44, .10], AWAL = .30; let ubahT = -9, pernah = false, denyut = [], ujung = 0, muka = AWAL, terangMuka = 0, tetap = 0, kaca = .04;
   const denyutkan = (lama, kuat, tiba) => { if (!calm && denyut.length < 4) denyut.push({ t0: now(), d: lama, k: kuat, tiba }); };
   function aliran(t) {
@@ -246,7 +246,7 @@ function mulai(box, opt) {
     body.classList.toggle('lit', on); wandBtn.setAttribute('aria-pressed', on);
     wandBtn.setAttribute('aria-label', on ? 'Tongkat sihir menyala. Ketuk untuk memadamkan.' : 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
     form.inert = !on; if (on && awal) tampilAwal(); else setErr('');
-    spell(on ? 'Lumos' : 'Nox'); bisik(); if (!calm) S.r0 += Math.PI;                          // tongkat berputar setengah lingkaran di tangan (huruf S·K·M ada di dua sisi)
+    spell(on ? 'Lumos' : 'Nox'); if (!calm) S.r0 += Math.PI;                          // tongkat berputar setengah lingkaran di tangan 
     if (on) {
       body.classList.add('show', 'wipe'); Sfx.lumos(); Sfx.humOn(); setTimeout(() => { if (lit && hidup) { sparks(calm ? 0 : 44, .8); sebar(300); } }, ALIR * 1000);
       if (!phone && matchMedia('(hover:hover)').matches) setTimeout(() => { if (hidup && lit && !drag && !form.contains(document.activeElement)) U.focus({ preventScroll: true }); }, 1700);
@@ -286,7 +286,7 @@ function mulai(box, opt) {
     const d = x.getImageData(0, 0, w, h).data, p = [], s = 1.3;
     for (let j = 0; j < h; j += s) for (let i = 0; i < w; i += s) { const a = d[((j | 0) * w + (i | 0)) * 4 + 3] / 255; if (a > .2) { const r = Math.random();
       p.push({ x: i + Math.random() * .9 - .45, y: j + Math.random() * .9 - .45, a, t: .75 + i / w * .75 + Math.random() * .35, vx: 14 + r * 58, vy: -(8 + Math.random() * 40), m: .9 + Math.random() * 1.3, w: Math.random() * 6.3 }); } }
-    const b = say.getBoundingClientRect(); spellFx = { p, t0: now(), x: phone ? (lit ? VW - w - 18 : (VW - w) / 2) : b.left - 4, y: phone && lit ? docPos(form)[1] - h - 4 : b.top - h * .35 };   // HP: di celah antara tongkat dan logo
+    const b = kotak(say); spellFx = { p, t0: now(), x: phone ? (lit ? VW - w - 18 : (VW - w) / 2) : b.left - 4, y: phone && lit ? docPos(form)[1] - h - 4 : b.top - h * .35 };   // HP: di celah antara tongkat dan logo
   }
   function drawSpell(g, t) {
     const e = t - spellFx.t0, masuk = clamp((e - .16) / .35, 0, 1); let hidup = false; g.fillStyle = '#d3e2ff';
@@ -295,10 +295,8 @@ function mulai(box, opt) {
       const s = 1.5 - .7 * z; g.globalAlpha = .3 * q.a * masuk * Math.pow(1 - z, 1.6);
       g.fillRect(spellFx.x + q.x + q.vx * k * (.35 + k) + Math.sin(k * 4 + q.w) * 5 * z, spellFx.y + q.y + q.vy * k * (.35 + k * .6) + Math.cos(k * 3 + q.w) * 4 * z, s, s);
     }
-    g.globalAlpha = 1; if (!hidup) { spellFx = null; bisik(); }
+    g.globalAlpha = 1; if (!hidup) spellFx = null;
   }
-  /** ajakan "Ayunkan tongkatnya" baru muncul setelah kata Nox habis tertiup (dulu bertumpuk) */
-  function bisik() { body.classList.toggle('bisik', !lit && !spellFx); }
   const dust = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7, p: Math.random() * 9 }));
 
   /* ---------- sentuhan ---------- */
@@ -378,7 +376,7 @@ function mulai(box, opt) {
       const f = clamp((t - burst) / BURST, 0, 1), far = Math.hypot(Math.max(tip[0], VW - tip[0]), Math.max(tip[1], VH - tip[1]));
       if (calm) { flash.style.background = '#fff'; flash.style.opacity = f; }
       else { const r = far * 1.05 * Math.pow(f, 2.7), soft = 30 + far * .55 * Math.sin(Math.min(1, f * 1.15) * Math.PI * .5) * (1 - Math.pow(f, 6));
-        const [ox, oy] = asal(); flash.style.background = f >= 1 ? '#fff' : `radial-gradient(circle at ${tip[0] + (flash.lokal ? 0 : ox)}px ${tip[1] + (flash.lokal ? 0 : oy)}px,#fff ${r}px,rgba(236,244,255,${.35 + .6 * f}) ${r + soft * .35}px,rgba(214,230,255,0) ${r + soft}px)`; }
+        const [ox, oy] = asal(), fr = flash.getBoundingClientRect(); flash.style.background = f >= 1 ? '#fff' : `radial-gradient(circle at ${tip[0] + ox - fr.left}px ${tip[1] + oy - fr.top}px,#fff ${r}px,rgba(236,244,255,${.35 + .6 * f}) ${r + soft * .35}px,rgba(214,230,255,0) ${r + soft}px)`; }
     }
 
     let ember = 0;
@@ -483,7 +481,7 @@ function mulai(box, opt) {
     mode = m; try { localStorage.setItem(opt.kunci || 'skm-login-mode', m); } catch (e) {}
     Sfx.humOff(); burst = 0; anim = null; I = 0; lit = pernah = false; ubahT = -9; denyut = []; drag = flick = aim = spellFx = null; sput = -9; parts.length = asap.length = 0; masuk = busy = false; sedihK = -9;
     const cat = m === 'kucing', ke = cat ? 'Ganti ke mode tongkat' : 'Ganti ke mode kucing';
-    body.classList.remove('lit', 'show', 'wipe'); bisik(); body.classList.toggle('mode-cat', cat); modeBtn.title = ke; modeBtn.setAttribute('aria-label', ke);
+    body.classList.remove('lit', 'show', 'wipe'); body.classList.toggle('mode-cat', cat); modeBtn.title = ke; modeBtn.setAttribute('aria-label', ke);
     wandBtn.setAttribute('aria-pressed', 'false'); wandBtn.setAttribute('aria-label', 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
     setErr(''); caps(false); form.inert = !cat; layout(); kePuncak(false); pasTongkat(); last = now();
     if (cat) { Sfx.siapkan(); bukaPentas(); detak(true); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); suasana(); }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Merakit CSS & bagian bersama mockup login baru dari berkas SKM yang asli, supaya pemindahan ke SKM nanti kecil.
-   python3 mockup/login-baru/rakit.py  → keluaran/uji-login.html (dan keluaran/login-baru-rev1.html bila halaman.html ada)"""
+   python3 mockup/login-baru/rakit.py  → keluaran/uji-login.html (dan keluaran/login-baru-rev2.html bila halaman.html ada)"""
 import base64, json, pathlib, re, sys
 D = pathlib.Path(__file__).resolve().parent; AKAR = D.parent.parent; UI = AKAR / 'src' / 'ui'
 def b64(p): return base64.b64encode(pathlib.Path(p).read_bytes()).decode()
@@ -16,7 +16,8 @@ def css_login():
     s = ganti(s, "  #login.mode-cat .lm-stage{padding:72px 16px 0}\n  #login #lcats{max-height:clamp(120px,25vh,220px)}\n", "  #login.mode-cat .lm-stage{height:calc(66px + clamp(150px,25vh,220px))}\n")
     s = ganti(s, "  #login.mode-cat .lm-stage{padding-top:62px}\n  #login.mode-cat #lcats{max-height:108px}\n", "  #login.mode-cat .lm-stage{height:196px}\n")
     s = ganti(s, "  #login.mode-cat .lm-stage{padding-top:76px}\n", "")
-    s = ganti(s, "color:var(--ink);transition:opacity .6s;transition-delay:2.7s}\n#login.lit .lm-hint{transition:opacity .2s;opacity:0}", "color:var(--ink);opacity:0;transition:opacity .2s}\n#login.bisik .lm-hint{opacity:1;transition:opacity .9s}")
+    s = ganti(s, "#login .lm-hint{font-size:17px;font-weight:500;line-height:1.35;color:var(--ink);transition:opacity .6s;transition-delay:2.7s}\n#login.lit .lm-hint{transition:opacity .2s;opacity:0}\n", "")   # ajakan dihapus
+    s = ganti(s, "#login .lm-say{position:absolute;", "#login .lm-say{height:23px;position:absolute;")
     return s
 
 def wadah(css):
@@ -42,21 +43,20 @@ def lama():
     return 'const SfxLama = (() => { const VOL = .7; %s; return Sfx; })();' % s, r[r.index('<script'):]
 
 def halaman():
-    P = json.loads((D / 'pose' / 'pose.json').read_text()); G = {p.stem: 'data:image/webp;base64,' + b64(p) for p in sorted((D / 'gambar').glob('*.webp'))}
-    pose = '\n'.join('.k-%s{background-image:url(data:image/webp;base64,%s)}' % (n, b64(D / 'pose' / (n + '.webp'))) for n in P)
+    G = {p.stem: 'data:image/webp;base64,' + b64(p) for p in sorted((D / 'gambar').glob('*.webp'))}
     versi = re.search(r"VERSI: '([\d.]+)'", (AKAR / 'src' / 'server' / '00_Config.js').read_text())[1]
     jsl, rekl = lama(); mesin = '\n'.join((D / 'src' / f).read_text() for f in JS)
-    # tambahan ukuran Code.gs bila login baru dipakai: naskah + rekaman baru menggantikan yang lama (tanpa gambar kucing kecil untuk animasi)
-    tambah = round((len(mesin.encode()) + len(rekaman()) - (UI / 'login.js').stat().st_size - (UI / 'rekaman-kucing.html').stat().st_size) / 1024 / 5) * 5; kecil = round(len(pose) / 1024 / 5) * 5
+    # tambahan ukuran Code.gs bila login baru dipakai: naskah + rekaman baru menggantikan yang lama
+    tambah = round((len(mesin.encode()) + len(rekaman()) - (UI / 'login.js').stat().st_size - (UI / 'rekaman-kucing.html').stat().st_size) / 1024 / 5) * 5
     foto = {k: v for k, v in G.items() if not k.startswith('lama-')}
-    js = '\n'.join([(UI / 'icons.js').read_text(), 'const POSE = %s, GAMBAR = %s;' % (json.dumps(P), json.dumps(foto)), jsl, mesin, (D / 'demo.js').read_text(), (D / 'isi.js').read_text(), ganti((D / 'halaman.js').read_text(), '@VERSI@', versi)])
+    js = '\n'.join([(UI / 'icons.js').read_text(), 'const GAMBAR = %s;' % json.dumps(foto), jsl, mesin, (D / 'demo.js').read_text(), (D / 'isi.js').read_text(), ganti((D / 'halaman.js').read_text(), '@VERSI@', versi)])
     assert '</script' not in js
     h = (D / 'halaman.html').read_text()
     for k in ('lama-kucing', 'lama-tongkat'): h = ganti(h, '@G:%s@' % k, G[k])
-    h = ganti(ganti(h, '@TAMBAH@', str(tambah)), '@KECIL@', str(kecil))
-    h = ganti(h, '/*@GAYA@*/', '\n'.join([font_css(), (D / 'halaman.css').read_text(), wadah(css_login()), pose])); h = ganti(h, '<!--@REKAMAN@-->', rekaman() + '\n' + rekl)
+    h = ganti(h, '@TAMBAH@', str(tambah))
+    h = ganti(h, '/*@GAYA@*/', '\n'.join([font_css(), (D / 'halaman.css').read_text(), wadah(css_login())])); h = ganti(h, '<!--@REKAMAN@-->', rekaman() + '\n' + rekl)
     a, z = h.split('/*@NASKAH@*/'); h = a + js + z
-    assert '@G:' not in h; return h, tambah, kecil
+    assert '@G:' not in h; return h, tambah
 
 if __name__ == '__main__':
     k = D / 'keluaran'; k.mkdir(exist_ok=True); js = '\n'.join((D / 'src' / f).read_text() for f in JS)
@@ -64,4 +64,4 @@ if __name__ == '__main__':
     (k / 'uji-login.html').write_text('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}%s\n%s</style><body>%s<script>%s\n%s\n%s</script></body></html>' % (font_css(), css_login(), rekaman(), bersama, js,
       "const Q=new URLSearchParams(location.search);const w=document.createElement('div');document.body.appendChild(w);w.innerHTML=Lumos.html({nama:'Status Kontrak Manager',sub:'Unit Fulfillment',versi:'5.13.0'});window.jawab={ok:false,pesan:'Username atau password salah.'};window.lama=900;Lumos.buka(w.firstElementChild,{mode:Q.get('m')||'tongkat',tenang:Q.get('tenang')==='1',login:()=>new Promise(r=>setTimeout(()=>r(window.jawab),window.lama)),selesai(){window.berhasil=1;}});"))
     print('uji-login.html', (k / 'uji-login.html').stat().st_size // 1024, 'KB')
-    h, tambah, kecil = halaman(); (D.parent / 'login-baru-rev1.html').write_text(h); print('login-baru-rev1.html', len(h.encode()) // 1024, 'KB · Code.gs +%d KB, animasi +%d KB' % (tambah, kecil))
+    h, tambah = halaman(); (D.parent / 'login-baru-rev2.html').write_text(h); print('login-baru-rev2.html', len(h.encode()) // 1024, 'KB · Code.gs +%d KB' % tambah)
