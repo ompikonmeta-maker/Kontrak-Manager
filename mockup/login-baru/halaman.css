@@ -270,10 +270,3 @@ details.lagi .dft{margin-top:4px;grid-template-columns:repeat(auto-fit,minmax(mi
 .d-ls b{color:var(--fg);font-size:13.5px;display:block}
 .d-ls .pil{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.d-tt i{animation:none}}
-
-.fm5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.fm5>*{display:grid;gap:4px;min-width:0}
-.fm5 span{font-size:12.5px;color:var(--mute)}
-.fm5 i{font-style:normal;background:var(--soft);border-radius:12px;padding:0 13px;height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
-.fm5 label{grid-column:1/-1}
-.fm5 select{height:44px;border-radius:12px;border:2px solid var(--c2);background:var(--card);color:var(--fg);font:500 16px var(--huruf);padding:0 10px;width:100%}

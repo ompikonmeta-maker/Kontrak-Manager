@@ -1,5 +1,5 @@
 /* ================= Pentas: kucing tinta di halaman login =================
-   buka(wadah, opt) → pengendali. opt: { tenang, hp(), ragam: 'empat' | 'satu', suara(nama, id, pan, kuat) }
+   buka(wadah, opt) → pengendali. opt: { tenang, hp(), bagian (lebar kolom kucing dibanding kanvas, desktop), ragam: 'empat' | 'satu', suara(nama, id, pan, kuat) }
    Tiap kucing punya sifat sendiri. Mata bergerak dulu, kepala menyusul, telinga dan kumis paling akhir. */
 const PentasKucing = (() => {
 const { sin, cos, min, max, PI, abs, exp, hypot, sqrt, pow, random, ceil } = Math, { campur, jepit, halus } = KucingTinta;
@@ -20,7 +20,7 @@ const pegas = (o, k, tuju, w, z, dt) => { const v = 'v' + k; o[v] = (o[v] || 0) 
 
 function buka(wadah, opt) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d'), tenang = !!opt.tenang, ragam = SUSUN[opt.ragam] ? opt.ragam : 'empat', SN = SUSUN[ragam]; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; wadah.append(cv);
-  let W = 1, H = 1, sk = 100, ox = 0, oy = 0, dpr = 1, bln = [0, 0, 1], raf = 0, lalu = 0, jeda = false, mati = false, t = 0, ms = 0, tuju = null, suasana = 'diam', moodT = 0, aktifT = 0, ketikT = -9, ketikN = 0, sentuh = null, bulan = null;
+  let W = 1, L = 1, H = 1, sk = 100, ox = 0, oy = 0, dpr = 1, bln = [0, 0, 1], raf = 0, lalu = 0, jeda = false, mati = false, t = 0, ms = 0, tuju = null, suasana = 'diam', moodT = 0, aktifT = 0, ketikT = -9, ketikN = 0, sentuh = null, bulan = null;
   const emote = [], suara = (n, c, k) => opt.suara && opt.suara(n, c.id, jepit(c.X / 2.6, -.7, .7), k);
   const kcg = SN.d.map(([id, X, Y, s, z], i) => { const K = SIFAT[id]; return { id, i, K, X, Y, X0: X, Y0: Y, s, z, g: KucingTinta.buat(K.warna, K), p: Object.assign(KucingTinta.DIAM(), { yw: 0, vyw: 0, tl: [0, 0], tw: [0, 0], A: [0, 0], tg: [0, 0], ts: [0, 0] }), muncul: 0, tundaMuncul: 0,
     pandang: [0, 0], look: [0, -.6], lookT: 0, kedip: null, kedipT: A(1, 4), ked: [0, 0], kedT: A(1, 6), aksi: null, aksiT: A(6, 16), elusK: 0, tidurK: 0, lompatV: 0, napas: A(0, 6), miring: A(-.05, .05), gaya: 0, ingat: [] }; });
@@ -29,14 +29,14 @@ function buka(wadah, opt) {
   /* ---------- ukuran: satuan → layar ---------- */
   function ukur() {
     if (wadah.clientWidth < 40 || wadah.clientHeight < 40) return;          // sedang disembunyikan (mode tongkat)
-    W = max(2, wadah.clientWidth); H = max(2, wadah.clientHeight); dpr = min(2.5, max(1, devicePixelRatio || 1)); cv.width = W * dpr | 0; cv.height = H * dpr | 0; const kecil = opt.hp(), atas = kecil ? 58 : 84;
-    for (const c of kcg) { const h = kecil && SN.hp; c.X = h ? h.X[c.id] : c.X0; c.Y = h ? h.Y[c.id] : c.Y0; } sk = min(W / (kecil && SN.hp ? SN.hp.L : SN.L), (H - atas) / (kecil ? (SN.hp ? SN.hp.atas : SN.atas - .1) : SN.atas + .6)); ox = W / 2 + (ragam === 'satu' ? 0 : .02 * sk); const tinggi = kecil ? 1.02 : ragam === 'satu' ? min(2.1, (H / sk) * .42) : min(2.3, max(1.2, (H / sk) * .30)); oy = H - tinggi * sk;
-    bln = [W / 2, oy - (kecil ? .1 : .25) * sk, (ragam === 'satu' ? 2.05 : 3.15) * sk]; bln[2] = min(bln[2], W * (kecil ? .56 : .47), bln[1] - (kecil ? 64 : 80)); bln[2] = max(20, bln[2]); latar();
+    W = max(2, wadah.clientWidth); H = max(2, wadah.clientHeight); dpr = min(2.5, max(1, devicePixelRatio || 1)); cv.width = W * dpr | 0; cv.height = H * dpr | 0; const kecil = opt.hp(), atas = kecil ? 58 : 84; L = kecil ? W : W * (opt.bagian || 1);   // L = kolom kucing; kanvasnya sendiri selebar layar
+    for (const c of kcg) { const h = kecil && SN.hp; c.X = h ? h.X[c.id] : c.X0; c.Y = h ? h.Y[c.id] : c.Y0; } sk = min(L / (kecil && SN.hp ? SN.hp.L : SN.L), (H - atas) / (kecil ? (SN.hp ? SN.hp.atas : SN.atas - .1) : SN.atas + .6)); ox = L / 2 + (ragam === 'satu' ? 0 : .02 * sk); const tinggi = kecil ? 1.02 : ragam === 'satu' ? min(2.1, (H / sk) * .42) : min(2.3, max(1.2, (H / sk) * .30)); oy = H - tinggi * sk;
+    bln = [L / 2, oy - (kecil ? .1 : .25) * sk, (ragam === 'satu' ? 2.05 : 3.15) * sk]; bln[2] = min(bln[2], L * (kecil ? .56 : .47), bln[1] - (kecil ? 64 : 80)); bln[2] = max(20, bln[2]); latar();
   }
   /* ---------- latar: malam, bulan krem besar, bintang tinta. Digambar sekali. ---------- */
   function latar() {
     bulan = document.createElement('canvas'); bulan.width = cv.width; bulan.height = cv.height; const b = bulan.getContext('2d'), R = KucingTinta.acakBenih(7), [x, y, r] = bln; b.scale(dpr, dpr); b.fillStyle = '#101B29'; b.fillRect(0, 0, W, H);
-    b.strokeStyle = '#8FA3BC'; b.lineCap = 'round'; for (let i = 0; i < 46; i++) { const a = R() * W, c = R() * H * .9, q = .8 + R() * 2.4, d = R(); if (hypot(a - x, c - y) < r + 12 || c < 76) continue; b.globalAlpha = .25 + .5 * d; b.lineWidth = 1.1; b.beginPath(); if (d > .72) { b.moveTo(a - q * 1.6, c); b.lineTo(a + q * 1.6, c); b.moveTo(a, c - q * 1.6); b.lineTo(a, c + q * 1.6); } else { b.moveTo(a, c); b.lineTo(a + .1, c); } b.stroke(); } b.globalAlpha = 1;
+    b.strokeStyle = '#8FA3BC'; b.lineCap = 'round'; for (let i = 0, n = 46 * W / L; i < n; i++) { const a = R() * W, c = R() * H * .9, q = .8 + R() * 2.4, d = R(), f = a > L; if (hypot(a - x, c - y) < r + 12 || c < 76 || (f && abs(a - (L + W) / 2) < 236)) continue; b.globalAlpha = (.25 + .5 * d) * (f ? .7 : 1); b.lineWidth = 1.1; b.beginPath(); if (d > .72) { b.moveTo(a - q * 1.6, c); b.lineTo(a + q * 1.6, c); b.moveTo(a, c - q * 1.6); b.lineTo(a, c + q * 1.6); } else { b.moveTo(a, c); b.lineTo(a + .1, c); } b.stroke(); } b.globalAlpha = 1;
     b.save(); b.beginPath(); b.arc(x, y, r, 0, 7); b.fillStyle = '#F3EAD3'; b.fill(); b.clip(); b.fillStyle = '#E9DDBF'; for (const [u, v, q] of [[-.52, -.62, .15], [.10, -.80, .085], [.60, -.50, .20], [-.80, -.18, .10], [.86, -.05, .09], [-.16, -.52, .05]]) { b.beginPath(); b.ellipse(x + u * r, y + v * r, q * r, q * r * .92, .3, 0, 7); b.fill(); }
     b.strokeStyle = '#D9CAA4'; b.lineWidth = 1.3; for (let i = 0; i < 70; i++) { const a = R() * 6.28, d = r * (.955 + .03 * R()), l = .02 + .03 * R(); b.beginPath(); b.arc(x, y, d, a, a + l); b.stroke(); } b.restore();
   }

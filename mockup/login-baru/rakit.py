@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Merakit CSS & bagian bersama mockup login baru dari berkas SKM yang asli, supaya pemindahan ke SKM nanti kecil.
-   python3 mockup/login-baru/rakit.py  → keluaran/uji-login.html (dan keluaran/login-baru-rev3.html bila halaman.html ada)"""
+   python3 mockup/login-baru/rakit.py  → keluaran/uji-login.html (dan keluaran/login-baru-rev4.html bila halaman.html ada)"""
 import base64, json, pathlib, re, sys
 D = pathlib.Path(__file__).resolve().parent; AKAR = D.parent.parent; UI = AKAR / 'src' / 'ui'
 def b64(p): return base64.b64encode(pathlib.Path(p).read_bytes()).decode()
@@ -19,6 +19,11 @@ def css_login():
     s = ganti(s, "#login .lm-hint{font-size:17px;font-weight:500;line-height:1.35;color:var(--ink);transition:opacity .6s;transition-delay:2.7s}\n#login.lit .lm-hint{transition:opacity .2s;opacity:0}\n", "")   # ajakan dihapus
     s = ganti(s, "#login .lm-say{position:absolute;", "#login .lm-say{height:23px;position:absolute;")
     s += """
+/* desktop: langit malam selebar layar, tanpa garis pembatas. HP tetap terbagi: kucing di atas, form di bawah */
+@media (min-width:760px){
+  #login.mode-cat .lm-stage{position:absolute;inset:0}
+  #login.mode-cat .lm-side{position:relative;z-index:1;background:transparent}
+}
 /* 2H · form menyingkir selama cahaya menulis sapaan */
 #login.sapa .lm-form{opacity:0;transition:opacity .3s ease .06s}
 /* 2J · pilih kayu tongkat */
@@ -51,7 +56,7 @@ def wadah(css):
 
 def font_css():
     f = UI / 'fonts'; w = lambda fam, st, wt, n, d='block': '@font-face{font-family:%s;font-style:%s;font-weight:%s;font-display:%s;src:url(data:font/woff2;base64,%s) format("woff2")}' % (fam, st, wt, d, b64(f / n))
-    return '\n'.join([w('Poppins', 'normal', n, 'poppins-%d.woff2' % n) for n in (400, 500, 600, 700)] + [w('"SKM Simbol"', 'normal', '100 900', 'skm-simbol.woff2'), w('"SKM Mantra"', 'italic', 400, D / 'huruf' / 'fell-sapaan.woff2', 'swap')])
+    return '\n'.join([w('Poppins', 'normal', n, 'poppins-%d.woff2' % n) for n in (400, 500, 600, 700)] + [w('"SKM Simbol"', 'normal', '100 900', 'skm-simbol.woff2'), w('"SKM Mantra"', 'italic', 400, 'fell-mantra.woff2', 'swap'), w('"SKM Sapaan"', 'normal', 400, D / 'huruf' / 'carlito-sapaan.woff2', 'swap')])
 JS = ['kucing-tinta.js', 'pentas-tinta.js', 'suara-kucing.js', 'tongkat.js', 'login.js']
 def rekaman(): return '\n'.join('<script type="text/plain" data-rek="%s">%s</script>' % (p.stem, b64(p)) for p in sorted((D / 'suara').glob('*.mp3')))
 def lama():
@@ -66,7 +71,7 @@ def halaman():
     versi = re.search(r"VERSI: '([\d.]+)'", (AKAR / 'src' / 'server' / '00_Config.js').read_text())[1]
     jsl, rekl = lama(); mesin = '\n'.join((D / 'src' / f).read_text() for f in JS)
     # tambahan ukuran Code.gs bila login baru dipakai: naskah + rekaman baru menggantikan yang lama
-    tambah = round((len(mesin.encode()) + len(rekaman()) - (UI / 'login.js').stat().st_size - (UI / 'rekaman-kucing.html').stat().st_size + ((D / 'huruf' / 'fell-sapaan.woff2').stat().st_size - (UI / 'fonts' / 'fell-mantra.woff2').stat().st_size) * 4 / 3) / 1024 / 5) * 5
+    tambah = round((len(mesin.encode()) + len(rekaman()) - (UI / 'login.js').stat().st_size - (UI / 'rekaman-kucing.html').stat().st_size + (D / 'huruf' / 'carlito-sapaan.woff2').stat().st_size * 4 / 3) / 1024 / 5) * 5
     foto = {k: v for k, v in G.items() if not k.startswith(('lama-', 'rujukan'))}
     js = '\n'.join([(UI / 'icons.js').read_text(), 'const GAMBAR = %s;' % json.dumps(foto), jsl, mesin, (D / 'demo.js').read_text(), (D / 'isi.js').read_text(), ganti((D / 'halaman.js').read_text(), '@VERSI@', versi)])
     assert '</script' not in js
@@ -83,4 +88,4 @@ if __name__ == '__main__':
     (k / 'uji-login.html').write_text('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}%s\n%s</style><body>%s<script>%s\n%s\n%s</script></body></html>' % (font_css(), css_login(), rekaman(), bersama, js,
       "const Q=new URLSearchParams(location.search);const w=document.createElement('div');document.body.appendChild(w);w.innerHTML=Lumos.html({nama:'Status Kontrak Manager',sub:'Unit Fulfillment',versi:'5.13.0'});window.jawab={ok:false,pesan:'Username atau password salah.'};window.lama=900;Lumos.buka(w.firstElementChild,{mode:Q.get('m')||'tongkat',tenang:Q.get('tenang')==='1',kucing:Q.get('k')||'empat',login:()=>new Promise(r=>setTimeout(()=>r(Object.assign({user:{nama:Q.get('nama')||'omPik'}},window.jawab)),window.lama)),selesai(){window.berhasil=1;}});"))
     print('uji-login.html', (k / 'uji-login.html').stat().st_size // 1024, 'KB')
-    h, tambah = halaman(); (D.parent / 'login-baru-rev3.html').write_text(h); print('login-baru-rev3.html', len(h.encode()) // 1024, 'KB · Code.gs +%d KB' % tambah)
+    h, tambah = halaman(); (D.parent / 'login-baru-rev4.html').write_text(h); print('login-baru-rev4.html', len(h.encode()) // 1024, 'KB · Code.gs +%d KB' % tambah)

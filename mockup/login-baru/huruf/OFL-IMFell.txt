@@ -1,3 +1,0 @@
-IM Fell English (fell-sapaan.woff2: huruf A-Z a-z, angka, dan tanda baca umum; nama diganti "SKM Mantra")
-Copyright (c) 2010, Igino Marini (mail@iginomarini.com). Dilisensikan dengan SIL Open Font License 1.1.
-Sumber: npm @fontsource/im-fell-english 5.3.1

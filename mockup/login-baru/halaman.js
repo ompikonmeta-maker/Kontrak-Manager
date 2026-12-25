@@ -1,26 +1,27 @@
 /* ================= Halaman mockup: tab, panggung login, suara, contoh animasi, usul, jawaban ================= */
 (() => {
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], KUNCI = 'skm-mockup-login-3';
-const REV2 = { 2: 'Pakai', 3: 'Baru', '4A': 'Mau', '4B': 'Mau', '4C': 'Mau', '4G': 'Mau', '4I': 'Mau', '4J': 'Mau', '5C': 'Setuju', '5D': 'Setuju', '5E': 'Setuju', '5F': 'Setuju', '5G': 'Setuju', '5H': 'Setuju', '5I': 'Setuju', '5J': 'Setuju', '5K': 'Setuju', '5L': 'Setuju', '6A': 'Mau', '6B': '1,5 detik' };   // jawaban omPik di rev 2
-let S = { tab: 1, jw: { ...REV2 }, cat: '', kcg: 'empat' };
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], KUNCI = 'skm-mockup-login-4';
+const DULU = { 1: 'Berempat', '2J': 'Pakai', 2: 'Pakai', 3: 'Baru', '4A': 'Mau', '4B': 'Mau', '4C': 'Mau', '4G': 'Mau', '4I': 'Mau', '4J': 'Mau', '5C': 'Setuju', '5D': 'Setuju', '5E': 'Setuju', '5F': 'Setuju', '5G': 'Setuju', '5H': 'Setuju', '5I': 'Setuju', '5J': 'Setuju', '5K': 'Setuju', '5L': 'Setuju', '6A': 'Mau', '6B': '1,5 detik' };   // jawaban omPik di rev 2 dan 3
+let S = { tab: 1, jw: { ...DULU }, cat: '' };
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch (e) {} };
 let kbT; const kabar = t => { const k = $('#kabar'); k.textContent = t; k.classList.add('on'); clearTimeout(kbT); kbT = setTimeout(() => k.classList.remove('on'), 2600); };
 const teksBiasa = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
 
 /* ---------- pertanyaan ---------- */
-const PAKAI = ['Pakai', 'Ubah sedikit', 'Tetap yang lama'], MAU = ['Mau', 'Tidak'], SETUJU = ['Setuju', 'Tidak'], GAYA = ['Pakai', 'Ubah sedikit', 'Tidak'];
-const TANYA = [['Masih perlu jawaban', [['1', 'Login kucing', ['Berempat', 'Satu hitam', 'Ubah sedikit', 'Tetap yang lama']], ['2H', 'Sapaan cahaya (±2,4 detik)', GAYA], ['2J', 'Pilih kayu, diingat di perangkat', GAYA], ['5B', 'BAKD dan Eksepsi: pilih satu PIC di form', ['Setuju', 'Ubah sedikit']], ['6C', 'Halaman Ganti password ikut memakai kucing baru', ['Ikut', 'Tanpa kucing', 'Tetap yang lama']]]],
-  ['Sudah dijawab di rev 2: login', [['2', 'Login tongkat baru', PAKAI], ['3', 'Suara kucing', ['Baru', 'Lama', 'Campur']], ['6A', 'Tulisan "Caps Lock menyala" muncul di bawah password', MAU], ['6B', 'Kucing loncat setelah berhasil: 1,5 detik (sekarang 1 detik)', ['1,5 detik', '1 detik']]]],
+const PAKAI = ['Pakai', 'Ubah sedikit', 'Tetap yang lama'], MAU = ['Mau', 'Tidak'], SETUJU = ['Setuju', 'Tidak'], GAYA = ['Pakai', 'Ubah sedikit', 'Tidak'], GAYA2 = ['Pakai', 'Ubah sedikit'];
+const SARAN = { '1K': 'Pakai', '2H': 'Pakai', '5B': 'Setuju', '6C': 'Ikut' };   // dipakai kalau dikosongkan
+const TANYA = [['Perlu dilihat', [['1K', 'Desktop tanpa garis pembatas', GAYA2], ['2H', 'Sapaan cahaya: kecil, tegak, Calibri', GAYA], ['5B', 'BAKD dan Eksepsi: PIC otomatis', ['Setuju', 'Ubah sedikit']], ['6C', 'Halaman Ganti password memakai kucing baru', ['Ikut', 'Tanpa kucing', 'Tetap yang lama']]]],
+  ['Sudah dijawab: login', [['1', 'Login kucing', ['Berempat', 'Ubah sedikit']], ['2J', 'Pilih kayu tongkat, diingat di perangkat', GAYA], ['2', 'Login tongkat baru', PAKAI], ['3', 'Suara kucing', ['Baru', 'Lama', 'Campur']], ['6A', 'Tulisan "Caps Lock menyala" muncul di bawah password', MAU], ['6B', 'Kucing loncat setelah berhasil: 1,5 detik (sekarang 1 detik)', ['1,5 detik', '1 detik']]]],
   ['Sudah dijawab: animasi di dalam SKM', CONTOH.DAFTAR.map(c => [c.id, c.t, MAU])], ['Sudah dijawab: usul kemudahan', USUL.filter(u => u.id !== '5B').map(u => [u.id, u.t, SETUJU])]];
 const OPSI = {}; TANYA.forEach(([, d]) => d.forEach(([id, , o]) => { OPSI[id] = o; }));
 const pil = id => `<span class="pl" role="radiogroup" aria-label="Jawaban ${id}" data-q="${id}">${OPSI[id].map((o, i) => `<button type="button" role="radio" aria-checked="${S.jw[id] === o}" data-o="${esc(o)}"${/^(Tidak|Tetap yang lama)$/.test(o) ? ' data-n="1"' : ''}>${esc(o)}</button>`).join('')}</span>`;
 function segarJawaban() {
   $$('.pl[data-q]').forEach(p => $$('button', p).forEach(b => b.setAttribute('aria-checked', S.jw[p.dataset.q] === b.dataset.o)));
-  const kurang = TANYA[0][1].filter(([k]) => !S.jw[k]).length; $('#jml').textContent = kurang ? `${kurang} belum dijawab` : 'Lengkap'; $('#jml').className = 'pil' + (kurang ? ' wr' : ' ok');
+  const kurang = TANYA[0][1].filter(([k]) => !S.jw[k]).length; $('#jml').textContent = kurang ? `${kurang} perlu dilihat` : 'Lengkap'; $('#jml').className = 'pil' + (kurang ? ' wr' : ' ok');
   $('#teks').textContent = teksJawaban(); simpan();
 }
 function teksJawaban() {
-  const b = ['Jawaban mockup Login baru rev 3']; TANYA.forEach(([j, d]) => { b.push('', j + ':'); d.forEach(([id, t]) => b.push(`${id} ${teksBiasa(t)}: ${S.jw[id] || 'belum dipilih'}`)); });
+  const b = ['Jawaban mockup Login baru rev 4']; TANYA.forEach(([j, d]) => { b.push('', j + ':'); d.forEach(([id, t]) => b.push(`${id} ${teksBiasa(t)}: ${S.jw[id] || (SARAN[id] ? 'kosong, ikut saran (' + SARAN[id] + ')' : 'belum dipilih')}`)); });
   if (S.cat.trim()) b.push('', 'Catatan: ' + S.cat.trim()); return b.join('\n');
 }
 document.addEventListener('click', e => { const b = e.target.closest('.pl button'); if (!b) return; const id = b.parentElement.dataset.q; if (S.jw[id] === b.dataset.o) delete S.jw[id]; else S.jw[id] = b.dataset.o; segarJawaban(); });
@@ -31,7 +32,7 @@ const layar = $('#layar'), isiL = $('#lgIsi'); let K = null, hp = false, tenang 
 const modeTab = () => S.tab === 2 ? 'tongkat' : 'kucing', nanti = (ms, f) => { const s = sesi; setTimeout(() => { if (s === sesi) f(); }, ms); };
 function bukaLogin() {
   sesi++; clearInterval(tidurJ); layar.classList.toggle('hp', hp); isiL.innerHTML = Lumos.html({ nama: 'Status-Kontrak Manager', sub: 'Fulfillment-Service Integration', versi: '@VERSI@' });
-  K = Lumos.buka(isiL.firstElementChild, { wadah: layar, mode: modeTab(), tenang, kucing: S.kcg, ketat: !longgar, tanpaFokus: true, kunci: 'skm-mockup-login-mode', kunciKayu: 'skm-mockup-login-kayu',
+  K = Lumos.buka(isiL.firstElementChild, { wadah: layar, mode: modeTab(), tenang, kucing: 'empat', ketat: !longgar, tanpaFokus: true, kunci: 'skm-mockup-login-mode', kunciKayu: 'skm-mockup-login-kayu',
     login: (u, p) => new Promise(ya => { const s = ++sesiForm, ok = jawab.ok == null ? !/salah/i.test(p) : jawab.ok; setTimeout(() => { if (s === sesiForm) ya(ok ? { ok: true, user: { nama: 'omPik' } } : { ok: false, pesan: 'Username atau password salah.' }); }, jawab.lama); jawab = { ok: null, lama: 1100 }; }),
     selesai: () => { const b = $('#skmb'); b.innerHTML = logo('#E4E8EB') + '<b>SKM terbuka</b><span>Di SKM asli, layar "Memuat data kontrak" muncul di sini.</span>'; b.classList.add('on'); nanti(1900, () => { keadaan(''); K.ulang(); b.classList.remove('on'); }); } });
   const m = $('#login', isiL); new MutationObserver(() => { const t = m.classList.contains('mode-cat') ? 1 : 2; if (S.tab < 3 && t !== S.tab) pindah(t, true); }).observe(m, { attributes: true, attributeFilter: ['class'] });
@@ -65,14 +66,12 @@ const keadaan = id => { aktif = id; $$('.kb[data-k]').forEach(b => b.setAttribut
 const lebar = matchMedia('(min-width:1000px)');
 function tombolKeadaan() {
   const alat = `<button type="button" class="kb" data-a="penuh">Layar penuh</button>${innerWidth > 640 ? `<button type="button" class="kb" data-a="hp" aria-pressed="${hp}">Ukuran HP</button>` : ''}<button type="button" class="kb" data-a="tenang" aria-pressed="${tenang}">Gerakan dikurangi</button>`;
-  $('#ragam').innerHTML = [['1I', 'empat', 'Berempat'], ['1J', 'satu', 'Satu kucing hitam']].map(([l, k, t]) => `<button type="button" class="kb" data-r="${k}" aria-pressed="${S.kcg === k}"><i class="lb">${l}</i>${t}</button>`).join('');
   $('#kd').innerHTML = KEADAAN[modeTab()].map(([id, t]) => `<button type="button" class="kb" data-k="${id}" aria-pressed="false"${id === '1H' && tenang ? ' disabled title="Gerakan dikurangi: kucing tetap duduk"' : ''}><i class="lb">${id}</i>${t}</button>`).join('') + (lebar.matches ? '' : `<span class="kd-g">${alat}</span>`); $('#alat').innerHTML = lebar.matches ? alat : '';
 }
 lebar.addEventListener('change', () => { if (S.tab < 3) { const k = aktif; tombolKeadaan(); keadaan(k); } });
 [$('#kd'), $('#alat')].forEach(w => w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !K) return;
   if (b.dataset.k) { const f = KEADAAN[modeTab()].find(k => k[0] === b.dataset.k); mulaiLagi(); keadaan(b.dataset.k); f[2](); return; }
   if (b.dataset.a === 'penuh') { penuh(true); return; } if (b.dataset.a === 'hp') hp = !hp; else tenang = !tenang; tombolKeadaan(); bukaLogin(); }));
-$('#ragam').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; S.kcg = b.dataset.r; simpan(); tombolKeadaan(); keadaan(''); bukaLogin(); });
 function penuh(v) { layar.classList.toggle('penuh', v); $('#keluar').hidden = !v; document.body.style.overflow = v ? 'hidden' : ''; const d = document.documentElement; try { if (v && d.requestFullscreen) d.requestFullscreen().catch(() => { }); else if (!v && document.fullscreenElement) document.exitFullscreen().catch(() => { }); } catch (e) { } if (K) K.resize(); if (v) $('#keluar').focus({ preventScroll: true }); }
 $('#keluar').onclick = () => penuh(false); document.addEventListener('keydown', e => { if (e.key === 'Escape' && layar.classList.contains('penuh')) penuh(false); }); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && layar.classList.contains('penuh')) penuh(false); });
 new ResizeObserver(() => { if (K && S.tab < 3) K.resize(); }).observe(layar);
@@ -88,7 +87,7 @@ const SUARA = [['3A', 'Berhasil masuk', 'Berempat bersahutan.', [['Lama', () => 
   ['3C', 'Password salah', 'Dulu kucing marah. Sekarang memelas.', [['Lama', () => L.growl()], ['Baru', () => B.sedih(), 1]]],
   ['3D', 'Menyapa', 'Suara kecil "mrrp?" waktu ada yang menarik. Dulu tidak ada.', [['Baru', () => B.miaw('tosca', 'tanya', 1), 1]]],
   ['3E', 'Menguap dan bersin', 'Menguap waktu mengantuk. Bersin kalau hidungnya diklik.', [['Menguap', () => B.miaw('kuning', 'nguap', 1), 1], ['Bersin', () => B.bersin(0), 1]]],
-  ['3F', 'Suara tiap kucing', 'Klik satu nama beberapa kali: nadanya sedikit beda terus.', [['Biru', () => B.miaw('biru', 'biasa', 1), 1], ['Tosca', () => B.miaw('tosca', 'biasa', 1), 1], ['Oren', () => B.miaw('oren', 'biasa', 1), 1], ['Kuning', () => B.miaw('kuning', 'biasa', 1), 1]]],
+  ['3F', 'Suara tiap kucing', 'Klik satu nama beberapa kali: nadanya sedikit beda terus.', [['Hitam', () => B.miaw('biru', 'biasa', 1), 1], ['Tosca', () => B.miaw('tosca', 'biasa', 1), 1], ['Oren', () => B.miaw('oren', 'biasa', 1), 1], ['Kuning', () => B.miaw('kuning', 'biasa', 1), 1]]],
   ['3G', 'Tongkat: menyala dan padam', 'Tidak saya ubah.', [['Lumos', () => B.lumos()], ['Nox', () => B.nox()]]]];
 const PUTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 $('#sr').innerHTML = SUARA.map(([id, t, k, b], i) => `<div class="sr-b"><i class="lb">${id}</i><div class="sr-t"><b>${t}</b><span>${k}</span></div><div class="sr-a">${b.map(([l, , c], j) => `<button type="button" class="bt main${c ? ' c2' : ''}" data-s="${i},${j}" aria-label="${l}: ${t}">${l === 'Stop' ? '' : PUTAR}${l}</button>`).join('')}</div></div>`).join('');
@@ -105,9 +104,7 @@ if (!CONTOH.TENANG) { const io = new IntersectionObserver(x => x.forEach(e => { 
 $('#ftbBesar').innerHTML = FOTO.besar.map(foto).join(''); $('#ftbKecil').innerHTML = FOTO.kecil.map(foto).join('');
 function foto([n, c, w, h]) { return `<figure class="foto"><img src="${GAMBAR[n]}" width="${w}" height="${h}" loading="lazy" alt="${esc(teksBiasa(c))}"><figcaption>${c}</figcaption></figure>`; }
 $('#bugKiri').innerHTML = BUG.slice(0, Math.ceil(BUG.length / 2)).map(x => `<li>${x}</li>`).join(''); $('#bugKanan').innerHTML = BUG.slice(Math.ceil(BUG.length / 2)).map(x => `<li>${x}</li>`).join(''); $('#bugLagi').innerHTML = BUG_LAGI.map(x => `<li>${x}</li>`).join('');
-$('#us').innerHTML = USUL.map(u => `<article class="us${u.bug ? ' lbr' : ''}"><div class="us-k"><i class="lb">${u.id}</i><h3>${u.t}</h3><span class="pil${u.bug ? ' c2' : ''}">${u.bug ? 'Diubah di rev 3' : u.b}</span></div><div class="sb2"><div class="pn skg"><span class="pn-j">Sekarang</span>${u.skg}</div><div class="pn usl"><span class="pn-j">Usulan</span>${u.usl}</div></div>${pil(u.id)}</article>`).join('');
-const lukis5 = () => { const v = $('#pic5').value; $('#ang5').innerHTML = [['Nomor Eksepsi', ''], ['Kontrak 1', 'Belum ada PIC'], ['Kontrak 2', 'Bagas'], ['Kontrak 3', 'Sari']].map(([n, p], i) => `<div class="brs"><span>${i ? n : '<b>' + n + '</b>'}</span>${v ? `<span class="brsp">${p && p !== v ? `<s class="mu">${p}</s>` : ''}<span class="pil c2">${v}</span></span>` : p ? `<span class="pil${i === 1 ? ' wr' : ''}">${p}</span>` : '<span class="mu">menunggu PIC</span>'}</div>`).join(''); };
-$('#pic5').onchange = lukis5; lukis5();
+$('#us').innerHTML = USUL.map(u => `<article class="us${u.bug ? ' lbr' : ''}"><div class="us-k"><i class="lb">${u.id}</i><h3>${u.t}</h3><span class="pil${u.bug ? ' c2' : ''}">${u.bug ? 'Diubah di rev 4' : u.b}</span></div><div class="sb2"><div class="pn skg"><span class="pn-j">Sekarang</span>${u.skg}</div><div class="pn usl"><span class="pn-j">Usulan</span>${u.usl}</div></div>${pil(u.id)}</article>`).join('');
 
 /* ---------- 6 · jawaban ---------- */
 $('#jwIsi').innerHTML = TANYA.map(([j, d]) => `<h3 class="kc-s" style="margin:16px 0 2px;font-weight:600">${j}</h3>${d.map(([id, t]) => `<div class="jw-b"><i class="lb">${id}</i><span>${t}</span>${pil(id)}</div>`).join('')}`).join('');
@@ -132,7 +129,7 @@ const dariHash = () => TAB.findIndex(t => '#' + t[0] === location.hash) + 1;
 addEventListener('hashchange', () => { const n = dariHash(); if (n && n !== S.tab) pindah(n); });
 
 /* ---------- mulai ---------- */
-function mulai(d) { let l = {}; try { l = JSON.parse(localStorage.getItem(KUNCI) || '{}'); } catch (e) { } const a = d && d.jw ? d : l; if (a && a.kcg === 'satu') S.kcg = 'satu'; if (a && a.jw) { S.jw = Object.fromEntries(Object.entries(a.jw).filter(([k, v]) => OPSI[k] && OPSI[k].includes(v))); S.cat = String(a.cat || ''); if (a.tab >= 1 && a.tab <= 6) S.tab = a.tab; } $('#ctt').value = S.cat; segarJawaban(); pindah(dariHash() || S.tab, false, true); }
+function mulai(d) { let l = {}; try { l = JSON.parse(localStorage.getItem(KUNCI) || '{}'); } catch (e) { } const a = d && d.jw ? d : l; if (a && a.jw) { S.jw = Object.fromEntries(Object.entries(a.jw).filter(([k, v]) => OPSI[k] && OPSI[k].includes(v))); S.cat = String(a.cat || ''); if (a.tab >= 1 && a.tab <= 6) S.tab = a.tab; } $('#ctt').value = S.cat; segarJawaban(); pindah(dariHash() || S.tab, false, true); }
 window.HAL = { get K() { return K; }, pindah, get S() { return S; } };
-const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ tab: S.tab, jw: S.jw, cat: S.cat, kcg: S.kcg })); if (hot && hot.ready) hot.ready(mulai); else mulai(hot && hot.data);
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ tab: S.tab, jw: S.jw, cat: S.cat })); if (hot && hot.ready) hot.ready(mulai); else mulai(hot && hot.data);
 })();

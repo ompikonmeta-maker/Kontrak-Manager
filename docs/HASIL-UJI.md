@@ -710,6 +710,12 @@ bagian simpan yang dikunci dipersingkat.
 - 5B (dikutip): "BAST Eksepsi pasti 1 PICnya walau kontraknya beda. jadi lgsg pilih satu saja." → form pembuatan meminta satu PIC untuk nomor Eksepsi/BAKD dan semua kontraknya.
 - Belum dibuild. Masih ditanya: 1, 2H, 2J, 5B (gambarnya), 6C (kucing di Ganti password).
 
+## Mockup Login baru SKM: jawaban rev 3 → rev 4 (25 Des 2026)
+- 1: kucing berempat dipilih. Garis pembatas di desktop dihilangkan; di HP tetap ada.
+- 2F: "berhasil nyala, tapi dibuat lebih kecil tulisannya", jangan italic, coba Calibri → tegak, kira-kira setengah ukuran, Calibri (cadangan Carlito).
+- 5B: "kolom dengan banyak kontrak hanya terjadi untuk import dari excel saja, jadi pasti pic nya 1. dan tidak perlu ada proses pemilihan pic" → pilihan PIC dihapus; PIC otomatis.
+- 2H, 2J, 6C tidak dipilih. 2J diisi Pakai (rev 2: Mau). Belum dibuild.
+
 ## v5.13.0 — animasi tunggu saat tombol Masuk ditekan, 24 Des 2026
 - Laporan pengguna: tidak ada animasi saat menunggu setelah tombol Masuk ditekan (benar: tombol hanya redup + "Masuk…"). Mockup rev 1 berisi 3 ide (https://claude.ai/artifact/FtvSn4Um7Cjfmb1eERhjVF).
 - Jawaban (dikutip apa adanya): "saya suka versi 1 tapi dengan animasi kucing di 2A saya setuju juga. Untuk 2B tidak ya. jadi build 1A ditambhan 2A untuk anismasi bola untuk tema kucing. tema tongkat tetep sama saja mekanismenya, tapi loading air pada tombol aja yg dipake".

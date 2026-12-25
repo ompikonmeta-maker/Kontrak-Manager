@@ -297,7 +297,7 @@ function mulai(box, opt) {
 
   /* tulisan mantra: tembus pandang, lalu buyar dari kiri ke kanan seperti debu tertiup */
   let spellFx = null;
-  if (document.fonts && document.fonts.load) document.fonts.load('italic 62px "SKM Mantra"').catch(() => {});
+  if (document.fonts && document.fonts.load) { document.fonts.load('italic 62px "SKM Mantra"').catch(() => {}); document.fonts.load('44px "SKM Sapaan"').catch(() => {}); }
   function spell(txt) {
     const px = phone ? 54 : 62, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), f = `italic 400 ${px}px "SKM Mantra","Palatino Linotype",Georgia,serif`;
     x.font = f; const w = Math.ceil(x.measureText(txt).width) + 16, h = Math.ceil(px * 1.4); c.width = w; c.height = h; x.font = f; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(txt, 6, h / 2);
@@ -319,14 +319,14 @@ function mulai(box, opt) {
   const SP = { pergi: .24, tulis: .85, pulang: .33 }; let sapa = null;
   const salam = () => { const j = new Date().getHours(); return 'Selamat ' + (j >= 4 && j < 11 ? 'pagi' : j >= 11 && j < 15 ? 'siang' : j >= 15 && j < 18 ? 'sore' : 'malam'); };
   function buatSapa(nama) {
-    const n = String(nama || '').trim().replace(/\s+/g, ' ').slice(0, 32), b = kotak(form), cx = phone ? VW / 2 : b.left + b.width / 2, lebar = phone ? VW - 44 : Math.min(620, 2 * Math.min(cx - VW * .44, VW - 26 - cx)), F = px => `italic 400 ${px}px "SKM Mantra","Palatino Linotype",Georgia,serif`, uk = document.createElement('canvas').getContext('2d');
-    const garis = (n ? [[salam() + ',', phone ? 36 : 52], [n, phone ? 62 : 94]] : [[salam(), phone ? 50 : 76]]).map(([t, px]) => { uk.font = F(px); const w = uk.measureText(t).width; if (w > lebar) px = Math.max(22, px * lebar / w); uk.font = F(px); return { t, px, w: uk.measureText(t).width }; });
+    const n = String(nama || '').trim().replace(/\s+/g, ' ').slice(0, 32), b = kotak(form), cx = phone ? VW / 2 : b.left + b.width / 2, lebar = phone ? VW - 44 : Math.min(620, 2 * Math.min(cx - VW * .44, VW - 26 - cx)), F = px => `400 ${px}px Calibri,"SKM Sapaan",Carlito,sans-serif`, uk = document.createElement('canvas').getContext('2d');
+    const garis = (n ? [[salam() + ',', phone ? 23 : 28], [n, phone ? 34 : 44]] : [[salam(), phone ? 30 : 38]]).map(([t, px]) => { uk.font = F(px); const w = uk.measureText(t).width; if (w > lebar) px = Math.max(16, px * lebar / w); uk.font = F(px); return { t, px, w: uk.measureText(t).width }; });
     const PD = 34, D = Math.min(2, dprOf()), tinggi = garis.reduce((a, g) => a + g.px * 1.12, 0); let y = phone ? Math.max(tip[1] + 70, VH * .44 - tinggi / 2) : VH * .47 - tinggi / 2;
     for (const g of garis) {
       const w = Math.ceil(g.w + PD * 2), h = Math.ceil(g.px * 1.5 + PD * 2), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; x.font = F(g.px); x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(g.t, PD, h / 2);
       const d = x.getImageData(0, 0, w, h).data; g.jalur = []; for (let i = PD - 4; i < w - PD + 6; i += 3) { let a = -1, z = -1; for (let j = 0; j < h; j += 2) if (d[(j * w + i) * 4 + 3] > 90) { if (a < 0) a = j; z = j; } g.jalur.push([i, a < 0 ? null : a, z]); }
       let s = [h / 2, h / 2]; for (const q of g.jalur) { if (q[1] == null) { q[1] = s[0]; q[2] = s[1]; } s = [q[1], q[2]]; }
-      const k = g.c = document.createElement('canvas'); k.width = w * D; k.height = h * D; const q = k.getContext('2d'); q.scale(D, D); q.font = F(g.px); q.textBaseline = 'middle'; q.shadowColor = 'rgba(92,150,255,.95)'; q.shadowBlur = 20 * D; q.fillStyle = 'rgba(150,190,255,.55)'; q.fillText(g.t, PD, h / 2); q.shadowBlur = 6 * D; q.shadowColor = 'rgba(170,205,255,.9)'; q.fillStyle = '#eef4ff'; q.fillText(g.t, PD, h / 2);
+      const k = g.c = document.createElement('canvas'); k.width = w * D; k.height = h * D; const q = k.getContext('2d'); q.scale(D, D); q.font = F(g.px); q.textBaseline = 'middle'; q.shadowColor = 'rgba(92,150,255,.95)'; q.shadowBlur = Math.min(20, g.px * .3) * D; q.fillStyle = 'rgba(150,190,255,.55)'; q.fillText(g.t, PD, h / 2); q.shadowBlur = Math.min(6, g.px * .09) * D; q.shadowColor = 'rgba(170,205,255,.9)'; q.fillStyle = '#eef4ff'; q.fillText(g.t, PD, h / 2);
       g.x = cx - g.w / 2 - PD; g.y = y - PD - g.px * .19; g.lw = w; g.lh = h; y += g.px * 1.12;
     }
     const tot = garis.reduce((a, g) => a + g.w, 0); let u = 0; for (const g of garis) { g.u0 = u; u += g.w / tot; g.u1 = u; }
@@ -487,7 +487,7 @@ function mulai(box, opt) {
   }
   function bukaPentas() {
     if (pentas) { pentas.jeda(false); pentas.ukur(); return; }
-    pentas = PentasKucing.buka(stage, { hp: kucingDiHP, tenang: calm, ragam: opt.kucing, suara: bunyi });
+    pentas = PentasKucing.buka(stage, { hp: kucingDiHP, bagian: 1.1 / 2.1, tenang: calm, ragam: opt.kucing, suara: bunyi });
   }
   function tutupPentas() { if (pentas) { pentas.tutup(); pentas = null; } }
   const ukurK = document.createElement('canvas').getContext('2d');
