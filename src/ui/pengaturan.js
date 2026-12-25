@@ -47,10 +47,15 @@ function simpanOtomatis(tunda) {
   setT = setTimeout(simpanPengaturan, tunda === undefined ? 350 : tunda);
 }
 /* v5.5.0 (3C): label huruf besar semua → saran kecil, bisa diabaikan (data tidak diubah diam-diam). */
-const kalimat = v => { const x = String(v || '').replace(/_/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
+/** v5.13.1: singkatan tetap huruf besar ("SID NOK", "Menunggu TTD"): daftar istilah SKM, kata tanpa huruf hidup, dan kata ≤ 3 huruf yang bukan kata biasa. */
+const SINGKATAN = new Set('BAST BAKD BAPP BAUT VSAT TREG TSAT SPPH'.split(' '));
+const KATA_PENDEK = new Set('DAN DI KE YA INI ITU ADA TIM PER VIA NON ISI UJI CEK DUA SUB HAL'.split(' '));
+const singkatan = w => { const x = w.replace(/[^A-Z0-9]/gi, '').toUpperCase(); return !!x && (SINGKATAN.has(x) || (!KATA_PENDEK.has(x) && (x.length <= 3 || !/[AIUEO]/.test(x)))); };
+const kalimat = v => { const x = String(v || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim().split(' ').map(w => singkatan(w) ? w.toUpperCase() : w.toLowerCase()).join(' '); return x.charAt(0).toUpperCase() + x.slice(1); };
+const bisaKecil = v => hurufBesar(v) && kalimat(v) !== String(v).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
 const hurufBesar = v => { const x = String(v || ''); return x.length >= 3 && /[A-Z]{2}/.test(x) && !/[a-z]/.test(x); };
 function saranHuruf(L) {
-  const t = S.set.tab, xs = L.filter(x => hurufBesar(x.Label)), kunci = 'l:caps-' + t, sudah = String(S.ux[kunci] || '');
+  const t = S.set.tab, xs = L.filter(x => bisaKecil(x.Label)), kunci = 'l:caps-' + t, sudah = String(S.ux[kunci] || '');
   if (!xs.length || xs.map(x => x.Label).join('|') === sudah) return '';
   return `<div class="saran">${ic('info', 's')}<span>${xs.length} label huruf besar semua. Ubah jadi ${xs.slice(0, 3).map(x => `"${esc(kalimat(x.Label))}"`).join(', ')}${xs.length > 3 ? ', …' : ''}?</span><button type="button" class="btn sm" id="capsUbah">Ubah</button><button type="button" class="btn sm ghost" id="capsBiar">Biarkan</button></div>`;
 }
@@ -59,9 +64,9 @@ function setTahap() {
   const L = S.set.draft, open = jumlahOpenPerTahap(), nK = semuaKontrak().filter(b => KD.bastOpen(b, D.ref).length).length, totB = Object.keys(open).reduce((a, k) => a + open[k], 0);
   return `<div class="card"><h2>Tahapan BAST/BAA ${tip('Urutan menentukan maju/mundur. Kode tidak bisa diubah setelah dibuat. Tahap tidak dihapus, hanya dinonaktifkan (ditolak selama masih ada BAST OPEN di tahap itu). Harus ada tepat satu tahap penutup aktif. Mengubah urutan atau penutup menghitung ulang semua kontrak.')} <small>${L.length} tahap</small><span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="tAdd">${ic('add', 's')}Tahap baru</button></h2>
    ${saranHuruf(L)}
-   <div class="tbl-wrap"><table class="t" data-hpk="tahap" data-rk="2,6"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th style="width:40%">Label</th><th>Batas umur (hari)</th><th>Penutup</th><th>Aktif</th><th class="num">BAST berjalan ${tip('Satu kontrak bisa punya beberapa BAST. Grafik Dashboard dihitung per kontrak, jadi angkanya bisa lebih kecil.', 1)}</th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
-     <td><input class="inp setlbl" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="60"></td><td><input class="inp tnum" data-tf="BatasAgingHari" data-i="${i}" value="${esc(x.BatasAgingHari)}" style="max-width:90px" inputmode="numeric"></td>
+   <div class="tbl-wrap"><table class="t" data-hpk="tahap" data-rk="2,6"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th style="width:40%">Label</th><th>Batas umur (hari)</th><th>Penutup</th><th>Aktif</th><th class="num">BAST berjalan ${tip('Satu kontrak bisa punya beberapa BAST. Grafik Beranda dihitung per kontrak, jadi angkanya bisa lebih kecil.', 1)}</th></tr></thead><tbody>
+   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" aria-label="Kode baris ${i + 1}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
+     <td><input class="inp setlbl" data-tf="Label" data-i="${i}" aria-label="Label baris ${i + 1}" value="${esc(x.Label)}" maxlength="60"></td><td><input class="inp tnum" data-tf="BatasAgingHari" data-i="${i}" aria-label="Batas umur (hari) baris ${i + 1}" value="${esc(x.BatasAgingHari)}" style="max-width:90px" inputmode="numeric"></td>
      <td><input type="radio" name="penutup" data-pen="${i}" ${KD.bool(x.Penutup) ? 'checked' : ''} aria-label="Penutup"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td>
      <td class="num">${KD.bool(x.Penutup) ? '<span class="pill p-dim">penutup</span> <span class="muted">—</span>' : open[x.Kode] ? `<button class="btn sm ghost" data-pindah="${esc(x.Kode)}" title="Pindahkan BAST OPEN ke tahap lain">${open[x.Kode]} · pindahkan</button>` : '<span class="muted">0</span>'}</td></tr>`).join('')}
    <tr class="ttot"><td colspan="6"><b>Total</b></td><td class="num"><b class="tnum">${totB.toLocaleString('id-ID')} BAST · ${nK.toLocaleString('id-ID')} kontrak</b></td></tr>
@@ -72,10 +77,10 @@ function setKendala() {
   return `<div class="card"><h2>Jenis kendala ${tip('Kendala tidak mengubah tahap; pemicu reopen membuka lagi BAST yang sudah close. <b>Dipakai kontrak</b>: masih ada kontrak yang kendala ini belum selesai (klik → menu Kontrak disaring kendala itu). <b>UIC otomatis</b>: saat kendala dipilih, UIC kontrak diganti (COMM-[segment] = COMM- + segment kontrak; Pilih manual = tidak diubah); tanpa kendala = SO-FF. <b>Update detil otomatis</b>: isi Update detil saat kendala dipilih. <b>Arsipkan otomatis</b>: kontrak langsung diarsipkan (bisa dibuka lagi), nilai akhirnya tetap ditulis sekali ke sheet unit. Jenis lama tidak dihapus, hanya dinonaktifkan, supaya riwayat tetap terbaca.')}<span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="kAdd">${ic('add', 's')}Jenis baru</button></h2>
    ${saranHuruf(L)}
    <div class="tbl-wrap"><table class="t" data-hpk="kendala" data-rk="2,9"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th>Label</th><th>Wajib keterangan</th><th>Memicu reopen</th><th>UIC otomatis</th><th>Update detil otomatis</th><th>Arsipkan otomatis</th><th>Aktif</th><th>Dipakai kontrak</th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
-     <td><input class="inp setlbl" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="60"></td><td>${tog('wajib', i, x.WajibKeterangan, 'Wajib keterangan')}</td><td>${tog('reopen', i, x.MemicuReopen, 'Memicu reopen')}</td>
+   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" aria-label="Kode baris ${i + 1}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
+     <td><input class="inp setlbl" data-tf="Label" data-i="${i}" aria-label="Label baris ${i + 1}" value="${esc(x.Label)}" maxlength="60"></td><td>${tog('wajib', i, x.WajibKeterangan, 'Wajib keterangan')}</td><td>${tog('reopen', i, x.MemicuReopen, 'Memicu reopen')}</td>
      <td><select class="inp" data-tf="UicOtomatis" data-i="${i}" aria-label="UIC otomatis" style="padding:5px 8px;width:auto">${opsi([['MANUAL', 'Pilih manual'], ['COMM-SEG', 'COMM-[segment]']].concat((D.ref.uic || []).map(u => [u.Kode, u.Kode + (KD.bool(u.Aktif) ? '' : ' (nonaktif)')])), x.UicOtomatis || 'MANUAL')}</select></td>
-     <td><input class="inp" data-tf="DetilOtomatis" data-i="${i}" value="${esc(x.DetilOtomatis || '')}" maxlength="200" placeholder="—" style="min-width:140px"></td>
+     <td><input class="inp" data-tf="DetilOtomatis" data-i="${i}" aria-label="Keterangan otomatis baris ${i + 1}" value="${esc(x.DetilOtomatis || '')}" maxlength="200" placeholder="—" style="min-width:140px"></td>
      <td>${tog('arsipk', i, x.Arsipkan, 'Arsipkan otomatis')}</td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td><td>${aktif[x.Kode] ? `<button class="pill p-warn" style="cursor:pointer;border:0" data-kpakai="${esc(x.Kode)}" title="Buka menu Kontrak, disaring kendala ini">● Masih dipakai · ${aktif[x.Kode]} ›</button>` : '<span class="pill p-dim">Tidak dipakai</span>'}</td></tr>`).join('')}
    </tbody></table></div></div>`;
 }
@@ -91,7 +96,7 @@ function hitungPush(L) {
   return { hit, tanpa, celah: KD.celahAturan(refUji) };
 }
 function catatanCelahPush(c) {
-  return c.celah.length ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx">Tidak tercakup aturan mana pun: <b>${esc(c.celah.join(', '))}</b>. Sel Kendala Umum kontrak seperti itu tidak diubah dan muncul alarm <span class="mono">TANPA_ATURAN</span>.</span></div>` : `<div class="note ok" style="margin-top:12px">${ic('check', 's')}<span class="tx">Semua tahap dan kendala aktif tercakup.${c.tanpa.length ? ' ' + c.tanpa.length + ' kontrak tetap tanpa aturan.' : ''}</span></div>`;
+  return c.celah.length ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx">Tidak tercakup aturan mana pun: <b>${esc(c.celah.join(', '))}</b>. Sel Kendala Umum kontrak seperti itu tidak diubah dan muncul alarm <b>${esc(kalAlarm('TANPA_ATURAN'))}</b>.</span></div>` : `<div class="note ok" style="margin-top:12px">${ic('check', 's')}<span class="tx">Semua tahap dan kendala aktif tercakup.${c.tanpa.length ? ' ' + c.tanpa.length + ' kontrak tetap tanpa aturan.' : ''}</span></div>`;
 }
 /** Perbarui angka "Kontrak terkena" & catatan celah tanpa menggambar ulang (supaya kursor tidak hilang). */
 function segarHitungPush() {
@@ -105,8 +110,8 @@ function setPush() {
   const ops = opsiKondisi();
   return `<div class="card"><h2>Nilai Push · Kendala Umum <small>dibaca dari atas; aturan pertama yang cocok dipakai</small><span class="sp"></span><button class="btn sm" id="pAdd">${ic('add', 's')}Aturan</button></h2>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>#</th><th>Kondisi</th><th>Teks di sheet unit (Kendala Umum)</th><th>Aktif</th><th class="num">Kontrak terkena</th><th></th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td class="row" style="gap:6px;flex-wrap:nowrap"><b class="tnum" style="width:20px">${i + 1}</b>${geser(i, L.length)}</td><td><select class="inp" data-tf="Kondisi" data-i="${i}" style="max-width:330px">${opsi(ops, x.Kondisi)}</select></td>
-     <td><input class="inp mono" data-tf="Nilai" data-i="${i}" value="${esc(x.Nilai)}" maxlength="80" style="font-size:12.5px"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td><td class="num tnum" data-hit="${i}">${KD.bool(x.Aktif) ? (hit[x.Kondisi] || 0) : '<span class="muted">—</span>'}</td>
+   ${L.map((x, i) => `<tr><td class="row" style="gap:6px;flex-wrap:nowrap"><b class="tnum" style="width:20px">${i + 1}</b>${geser(i, L.length)}</td><td><select class="inp" data-tf="Kondisi" data-i="${i}" aria-label="Kondisi baris ${i + 1}" style="max-width:330px">${opsi(ops, x.Kondisi)}</select></td>
+     <td><input class="inp mono" data-tf="Nilai" data-i="${i}" aria-label="Teks di sheet unit baris ${i + 1}" value="${esc(x.Nilai)}" maxlength="80" style="font-size:12.5px"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td><td class="num tnum" data-hit="${i}">${KD.bool(x.Aktif) ? (hit[x.Kondisi] || 0) : '<span class="muted">—</span>'}</td>
      <td><button class="iconbtn" data-phapus="${i}" aria-label="Hapus aturan">${ic('x', 's')}</button></td></tr>`).join('')}
    </tbody></table></div>
    <div id="pushCelah">${catatanCelahPush({ celah, tanpa })}</div>
@@ -117,8 +122,8 @@ function setRef() {
   return `<div class="card"><h2>Referensi ${tip('Kode tidak dihapus, hanya dinonaktifkan. Daftar ini dipakai dropdown form dan template upload.')}<span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}</h2>
    <div class="dtabs sm" role="tablist">${Object.keys(NAMA_REF).map(k => `<button role="tab" data-rj="${k}" class="${j === k ? 'on' : ''}">${NAMA_REF[k]}</button>`).join('')}</div>
    <div class="tbl-wrap" style="margin-top:12px"><table class="t"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th>Label</th><th>Aktif</th></tr></thead><tbody>
-   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" value="${esc(x.Kode)}" style="max-width:180px">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
-     <td><input class="inp setlbl" data-tf="Label" data-i="${i}" value="${esc(x.Label)}" maxlength="80"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td></tr>`).join('')}</tbody></table></div>
+   ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" aria-label="Kode baris ${i + 1}" value="${esc(x.Kode)}" style="max-width:180px">` : `<span class="mono dim" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
+     <td><input class="inp setlbl" data-tf="Label" data-i="${i}" aria-label="Label baris ${i + 1}" value="${esc(x.Label)}" maxlength="80"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td></tr>`).join('')}</tbody></table></div>
    <div class="row" style="margin-top:10px"><button class="btn sm" id="rAdd">${ic('add', 's')}Tambah ${NAMA_REF[j]}</button></div></div>`;
 }
 /* v5.5.0 (Mockup UI4 9B/9D): Config dikelompokkan, isian sesuai jenis, tersimpan otomatis, nilai salah ditolak sebelum dikirim. */
@@ -211,7 +216,7 @@ function bindPengaturan() {
   };
   $$p('[data-stab]').forEach(b => b.onclick = () => pindah(() => { S.set.tab = b.dataset.stab; }));
   $$p('[data-rj]').forEach(b => b.onclick = () => pindah(() => { S.set.refJenis = b.dataset.rj; }));
-  if ($p('#capsUbah')) $p('#capsUbah').onclick = () => { L.forEach(x => { if (hurufBesar(x.Label)) x.Label = kalimat(x.Label); }); rerenderSet(); simpanOtomatis(0); };
+  if ($p('#capsUbah')) $p('#capsUbah').onclick = () => { L.forEach(x => { if (bisaKecil(x.Label)) x.Label = kalimat(x.Label); }); rerenderSet(); simpanOtomatis(0); };
   if ($p('#capsBiar')) $p('#capsBiar').onclick = () => { uxSet('l:caps-' + S.set.tab, L.filter(x => hurufBesar(x.Label)).map(x => x.Label).join('|')); rerenderSet(); };
   const u = $p('#setSt [data-ulang]'); if (u) u.onclick = () => simpanOtomatis(0);
   // Config: simpan saat keluar dari kotak / memilih

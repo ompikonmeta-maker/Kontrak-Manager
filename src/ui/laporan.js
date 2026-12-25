@@ -247,7 +247,7 @@ function bukaExportModal() {
     ${opt('semua', false, `<b>Semua, termasuk arsip tahunan</b><br><span class="muted" style="font-size:12px">membaca file SKM_ARSIP_&lt;tahun&gt;, bisa ±30–60 detik</span>`)}
     <div class="eyebrow" style="margin-top:6px">Isi file (tab di Excel)</div>
     <div class="row" style="gap:16px;font-size:13px"><label><input type="checkbox" class="chk" checked disabled> Kontrak</label>${[['BAST', 'BAST', 1], ['SO', 'SO/MI', 1], ['Kendala', 'Kendala', 0], ['Riwayat', 'Riwayat tahap', 0]].map(([k, l, c]) => `<label><input type="checkbox" class="chk" data-extab="${k}" ${c ? 'checked' : ''}> ${l}</label>`).join('')}</div>
-    <div class="muted" style="font-size:12px">File dibuat di server; baris judul dibekukan, kolom diberi filter, nilai pakai pemisah ribuan. Tercatat di Log sebagai EXPORT.</div></div>`,
+    <div class="muted" style="font-size:12px">File dibuat di server; baris judul dibekukan, kolom diberi filter, nilai pakai pemisah ribuan. Tercatat di Log.</div></div>`,
     [{ l: 'Batal' }, { l: ic('dl', 's') + 'Unduh', pri: true, fn: d => {
       const cak = (d.querySelector('[name=excak]:checked') || {}).value || 'aktif', tabs = {};
       d.querySelectorAll('[data-extab]').forEach(c => { tabs[c.dataset.extab] = c.checked; });
@@ -290,7 +290,7 @@ function viewBackup() {
    </tbody></table></div>
    ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(tglId(x.waktu))}</a>`).join('')}</div>` : ''}
    ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder si_SKM › Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
-   <p class="muted" style="font-size:12px;margin:12px 0 0">Backup = salinan file <span class="mono">SKM_DB</span> (kontrak aktif, Indeks, Users, pengaturan, target, antrian, notifikasi). File arsip tahunan &amp; Log tidak termasuk (dibackup tahunan). Kode rahasia target tidak ikut (tetap di Script Properties). Tercatat di Log sebagai <span class="mono">BACKUP</span>.</p></div>`;
+   <p class="muted" style="font-size:12px;margin:12px 0 0">Backup = salinan file <span class="mono">SKM_DB</span> (kontrak aktif, indeks, akun pengguna, pengaturan, sheet unit, antrian, notifikasi). File arsip tahunan &amp; Log tidak termasuk (dibackup tahunan). Kode rahasia target tidak ikut (tetap di Script Properties). Tercatat di Log.</p></div>`;
 }
 async function muatBackup() {
   try { S.backup = await call('backup.info'); } catch (e) { if (e.kode !== 'SESI_HABIS') S.backup = null; return; }

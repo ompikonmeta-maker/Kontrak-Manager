@@ -126,8 +126,8 @@ function aksiNotif(n, a) {
       <label class="of"><span>Keterangan (wajib)</span><input class="inp" id="niKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol 02/12: pindah ke COMM-ENS"></label>`,
       [{ l: 'Batal' }, { l: 'Ikuti sheet', pri: true, fn: dd => {
         const u = dd.querySelector('#niU').value, ket = dd.querySelector('#niKet').value.trim();
-        if (!u) { toast('Pilih UIC.'); return false; } if (!ket) { toast('Keterangan wajib diisi.'); return false; }
-        if (u === 'SO-FF') { toast('Pilih UIC unit lain (bukan SO-FF). Untuk tetap FF, pakai tombol Tetap FF.'); return false; }
+        if (!u) { toast('Pilih UIC.', true); return false; } if (!ket) { toast('Keterangan wajib diisi.', true); return false; }
+        if (u === 'SO-FF') { toast('Pilih UIC unit lain (bukan SO-FF). Untuk tetap FF, pakai tombol Tetap FF.', true); return false; }
         const bk = kontrak(kid);
         if (bk && !KD.bool(bk.k.Arsip) && !jalankanOp('kontrak.pindahUnit', kid, { UIC: u, catatan: ket })) return false;
         toast(`${kid} pindah unit → ${u} (diarsipkan, bisa dibuka lagi).`); return putusNotif(n, 'IKUTI', ket + ' · UIC → ' + u);
@@ -171,6 +171,7 @@ function dSheet(b) {
           <td><span class="pill ${st[0]}">${st[1]}</span>${pel ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(pel)}</div>` : ''}</td></tr>`; }).join(''); }).join('')}
     ${tidakAda.map(t => { const z = luarFFdi(x, t.TargetID); return `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">${z ? ketLuarFF(z) : 'belum ditemukan di sheet ini' + (t.TerakhirCek ? '' : ' (belum pernah dicek)')}</td></tr>`; }).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
     : (x.luarFF || []).length ? (x.luarFF || []).map(z => `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
+    : indukSaja(kid) ? catatanInduk(kid)
     : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya penulisan nomor berbeda → aliaskan dari Antrian, atau sheet belum dicek.</span></div>`;
   const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
   // data kontrak dari sheet
@@ -237,9 +238,9 @@ function bindSheetTab(b) {
   q('[data-stidak]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const n = x.notif.find(z => z.NotifID === bt.dataset.stidak); if (n) return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap.')); }));
   q('[data-snact]').forEach(bt => bt.onclick = () => jalanBusy(bt, () => { const [id, a] = bt.dataset.snact.split('|'); return aksiNotif(x.notif.find(z => z.NotifID === id) || cariNotif(id), a); }));
   const kr = root.querySelector('#sKirim'); if (kr) kr.onclick = async () => {
-    if (D.antre.some(a => a.kid === kid)) { toast('Tunggu perubahan kontrak ini tersimpan dulu.'); return; }
+    if (D.antre.some(a => a.kid === kid)) { toast('Tunggu perubahan kontrak ini tersimpan dulu.', true); return; }
     busy(kr, true, 'Mengirim…'); const hasil = [];
-    for (const p of x.posisi) { try { const r = await call('target.update', { id: p.TargetID, kid }); hasil.push(p.Nama + ': ' + (r.ditahan ? 'ditahan (' + (r.alarm[0] || {}).j + ')' : r.batalTulis ? 'dibatalkan' : r.ditulis + ' sel')); } catch (e) { hasil.push(p.Nama + ': ' + (e.pesan || e)); } }
+    for (const p of x.posisi) { try { const r = await call('target.update', { id: p.TargetID, kid }); hasil.push(p.Nama + ': ' + (r.ditahan ? 'ditahan (' + kalAlarm((r.alarm[0] || {}).j) + ')' : r.batalTulis ? 'dibatalkan' : r.ditulis + ' sel')); } catch (e) { hasil.push(p.Nama + ': ' + (e.pesan || e)); } }
     busy(kr, false); toast('Kirim ke sheet: ' + hasil.join(' · ')); muatSheetKontrak(kid, true); };
 }
 
@@ -271,7 +272,7 @@ function bindSheetPerhatian() {
   const all = document.getElementById('pdlAll'); if (all) all.onchange = () => { $$c('[data-pdl]').forEach(c => { c.checked = all.checked; }); hitungPdl(); };
   const s = document.getElementById('pdlSalin'); if (s) s.onclick = () => {
     const dl = dilengkapiItems(S.pMine), pilih = [...$$c('[data-pdl]')].filter(c => c.checked).map(c => dl[+c.dataset.pdl]).filter(Boolean);
-    if (!pilih.length) { toast('Belum ada yang dicentang.'); return; }
+    if (!pilih.length) { toast('Belum ada yang dicentang.', true); return; }
     let n = 0; pilih.forEach(x => { if (salinKeSkm(x.b.k.KontrakID, x.f, x.v)) n++; });
     toast(n + ' nilai disalin dari sheet ke SKM.'); segarkanTampilan(); perbaruiBadge();
   };

@@ -51,7 +51,7 @@ test('UI F2: muat data → daftar → detail → simpan optimis → form → fee
     g.panggilan = [];
     await page.click('[data-kq="nopic"]'); await page.waitForTimeout(100);
     assert.equal(await page.$$eval('tr[data-k]', e => e.length), 2, 'filter Tanpa PIC');
-    assert.deepEqual(g.panggilan, [], 'filter tidak memanggil server');
+    assert.deepEqual(g.panggilan.filter(x => x !== 'sheet.ringkas'), [], 'filter tidak memanggil server');   // sheet.ringkas = isi sheet yang menyusul di latar (v5.13.1)
     await page.click('[data-kq="nopic"]');
 
     // detail + pindah tahap: tampilan dulu, server menyusul

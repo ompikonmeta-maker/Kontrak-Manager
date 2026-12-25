@@ -3,7 +3,8 @@
  * Kontrak terkait tidak punya proses BAST sendiri: tahap, status & UPDATE SI disalin server dari induknya. */
 const indukDari = b => (b && KD.t(b.k.IndukID) ? kontrak(b.k.IndukID) : null);
 const anggotaDari = kid => semuaKontrak().filter(x => x.k.IndukID === kid);
-const namaGrup = k => (KD.LABEL_GRUP[k.Grup || k.Ikut] || '') + ' ' + (k.KodeGrup || '');
+/** v5.13.1: kode BAKD sudah berisi kata BAKD ("BAKD-0001"): tidak ditulis dua kali. */
+const namaGrup = k => { const l = KD.LABEL_GRUP[k.Grup || k.Ikut] || '', kode = String(k.KodeGrup || ''); return l && kode.toUpperCase().indexOf(l.toUpperCase()) === 0 ? kode : (l + ' ' + kode).trim(); };
 const ikutGrup = k => k.Ikut === 'BAKD' || k.Ikut === 'EKSEPSI';
 /** Kontrak bebas: boleh dimasukkan ke BAKD / BAST Eksepsi / ditautkan ke preceding. */
 const bebasGrup = b => !!b && !KD.t(b.k.IndukID) && !KD.t(b.k.Grup) && b.k.StatusKontrak !== 'CLOSE' && !KD.bool(b.k.Arsip);
@@ -15,7 +16,7 @@ function siTampil(b) { const k = b.k; return KD.t(k.Grup) || KD.t(k.IndukID) ? K
 
 function chipTerkait(b) {
   const k = b.k, o = [];
-  if (KD.t(k.Grup)) o.push(`<span class="pill p-vio" title="Nomor ${esc(KD.LABEL_GRUP[k.Grup])}: memegang BAST untuk ${anggotaDari(k.KontrakID).length} kontrak">${ic('link', 's')}${esc(KD.LABEL_GRUP[k.Grup] === 'BAKD' ? k.KodeGrup : 'BAST Eksepsi ' + k.KodeGrup)}</span>`);
+  if (KD.t(k.Grup)) o.push(`<span class="pill p-vio" title="Nomor ${esc(KD.LABEL_GRUP[k.Grup])}: memegang BAST untuk ${anggotaDari(k.KontrakID).length} kontrak">${ic('link', 's')}${esc(namaGrup(k))}</span>`);
   if (ikutGrup(k)) o.push(`<span class="pill p-vio">${ic('link', 's')}ikut ${esc(namaGrup(k))}</span>`);
   if (k.Ikut === 'PRECEDING') { const ib = indukDari(b); o.push(`<span class="pill p-info">${ic('link', 's')}ikut preceding ${esc(ib ? ib.k.NoKontrak : k.IndukID)}</span>`); }
   const ad = KD.adendumKe(b); if (ad) o.push(`<span class="pill p-info">Adendum ke-${ad}</span>`);
@@ -31,7 +32,7 @@ function dIkut(b, ro) {
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
     <div class="card"><h2>Kontrak terkait</h2>
      <div class="note info">${ic('link', 's')}<span class="tx">BAST kontrak ini diproses lewat <b>${esc(nama)}</b>. Tahap dan status${pre ? '' : ', UPDATE SI, nilai total dan PIC'} ikut dari sana.${pre ? ' Saat preceding CLOSE, kontrak ini ikut CLOSE dengan tanggal yang sama.' : ''} Tahap diubah di ${pre ? 'kontrak preceding' : esc(k.KodeGrup)}.</span></div>
-     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${basts.map(x => `<div class="row" style="gap:8px"><b class="mono">${esc(x.BASTID)}</b>${tahapPill(x.KodeTahap)}${KD.bastClose(x, D.ref) ? '<span class="pill p-ok">CLOSE</span>' : ''}${x.TglBastDone ? `<span class="muted" style="font-size:12.5px">BAST ${esc(tglId(x.TglBastDone))}</span>` : ''}${x.TglSertimAR ? `<span class="muted" style="font-size:12.5px">Sertim ${esc(tglId(x.TglSertimAR))}</span>` : ''}</div>`).join('') || '<div class="muted">Belum ada BAST.</div>'}</div>
+     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${basts.map(x => `<div class="row" style="gap:8px"><b title="${esc(x.BASTID)}">${esc(namaBast(x.BASTID))}</b>${tahapPill(x.KodeTahap)}${KD.bastClose(x, D.ref) ? '<span class="pill p-ok">CLOSE</span>' : ''}${x.TglBastDone ? `<span class="muted" style="font-size:12.5px">BAST ${esc(tglId(x.TglBastDone))}</span>` : ''}${x.TglSertimAR ? `<span class="muted" style="font-size:12.5px">Sertim ${esc(tglId(x.TglSertimAR))}</span>` : ''}</div>`).join('') || '<div class="muted">Belum ada BAST.</div>'}</div>
      ${ib && bakdTanpaNomor(ib.k) ? `<div class="kunciNote" style="margin-top:10px">${ic('lock', 's')}<span>${esc(KD.PESAN_PERIKATAN)}</span></div>` : ''}
      <div class="row" style="margin-top:12px">${ib ? `<button class="btn sm pri" data-bukak="${esc(ib.k.KontrakID)}">Buka ${esc(pre ? ib.k.NoKontrak : k.KodeGrup)}</button>` : ''}${ro ? '' : `<button class="btn sm" id="dKeluar">${pre ? 'Lepas preceding' : 'Keluarkan dari ' + esc(KD.LABEL_GRUP[k.Ikut])}</button>`}</div>
     </div>

@@ -143,7 +143,7 @@ var turDicoba = false;   // var: render() bisa terpanggil sebelum file ini dieva
 /** Mulai tur. manual = dari tombol (selalu jalan); otomatis = sekali per akun. */
 async function turMulai(manual) {
   if (Tur.aktif || !S.me || S.me.wajibGanti) return;
-  if (D.antre && D.antre.length) { toast('Tunggu penyimpanan selesai dulu, lalu putar tur.'); return; }
+  if (D.antre && D.antre.length) { toast('Tunggu penyimpanan selesai dulu, lalu putar tur.', true); return; }
   const asal = S.page, gulir = scrollY;
   document.querySelectorAll('.menu,.msheet').forEach(m => m.remove());
   await Tur.mulai({ bab: babTur(),

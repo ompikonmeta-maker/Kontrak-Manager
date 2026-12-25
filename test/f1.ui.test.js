@@ -100,7 +100,7 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
     g.panggilan = [];
     await page.click('[data-perm="STAFF|pic.atur"]'); await page.click('#roleSave'); await page.waitForTimeout(400);
     assert.ok(g.tab('Ref_Role').find(r => r.Role === 'STAFF').Izin.includes('pic.atur'));
-    assert.deepEqual(g.panggilan, ['roles.simpan'], 'simpan izin cukup satu panggilan server');
+    assert.deepEqual(g.panggilan.filter(x => x !== 'sheet.ringkas'), ['roles.simpan'], 'simpan izin cukup satu panggilan server');
     assert.equal(await page.$eval('[data-perm="STAFF|pic.atur"]', c => c.checked), true);
     assert.equal(await page.$$eval('#roleSave', e => e.length), 0);
 

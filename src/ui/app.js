@@ -299,7 +299,7 @@ function renderFatal(msg) {
 const SUBJUDUL = 'Fulfillment-Service Integration';
 const avatarOf = u => `<span class="av">${esc(String(u.nama || u.username || '?')[0].toUpperCase())}</span>`;
 function menuList() {
-  const L = [['beranda', 'Dashboard', 'dash']];
+  const L = [['beranda', 'Beranda', 'dash']];
   if (can('kontrak.lihat')) L.push(['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn', 1], ['antrian', 'Antrian', 'inbox', 1]);
   if (can('export')) L.push(['laporan', 'Laporan', 'chart']);
   if (can('sinkron.jalankan')) L.push(['gsheet', 'Sheet unit', 'sync']);
@@ -316,7 +316,7 @@ const temaJudul = () => S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke 
 function shell(title, crumb, info) {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
   const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" data-full="${l}" aria-label="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span><small class="sl" aria-hidden="true">${MENU_PENDEK[h] || l}</small>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
-  const bn = [['beranda', 'Dashboard', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
+  const bn = [['beranda', 'Beranda', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
   return `<div class="app"><div class="shell">
    <aside class="side ${S.lock ? 'locked open' : railHov ? 'open' : ''}" id="side"><div class="rail" id="rail">
     <button type="button" class="brand" id="railLogo" aria-controls="side" aria-expanded="false" title="Buka menu">${logo('var(--rail)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL}</small></div></button>
@@ -344,12 +344,24 @@ function shell(title, crumb, info) {
    <nav class="bnav" id="bnav" aria-label="Menu">${bn.map(([h, l, i]) => `<button data-bgo="${h}" aria-label="${l}" title="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}${h === 'perhatian' ? '<span class="bbadge" data-cnt="perhatian" hidden></span>' : ''}<small>${BNAV_PENDEK[h] || l}</small></button>`).join('')}<button data-bgo="lain" aria-label="Menu lain" title="Menu lain" class="${bn.some(x => x[0] === navOn) ? '' : 'on'}">${ic('grid')}<small>Lainnya</small></button></nav>
   </div>`;
 }
+/** v5.13.1: laptop pendek (768 px atau kurang): menu bawah dulu terpotong tanpa tanda. Posisi gulir diingat, menu aktif digulir ke layar, ujungnya memudar bila masih ada menu lain. */
+let navGulir = 0;
+function navLekat() {
+  const n = document.querySelector('#rail .nav'); if (!n) return;
+  const tanda = () => { navGulir = n.scrollTop; n.classList.toggle('adaatas', n.scrollTop > 3); n.classList.toggle('adabawah', n.scrollHeight - n.clientHeight - n.scrollTop > 3); };
+  n.scrollTop = navGulir;
+  const on = n.querySelector('a.on');
+  if (on) { const a = on.offsetTop - 26, b = on.offsetTop + on.offsetHeight + 26; if (a < n.scrollTop) n.scrollTop = a; else if (b > n.scrollTop + n.clientHeight) n.scrollTop = b - n.clientHeight; }
+  n.addEventListener('scroll', tanda, { passive: true }); tanda();
+}
+window.addEventListener('resize', () => { const n = document.querySelector('#rail .nav'); if (n) n.dispatchEvent(new Event('scroll')); });
 let railHov = false;   // v5.6.1: menu terbuka karena logo diklik (bukan hover). Disimpan di luar elemen: tetap terbuka saat shell digambar ulang.
 function sideState() {
   const side = $('#side'); if (!side) return;
   side.classList.toggle('locked', S.lock); side.classList.toggle('open', S.lock || railHov);
   const b = $('#railLogo'); if (b) { const o = S.lock || railHov; b.setAttribute('aria-expanded', o); b.title = S.lock ? 'Menu dikunci terbuka' : o ? 'Tutup menu' : 'Buka menu'; }
   railTipSembunyi();
+  const n = side.querySelector('.nav'); if (n) n.dispatchEvent(new Event('scroll'));   // tinggi menu buka/tutup beda → tanda "masih ada menu" dihitung ulang
 }
 function railBukaTutup(buka) { railHov = buka === undefined ? !railHov : !!buka; sideState(); }
 function diRail(t) { const r = $('#rail'); return !!(r && t && r.contains(t)); }
@@ -374,7 +386,7 @@ function bindShell() {
   $('#railLogo').onclick = () => { if (!S.lock) railBukaTutup(); };
   rail.querySelectorAll('[data-full]').forEach(el => { el.addEventListener('mouseenter', () => railTip(el)); el.addEventListener('mouseleave', railTipSembunyi); });
   rail.addEventListener('focusout', e => { if (rail.isConnected && e.relatedTarget && !rail.contains(e.relatedTarget) && railHov) railBukaTutup(false); });
-  sideState();
+  sideState(); navLekat();
   $('#lockBtn').onclick = () => {
     S.lock = !S.lock; simpanPref();
     const b = $('#lockBtn'); b.classList.toggle('on', S.lock); b.title = S.lock ? 'Lepas kunci: menu jadi ikon' : 'Kunci menu terbuka';
@@ -766,7 +778,7 @@ function bindGanti() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-go2]'); if (b) go(b.dataset.go2); });
 
 /* ---------------- users ---------------- */
-const ROLE_META = { ADMIN: ['shield', 'Akses penuh'], STAFF: ['person', 'Isi & kelola (tampil: MASTER)'], VIEWER: ['eye', 'Hanya melihat'] };
+const ROLE_META = { ADMIN: ['shield', 'Akses penuh'], STAFF: ['person', 'Isi & kelola'], VIEWER: ['eye', 'Hanya melihat'] };
 const roleMeta = r => ROLE_META[r] || ['users', 'Role khusus'];
 const initials = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 const RING = { AKTIF: 'on', WAJIB_GANTI: 'pw', TERKUNCI: 'lock', NONAKTIF: 'off' };
@@ -1023,7 +1035,7 @@ function viewRole() {
    </tbody></table></div>
    ${dirty ? `<div class="bulk" style="margin-top:14px"><b>Ada perubahan belum disimpan</b><span class="sp"></span><button class="btn sm" id="roleCancel">Batal</button><button class="btn sm pri" id="roleSave">Simpan izin</button></div>` : ''}
   </div>
-  <div class="note info">${ic('shield', 's')}<span class="tx">Setiap permintaan dicek izinnya di server, bukan hanya disembunyikan di layar. Permintaan tanpa izin ditolak dan tercatat sebagai <b>IZIN_DITOLAK</b> di Log. Perubahan izin berlaku pada permintaan berikutnya setiap user, tanpa login ulang.</span></div>`;
+  <div class="note info">${ic('shield', 's')}<span class="tx">Setiap permintaan dicek izinnya di server, bukan hanya disembunyikan di layar. Permintaan tanpa izin ditolak dan tercatat di Log. Perubahan izin berlaku pada permintaan berikutnya setiap user, tanpa login ulang.</span></div>`;
 }
 function rerenderRole() { const c = document.getElementById('content'); c.innerHTML = viewRole(); bindRole(); }
 function bindRole() {

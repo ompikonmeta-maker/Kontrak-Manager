@@ -58,7 +58,7 @@ test('UI v5.10.0: BAKD dari daftar, detail induk & kontrak terkait, adendum, pre
     // kontrak terkait: proses hanya dilihat, tombol Buka & Keluarkan
     await page.evaluate(kid => openDrawer(kid), a);
     await tunggu(page, () => /BAST kontrak ini diproses lewat/.test(document.querySelector('#sheet-root').textContent));
-    assert.match(await page.textContent('#sheet-root .dhero'), /ikut BAKD BAKD-0001/);
+    assert.match(await page.textContent('#sheet-root .dhero'), /ikut BAKD-0001/);
     assert.equal(await page.$('#sheet-root .ost'), null, 'tidak ada stepper sendiri');
     assert.ok(await page.$eval('#sheet-root #dpic', x => x.disabled), 'PIC ikut induk');
     assert.ok(await page.isVisible('#sheet-root #dKeluar'));

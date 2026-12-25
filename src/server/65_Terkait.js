@@ -98,7 +98,7 @@ function buatInduk_(ctx, c, o) {
   var per = jenis === 'BAKD' ? KD.t(o.perikatan) : '';
   if (per) { var dp = cariNomor_(KD.normKey(per)); if (dp) throw Repo.galat('DOBEL', 'No. BAKD Perikatan: ' + pesanDobel_(dp)); }
   var kode = (jenis === 'BAKD' ? 'BAKD-' : 'EKS-') + ('000' + Repo.nomorBaru(jenis === 'BAKD' ? 'BAKD' : 'EKS')).slice(-4), k0 = anggota[0].k;
-  var data = { f: { NoKontrak: per || kode, JudulKontrak: (KD.LABEL_GRUP[jenis] + ' ' + kode + ' · ' + k0.JudulKontrak).slice(0, 300), TahunProject: k0.TahunProject,
+  var data = { f: { NoKontrak: per || kode, JudulKontrak: ((jenis === 'BAKD' ? '' : KD.LABEL_GRUP[jenis] + ' ') + kode + ' · ' + k0.JudulKontrak).slice(0, 300), TahunProject: k0.TahunProject,
     NamaPelanggan: k0.NamaPelanggan, EndCustomer: k0.EndCustomer, Segment: k0.Segment, NilaiKontrak: nilai.v, PIC: k0.PIC, UIC: KD.t(k0.UIC) || 'SO-FF', SOBelum: '' },
     tahapAwal: tahapAwalGrup_(anggota, ref), sumber: 'GRUP', catatan: KD.LABEL_GRUP[jenis] + ' untuk ' + anggota.length + ' kontrak' + (o.catatan ? ' · ' + o.catatan : '') };
   if (o.bast) for (var x in o.bast) data[x] = o.bast[x];

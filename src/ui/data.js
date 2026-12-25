@@ -81,18 +81,22 @@ function pasangData(r) {
 /** Muat data aktif. tampil=true memunculkan layar progres (saat aplikasi dibuka). pre = data yang sudah ikut di boot. */
 function muatData(tampil, pre) {
   if (D.memuat) return D.memuat;
-  if (pre) { const ulang = pasangData(pre); jadwalTarik(); syncChip(); return ulang ? muatUlangDiam() : Promise.resolve(); }
+  if (pre) { const ulang = pasangData(pre); jadwalTarik(); susulSheet(); syncChip(); return ulang ? muatUlangDiam() : Promise.resolve(); }
   const ov = tampil ? layarLogo('Memuat data kontrak') : null;   // v5.0.0: layar logo "isi" setelah masuk
   if (ov) ov.langkah(0);
   D.memuat = call('data.muat').then(r => {
     if (ov) ov.langkah(1, 'Kontrak aktif · ' + r.snap.tabs.Kontrak.r.length.toLocaleString('id-ID') + ' kontrak');
     const ulang = pasangData(r);
     if (ov) { ov.langkah(3); ov.selesai(); }
-    jadwalTarik(); syncChip();
+    jadwalTarik(); susulSheet(); syncChip();
     if (ulang) return muatUlangDiam();
   }).catch(e => { if (ov) ov.selesai(); throw e; }).finally(() => { D.memuat = null; });
   return D.memuat;
 }
+
+/** v5.13.1: isi sheet unit menyusul di latar, supaya angka Perlu Perhatian di menu lengkap sejak awal (dulu baru bertambah setelah halamannya dibuka). */
+let susulT = null;
+function susulSheet() { clearTimeout(susulT); susulT = setTimeout(() => { if (S.me && !S.me.wajibGanti && D.siap && !S.sr && can('kontrak.lihat')) muatSheetRingkas(); }, 4000); }
 
 /* ---------- tarik perubahan dari anggota tim lain ---------- */
 let tarikT = null;

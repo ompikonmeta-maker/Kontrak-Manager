@@ -2,7 +2,7 @@
    VOICE alat kerja harian tim FF: tenang, rapi. Alas abu + kartu putih, navy untuk tombol/aktif, teal aksen.
    Lapisan ini menimpa gaya lama (styles.css) tanpa mengubah nama elemen yang dipakai kode & tes. */
 html,body{min-height:100%}
-body{background:var(--out);color:var(--fg);font-family:var(--font);overflow-x:clip;transition:background .3s}
+body{margin:0;background:var(--out);color:var(--fg);font-family:var(--font);overflow-x:clip;transition:background .3s}
 body::before{display:none}
 .sky{display:none}
 b,strong{font-weight:600}
@@ -335,7 +335,12 @@ html.bulu .lgn-stage svg.cats,html.bulu .lgn-stage svg.crowd{opacity:1}
 .fpanel .fd select{width:100%}
 .fpanel .act{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .fpanel .grab{display:none;width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
-.kcards{display:none}
+.kcards{display:none;gap:8px;padding:4px 0}
+.kc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:start;gap:4px 10px;padding:12px 14px;border-radius:14px;background:var(--soft);cursor:pointer}
+.kc .no{font-weight:600;font-size:12.5px;overflow-wrap:anywhere}
+.kc .sb{grid-column:1/-1;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc .ft2{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.kc.sel{background:var(--tealbg)}
 .pf{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pg{min-width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:600 13px var(--font);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0 6px}
@@ -393,12 +398,7 @@ html.bulu .lgn-stage svg.cats,html.bulu .lgn-stage svg.crowd{opacity:1}
   .bulk.top.idle{display:none}
   .ktools .btn .t2{display:none}.ktools .btn.ico{width:44px;padding:0;justify-content:center}
   .kt-wrap{display:none}
-  .kcards{display:grid;gap:8px;padding:4px 0}
-  .kc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-radius:14px;background:var(--soft);cursor:pointer}
-  .kc .no{font-weight:600;font-size:12.5px;overflow-wrap:anywhere}
-  .kc .sb{grid-column:1/-1;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .kc .ft2{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}
-  .kc.sel{background:var(--tealbg)}
+  .kcards{display:grid}
   .pf{justify-content:center}.jump{display:none}
   .fpanel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:upSheet .3s var(--ease);z-index:72;max-height:85vh;overflow:auto;border:0}
   .fpanel .grab{display:block}
@@ -533,6 +533,21 @@ h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 @media (min-width:761px){
   .kt-wrap{overflow-x:clip}
   .kt-wrap thead th{position:sticky;top:var(--toph,0px);z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+  /* v5.13.1: tabel ikut lebar KOTAKNYA, bukan lebar layar (menu terkunci / jendela sempit = kotak sempit).
+     Dulu lebarnya mentok 1.087 px dan sisanya terpotong: kolom Umur & Nilai hilang tanpa bisa digeser. */
+  .ktk{container:ktk/inline-size}
+}
+@container ktk (max-width:1086px){
+  .kt-wrap td.kt1{width:99%;max-width:0}                     /* kolom nomor mengalah dulu; judul dipotong "…" */
+  .kt-wrap td.kt1 .no{overflow-wrap:anywhere}
+}
+@container ktk (max-width:960px){
+  .kt-wrap .ktu{display:none}                                /* UIC tetap ada di detail & Filter */
+  .kt-wrap th,.kt-wrap td{padding-left:7px;padding-right:7px}
+}
+@container ktk (max-width:780px){
+  .kt-wrap{display:none}
+  .kcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 }
 .ksorttx{font-size:12.5px}
 #kqMore svg{width:14px;height:14px;vertical-align:-2px}
@@ -966,3 +981,97 @@ details.more[open] summary{display:none}
 /* v5.12.1: tautan ke menu di dalam kalimat */
 .golink{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--teal);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .golink:hover{text-decoration-thickness:2px}
+
+/* ================= v5.13.1 · perbaikan hasil sapu bersih (UI saja) ================= */
+/* bar "n dipilih": aturan .top milik kepala halaman dulu ikut kena → menutup chip saringan di laptop, tombol terpotong di HP */
+.bulk.top{display:flex;flex-wrap:wrap;margin:0;gap:10px}
+.bulk .muted{color:inherit;opacity:.88}
+/* angka rupiah tidak patah dua baris */
+@media (min-width:761px){table.t td.num{white-space:nowrap}
+  .aklk{position:sticky;right:0;background:var(--card)}}   /* v5.13.1: kolom tombol Antrian selalu terlihat walau tabelnya perlu digeser */
+/* panel Filter selalu di atas kartu berikutnya (juga saat halaman baru muncul) */
+.card:has(.fpanel:not([hidden])){position:relative;z-index:6}
+/* form: kotak yang salah isi merah + pesan di bawahnya */
+.inp[aria-invalid="true"]{border-color:var(--crit)!important;box-shadow:0 0 0 1px var(--crit)}
+.ferr~small{display:none}
+.chipf .mono{white-space:nowrap}
+/* garis antar baris lurus (dulu ujungnya melengkung karena sudut baris 12 px) */
+.grp .pr:not(:hover):not(:has(.chk:checked)){border-radius:0}
+.ferr,.of>small.ferr{display:block;color:var(--crit);font-size:12.5px;font-weight:600;margin-top:6px;padding-left:2px}
+/* menu kiri di laptop pendek: jarak dirapatkan supaya semua menu muat; bila tetap tidak muat, ujungnya memudar */
+.nav{--pa:0px;--pb:0px;-webkit-mask-image:linear-gradient(transparent 0,#000 var(--pa),#000 calc(100% - var(--pb)),transparent 100%);mask-image:linear-gradient(transparent 0,#000 var(--pa),#000 calc(100% - var(--pb)),transparent 100%)}
+.nav.adaatas{--pa:22px}.nav.adabawah{--pb:30px}
+@media (min-width:761px) and (max-height:930px){
+  .side .brand{height:48px;margin-bottom:6px}
+  .side:not(.open) .nav a,.side:not(.open) .nb{height:46px;gap:2px}
+  .nav .sec{height:18px}
+  .side.open .nav a,.side.open .nb{height:42px}
+  .side.open .nav .sec{height:28px}
+}
+@media (min-width:761px) and (max-height:800px){
+  .rail{padding-top:8px;padding-bottom:8px}
+  .side .brand{height:42px;margin-bottom:4px}
+  .brand svg.logo{width:34px;height:34px}
+  .side:not(.open) .nav a,.side:not(.open) .nb{height:41px;gap:1px;border-radius:13px}
+  .side:not(.open) .nav a svg.i,.side:not(.open) .nb svg.i{width:18px;height:18px}
+  .nav,.rfoot{gap:1px}
+  .nav .sec{height:12px}
+  .rfoot{padding-top:5px;margin-top:4px}
+  .side.open .nav a,.side.open .nb{height:38px}
+  .side.open .nav .sec{height:26px}
+}
+@media (min-width:761px) and (max-height:700px){
+  .app{padding:8px}
+  .shell{padding:12px;min-height:calc(100vh - 16px)}
+  .side{top:20px;height:calc(100vh - 40px)}
+  .main>.top{margin-top:-12px;padding-top:12px;padding-bottom:12px}
+  .rail{padding-top:6px;padding-bottom:6px}
+  .side .brand{height:38px;margin-bottom:2px}
+  .side:not(.open) .nav a,.side:not(.open) .nb{height:36px;gap:1px}
+  .side:not(.open) .nav a svg.i,.side:not(.open) .nb svg.i{width:16px;height:16px}
+  .side:not(.open) .nav .sl,.side:not(.open) .nb .sl{font-size:10px}
+  .nav .sec{height:9px}
+  .side.open .nav a,.side.open .nb{height:33px}
+  .side.open .nav .sec{height:22px}
+  .ver{padding-top:2px}
+}
+@media screen and (max-width:760px){
+  /* panel Filter & form: menu bawah dulu menutup isian paling bawah */
+  body:has(#kfPanel:not([hidden])) .bnav,body:has(#kform-root .drawer) .bnav{display:none}
+  .fpanel{overscroll-behavior:contain}
+  /* bar aksi (Antrian, Upload, Import, Peran): di atas menu bawah, bukan di belakangnya */
+  .bulk:not(.top){bottom:calc(88px + env(safe-area-inset-bottom,0px));border-radius:22px;padding:12px 14px;gap:8px}
+  .bulk:not(.top)>.sp{display:none}
+  .bulk:not(.top)>b{flex:1 1 100%}
+  .bulk:not(.top)>.muted{flex:1 1 100%}
+  .bulk:not(.top) .btn{min-height:42px;flex:1 1 auto;justify-content:center}
+  .bulk.top .bmode,.bulk.top .inp{flex:1 1 100%}
+  .bulk.top .bmode button{flex:1}
+  .bulk.top .btn{min-height:42px;flex:1 1 auto;justify-content:center}
+  .bulk.top>.sp{display:none}
+  /* detail: tombol ⋮ selalu di ujung kanan (dulu di tengah bila hanya satu kontrak) */
+  .drawer .dmini{flex:1 1 auto}
+  /* form kontrak: judul dua baris tidak terpotong; Simpan selalu terlihat */
+  #kform-root .drawer .dtop{height:auto;min-height:56px;padding-top:7px;padding-bottom:7px}
+  #kform-root .drawer .sfoot{position:sticky;bottom:0;z-index:4;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  #kform-root .drawer .sfoot .btn{min-height:46px;flex:1 1 0;justify-content:center}
+  #kform-root .drawer .dbody{padding-bottom:20px}
+  /* tab Sheet unit: tombol Kirim tidak menempel ke kartu di bawahnya */
+  .sposh .skirim{margin-bottom:12px}
+  /* catatan berisi tombol: tombolnya turun ke bawah teks (dulu teks tinggal selebar 85 px) */
+  .npic{flex-wrap:wrap}
+  .npic>.tx{flex:1 1 calc(100% - 40px)}
+  .npic>.btn{min-height:42px;flex:1 1 auto!important;justify-content:center}
+  /* Beranda: chip tidak menempel ke batang pertama · Laporan: kotak angka terakhir selebar layar bila sendirian */
+  .content .card .chips2{margin-bottom:12px}
+  .lp-kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1}
+  /* garis antar baris kartu lurus */
+  table.t.stk>tbody>tr:not(.sel):not(.open){border-radius:0}
+  /* sasaran sentuh */
+  .chk{width:20px;height:20px}
+  .galm{min-height:36px;padding-left:12px;padding-right:12px}
+  table.t.stk.tg>tbody>tr>td.gakt{flex-wrap:nowrap}
+  table.t.stk.tg>tbody>tr>td.gakt:has([data-gest]){flex-wrap:wrap}
+  table.t.stk.tg>tbody>tr>td.gakt .btn{min-height:44px;padding:0 10px;gap:5px;flex:1 1 auto;justify-content:center;min-width:0}
+  table.t.stk.tg>tbody>tr>td.gakt .iconbtn{flex:none}
+}

@@ -682,6 +682,13 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.13.1 — perbaikan hasil sapu bersih (patch), 25 Des 2026
+- Permintaan pengguna: "lalu coba cek kembali dan sweeping kembali seluruh SKM, apakah masih ada bug, masih ada yg terlalu robotik, apakah UXnya sudah memudahkan experience pengguna, jika ada animasi2 yg mau ditambah infokan ke saya".
+- Cara menyapu: Chromium + server tiruan, 67 kontrak contoh, 13 halaman × ADMIN/MASTER/VIEWER × laptop 1366 & HP 390 px × terang/gelap; lalu alur (tambah, ubah, tutup, upload, import, antrian, BAKD, sinkron), menu kiri terkunci, lebar 800–1920 px, tinggi 620–1080 px. Tidak ada galat JavaScript atau server.
+- Bug terbesar yang ditemukan: di laptop 1366 px dengan menu kiri terkunci, kolom **Nilai** di daftar Kontrak hilang total (di 1280 px juga Umur di tahap); di HP isian terakhir Filter tertutup menu bawah, dan Filter yang dibuka <1,4 dtk setelah halaman muncul jatuh ke luar layar.
+- Usul UX yang mengubah perilaku tidak dibuild; masuk mockup login baru rev 1 (bagian 5).
+- Tes: 246/246 lulus (3 tes baru di `test/f5131.ui.test.js`). Belum dicek: layar HP sungguhan, Chrome di Windows dengan skala 125–150 %. Uji pengguna H1 (pasang v5.13.1), H93–H96 — belum.
+
 ## v5.13.0 — animasi tunggu saat tombol Masuk ditekan, 24 Des 2026
 - Laporan pengguna: tidak ada animasi saat menunggu setelah tombol Masuk ditekan (benar: tombol hanya redup + "Masuk…"). Mockup rev 1 berisi 3 ide (https://claude.ai/artifact/FtvSn4Um7Cjfmb1eERhjVF).
 - Jawaban (dikutip apa adanya): "saya suka versi 1 tapi dengan animasi kucing di 2A saya setuju juga. Untuk 2B tidak ya. jadi build 1A ditambhan 2A untuk anismasi bola untuk tema kucing. tema tongkat tetep sama saja mekanismenya, tapi loading air pada tombol aja yg dipake".

@@ -85,7 +85,7 @@ test('UI: upload dibuka di Error, alasan bisa disaring, pesan dobel diringkas, "
     });
     assert.match(b.ada, /href="https:\/\/docs\.google\.com\/spreadsheets\/d\/1AbC_xyz-9\/edit" target="_blank" rel="noopener"/);
     assert.match(b.ada, /Buka sheet/); assert.match(b.tanpa, /tes koneksi dulu/); assert.doesNotMatch(b.tanpa, /href=/);
-    assert.match(b.alarm, /DIUBAH_LUAR[\s\S]*docs\.google\.com\/spreadsheets\/d\/1AbC_xyz-9/);
+    assert.match(b.alarm, /Sel diubah di luar SKM[\s\S]*docs\.google\.com\/spreadsheets\/d\/1AbC_xyz-9/);
     assert.match(b.notif, /data-nlink="1"/); assert.doesNotMatch(b.notifMode, /docs\.google/); assert.doesNotMatch(b.notifLama, /Buka sheet/);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

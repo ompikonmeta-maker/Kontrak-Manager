@@ -318,7 +318,7 @@ function openPalette() {
   const close = () => { clearTimeout(palT); d.classList.add('closing'); setTimeout(() => d.remove(), 200); }; d._close = close;
   d.querySelector('#palX').onclick = close;   // v5.4.1: tombol tutup (di HP tampil sebagai ×)
   const CMD = [['tambah', 'Tambah kontrak', 'add', () => { go('kontrak'); openKontrakForm(null); }, 'kontrak.daftar'], ['upload', 'Upload Excel (template SKM)', 'up2', null, 'kontrak.import'],
-    ['import', 'Import data lama (sheet FF)', 'dl', null, 'kontrak.import'], ['beranda', 'Dashboard', 'dash'], ['kontrak', 'Kontrak', 'doc', null, 'kontrak.lihat'], ['perhatian', 'Perlu Perhatian', 'warn', null, 'kontrak.lihat'],
+    ['import', 'Import data lama (sheet FF)', 'dl', null, 'kontrak.import'], ['beranda', 'Beranda (dashboard)', 'dash'], ['kontrak', 'Kontrak', 'doc', null, 'kontrak.lihat'], ['perhatian', 'Perlu Perhatian', 'warn', null, 'kontrak.lihat'],
     ['gsheet', 'Sheet unit (Google Sheet)', 'sync', null, 'sinkron.jalankan'], ['pengaturan', 'Tahap & aturan', 'tune', null, 'pengaturan.kelola'], ['users', 'Pengguna', 'users', null, 'user.kelola'], ['sistem', 'Sistem', 'db', null, 'user.kelola'],
     ['laporan', 'Laporan pengurusan kontrak', 'chart', null, 'export'], ['__export', 'Export kontrak ke Excel', 'dl', () => { if (S.page !== 'kontrak') go('kontrak'); bukaExportModal(); }, 'export'],
     ['__backup', 'Backup database sekarang', 'db', () => backupSekarang(null), 'user.kelola'], ['__beres', 'Beres-beres data (lengkapi kontrak satu per satu)', 'edit', () => bukaBeres(), 'kontrak.update']].filter(c => !c[4] || can(c[4]));

@@ -4,7 +4,7 @@
   /* v5.7.0 · palet terang (Mockup UI5 warna rev 4): Fog Grey (alas) · Ocean Teal (30%: judul, menu aktif, tombol kedua) · Coral (10%: tombol utama, tanda baru) */
   --out:#D9DFE3; --bg:#E4E8EB; --card:#FFFFFF; --soft:#EEF1F3; --panel:#E9EDF0;
   --surface:#FFFFFF; --surface2:#EEF1F3; --surface3:#E4E8EB; --glass:rgba(255,255,255,.94);
-  --line:#DDE3E6; --line2:#C9D2D6; --fg:#24393C; --ink:#123B3F; --muted:#5E6F73; --mute:#5E6F73; --dim:#7F8E92;
+  --line:#DDE3E6; --line2:#C9D2D6; --fg:#24393C; --ink:#123B3F; --muted:#536468; --mute:#536468; --dim:#5E6F73;
   --c2:#155E63; --c2ink:#FFFFFF; --c2soft:#DCEBEC; --c2hi:#1D737A;
   --acc:#C94127; --acchi:#B23720; --accink:#FFFFFF; --accsoft:#FFE3DC; --hl:#FF6A4D;
   --rail:#F6F8F9; --railink:#155E63;
@@ -26,7 +26,7 @@
   /* v5.7.0 · palet gelap: Ink Navy (alas) · Mint (30%) · Hot Pink (10%, teks navy di atasnya) */
   --out:#0F1524; --bg:#141B2D; --card:#1D2640; --soft:#242E4C; --panel:#18203A;
   --surface:#1D2640; --surface2:#242E4C; --surface3:#2A3556; --glass:rgba(29,38,64,.95);
-  --line:#2E3957; --line2:#3A476A; --fg:#E3ECF5; --ink:#8EE3C8; --muted:#9AA6BC; --mute:#9AA6BC; --dim:#75819A;
+  --line:#2E3957; --line2:#3A476A; --fg:#E3ECF5; --ink:#8EE3C8; --muted:#A3AFC4; --mute:#A3AFC4; --dim:#8C98B0;
   --c2:#8EE3C8; --c2ink:#0F1626; --c2soft:#1E3B43; --c2hi:#A8EBD6;
   --acc:#FF3D8B; --acchi:#FF62A1; --accink:#141B2D; --accsoft:#4A1F3A; --hl:#FF3D8B;
   --rail:#232D4B; --railink:#C9D3E4;
