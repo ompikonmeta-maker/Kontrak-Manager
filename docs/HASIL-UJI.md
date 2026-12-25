@@ -694,7 +694,7 @@ bagian simpan yang dikunci dipersingkat.
 - Permintaan pengguna: "lalu coba cek kembali dan sweeping kembali seluruh SKM, apakah masih ada bug, masih ada yg terlalu robotik, apakah UXnya sudah memudahkan experience pengguna, jika ada animasi2 yg mau ditambah infokan ke saya".
 - Cara menyapu: Chromium + server tiruan, 67 kontrak contoh, 13 halaman × ADMIN/MASTER/VIEWER × laptop 1366 & HP 390 px × terang/gelap; lalu alur (tambah, ubah, tutup, upload, import, antrian, BAKD, sinkron), menu kiri terkunci, lebar 800–1920 px, tinggi 620–1080 px. Tidak ada galat JavaScript atau server.
 - Bug terbesar yang ditemukan: di laptop 1366 px dengan menu kiri terkunci, kolom **Nilai** di daftar Kontrak hilang total (di 1280 px juga Umur di tahap); di HP isian terakhir Filter tertutup menu bawah, dan Filter yang dibuka <1,4 dtk setelah halaman muncul jatuh ke luar layar.
-- Usul UX yang mengubah perilaku tidak dibuild; masuk mockup login baru rev 1 (bagian 5).
+- Usul UX yang mengubah perilaku tidak dibuild; masuk mockup login baru rev 1, bagian 5 (https://claude.ai/artifact/WMUZuFb558WYe2ejGPeqDD).
 - Tes: 246/246 lulus (3 tes baru di `test/f5131.ui.test.js`). Belum dicek: layar HP sungguhan, Chrome di Windows dengan skala 125–150 %. Uji pengguna H1 (pasang v5.13.1), H93–H96 — belum.
 
 ## v5.13.0 — animasi tunggu saat tombol Masuk ditekan, 24 Des 2026

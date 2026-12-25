@@ -51,7 +51,7 @@ function hidupkan(P, opt = {}) {
 
   /* ---------- masuk panggung: melompat-lompat dari tepi layar; Oren paling berat, temannya ikut terpental ---------- */
   function masuk(c, tunda = 0) {
-    const kn = c.K.id === 'tosca' || c.K.id === 'kuning'; if (tenang) { c.masuk = null; return; }
+    const kn = c.K.id === 'tosca' || c.K.id === 'kuning'; if (tenang) { c.masuk = null; c.x.x = c.x.t = c.K.x; c.x.v = c.y.x = c.y.v = 0; return; }     // gerakan dikurangi: langsung duduk di tempatnya
     c.masuk = { t: -tunda, n: c.K.id === 'tosca' ? 4 : 3, d: c.K.id === 'tosca' ? .27 : c.K.id === 'oren' ? .38 : .33, h: c.K.id === 'tosca' ? .62 : c.K.id === 'oren' ? .46 : .55, x0: P.cam.tuju[0] + (kn ? 1 : -1) * (P.cam.lihat / 2 + 1.5), k: -1, arah: kn ? -1 : 1 };
   }
   function langkahMasuk(c, dt) {

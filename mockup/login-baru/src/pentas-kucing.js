@@ -18,7 +18,7 @@ const PentasKucing = (() => {
     }
     /* ---------- kamera: empat kucing selalu utuh, karpet di bawah ---------- */
     function ukur() {
-      const r = wadah.getBoundingClientRect(); W = max(2, r.width); H = max(2, r.height); kotak = r; const a = W / H, kecil = opt.hp(), lb = kecil ? 5.7 : 5.9, tg = kecil ? max(3.3, 2.72 / max(.4, 1 - 58 / H)) : 3.3, T = max(lb / a, tg); P.cam.lebar = lb; P.cam.tinggi = tg; P.cam.tuju = [.05, T / 2 - (kecil ? .30 : min(.95, T * .16)), 0]; const d = dprMau(); P.ukur(W, H, d); ov.width = W * min(2, max(1, devicePixelRatio || 1)) | 0; ov.height = H * min(2, max(1, devicePixelRatio || 1)) | 0;
+      const r = wadah.getBoundingClientRect(); W = max(2, r.width); H = max(2, r.height); kotak = r; const a = W / H, kecil = opt.hp(), lb = kecil ? 5.7 : 5.9, tg = kecil ? max(3.3, 3.08 / max(.4, 1 - 58 / H)) : 3.3, T = max(lb / a, tg); P.cam.lebar = lb; P.cam.tinggi = tg; P.cam.tuju = [.05, T / 2 - (kecil ? .30 : min(.95, T * .16)), 0]; const d = dprMau(); P.ukur(W, H, d); ov.width = W * min(2, max(1, devicePixelRatio || 1)) | 0; ov.height = H * min(2, max(1, devicePixelRatio || 1)) | 0;
     }
     /* ---------- emote: hati, Zzz, ?, ! ---------- */
     function emote() {
