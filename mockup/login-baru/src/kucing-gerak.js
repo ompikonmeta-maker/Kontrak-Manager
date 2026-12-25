@@ -5,11 +5,12 @@ const { V, RX, RY, RZ, jepit, campur, halus, lin } = Kucing3, { sin, cos, sqrt, 
 const pg = (x = 0, k = 60, c = .8) => ({ x, v: 0, t: x, k, c });
 const maju = (p, dt) => { p.v += ((p.t - p.x) * p.k - 2 * p.c * sqrt(p.k) * p.v) * dt; p.x += p.v * dt; };
 const pg3 = (a, k, c) => a.map(x => pg(x, k, c)), nil3 = p => [p[0].x, p[1].x, p[2].x], tuju3 = (p, a) => { p[0].t = a[0]; p[1].t = a[1]; p[2].t = a[2]; };
-let geo = null;                                                     // bentuk & bulu dihitung sekali per halaman
+let geo = null;                                                     // bentuk & bulu dihitung sekali per halaman, dipakai ulang bila login dibuka lagi
 function siapkan(padat) {
-  if (geo && geo.padat >= padat) return geo;
-  geo = { padat, k: Kucing3.RAS.map(r => { const K = { ...r }, W = Object.fromEntries(Object.entries(r.warna).map(([k, v]) => [k, lin(v)])); Kucing3.tabung(Kucing3.bentuk(K)); return { K, W, bulu: Kucing3.tanamBulu(K, W, padat), kulit: Kucing3.kulit(K, W) }; }) }; return geo;
+  if (geo && geo.padat === padat) return geo;
+  geo = { padat, k: Kucing3.RAS.map(r => { const K = { ...r }, W = Object.fromEntries(Object.entries(r.warna).map(([k, v]) => [k, lin(v)])); Kucing3.tabung(Kucing3.bentuk(K)); return { K, W, bulu: null, kulit: null }; }) }; return geo;
 }
+function* kerjakan(g, padat) { if (!g.kulit) g.kulit = Kucing3.kulit(g.K, g.W); yield; if (!g.bulu) g.bulu = yield* Kucing3.tanamBulu(g.K, g.W, padat); }
 const kaliM = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 
 function buka(cv, opt = {}) {
@@ -27,9 +28,10 @@ function buka(cv, opt = {}) {
   const benangBuf = gl.createBuffer(), vBenang = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, benangBuf); at(0, 4, 16, 0); });
 
   /* ---------- rangka tiap kucing ---------- */
-  const kcg = G.k.map(({ K, W, bulu, kulit }, i) => {
+  const kcg = G.k.map((g, i) => {
+    const { K, W } = g;
     const s = K.s, [hy, hz, hx, hh, hd] = K.kpl, [by, bz, bx, bh, bd] = K.bdn, rp = K.tab[0].rp;
-    const c = { K, W, i, n: bulu.n, nIx: kulit.ix.length, nIm: kulit.im.length, s,
+    const c = { K, W, i, geo: g, siap: false, n: 0, nIx: 0, nIm: 0, s,
       x: pg(K.x, 40, 1), y: pg(0, 90, .5), z: pg(K.z, 40, 1), yaw: pg(0, 30, .9), sy: pg(1, 210, .32), mir: pg(0, 46, .55), con: pg(0, 46, .6), kY: pg(0, 42, .78), kP: pg(0, 48, .74), kR: pg(0, 38, .6),
       gx: pg(0, 190, .9), gy: pg(0, 190, .9), A: [pg(0, 420, .95), pg(0, 420, .95)], B: [pg(0, 260, .9), pg(0, 260, .9)], pup: pg(.55, 26, .9), mul: pg(0, 170, .72), basah: pg(0, 12, 1), bdr: pg(1, 40, 1),
       tz: [pg(0, 260, .42), pg(0, 260, .42)], tx: [pg(0, 260, .42), pg(0, 260, .42)], ty: [pg(0, 200, .5), pg(0, 200, .5)],
@@ -39,11 +41,23 @@ function buka(cv, opt = {}) {
     c.tg = [-1, 1].map(k => { const bahu = [k * bx * .36, K.kaki, zS + .035 * s], lt = [k * bx * .35, rp * .84, max(zB, zS) + .175 * s]; return { k, bahu, lt, p: pg3(lt, 120, .72), siku: pg3([0, 0, 0], 90, .8), putar: pg(0, 80, .8), uj: pg3([0, -.25, 1], 90, .85), angkat: pg(0, 90, .8) }; });
     c.kk = [-1, 1].map(k => ({ k, p: [k * (K.paha[0] + K.paha[3] * .55), rp * .82, K.paha[2] + K.paha[5] * .62], goy: pg(0, 90, .5) }));
     const [ks, pj] = K.ekor; c.ek = { ks, pj, pk: [ks * bx * .42, .15, bz - bd * .62], t: Array.from({ length: 6 }, () => null), ayun: pg(.5, 8, 1), naik: pg(0, 14, .7), cepat: pg(1, 8, 1), ph: i * 2.1 };
+    return c;
+  });
+  /** kirim kulit & bulu satu kucing ke kartu grafis */
+  function pasangGeo(c) {
+    const { bulu, kulit } = c.geo; c.n = bulu.n; c.nIx = kulit.ix.length; c.nIm = kulit.im.length;
     c.vBulu = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, pita); at(0, 2, 8, 0); buf(bulu.D); for (let a = 0; a < 4; a++) at(a + 1, 4, 64, a * 16, 1); });
     c.vKulit = vao(() => { buf(kulit.v); for (let a = 0; a < 3; a++) at(a, 4, 48, a * 16); buf(kulit.ix, gl.ELEMENT_ARRAY_BUFFER); });
     c.vMata = vao(() => { buf(kulit.m); at(0, 4, 32, 0); at(1, 4, 32, 16); buf(kulit.im, gl.ELEMENT_ARRAY_BUFFER); });
-    return c;
-  });
+    c.siap = true;
+  }
+  /** cicil pembuatan bulu di sela-sela layar: ±7 ms per giliran. Urutan: yang kecil dulu, Oren (paling berat) terakhir */
+  let mati = false;
+  function tanam(adaSatu, sekaligus) {
+    const antre = [1, 3, 0, 2]; let g = null, c = null; const ch = sekaligus ? null : new MessageChannel();
+    const giliran = () => { if (mati) return; const t = performance.now(); while (sekaligus || performance.now() - t < 7) { if (!g) { const i = antre.shift(); if (i == null) return; c = kcg[i]; g = kerjakan(c.geo, G.padat); } if (g.next().done) { g = null; pasangGeo(c); if (adaSatu) adaSatu(c); if (!sekaligus) break; } } ch.port2.postMessage(0); };
+    if (ch) ch.port1.onmessage = giliran; giliran();
+  }
 
   /* titik di ruang diam → dunia (sama dengan badan() di shader) */
   function titik(c, p, w) {
@@ -58,7 +72,7 @@ function buka(cv, opt = {}) {
     cam.W = w; cam.H = h; cv.width = max(2, w * dpr | 0); cv.height = max(2, h * dpr | 0); const fov = .40, asp = w / h, jarak = max(cam.tinggi / 2 / Math.tan(fov / 2), cam.lebar / 2 / (Math.tan(fov / 2) * asp)); const tj = cam.tuju, el = .115; cam.pos = [tj[0], tj[1] + sin(el) * jarak, tj[2] + cos(el) * jarak];
     const mk = V.n(V.k(cam.pos, tj)), kn = V.n(V.x([0, 1, 0], mk)), a = V.x(mk, kn), f = 1 / Math.tan(fov / 2), n = max(.3, jarak - 5), r = jarak + 8;
     const view = [kn[0], a[0], mk[0], 0, kn[1], a[1], mk[1], 0, kn[2], a[2], mk[2], 0, -V.d(kn, cam.pos), -V.d(a, cam.pos), -V.d(mk, cam.pos), 1], pr = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, 2 * r * n / (n - r), 0];
-    Object.assign(cam, { VP: kaliM(pr, view), kn, at: a, mk, jarak, fov, asp, px: 2 * Math.tan(fov / 2) * jarak / cv.height, skala: h / (2 * Math.tan(fov / 2) * jarak) });
+    Object.assign(cam, { VP: kaliM(pr, view), kn, at: a, mk, jarak, fov, asp, lihat: 2 * Math.tan(fov / 2) * asp * jarak, px: 2 * Math.tan(fov / 2) * jarak / cv.height, skala: h / (2 * Math.tan(fov / 2) * jarak) });
   }
   const layar = p => { const m = cam.VP, x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(x / w * .5 + .5) * cam.W, (.5 - y / w * .5) * cam.H]; };
   const sinarDari = (sx, sy) => { const x = (sx / cam.W * 2 - 1) * Math.tan(cam.fov / 2) * cam.asp, y = (1 - sy / cam.H * 2) * Math.tan(cam.fov / 2); return V.n(V.t(V.t(V.s(cam.kn, x), V.s(cam.at, y)), V.s(cam.mk, -1))); };
@@ -95,10 +109,10 @@ function buka(cv, opt = {}) {
   let kualitas = 1;
   function gambar() {
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u.uVP, false, cam.VP); gl.uniform1f(PL.u.uZ, 0); gl.uniform1f(PL.u.uTerang, st.terang); const by = new Float32Array(36); kcg.forEach((c, i) => { const h = max(0, c.y.x), k = 1 / (1 + h * 2.4); by.set([c.x.x + .05, c.z.x + .02, (c.K.bdn[2] + c.K.paha[3] * .4) * 1.14 * (1 + h * .3), .95 * k], i * 4); by.set([c.x.x, c.z.x + c.K.bdn[4] * .85, c.K.bdn[2] * .72, .5 * k], 16 + i * 4); }); if (st.bola) by.set([st.bola.p[0], st.bola.p[2], st.bola.r * 1.15 / (1 + max(0, st.bola.p[1] - st.bola.r) * .6), .8 / (1 + max(0, st.bola.p[1] - st.bola.r) * 1.6)], 32); gl.uniform4fv(PL.u.uByg, by); gl.bindVertexArray(vKotak); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u.uVP, false, cam.VP); gl.uniform1f(PL.u.uZ, 0); gl.uniform1f(PL.u.uTerang, st.terang); const by = new Float32Array(36); kcg.forEach((c, i) => { if (!c.siap) return; const h = max(0, c.y.x), k = 1 / (1 + h * 2.4); by.set([c.x.x + .05, c.z.x + .02, (c.K.bdn[2] + c.K.paha[3] * .4) * 1.14 * (1 + h * .3), .95 * k], i * 4); by.set([c.x.x, c.z.x + c.K.bdn[4] * .85, c.K.bdn[2] * .72, .5 * k], 16 + i * 4); }); if (st.bola) by.set([st.bola.p[0], st.bola.p[2], st.bola.r * 1.15 / (1 + max(0, st.bola.p[1] - st.bola.r) * .6), .8 / (1 + max(0, st.bola.p[1] - st.bola.r) * 1.6)], 32); gl.uniform4fv(PL.u.uByg, by); gl.bindVertexArray(vKotak); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     const tt = kcg.map(c => { const [hy, hz, hx, hh] = c.K.kpl, [by2, bz, bx, bh] = c.K.bdn; return { k: [...titik(c, [0, hy, hz], 1), (hx + hh) * .5], b: [...titik(c, [0, by2, bz], 0), (bx + min(bh, bx)) * .5] }; });
-    for (const c of kcg.slice().sort((a, b) => b.z.x - a.z.x)) {
+    for (const c of kcg.filter(c => c.siap).sort((a, b) => b.z.x - a.z.x)) {
       pasang(c); const K = c.K;
       gl.useProgram(PK.p); umum(PK, c); gl.bindVertexArray(c.vKulit); gl.drawElements(gl.TRIANGLES, c.nIx, gl.UNSIGNED_INT, 0);
       gl.useProgram(PM.p); umum(PM, c); const u = PM.u; gl.uniform3fv(u.uIr1, lin(K.iris[0])); gl.uniform3fv(u.uIr2, lin(K.iris[1])); gl.uniform3fv(u.uKlp, V.c(c.W.a, c.W.b, K.pola === 'polos' ? .1 : .15)); gl.uniform1f(u.uPup, jepit(c.pup.x, 0, 1.1)); gl.uniform1f(u.uBasah, c.basah.x); gl.bindVertexArray(c.vMata); gl.drawElements(gl.TRIANGLES, c.nIm, gl.UNSIGNED_SHORT, 0);
@@ -131,7 +145,7 @@ function buka(cv, opt = {}) {
       for (let i = 0; i < 6; i++) { if (!E.t[i]) E.t[i] = ar[i].slice(); else { const k = 1 - exp(-dt * (26 - 3.4 * i)); for (let j = 0; j < 3; j++) E.t[i][j] += (ar[i][j] - E.t[i][j]) * k; E.t[i][1] = max(E.t[i][1], .085 * c.s); } if (i === 0) E.t[0] = ar[0].slice(); }
     }
   }
-  const api = { gl, cv, kcg, st, cam, titik, arahKe, layar, bidang, kena, ukur, gambar, langkah, tenang, pg, maju, tuju3, nil3, get kualitas() { return kualitas; }, set kualitas(v) { kualitas = v; }, buang() { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
+  const api = { gl, cv, kcg, tanam, st, cam, titik, arahKe, layar, bidang, kena, ukur, gambar, langkah, tenang, pg, maju, tuju3, nil3, get kualitas() { return kualitas; }, set kualitas(v) { kualitas = v; }, buang() { mati = true; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
   return api;
 }
 return { buka, siapkan, pg, maju };

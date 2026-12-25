@@ -14,7 +14,7 @@ function hidupkan(P, opt = {}) {
   const kcg = P.kcg, suara = opt.suara || (() => {}), tenang = P.tenang;
   const KU = { mood: 'diam', bungkam: false, tuju: null, field: null, ketikT: -9, sentuh: null, sejak: 0, tidur: false, aktifT: 0, emote: [] };
   const emo = (c, jenis, dy = 0) => KU.emote.push({ c, jenis, t: 0, dy, x: R(-.12, .12), m: jenis === 'z' ? 2.6 : 1.5 });
-  kcg.forEach(c => Object.assign(c, { sifat: SIFAT[c.K.id], kedipT: R(.6, 3), kedip: null, aksiT: R(1.5, 5) + c.i, aksi: null, elusK: 0, bobo: 0, bangun: 0, gesit: R(.85, 1.15), tatap: null, loncatT: -1, acuh: R(0, 9), tl: [0, 0], mulT: 0, zT: 0 }));
+  kcg.forEach(c => Object.assign(c, { sifat: SIFAT[c.K.id], kedipT: R(.6, 3), kedip: null, aksiT: R(1.5, 5) + c.i, aksi: null, masuk: { t: -1e9 }, elusK: 0, bobo: 0, bangun: 0, gesit: R(.85, 1.15), tatap: null, loncatT: -1, acuh: R(0, 9), tl: [0, 0], mulT: 0, zT: 0 }));
 
   /* ---------- kelopak mata ---------- */
   function berkedip(c, lama = .10, dobel) { if (!c.kedip) c.kedip = { t: 0, lama, dobel }; }
@@ -31,7 +31,7 @@ function hidupkan(P, opt = {}) {
     telinga: (c, t, a) => { if (!a.i) a.i = pilih([1, 2]); const k = a.i - 1, w = t < .42 ? sin(t * 48) * exp(-t * 4) : 0; c.tz[k].t += .42 * w; c.ty[k].t += .5 * w; return t > .6; },
     lirik: (c, t, a) => { if (!a.g) a.g = [pilih([-1, 1]) * R(.14, .24), R(-.05, .10)]; const k = halus(0, .1, t) * halus(1.9, 1.7, t); c.gx.t = campur(c.gx.t, a.g[0], k); c.gy.t = campur(c.gy.t, a.g[1], k); return t > 1.9; },
     miring: (c, t, a) => { if (!a.k) { a.k = pilih([-1, 1]) * R(.20, .34); suara('tanya', c, .5); } const k = halus(0, .3, t) * halus(2.1, 1.7, t); c.kR.t += a.k * k; c.pup.t += .3 * k; c.tz[a.k > 0 ? 1 : 0].t += .15 * k; return t > 2.2; },
-    toleh: (c, t, a) => { if (!a.o) { const l = kcg.filter(o => o !== c); a.o = pilih(l); a.d = R(1.2, 2.2); } const d = P.arahKe(c, P.titik(a.o, [0, a.o.K.kpl[0], 0], 1)), k = halus(0, .3, t) * halus(a.d + .4, a.d, t); c.kY.t = campur(c.kY.t, jepit(Math.atan2(d[0], max(.35, d[2])), -.75, .75), k); c.kP.t = campur(c.kP.t, jepit(-d[1] * .16, -.2, .25), k); c.gx.t = campur(c.gx.t, jepit(d[0] * .3, -.22, .22), k); return t > a.d + .5; },
+    toleh: (c, t, a) => { if (!a.o) { const l = kcg.filter(o => o !== c && !o.masuk); if (!l.length) return true; a.o = pilih(l); a.d = R(1.2, 2.2); } const d = P.arahKe(c, P.titik(a.o, [0, a.o.K.kpl[0], 0], 1)), k = halus(0, .3, t) * halus(a.d + .4, a.d, t); c.kY.t = campur(c.kY.t, jepit(Math.atan2(d[0], max(.35, d[2])), -.75, .75), k); c.kP.t = campur(c.kP.t, jepit(-d[1] * .16, -.2, .25), k); c.gx.t = campur(c.gx.t, jepit(d[0] * .3, -.22, .22), k); return t > a.d + .5; },
     nguap: (c, t, a) => { const k = halus(0, .55, t) * halus(1.75, 1.35, t); c.mul.t = 1.05 * k; lelapkan(c, k * 1, 0); c.kP.t -= .26 * k; c.tz[0].t += .35 * k; c.tz[1].t += .35 * k; c.sy.t += .035 * k; if (!a.s && t > .2) { a.s = 1; suara('nguap', c); } return t > 2; },
     cium: (c, t) => { const k = halus(0, .2, t) * halus(1.3, 1, t); c.kP.t += .16 * k; c.con.t += .06 * k; c.kP.t += .035 * sin(t * 26) * k; return t > 1.4; },
     ngantuk: (c, t, a) => { const k = halus(0, 1.2, t) * halus(3.3, 3.05, t); lelapkan(c, .85 * k, 0); c.kP.t += .30 * k; if (t > 3.05 && !a.s) { a.s = 1; c.kP.v -= 5; c.sy.v += .5; berkedip(c, .08, true); } return t > 3.6; },
@@ -40,7 +40,7 @@ function hidupkan(P, opt = {}) {
     garuk: (c, t, a) => { if (!a.k) a.k = pilih([1, 2]); const i = a.k - 1, k = halus(0, .25, t) * halus(1.9, 1.6, t), s = c.s, e = c.K.tel[i], m = P.titik(c, V.t(e.pv, [(i ? .10 : -.10) * s, -.10 * s, .12 * s]), 1); if (k > .02) { const w = sin(t * 34); tanganKe(c, i, V.t(m, [.03 * w * s, .035 * w * s, 0]), [(i ? 1 : -1) * .34 * s, -.10 * s, .10 * s], [i ? -.3 : .3, 1, 0], 0); c.kR.t += (i ? .24 : -.24) * k + .03 * w * k; c.tz[i].t += .25 * k + .2 * w * k; lelapkan(c, .9 * k, .2 * k); } return t > 2; },
     goyangKaki: (c, t) => { const k = halus(0, .2, t) * halus(2.4, 2.1, t); c.kk[0].goy.t = sin(t * 7) * .9 * k; c.kk[1].goy.t = sin(t * 7 + 1.3) * .9 * k; if (t > 2.4) c.kk.forEach(g => { g.goy.t = 0; }); return t > 2.5; },
     colek: (c, t, a) => {                                                            // si Oren iseng mencolek tetangganya
-      if (!a.o) { a.o = kcg.filter(o => o !== c).sort((x, y) => abs(x.x.x - c.x.x) - abs(y.x.x - c.x.x))[0]; a.i = a.o.x.x > c.x.x ? 1 : 0; a.n = 0; }
+      if (!a.o) { a.o = kcg.filter(o => o !== c && !o.masuk).sort((x, y) => abs(x.x.x - c.x.x) - abs(y.x.x - c.x.x))[0]; if (!a.o) return true; a.i = a.o.x.x > c.x.x ? 1 : 0; a.n = 0; }
       const o = a.o, s = c.s, sis = a.i ? -1 : 1, m = P.titik(o, [sis * o.K.kpl[2] * .92, o.K.kpl[0] - o.K.kpl[3] * (o.K.id === 'biru' ? 2.0 : .1), o.K.kpl[4] * .55], o.K.id === 'biru' ? 0 : 1), k = halus(.2, .5, t) * halus(2.5, 2.2, t), ketuk = max(0, sin((t - .5) * 9)) * (t > .5 && t < 2 ? 1 : 0);
       if (k > .02) tanganKe(c, a.i, V.t(m, [sis * (.16 - .15 * ketuk) * s, 0, .06]), [(a.i ? 1 : -1) * .16 * s, .02, .20 * s], [-sis, .10, .1], 0); c.kY.t = campur(c.kY.t, a.i ? .55 : -.55, k); c.gx.t = campur(c.gx.t, a.i ? .22 : -.22, k);
       const kn = Math.floor((t - .5) * 9 / TAU + .25); if (t > .5 && t < 2 && kn > a.n) { a.n = kn; o.mir.v += -sis * 1.3; o.kR.v += -sis * 1.6; berkedip(o, .09); if (kn === 2) { suara('tanya', o, .8); emo(o, '?'); o.tatap = { p: () => P.titik(c, [0, c.K.kpl[0], 0], 1), t: P.st.t + 1.7 }; } } return t > 2.7; }
@@ -48,6 +48,20 @@ function hidupkan(P, opt = {}) {
 
   /* ---------- loncat ---------- */
   function loncat(c, tinggi = 1) { if (tenang) return; c.loncatT = 0; c.loncatK = tinggi; }
+
+  /* ---------- masuk panggung: melompat-lompat dari tepi layar; Oren paling berat, temannya ikut terpental ---------- */
+  function masuk(c, tunda = 0) {
+    const kn = c.K.id === 'tosca' || c.K.id === 'kuning'; if (tenang) { c.masuk = null; return; }
+    c.masuk = { t: -tunda, n: c.K.id === 'tosca' ? 4 : 3, d: c.K.id === 'tosca' ? .27 : c.K.id === 'oren' ? .38 : .33, h: c.K.id === 'tosca' ? .62 : c.K.id === 'oren' ? .46 : .55, x0: P.cam.tuju[0] + (kn ? 1 : -1) * (P.cam.lihat / 2 + 1.5), k: -1, arah: kn ? -1 : 1 };
+  }
+  function langkahMasuk(c, dt) {
+    const m = c.masuk; m.t += dt; if (m.t < 0) { c.x.x = c.x.t = m.x0 == null ? -99 : m.x0; c.x.v = 0; c.y.x = 0; return; }
+    const k = Math.floor(m.t / m.d), u = m.t / m.d - k, akhir = k >= m.n; if (k !== m.k) { m.k = k; if (k > 0) { c.sy.v -= akhir ? 3.2 : 2.2; for (const j of [0, 1]) c.tz[j].v += 5; suara(akhir && c.K.id === 'oren' ? 'gedebuk' : 'mendarat', c, akhir ? 1 : .5);
+      if (akhir && c.K.id === 'oren') for (const o of kcg) if (o !== c && !o.masuk) { o.y.v += R(1.5, 2.1); o.sy.v += 1.1; o.kP.v -= 2.5; o.tz[0].v -= 5; o.tz[1].v -= 5; o.tatap = { p: () => P.titik(c, [0, c.K.kpl[0], 0], 1), t: st.t + 1.5 }; } } }
+    if (akhir) { c.x.x = c.x.t = c.K.x; c.y.x = 0; c.y.v = 0; c.masuk = null; c.kR.v += R(-2, 2); c.aksiT = R(1.4, 3.5); return; }
+    c.x.x = c.x.t = campur(m.x0, c.K.x, (k + u) / m.n); c.x.v = 0; c.y.x = 4 * m.h * u * (1 - u); c.y.v = 0; c.yaw.t = m.arah * .62 * (k < m.n - 1 ? 1 : 1 - u); c.sy.t = u < .5 ? 1.07 : 1.02; c.kP.t -= .10; c.kk.forEach(g => { g.goy.t = -.8 * sin(PI * u); });
+    for (const i of [0, 1]) { const g = c.tg[i], p = P.titik(c, [g.lt[0], g.lt[1] + .16 * sin(PI * u) * c.s, g.lt[2] + .10 * c.s], 0); tanganKe(c, i, p, [0, 0, .1], [0, -.2, 1], 0); for (let j = 0; j < 3; j++) { g.p[j].x += (p[j] - g.p[j].x) * .5; } }
+  }
 
   /* ---------- bola benang ---------- */
   const st = P.st; let bola = null;
@@ -57,7 +71,7 @@ function hidupkan(P, opt = {}) {
     if (tenang || st.bola) return; const r = .185, x0 = P.cam.tuju[0] + P.cam.lebar * .62;
     bola = st.bola = { p: [x0, 1.5, .95], v: [-1.9, .6, 0], r, sk: P.pg(1, 240, .3), pt: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), w: [0, 0, 1], wv: 6, br: [], n: 0, urut: OPER(), ke: null, tLepas: 0, fase: 'terbang' }; for (let i = 0; i < 26; i++) bola.br.push([x0 + .3, .5, .95]); oper();
   }
-  const titikPukul = c => { const kk = c.K; return [c.x.x + (c === kcg[2] ? .62 : c === kcg[3] ? -.10 : 0), kk.id === 'oren' ? .62 : .46, c.z.x + kk.bdn[4] + kk.bdn[1] + .48 * c.s ** .5]; };
+  const titikPukul = c => { const kk = c.K; return [c.x.x + (kk.id === 'oren' ? .62 : kk.id === 'kuning' ? -.10 : 0), kk.id === 'oren' ? .62 : .46, c.z.x + kk.bdn[4] + kk.bdn[1] + .48 * c.s ** .5]; };
   function oper() { const b = bola, c = b.urut[b.n++ % b.urut.length], g = 5.2, q = titikPukul(c), T = R(.78, .98); b.ke = c; b.T = T; b.t = 0; b.v = [(q[0] - b.p[0]) / T, (q[1] - b.p[1]) / T + g * T / 2, (q[2] - b.p[2]) / T]; b.wv = -b.v[0] * 3.2 + R(-2, 2); b.w = V.n([R(-.3, .3), R(-.3, .3), 1]); b.sisi = q[0] >= c.x.x ? 1 : 0; b.pukul = 0; }
   function langkahBola(dt) {
     const b = bola; if (!b) return; const g = 5.2; b.t += dt; P.maju(b.sk, dt);
@@ -90,6 +104,8 @@ function hidupkan(P, opt = {}) {
       c.kY.t = yw * ikut; c.kP.t = pt * ikut * .9; c.kR.t = sin(t * .31 + c.acuh) * .035 - yw * .05; c.gx.t = jepit(yw * .34, -.24, .24); c.gy.t = jepit(-pt * .42, -.20, .20); c.mir.t = sin(t * .43 + c.acuh * 2) * .012; c.con.t = 0; c.yaw.t = yw * .10; c.sy.t = 1; c.pup.t = bola ? .95 : .64; c.mul.t = 0; c.basah.t = 0; c.lajuNapas = 1.55; c.dalamNapas = 1;
       for (const k of [0, 1]) { c.tz[k].t = .02 * sin(t * .7 + k * 2 + c.i); c.tx[k].t = 0; c.ty[k].t = yw * (k ? -.12 : .12); tanganDiam(c, k); } lelapkan(c, .06, .05);
       c.ek.ayun.t = .55; c.ek.naik.t = 0; c.ek.cepat.t = 1;
+      if (c.masuk) { langkahMasuk(c, dt); continue; }
+      if (c.y.x < 0) { c.y.x = 0; c.y.v *= -.25; }
       // elusan tangan pengguna
       c.elusK *= exp(-dt * .55); const el = halus(.12, .55, c.elusK) * (m === 'malu' || sibuk ? .3 : 1), sis = KU.sentuh && KU.sentuh.c === c ? jepit(KU.sentuh.p[0] / K.kpl[2], -1, 1) : 0;
       if (el > .01) { lelapkan(c, .06 + .94 * el, .05 + .95 * el); c.kR.t += sis * .16 * el; c.kP.t += -.10 * el; c.kY.t += sis * .12 * el; c.mir.t += sis * .05 * el; c.tz[0].t += .20 * el; c.tz[1].t += .20 * el; c.lajuNapas = 1.2; c.ek.naik.t = .5 * el; c.zT -= dt * el; if (c.zT <= 0 && c.elusK > .7) { c.zT = 1.15; emo(c, 'hati'); } }
@@ -127,7 +143,7 @@ function hidupkan(P, opt = {}) {
     KU.emote = KU.emote.filter(e => (e.t += dt) < e.m);
     P.langkah(dt);
   }
-  Object.assign(KU, { P, langkah, elus, emo, loncatSemua(k = 1) { kcg.forEach((c, i) => setTimeout(() => loncat(c, k * (c.K.id === 'oren' ? .78 : c.K.id === 'tosca' ? 1.15 : 1)), opt.serempak ? 0 : i * 90)); }, loncat, mulaiBola, akhirBola(menang) { if (!bola) return; if (menang) KU.lempar = 1; else bola.jatuhkan = 1; if (bola.fase === 'terbang' && bola.T - bola.t > .5) bola.t = bola.t; }, get bola() { return bola; }, bersihBola() { bola = st.bola = null; KU.lempar = 0; }, aktif() { KU.aktifT = st.t; }, AKSI });
+  Object.assign(KU, { P, langkah, elus, emo, masuk, loncatSemua(k = 1) { kcg.forEach((c, i) => setTimeout(() => !c.masuk && loncat(c, k * (c.K.id === 'oren' ? .78 : c.K.id === 'tosca' ? 1.15 : 1)), opt.serempak ? 0 : i * 90)); }, loncat, mulaiBola, akhirBola(menang) { if (!bola) return; if (menang) KU.lempar = 1; else bola.jatuhkan = 1; if (bola.fase === 'terbang' && bola.T - bola.t > .5) bola.t = bola.t; }, get bola() { return bola; }, bersihBola() { bola = st.bola = null; KU.lempar = 0; }, aktif() { KU.aktifT = st.t; }, AKSI });
   return KU;
 }
 return { hidupkan };

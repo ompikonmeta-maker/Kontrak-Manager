@@ -88,7 +88,7 @@ function corak(K, p, n, W) {
   const dy = K.lhr[0] - .10 * s, bib = halus(1.1, .55, Math.hypot(x / (K.bdn[2] * .50), (y - dy + K.bdn[3] * .34) / (K.bdn[3] * .62)) + .12 * nk) * halus(.15, .6, n[2]); p1 = max(p1, bib * (K.pola === 'polos' ? .80 : 1));
   c = V.c(c, W.p, p1 * .94);
   // rona pipi
-  const rn = halus(1, .15, Math.hypot((abs(x) - .335 * s) / (.105 * s), (y - ny - .012 * s) / (.072 * s))) * dpn; c = V.c(c, [.95, .22, .22], rn * .34);
+  const rn = halus(1, .15, Math.hypot((abs(x) - .335 * s) / (.105 * s), (y - ny - .012 * s) / (.072 * s))) * dpn; c = V.c(c, [.95, .22, .22], rn * (K.id === 'tosca' ? .10 : .34));
   return c;
 }
 const garisMulut = (K, x, y) => {                                                       // jarak ke garis mulut "ω" (skala wajah)
@@ -100,7 +100,8 @@ const garisMulut = (K, x, y) => {                                               
    BULU: tiap helai = [akar xyz, bagian][normal × tegak, panjang][arah rebah, acak][warna, lebar]
    bagian: 0 badan, 1–2 telinga, 3–7 tabung (tangan ki/ka, kaki ki/ka, ekor), 8–9 kelopak mata, 10 kumis
    ===================================================================== */
-function tanamBulu(K, W, padat) {
+/* generator: berhenti sebentar tiap ±500 helai supaya halaman tetap lancar (form bisa langsung diketik) */
+function* tanamBulu(K, W, padat) {
   const R = acakan(K.id.length * 7919 + K.id.charCodeAt(0) * 131), o = [], s = K.s, { NU, NV, P, N } = K, [hy, hz, hx, hh] = K.kpl, ny = K.hdg[1];
   const helai = (p, bg, n, tegak, L, f, c, w) => o.push(p[0], p[1], p[2], bg, n[0] * tegak, n[1] * tegak, n[2] * tegak, L, f[0], f[1], f[2], R(), c[0], c[1], c[2], w);
   const datar = (f, n) => { const d = V.d(f, n); return V.n([f[0] - n[0] * d, f[1] - n[1] * d, f[2] - n[2] * d]); };
@@ -110,6 +111,7 @@ function tanamBulu(K, W, padat) {
     tot += Math.hypot(...x) * (1 + 1.5 * kep) * (a[1] < K.dasar ? .25 : 1); cdf[i * NV + j] = tot; }
   const jml = tot * 5600 * padat | 0;
   for (let m = 0; m < jml; m++) {
+    if (!(m & 511)) yield;
     const t = R() * tot; let lo = 0, hi = cdf.length - 1; while (lo < hi) { const q = lo + hi >> 1; if (cdf[q] < t) lo = q + 1; else hi = q; }
     const i = lo / NV | 0, j = lo % NV, a = R(), b = R(), A = i * (NV + 1) + j, B = A + 1, C = A + NV + 1, D = C + 1, mx = k => { const q = [0, 0, 0]; for (let e = 0; e < 3; e++) q[e] = (k[A][e] * (1 - b) + k[B][e] * b) * (1 - a) + (k[C][e] * (1 - b) + k[D][e] * b) * a; return q; };
     const p = mx(P), n = V.n(mx(N)), x = p[0], y = p[1], kep = halus(K.lhr[1], K.lhr[2], y), dpn = n[2] > -.1;
@@ -143,12 +145,14 @@ function tanamBulu(K, W, padat) {
     const n3 = 1000 * padat * s | 0; for (let m = 0; m < n3; m++) { const vv = (R() < .5 ? -1 : 1) * campur(.86, 1, R()), u = R() * .97, q = titikTel(e, u, vv, 0); helai(q, 1 + ei, V.n(V.t(V.t(e.F, V.s(e.U, .6)), V.s(e.R, vv * .8))), .50, campur(.035, .065, R()) * s, V.n(V.t(V.s(e.U, 1), V.s(e.R, vv * .75))), V.s(V.c(W.a, W.c, .30 + .3 * R()), 1.05), .0032); }
   });
   // --- tabung: tangan, kaki belakang, ekor
-  K.tab.forEach((T, ti) => {
-    const n = T.luas * (ti < 4 ? 13000 : 5600) * padat | 0; for (let m = 0; m < n; m++) { const r = R(), th = R() * TAU, u = T.pilih(r, R()), [q, nn, c, L, buang] = T.titik(u, th, W, K); if (buang) continue; const nz = derau(u * 16 + ti * 9, cos(th) * 2.2, sin(th) * 2.2);
+  for (let ti = 0; ti < K.tab.length; ti++) { const T = K.tab[ti];
+    const n = T.luas * (ti < 4 ? 13000 : 5600) * padat | 0; for (let m = 0; m < n; m++) { if (!(m & 511)) yield; const r = R(), th = R() * TAU, u = T.pilih(r, R()), [q, nn, c, L, buang] = T.titik(u, th, W, K); if (buang) continue; const nz = derau(u * 16 + ti * 9, cos(th) * 2.2, sin(th) * 2.2);
       const f = V.n([1, nz * .35 + nn[1] * .1, derau(u * 16, cos(th) * 3, 7 + sin(th) * 3) * .35]); helai(q, 3 + ti, nn, .52 + .25 * nz, L * campur(.75, 1.2, R()), f, V.s(c, .86 + .28 * R()), T.lebar || .0042); }
-  });
+  }
+  yield;
   // --- kelopak mata: tumbuh hanya di bagian yang sedang tertutup
   K.mata.forEach((e, i) => { const n = 2600 * padat * s | 0; for (let m = 0; m < n; m++) { const r = sqrt(R()), a = R() * TAU, u = r * cos(a), v = r * sin(a), q = titikMata(K, e, u, v, .012), nn = V.n(V.t(V.t(V.s(e.R, u * .45), V.s(e.U, v * .3 + .42)), e.F)); const c = corak(K, [q[0], K.hdg[1] + .30 * s, q[2]], [0, 0, 1], { ...W }); helai(q, 8 + i, nn, .30, (.024 + .014 * R()) * s, V.n(V.t(V.s(e.U, -.55), V.s(e.R, u * .8))), V.s(V.c(c, W.c, .06), .86 + .26 * R()), .0025); } });
+  yield;
   // acak urutan supaya "gambar sebagian" = bulu lebih jarang merata (untuk perangkat lambat)
   const B = 16, n = o.length / B, D = new Float32Array(o.length), ix = Uint32Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = R() * (i + 1) | 0, t = ix[i]; ix[i] = ix[j]; ix[j] = t; } for (let i = 0; i < n; i++) for (let k = 0; k < B; k++) D[i * B + k] = o[ix[i] * B + k];
   return { D, n };
@@ -161,14 +165,14 @@ const titikMata = (K, e, u, v, naik) => { const h = sqrt(max(0, 1 - .93 * (u * u
 function tabung(K) {
   const s = K.s, ra = .112 * pow(s, .85), rp = ra * 1.26, W0 = (W, k) => V.c(W.a, W.p, k);
   const lengan = pj => { const cap = rp * .95, tot = pj + cap; return { pj, ra, rp, luas: TAU * ra * tot * 1.25, pilih: (r) => r * tot,
-    titik(d, th, W, KK, kulit) { let sx, r, nt = 0; if (d < pj) { const u = d / pj; sx = u; r = campur(ra * 1.02, rp, halus(.52, .92, u)); nt = -.25 * halus(.5, .7, u) * halus(1, .85, u); } else { const e = (d - pj) / cap; sx = 1 + (d - pj); r = rp * sqrt(max(.0004, 1 - e * e)); nt = e; }
+    titik(d, th, W, KK, kulit) { let sx, r, nt = 0; if (d < pj) { const u = d / pj; sx = u; r = campur(ra * 1.02, rp, halus(.52, .92, u)); nt = -.25 * halus(.5, .7, u) * halus(1, .85, u); } else { const e = (d - pj) / cap; sx = 1 + (d - pj); r = rp * sqrt(max(kulit ? 0 : .0004, 1 - e * e)); nt = e; }
       const b = cos(th), c = sin(th), pipih = b > 0 ? .80 : 1, nn = V.n([nt * 1.2, b * sqrt(max(0, 1 - nt * nt * .8)), c * sqrt(max(0, 1 - nt * nt * .8))]), u2 = d / pj;
       // sela jari: alur gelap di ujung punggung telapak
       const jr = halus(.90, 1.02, u2) * halus(.018, .004, abs(abs(c * r) - rp * .34)) * halus(.35, -.2, b);
       const putih = halus(.62, .78, u2 + .05 * derau(th * 2, d * 9, 3)), col = V.c(W0(W, .94 * putih), [.10, .05, .05], jr * .5);
       const telapak = b > .30 && u2 > .86; return [[sx, r * b * pipih, r * c], nn, col, campur(.085, .045, halus(.6, 1, u2)) * pow(s, .6) * (jr > .4 ? .4 : 1), !kulit && telapak && R0(d, th) < .93]; } }; };
   const kaki = () => { const pj = .16 * s, cap = rp * .95, r0 = rp * 1.02, tot = pj + cap; return { pj, ra: r0, rp, luas: TAU * r0 * tot, pilih: r => r * tot,
-    titik(d, th, W, KK, kulit) { let sx, r, nt = 0; if (d < pj) { sx = d / pj; r = campur(r0 * .8, r0, halus(0, .6, sx)); } else { const e = (d - pj) / cap; sx = 1 + (d - pj); r = r0 * sqrt(max(.0004, 1 - e * e)); nt = e; } const b = cos(th), c = sin(th), nn = V.n([nt * 1.2, b, c]), u2 = d / pj, jr = halus(1.05, 1.25, u2) * halus(.018, .004, abs(abs(c * r) - rp * .34)) * halus(.5, -.1, b);
+    titik(d, th, W, KK, kulit) { let sx, r, nt = 0; if (d < pj) { sx = d / pj; r = campur(r0 * .8, r0, halus(0, .6, sx)); } else { const e = (d - pj) / cap; sx = 1 + (d - pj); r = r0 * sqrt(max(kulit ? 0 : .0004, 1 - e * e)); nt = e; } const b = cos(th), c = sin(th), nn = V.n([nt * 1.2, b, c]), u2 = d / pj, jr = halus(1.05, 1.25, u2) * halus(.018, .004, abs(abs(c * r) - rp * .34)) * halus(.5, -.1, b);
       return [[sx, r * b * .86, r * c * 1.12], nn, V.c(W0(W, .94 * halus(.2, .5, u2)), [.10, .05, .05], jr * .5), .05 * pow(s, .6), !kulit && b > .45 && u2 > .9 && R0(d, th) < .93]; } }; };
   const [, pjE] = K.ekor, re0 = .088 * pow(s, .8);
   const ekor = { pj: pjE, ra: re0, rp: re0, luas: TAU * re0 * (pjE * s + .1) * 1.7, lebar: .0048, pilih: r => r * (1 + re0 * .9 / pjE),
@@ -185,7 +189,7 @@ function kulit(K, W) {
   const jala = (nu, nv, f) => { const o = v.length / 12; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) f(i / nu, j / nv); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = o + i * (nv + 1) + j, b = a + 1, c = a + nv + 1, d = c + 1; ix.push(a, b, c, b, d, c); } };
   for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const k = i * (NV + 1) + j; tmb(P[k], 0, N[k], corak(K, P[k], N[k], W)); } for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + 1, c = a + NV + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
   K.tel.forEach((e, ei) => { for (const blk of [0, 1]) jala(10, 10, (u, w) => { const x = w * 2 - 1, uu = min(u, .985), q = titikTel(e, uu, x, blk), n = blk ? V.n(V.t(V.s(e.F, -1), V.s(e.R, x))) : V.n(V.t(e.F, V.s(e.R, -x * .7))); tmb(q, 1 + ei, n, blk ? W.a : V.c([.90, .36, .34], W.a, .30 * pow(abs(x), 3) + .15 * u), blk ? 0 : 3); }); });
-  K.tab.forEach((T, ti) => { const ek = ti === 4, tot = ek ? 1 + T.ra * .9 / T.pj : T.pj + T.rp * .95; jala(ek ? 40 : 26, 18, (u, w) => { const d = u * tot * .9995, [q, n, c] = T.titik(d, w * TAU, W, K, true); tmb([q[0], q[1] * .97, q[2] * .97], 3 + ti, n, c, ek ? 0 : 4, ti < 2 ? T.rp : ti < 4 ? T.rp : 0); }); });
+  K.tab.forEach((T, ti) => { const ek = ti === 4, tot = ek ? 1 + T.ra * .9 / T.pj : T.pj + T.rp * .95; jala(ek ? 40 : 26, 18, (u, w) => { const d = u * tot * (ek ? .9995 : 1), [q, n, c] = T.titik(d, w * TAU, W, K, true); tmb([q[0], q[1] * .97, q[2] * .97], 3 + ti, n, c, ek ? 0 : 4, ti < 2 ? T.rp : ti < 4 ? T.rp : 0); }); });
   const mt = [], im = []; K.mata.forEach((e, i) => { const o = mt.length / 8, nr = 10, na = 28; for (let r = 0; r <= nr; r++) for (let a = 0; a <= na; a++) { const q = r / nr, u = q * cos(a / na * TAU), w = q * sin(a / na * TAU), p = titikMata(K, e, u, w); mt.push(p[0], p[1], p[2], i, u, w, 0, 0); } for (let r = 0; r < nr; r++) for (let a = 0; a < na; a++) { const A = o + r * (na + 1) + a, B = A + 1, C = A + na + 1; im.push(A, C, B, B, C, C + 1); } });
   return { v: new Float32Array(v), ix: new Uint32Array(ix), m: new Float32Array(mt), im: new Uint16Array(im) };
 }
@@ -332,8 +336,16 @@ const VS_LANTAI = `#version 300 es
 precision highp float;layout(location=0) in vec2 aP;uniform mat4 uVP;uniform float uZ;out vec3 vP;void main(){vP=vec3(aP.x*7.,0.,aP.y*3.2+uZ);gl_Position=uVP*vec4(vP,1.);}`;
 const FS_LANTAI = `#version 300 es
 precision highp float;in vec3 vP;out vec4 o;uniform vec4 uByg[9];uniform float uTerang;
+/* karpet bundar anyaman: baris kepang melingkar, warna berselang */
+vec4 karpet(vec2 p){vec2 q=(p-vec2(.34,.20))/vec2(3.02,1.66);float r=length(q);if(r>1.04)return vec4(0.);
+ float br=r*8.,i=floor(min(br,7.99)),f=br-i-.5,hs=fwidth(br);float s=atan(q.y,q.x)*(11.+i*9.)+i*2.1;
+ float kp=abs(sin(s+f*2.4*(mod(i,2.)<1.?1.:-1.))),hal=smoothstep(1.2,.35,fwidth(s));float sd=mix(.72,(.42+.58*kp),hal)*mix(1.,1.-2.2*f*f,smoothstep(1.,.4,hs));
+ float w=mod(i,4.);vec3 c=w<.5?vec3(.030,.135,.150):w<1.5?vec3(.205,.225,.235):w<2.5?vec3(.036,.066,.115):vec3(.020,.225,.215);
+ return vec4(c*sd,smoothstep(1.03,1.01,r));}
 void main(){float g=0.;for(int i=0;i<9;i++){vec4 b=uByg[i];if(b.w<=0.)continue;vec2 d=(vP.xz-b.xy)/vec2(b.z,b.z*.62);float r=dot(d,d);g=max(g,b.w*(.72*exp(-r*1.05)+.28*exp(-r*.30)));}
- float k=exp(-dot(vP.xz*vec2(.34,.62),vP.xz*vec2(.34,.62)));vec3 c=vec3(.115,.170,.235)*k*uTerang;float a=k*.55;o=vec4(c*(1.-g)*a*1.6,max(a*.55,g*.92*smoothstep(0.,.25,k+.2)));}`;
+ float k=exp(-dot(vP.xz*vec2(.34,.62),vP.xz*vec2(.34,.62)));vec3 c=vec3(.115,.170,.235)*k*uTerang;float a=k*.55;vec4 dasar=vec4(c*(1.-g)*a*1.6,max(a*.55,g*.92*smoothstep(0.,.25,k+.2)));
+ vec4 kr=karpet(vP.xz);float jt=length((vP.xz-vec2(.34,.23))/vec2(3.10,1.80));dasar=mix(dasar,vec4(0.,0.,0.,max(dasar.a,.55*smoothstep(1.06,.97,jt))),smoothstep(1.06,.97,jt)*.6);
+ float ln=(.42+.75*exp(-dot((vP.xz-vec2(-.6,-.1))*vec2(.34,.5),(vP.xz-vec2(-.6,-.1))*vec2(.34,.5))))*uTerang;vec3 kc=pow(kr.rgb*ln*2.1*(1.-.88*g),vec3(1./2.2));o=mix(dasar,vec4(kc,1.),kr.a);}`;
 /* bola benang: benang tergulung ke banyak arah */
 const VS_BOLA = `#version 300 es
 precision highp float;layout(location=0) in vec2 aP;uniform mat4 uVP;uniform vec4 uBl;uniform vec3 uKn,uAt;out vec2 vU;void main(){vU=aP*1.12;gl_Position=uVP*vec4(uBl.xyz+(uKn*aP.x+uAt*aP.y)*uBl.w*1.12,1.);}`;
