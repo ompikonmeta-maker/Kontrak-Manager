@@ -1,6 +1,6 @@
 /* ================= F2 · data aktif di browser, antrean simpan, tarik perubahan (§4.4) ================= */
 const D = { siap: false, memuat: null, seq: 0, base: {}, view: {}, antre: [], kirim: false, refRaw: null, ref: null, cfg: {}, users: [], hariIni: '',
-            tersimpan: 0, terakhirTarik: 0, gagalKirim: 0, flash: {}, tempN: 0, dibuka: {}, petaTemp: {} };
+            awal: null, tersimpan: 0, terakhirTarik: 0, gagalKirim: 0, flash: {}, tempN: 0, dibuka: {}, petaTemp: {} };
 
 const pad2 = n => (n < 10 ? '0' : '') + n;
 function sekarangStr() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
@@ -84,7 +84,8 @@ function muatData(tampil, pre) {
   if (pre) { const ulang = pasangData(pre); jadwalTarik(); susulSheet(); syncChip(); return ulang ? muatUlangDiam() : Promise.resolve(); }
   const ov = tampil ? layarLogo('Memuat data kontrak') : null;   // v5.0.0: layar logo "isi" setelah masuk
   if (ov) ov.langkah(0);
-  D.memuat = call('data.muat').then(r => {
+  const awal = D.awal; D.awal = null;   // v5.14.0: sudah diminta sejak password diterima
+  D.memuat = (awal || call('data.muat')).then(r => {
     if (ov) ov.langkah(1, 'Kontrak aktif · ' + r.snap.tabs.Kontrak.r.length.toLocaleString('id-ID') + ' kontrak');
     const ulang = pasangData(r);
     if (ov) { ov.langkah(3); ov.selesai(); }
@@ -152,8 +153,12 @@ function jalankanOp(op, kid, data, opt) {
   catch (e) { if (opt.lempar) throw e; modalGagal({ kode: e.kode, pesan: e.message }); return false; }
   // v4.9.0: PIC pindah ke pengubah → ditambahkan ke pesan berikutnya (atau tampil sendiri)
   if (h && h.picBaru) { D.picPesan = 'PIC kontrak ini sekarang Anda'; setTimeout(() => { if (D.picPesan) toast(D.picPesan + '.'); }, 0); }
+  const dulu = (kontrak(a.kid) || { k: {} }).k.StatusKontrak;
   D.antre.push(a);
   hitungView(a.kid);
+  (opt.tanda || []).forEach(f => { GD.simpan[a.kid + '|' + f] = { op: a.id }; });   // v5.14.0 (4G)
+  const kini = kontrak(a.kid);
+  if (dulu === 'OPEN' && kini && kini.k.StatusKontrak === 'CLOSE' && !KD.bool(kini.k.Arsip)) rayakanClose(kini, a.data.id);   // v5.14.0 (4B)
   syncChip(); segarkanTampilan();
   prosesAntre();
   return a.kid;
@@ -173,7 +178,7 @@ async function prosesAntre() {
     const kirimData = KD.salin(a.data); delete kirimData.KontrakID;
     const r = await call('kontrak.op', { op: a.op, kid: a.op === 'kontrak.buat' ? '' : a.kid, versi: b0 ? b0.k.Version : '', tempKid: a.tempKid || '',
       bundle: b0 ? { bast: b0.bast, order: b0.order, kend: b0.kend, alias: b0.alias } : null, data: kirimData });
-    D.antre.shift(); D.gagalKirim = 0;
+    D.antre.shift(); D.gagalKirim = 0; tandaTersimpan(a.id, true);
     const real = r.bundle.k.KontrakID;
     if (a.op === 'kontrak.buat') { gantiTemp(a.kid, real); }
     D.base[real] = r.bundle;
@@ -188,7 +193,7 @@ async function prosesAntre() {
       setTimeout(prosesAntre, Math.min(30000, 2000 * Math.pow(2, D.gagalKirim)));
       return;
     }
-    D.antre.shift(); D.gagalKirim = 0;
+    D.antre.shift(); D.gagalKirim = 0; tandaTersimpan(a.id, false);
     hitungView(a.kid);
     if (e.kode !== 'SESI_HABIS') {
       modal('Perubahan tidak tersimpan', `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div><div class="muted" style="font-size:12.5px">Tampilan dikembalikan ke data terakhir di server.</div>`, [{ l: 'Mengerti', pri: true }]);

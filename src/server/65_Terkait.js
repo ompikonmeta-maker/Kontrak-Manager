@@ -28,13 +28,16 @@ function tulisKontrak_(lama, k, ctx) {
   if (!lama || KOL_INDEKS_.some(function (c) { return String(lama[c] || '') !== String(k[c] || ''); })) Repo.besarTulis('Indeks', barisIndeks_(k, 'AKTIF'));
   return k;
 }
-/** Salin tahap / status / UPDATE SI induk ke semua pengikutnya. Hasil: baris Kontrak pengikut yang berubah. */
-function ikutInduk_(indukB, ctx, ref) {
+/** v5.14.0: PIC induk = PIC pertama yang terisi di antara anggotanya (dulu selalu kontrak pertama, walau kosong). */
+function picGrup_(anggota) { return anggota.reduce(function (p, b) { return p || KD.t(b.k.PIC); }, ''); }
+/** Salin tahap / status / UPDATE SI induk ke semua pengikutnya. lepasPic = PIC induk sengaja dikosongkan (Tanpa PIC). Hasil: baris Kontrak pengikut yang berubah. */
+function ikutInduk_(indukB, ctx, ref, lepasPic) {
   var ik = indukB && indukB.k; if (!ik || !KD.t(ik.KontrakID)) return [];
   ref = ref || KD.siapkanRef(refRaw_());
   var out = [];
   pengikut_(ik.KontrakID).forEach(function (k) {
-    var o = KD.turunanIkut(k, indukB, ref), lama = bersih_(k), ubah = Object.keys(o).filter(function (c) { return String(k[c] || '') !== String(o[c] || ''); });
+    var o = KD.turunanIkut(k, indukB, ref), lama = bersih_(k); if (lepasPic && 'PIC' in o) o.PIC = '';
+    var ubah = Object.keys(o).filter(function (c) { return String(k[c] || '') !== String(o[c] || ''); });
     if (!ubah.length) return;
     ubah.forEach(function (c) { k[c] = o[c]; });
     tulisKontrak_(lama, k, ctx);
@@ -99,7 +102,7 @@ function buatInduk_(ctx, c, o) {
   if (per) { var dp = cariNomor_(KD.normKey(per)); if (dp) throw Repo.galat('DOBEL', 'No. BAKD Perikatan: ' + pesanDobel_(dp)); }
   var kode = (jenis === 'BAKD' ? 'BAKD-' : 'EKS-') + ('000' + Repo.nomorBaru(jenis === 'BAKD' ? 'BAKD' : 'EKS')).slice(-4), k0 = anggota[0].k;
   var data = { f: { NoKontrak: per || kode, JudulKontrak: ((jenis === 'BAKD' ? '' : KD.LABEL_GRUP[jenis] + ' ') + kode + ' · ' + k0.JudulKontrak).slice(0, 300), TahunProject: k0.TahunProject,
-    NamaPelanggan: k0.NamaPelanggan, EndCustomer: k0.EndCustomer, Segment: k0.Segment, NilaiKontrak: nilai.v, PIC: k0.PIC, UIC: KD.t(k0.UIC) || 'SO-FF', SOBelum: '' },
+    NamaPelanggan: k0.NamaPelanggan, EndCustomer: k0.EndCustomer, Segment: k0.Segment, NilaiKontrak: nilai.v, PIC: picGrup_(anggota), UIC: KD.t(k0.UIC) || 'SO-FF', SOBelum: '' },
     tahapAwal: tahapAwalGrup_(anggota, ref), sumber: 'GRUP', catatan: KD.LABEL_GRUP[jenis] + ' untuk ' + anggota.length + ' kontrak' + (o.catatan ? ' · ' + o.catatan : '') };
   if (o.bast) for (var x in o.bast) data[x] = o.bast[x];
   var hI = KD.jalankan('kontrak.buat', null, data, c);
@@ -166,6 +169,12 @@ AKSI['grup.atur'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
     wajibAktif_(indukB, p.induk);
     wajib_(indukB.k.Grup === 'BAKD' || indukB.k.Grup === 'EKSEPSI', 'Kontrak tujuan bukan BAKD / BAST Eksepsi.', 'VALIDASI');
     jenis = indukB.k.Grup;
+    var picB = KD.t(indukB.k.PIC) ? '' : picGrup_(anggota);
+    if (picB) {   // v5.14.0 (5B): kelompok belum punya PIC → ikut PIC kontrak yang masuk, anggota lama ikut
+      var lamaI = bersih_(indukB.k); indukB.k.PIC = picB; tulisKontrak_(lamaI, indukB.k, ctx);
+      Repo.tulisLog({ user: c.user, aksi: 'ATUR_PIC', entitas: 'Kontrak', id: indukB.k.KontrakID, field: 'PIC', lama: '', baru: picB, catatan: 'ikut kontrak yang dimasukkan' });
+      kontrakUbah = kontrakUbah.concat(ikutInduk_(indukB, ctx, ref));
+    }
   } else throw Repo.galat('AKSI_TIDAK_DIKENAL', 'Aksi kelompok tidak dikenal.');
   anggota.forEach(function (b) { kontrakUbah.push(jadikanPengikut_(b, indukB, jenis, ctx, ref, baru && b === anggota[0] ? 'kontrak baru' : '')); });
   var semua = [indukB].concat(baru ? [Object.assign({}, baru, { k: anggota[0].k })] : []);

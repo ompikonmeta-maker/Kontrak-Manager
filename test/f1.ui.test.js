@@ -114,10 +114,10 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
     // --- log & sistem
     assert.equal(await page.$$eval('.nav [data-go="log"]', e => e.length), 0, 'Log tidak lagi di menu utama');
     await page.click('[data-go="sistem"]'); await page.click('[data-systab="arsip"]'); await page.waitForSelector('[data-go2="log"]'); await page.click('[data-go2="log"]'); await page.waitForSelector('#lfr');
-    const aksiLog = await page.$$eval('tbody .pill', els => els.map(e => e.textContent));
+    const aksiLog = await page.$$eval('tbody .ldet', els => els.map(e => e.title.split(' · ')[0]));
     for (const a of ['UBAH_IZIN', 'HAPUS_USER', 'BUAT_USER', 'GANTI_PASSWORD', 'LOGIN']) assert.ok(aksiLog.includes(a), 'log berisi ' + a);
     await page.selectOption('#lfr', 'GAGAL'); await page.waitForTimeout(300);
-    assert.deepEqual([...new Set(await page.$$eval('tbody td:last-child', els => els.map(e => e.textContent)))], ['GAGAL']);
+    assert.deepEqual([...new Set(await page.$$eval('tbody td:last-child', els => els.map(e => e.textContent)))], ['Gagal']);
     await page.click('[data-go="sistem"]'); await page.click('[data-systab="ringkas"]'); await page.waitForSelector('#health');
     await page.click('#health'); await page.waitForSelector('#hres .check');
     const cekTotal = await page.$$eval('#hres .check', e => e.length);
@@ -125,7 +125,7 @@ test('UI F1: login pertama → ganti password → kelola user → role → log �
     assert.equal(await page.$$eval('#hres .d.y', e => e.length), cekTotal, 'semua pemeriksaan hijau');
 
     // --- keluar, login sebagai staff
-    await page.click('#meBtn'); await page.click('.modal [data-a="1"]');
+    await page.click('#meBtn'); assert.equal(await page.textContent('.modal .btn.pri'), 'Tutup'); await page.click('.modal button:has-text("Keluar")');   // v5.14.0 (5H)
     await page.waitForSelector('#lform');
     await page.fill('#lu', '95210101'); await page.fill('#lp', pwEdo); await page.click('#lbtn');
     await page.waitForSelector('#gform');

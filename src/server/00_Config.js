@@ -8,7 +8,7 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.13.2',
+  VERSI: '5.14.0',
   FASE: 'UI5',
   SKEMA: 13,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
@@ -18,19 +18,19 @@ var APP = {
 
 // Katalog izin: kemampuan yang dicek oleh kode. Pemetaan role → izin ada di tab Ref_Role (data).
 var IZIN = [
-  ['dashboard.lihat', 'Lihat dashboard'],
-  ['kontrak.lihat', 'Lihat kontrak'],
-  ['export', 'Export data'],
-  ['kontrak.update', 'Update kontrak, BAST, kendala'],
-  ['kontrak.daftar', 'Daftarkan kontrak satu per satu, proses antrian'],
-  ['kontrak.import', 'Upload Excel & import data lama'],
-  ['kontrak.arsip', 'Arsipkan kontrak'],
-  ['pic.atur', 'Atur PIC'],
-  ['sinkron.jalankan', 'Jalankan Cek saja / Update ke GSheet'],
-  ['target.kelola', 'Kelola target Google Sheet'],
-  ['pengaturan.kelola', 'Kelola tahap, kendala, nilai push, referensi, config'],
-  ['user.kelola', 'Kelola user, role, dan izin'],
-  ['log.semua', 'Lihat log semua user']
+  ['dashboard.lihat', 'Melihat Beranda'],
+  ['kontrak.lihat', 'Melihat kontrak'],
+  ['export', 'Membuka Laporan dan mengunduh data ke Excel'],
+  ['kontrak.update', 'Mengubah kontrak, BAST, dan kendala'],
+  ['kontrak.daftar', 'Mendaftarkan kontrak satu per satu dan memproses Antrian'],
+  ['kontrak.import', 'Upload Excel dan import data lama'],
+  ['kontrak.arsip', 'Mengarsipkan kontrak'],
+  ['pic.atur', 'Mengatur PIC'],
+  ['sinkron.jalankan', 'Menjalankan Cek saja dan Update ke sheet unit'],
+  ['target.kelola', 'Menambah dan mengubah sheet unit'],
+  ['pengaturan.kelola', 'Mengubah tahap, kendala, referensi, dan pengaturan'],
+  ['user.kelola', 'Mengatur pengguna, peran, dan izin'],
+  ['log.semua', 'Melihat log semua pengguna']
 ];
 
 // Izin yang boleh diberikan per user di luar role-nya (Users.IzinTambahan, §6).

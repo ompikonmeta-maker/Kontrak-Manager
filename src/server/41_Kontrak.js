@@ -98,7 +98,7 @@ function terapkanHasil_(lama, hasil, ctx, opt) {
   });
   notifSetelahOp_(lama, k, ctx);
   // v5.10.0: induk (BAKD / BAST Eksepsi / preceding) berubah → kontrak pengikutnya ikut
-  hasil.ikut = perluIkut_(lama, k) ? ikutInduk_(hasil.bundle, ctx) : [];
+  hasil.ikut = perluIkut_(lama, k) ? ikutInduk_(hasil.bundle, ctx, null, !!KD.t(lama.k.PIC) && !KD.t(k.PIC)) : [];
   if (!opt.tanpaFeed) return Repo.feedTambah(hasil.ikut.length ? { kid: k.KontrakID, bundle: hasil.bundle, kontrak: hasil.ikut } : { kid: k.KontrakID, bundle: hasil.bundle });
   return Repo.seq();
 }

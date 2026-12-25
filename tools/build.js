@@ -28,11 +28,13 @@ function buildUi() {
     .concat([`@font-face{font-family:"SKM Simbol";font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${b64('skm-simbol.woff2')}) format("woff2")}`,
       `@font-face{font-family:"SKM Mono";font-style:normal;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${b64('skm-mono.woff2')}) format("woff2")}`,
       // v5.7.0: tulisan mantra login (Lumos/Nox): potongan IM Fell English Italic (OFL), hanya huruf L u m o s N x
-      `@font-face{font-family:"SKM Mantra";font-style:italic;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${b64('fell-mantra.woff2')}) format("woff2")}`]).join('\n');
+      `@font-face{font-family:"SKM Mantra";font-style:italic;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${b64('fell-mantra.woff2')}) format("woff2")}`,
+      // v5.14.0: sapaan setelah masuk (ditulis cahaya tongkat). Calibri dari perangkat dipakai dulu; potongan Carlito (OFL) untuk perangkat tanpa Calibri
+      `@font-face{font-family:"SKM Sapaan";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${b64('carlito-sapaan.woff2')}) format("woff2")}`]).join('\n');
   html = html.split('/*FONTS*/').join(fonts);
   html = html.split('/*SHARED*/').join(sharedCode);
-  html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'terkait.js', 'upload.js', 'pengaturan.js', 'dashboard.js', 'import.js', 'sync.js', 'notif.js', 'tur.js', 'laporan.js', 'login.js'].map(read).join('\n'));
-  // v5.7.0: rekaman kucing login (CC0, WebM/Opus base64) — disalin apa adanya dari file, tidak diformat ulang
+  html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'terkait.js', 'upload.js', 'pengaturan.js', 'dashboard.js', 'import.js', 'sync.js', 'notif.js', 'tur.js', 'laporan.js', 'gerak.js', 'kucing-tinta.js', 'pentas-tinta.js', 'suara-kucing.js', 'tongkat.js', 'login.js'].map(read).join('\n'));
+  // v5.7.0: rekaman kucing login (CC0, base64) — disalin apa adanya dari file, tidak diformat ulang
   html = html.split('<!--REKAMAN-->').join(read('rekaman-kucing.html'));
   return html;
 }

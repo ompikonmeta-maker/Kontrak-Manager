@@ -226,7 +226,7 @@ var KD = (function () {
       o.KendalaUmum = awalanSI('PRECEDING', ik.NoKontrak, p); o.KendalaDetil = p.detil;
     } else {
       o.KendalaUmum = s(ik.KendalaUmum); o.KendalaDetil = s(ik.KendalaDetil);   // BAKD: induk sudah berawalan; Eksepsi: biasa
-      o.NilaiKontrak = s(ik.NilaiKontrak); o.PIC = s(ik.PIC); o.KodeGrup = s(ik.KodeGrup);
+      o.NilaiKontrak = s(ik.NilaiKontrak); o.PIC = s(ik.PIC) || s(k.PIC); o.KodeGrup = s(ik.KodeGrup);
     }
     return o;
   }

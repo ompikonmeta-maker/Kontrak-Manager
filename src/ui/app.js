@@ -150,7 +150,7 @@ function keluar() {
 }
 function resetData() {
   clearTimeout(tarikT); closeDrawer(true); closeKForm();
-  Object.assign(D, { siap: false, memuat: null, seq: 0, base: {}, view: {}, antre: [], kirim: false, flash: {} });
+  Object.assign(D, { siap: false, memuat: null, awal: null, seq: 0, base: {}, view: {}, antre: [], kirim: false, flash: {} });
   S.sel = new Set(); S.riw = {}; S.lama = null; S.arsQ = ''; S.arsHasil = null; S.dash7 = null; S.scopeUser = null;
 }
 /** Setelah masuk: muat data aktif sekali dengan layar progres (bila boleh melihat kontrak). */
@@ -202,13 +202,13 @@ const PAGES = {
   import: { title: () => 'Import data lama', crumb: 'Kontrak · sheet FF format lama → SKM', izin: 'kontrak.import', nav: 'kontrak' },
   pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, referensi, pengaturan', izin: 'pengaturan.kelola' },
   users: { title: () => 'Pengguna', crumb: 'Akun tim SI', izin: 'user.kelola' },
-  role: { title: () => 'Peran & izin', crumb: 'Hak akses berupa data, bisa diubah tanpa ubah kode', izin: 'user.kelola' },
+  role: { title: () => 'Peran & izin', crumb: 'Siapa boleh melakukan apa', izin: 'user.kelola' },
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
   laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
-  antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit · daftarkan atau aliaskan', izin: 'kontrak.lihat', info: 'antrian' },
+  antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit', izin: 'kontrak.lihat', info: 'antrian' },
   gsheet: { title: () => 'Sheet unit', crumb: 'Google Sheet milik unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
   wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Sheet unit · wizard', izin: 'target.kelola', nav: 'gsheet' },
-  log: { title: () => 'Log audit', crumb: 'Catatan teknis semua aksi (hanya ditambah)', izin: 'log.semua', nav: 'sistem' }
+  log: { title: () => 'Log audit', crumb: 'Siapa melakukan apa, dan kapan', izin: 'log.semua', nav: 'sistem' }
 };
 const SOON = [];
 /** v5.5.0 (11E/11F): label pendek bottom nav HP; salam pendek di HP (nama disembunyikan). */
@@ -223,7 +223,7 @@ function salam() { const h = new Date().getHours(); return h < 11 ? 'Selamat pag
 function render() {
   const root = document.getElementById('root');
   if (S.page === 'login' || !S.me) { bukaLogin(root); return; }
-  Lumos.tutup();   // v5.7.0: halaman login ditutup → gerak, WebGL & dengkur berhenti
+  tutupKucingGanti(); Lumos.tutup();   // v5.7.0: halaman login ditutup → gerak, WebGL & dengkur berhenti
   if (S.page === 'ganti' || S.me.wajibGanti) { S.page = 'ganti'; root.innerHTML = viewGanti(); bindGanti(); return; }
   const P = PAGES[S.page] || PAGES.beranda;
   if (S.page === 'beranda' || S.page === 'perhatian') siapkanLingkup();
@@ -242,7 +242,8 @@ function kepalaLekat() {
   ukur();
 }
 window.addEventListener('scroll', () => { const t = document.querySelector('.main>.top'); if (t) t.classList.toggle('lekat', window.scrollY > 4); }, { passive: true });
-async function loadPage(page) {
+async function loadPage(page) { try { await muatHalaman(page); } finally { if (typeof kartuKenal === 'function') kartuKenal(page); } }
+async function muatHalaman(page) {
   const c = document.getElementById('content');
   const show = html => {
     if (S.page !== page || !c.isConnected) return;
@@ -252,7 +253,7 @@ async function loadPage(page) {
   try {
     // halaman yang dibangun dari data di browser: cek izin di sini (aksi simpannya tetap dicek server)
     const P = PAGES[page] || {};
-    if (P.izin && !can(P.izin) && ['kontrak', 'perhatian', 'upload', 'import', 'pengaturan', 'wizard', 'laporan'].indexOf(page) >= 0) { show(viewDenied('Halaman ini butuh izin ' + P.izin + '.').replace(' Kejadian ini tercatat di Log.', '')); return; }
+    if (P.izin && !can(P.izin) && ['kontrak', 'perhatian', 'upload', 'import', 'pengaturan', 'wizard', 'laporan'].indexOf(page) >= 0) { show(viewDenied('Halaman ini butuh izin: ' + labelIzin(P.izin) + '.').replace(' Kejadian ini tercatat di Log.', '')); return; }
     if (page === 'beranda') { show(viewDash()); bindDash(); hitungNaik(); return; }
     if (page === 'perhatian') { show(viewPerhatian()); bindPerhatian(); return; }
     if (page === 'antrian') { if (S.antr) { show(viewAntrian()); bindAntrian(); } else c.innerHTML = '<div class="loading"><div class="spinner"></div>Memuat Antrian…</div>'; await muatAntrian(); if (S.page === 'antrian') { show(viewAntrian()); bindAntrian(); } return; }
@@ -404,8 +405,8 @@ function bindShell() {
   $$('[data-bgo]').forEach(b => b.onclick = () => b.dataset.bgo === 'lain' ? menuLain() : go(b.dataset.bgo));
   $('#meBtn').onclick = () => modal(esc(roleLabel(S.me.role)) + ' · ' + esc(S.me.nama),
     `<dl class="kv"><dt>Username</dt><dd class="mono">${esc(S.me.username)}</dd><dt>Alias PIC</dt><dd>${esc(S.me.alias) || '—'}</dd><dt>Sesi</dt><dd>berakhir setelah ${S.app.sesiJam} jam tanpa aktivitas</dd><dt>Tampilan</dt><dd>${S.theme === 'dark' ? 'Gelap' : 'Terang'} · menu ${S.lock ? 'dikunci' : 'ikon'} (tersimpan di akun ini)</dd></dl>`,
-    [{ l: 'Ganti password', fn: () => { S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = ''; go('ganti'); } },
-     { l: 'Keluar', pri: true, fn: () => keluar() }]);
+    [{ l: 'Keluar', fn: () => keluar() }, { l: 'Ganti password', fn: () => { S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = ''; go('ganti'); } },
+     { l: 'Tutup', pri: true }]);   // v5.14.0 (5H): Enter hanya menutup jendela
 }
 /** HP: semua menu + tema + keluar dalam lembar bawah. */
 function menuLain() {
@@ -436,278 +437,23 @@ function gantiTema(e) {
 }
 const cycleTheme = gantiTema;
 
-/* ---------------- login (v5: empat kucing mengikuti kursor) & ganti password ---------------- */
-/* v5.3.0 · kucing berbulu (Mockup UI2 rev 10). Tiap kucing = gambar bulu (canvas, digambar SEKALI per halaman, dipakai lewat <use>)
-   + wajah vektor di atasnya. Satuan: titik asal di tengah bawah badan, y negatif = ke atas. Urutan: navy, teal, oranye, kuning.
-   Laptop (dan HP sebelum keyboard naik): berdiri, pegas berlapis (mata → kepala → badan), napas, kedip, lirikan, geleng, loncat.
-   HP keyboard naik: berjajar mengintip dari balik garis atas form, mata ke bawah ke tulisan. */
-const KUCING = [
-  { id: 'navy', base: '#1b3152', w: 112, h: 258, ear: 30, earW: 34, x: 188, eyeY: -194, ex: 22, er: 16, nose: '#f0894a', ink: '#eef3fa', kumis: 'rgba(238,243,250,.85)', inner: '#2c4a74', sk: 9, seed: 11, flare: .05, pk: 1 },
-  { id: 'teal', base: '#1fb0a2', w: 76, h: 160, ear: 21, earW: 24, x: 292, eyeY: -118, ex: 14, er: 11.5, nose: '#0e5f57', ink: '#0b3936', kumis: 'rgba(8,48,44,.5)', inner: '#64d2c6', sk: 7, seed: 23, flare: .06, pk: 1 },
-  { id: 'oranye', base: '#f2731f', w: 228, h: 150, ear: 33, earW: 40, x: 150, eyeY: -100, ex: 33, er: 18.5, nose: '#a63d1b', ink: '#3a1906', kumis: 'rgba(58,25,6,.45)', inner: '#f6ad84', sk: 4, seed: 37, flare: .12, eA: .74 },
-  { id: 'kuning', base: '#f0bf2c', w: 84, h: 156, ear: 23, earW: 26, x: 368, eyeY: -110, ex: 15, er: 12.5, nose: '#b7602a', ink: '#3a2806', kumis: 'rgba(58,40,6,.45)', inner: '#f8d987', sk: 6, seed: 53, flare: .06 }];
-KUCING.forEach(c => { c.noseY = c.eyeY + c.er * 1.45; c.my = c.noseY + c.er * .62 * .62; c.mw = c.er * .34; });
-const D2R = Math.PI / 180;
-const acakBenih = seed => { let x = seed % 2147483647 || 7; return () => (x = x * 16807 % 2147483647) / 2147483647; };
-const camWarna = (h, f) => { const n = parseInt(h.slice(1), 16), t = f < 0 ? 0 : 255, a = Math.abs(f); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (t - v) * a)).join(',')})`; };
-// garis luar badan: sisi agak melebar ke bawah, kepala superelips, telinga = tonjolan segitiga di pojok kepala
-function garisKucing(c) {
-  const hw = c.w / 2, A = Math.min(c.h * .45, hw * 1.1), cy = -c.h + A, n = 2.6, bot = 8, P = [];
-  const sx = y => { const s = Math.min(1, Math.max(0, (y - cy) / -cy)); return hw * (1 + .05 * Math.sin(Math.PI * s) + c.flare * s * s); };
-  const eA = c.eA || .62, dl = c.earW / 2 / ((hw + A) / 2), hb = sx(bot), rb = Math.min(16, hw * .3);
-  for (let y = bot - rb; y > cy; y -= 2) P.push([-sx(y), y, 0]);
-  for (let k = 0; k <= 180; k++) {
-    const t = Math.PI * (1 - k / 180), ct = Math.cos(t), st = Math.sin(t);
-    let x = hw * Math.sign(ct) * Math.abs(ct) ** (2 / n), y = cy - A * Math.abs(st) ** (2 / n), e = 0;
-    for (const sg of [-1, 1]) { const u = Math.abs(t - (Math.PI / 2 - sg * eA)) / dl; if (u < 1) { const b = c.ear * (1 - u ** 1.25) ** 1.25, dx = sg * .4, L = Math.hypot(dx, 1); x += dx / L * b; y -= b / L; e = Math.max(e, (1 - u) ** 1.5); } }
-    P.push([x, y, e]);
-  }
-  for (let y = cy + 2; y < bot - rb; y += 2) P.push([sx(y), y, 0]);
-  for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI / 2; P.push([hb - rb + rb * Math.cos(a), bot - rb + rb * Math.sin(a), 0]); }
-  for (let x = hb - rb - 3; x > -(hb - rb); x -= 3) P.push([x, bot, 0]);
-  for (let k = 0; k <= 8; k++) { const a = Math.PI / 2 + k / 8 * Math.PI / 2; P.push([-(hb - rb) + rb * Math.cos(a), bot - rb + rb * Math.sin(a), 0]); }
-  return P;
-}
-// bulu: helai pendek mengikuti arah tumbuh (dari wajah ke luar, di badan ke bawah), tepi berbulu lembut. S = piksel per satuan, rapat = kerapatan helai
-function gambarBulu(c, S, rapat) {
-  const P = garisKucing(c), pad = 10; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
-  const W = x1 - x0, H = y1 - y0, cv = document.createElement('canvas'); cv.width = Math.ceil(W * S); cv.height = Math.ceil(H * S);
-  const g = cv.getContext('2d'); g.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); g.lineCap = 'round';
-  const path = new Path2D(); P.forEach(([x, y], i) => i ? path.lineTo(x, y) : path.moveTo(x, y)); path.closePath();
-  const R = acakBenih(c.seed), fz = Math.min(1.1, Math.max(.75, Math.sqrt(c.w * c.h) / 170));
-  const Lx = -c.w * .22, Ly = -c.h * .86, DL = Math.hypot(c.w, c.h), lit = (x, y) => 1 - Math.min(1, Math.hypot(x - Lx, y - Ly) / (DL * .85));
-  const garisan = (arr, col, al, lw) => { if (!arr.length) return; g.strokeStyle = col; g.globalAlpha = al; g.lineWidth = lw; g.beginPath(); for (let q = 0; q < arr.length; q += 6) { g.moveTo(arr[q], arr[q + 1]); g.quadraticCurveTo(arr[q + 2], arr[q + 3], arr[q + 4], arr[q + 5]); } g.stroke(); };
-  g.save(); g.clip(path);
-  g.fillStyle = c.base; g.fillRect(x0, y0, W, H);
-  let gr = g.createRadialGradient(Lx, Ly, 0, Lx, Ly, DL * .95);
-  gr.addColorStop(0, 'rgba(255,255,255,.3)'); gr.addColorStop(.42, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.34)');
-  g.fillStyle = gr; g.fillRect(x0, y0, W, H);
-  const mY = c.noseY + c.er * .5; gr = g.createRadialGradient(0, mY, 0, 0, mY, c.er * 2.3);
-  gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x0, y0, W, H);
-  for (const sg of [-1, 1]) {   // telinga bagian dalam
-    const e = P.filter(p => p[2] > .28 && Math.sign(p[0]) === sg); if (e.length < 3) continue;
-    const mx = e.reduce((a, p) => a + p[0], 0) / e.length, my = e.reduce((a, p) => a + p[1], 0) / e.length;
-    g.beginPath(); e.forEach((p, i) => { const x = mx + (p[0] - mx) * .58, y = my + (p[1] - my) * .58 + c.ear * .1; i ? g.lineTo(x, y) : g.moveTo(x, y); });
-    g.closePath(); g.globalAlpha = .8; g.fillStyle = c.inner; g.fill(); g.globalAlpha = 1;
-  }
-  const Fy = c.eyeY + c.er * .7, B = Array.from({ length: 8 }, () => []), N = Math.round(W * H / 2.4 * rapat);
-  for (let k = 0; k < N; k++) {
-    const x = x0 + R() * W, y = y0 + R() * H; let vx = x, vy = y - Fy; const d = Math.hypot(vx, vy) || 1; vx /= d; vy /= d;
-    const wd = Math.min(1, Math.max(0, (y - Fy) / (c.h * .5))) * .8;
-    vx = vx * (1 - wd) + Math.sign(x) * .22 * wd; vy = vy * (1 - wd) + wd;
-    const a = Math.atan2(vy, vx) + (R() - .5) * .5 + .42 * Math.sin(x * .12 + y * .07) + .28 * Math.sin(y * .05 - x * .045);
-    const len = (2.2 + R() * 3.6) * fz * (d < c.er * 2.4 ? .6 : 1), ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len, bd = (R() - .5) * len * .6;
-    const L = lit(x, y), r = R(), b = r < .34 - L * .16 ? 0 : r < .6 ? 1 : r < .9 - (1 - L) * .22 ? 2 : 3;
-    B[b * 2 + (R() < .55 ? 0 : 1)].push(x, y, (x + ex) / 2 - Math.sin(a) * bd, (y + ey) / 2 + Math.cos(a) * bd, ex, ey);
-  }
-  const wB = [[camWarna(c.base, -.3), .4], [camWarna(c.base, -.12), .42], [camWarna(c.base, .18), .42], [camWarna(c.base, .4), .42]];
-  B.forEach((arr, j) => garisan(arr, wB[j >> 1][0], wB[j >> 1][1], (j & 1 ? .45 : .75) * fz));
-  g.globalAlpha = 1;
-  g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 6 * S; const ring = new Path2D(); ring.rect(x0 - 80, y0 - 80, W + 160, H + 160); ring.addPath(path); g.fillStyle = '#000'; g.fill(ring, 'evenodd'); g.restore();
-  g.restore();
-  const n = P.length, nrm = P.map((p, i) => { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; return [ty / l, -tx / l]; });
-  const T = Array.from({ length: 6 }, () => []);
-  for (let i = 0; i < n; i++) {
-    const a = P[i], b = P[(i + 1) % n], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .8)), [nx, ny] = nrm[i], e = a[2];
-    for (let s = 0; s < m; s++) {
-      const x = a[0] + (b[0] - a[0]) * s / m, y = a[1] + (b[1] - a[1]) * s / m, bawah = y > 2;
-      for (let rep = 0; rep < 2; rep++) {
-        let dx = nx, dy = ny + (ny > -.5 ? .55 : .1); const l0 = Math.hypot(dx, dy) || 1; dx /= l0; dy /= l0;
-        const an = Math.atan2(dy, dx) + (R() - .5) * .55, len = (bawah ? 1.4 : 1.8 + R() * 2.4) * fz * (1 + e * .45) * (rep ? 1.2 : .8);
-        const st = 1 + R() * 2.2, sx0 = x - nx * st, sy0 = y - ny * st, ex = x + Math.cos(an) * len, ey = y + Math.sin(an) * len, bd = (R() - .5) * len * .5;
-        const L = lit(x, y), sh = L > .55 ? 0 : L > .3 ? 1 : 2;
-        T[sh * 2 + rep].push(sx0, sy0, (sx0 + ex) / 2 - Math.sin(an) * bd, (sy0 + ey) / 2 + Math.cos(an) * bd, ex, ey);
-      }
-    }
-  }
-  const wT = [camWarna(c.base, .04), camWarna(c.base, -.14), camWarna(c.base, -.3)];
-  T.forEach((arr, j) => garisan(arr, wT[j >> 1], j & 1 ? .55 : .95, (j & 1 ? .45 : .8) * fz));
-  return { url: cv.toDataURL('image/png'), x: x0, y: y0, w: W, h: H };
-}
-// definisi bersama (gradasi mata, klip kelopak, gambar bulu) di luar #root supaya tidak hilang saat render ulang
-const BULU = { janji: null, ms: 0 };
-function siapBulu() {
-  if (BULU.janji) return BULU.janji;
-  document.body.insertAdjacentHTML('beforeend', `<svg id="kdefs" width="0" height="0" style="position:absolute;left:-9px;top:0" aria-hidden="true"><defs><radialGradient id="eyeW" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f4f3ef"/><stop offset="1" stop-color="#d6d8de"/></radialGradient>${KUCING.map(c => [-1, 1].map(sg => `<clipPath id="cl-${c.id}${sg}"><ellipse cx="${sg * c.ex}" cy="${c.eyeY}" rx="${c.er}" ry="${c.er * 1.04}"/></clipPath>`).join('')).join('')}</defs></svg>`);
-  BULU.janji = (async () => {
-    const t0 = performance.now(), hp = layarHP(), dpr = window.devicePixelRatio || 1, defs = document.querySelector('#kdefs defs');
-    const S = hp ? Math.min(2, Math.max(1.3, dpr * .8)) : Math.min(2.6, Math.max(1.3, dpr * 1.3));   // HP: lebih ringan (diukur: ±0,75 dtk di CPU 4× lebih lambat)
-    for (const c of KUCING) {
-      await new Promise(r => setTimeout(r, 0));   // satu kucing per giliran supaya halaman tidak macet
-      let isi;
-      try { const b = gambarBulu(c, S, hp ? .7 : 1); isi = `<image id="fur-${c.id}" href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none"/>`; }
-      catch (e) { isi = `<path id="fur-${c.id}" d="M${garisKucing(c).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}Z" fill="${c.base}"/>`; }   // tanpa canvas: bentuk polos
-      defs.insertAdjacentHTML('beforeend', isi);
-    }
-    BULU.ms = Math.round(performance.now() - t0);
-    document.documentElement.classList.add('bulu');
-  })();
-  return BULU.janji;
-}
-// ===== wajah (vektor di atas bulu) =====
-function mulutKucing(c, md) {
-  const w = c.mw, y = c.my;
-  if (md === 'happy') return [`M${-w * 1.25} ${y + w * .15}Q0 ${y + w * 2.6} ${w * 1.25} ${y + w * .15}Z`, '#5b1f22'];
-  if (md === 'sad') return [`M${-w * 1.05} ${y + w * 1.2}Q0 ${y - w * .1} ${w * 1.05} ${y + w * 1.2}`, 'none'];
-  if (md === 'peek') return [`M${-w * .42} ${y + w * .75}a${w * .42} ${w * .42} 0 1 0 ${w * .84} 0a${w * .42} ${w * .42} 0 1 0 ${-w * .84} 0`, '#5b1f22'];
-  const k = md === 'shy' ? .7 : 1;
-  return [`M0 ${y}v${w * .45 * k}M${-w * k} ${y + w * .3 * k}q${w * k * .5} ${w * k * .8} ${w * k} 0q${w * k * .5} ${w * k * .8} ${w * k} 0`, 'none'];
-}
-function kucingG(c) {
-  const er = c.er, ry = er * 1.04, pr = er * .38, ny = c.noseY, nw = er * .62, nh = nw * .62, ink = c.ink, sw = Math.max(1.4, er * .16);
-  const mata = [-1, 1].map(sg => { const x = sg * c.ex, y = c.eyeY, lo = y - er * .45, li = y - er * .05, xa = x - er - 3, xb = x + er + 3, [ya, yb] = sg < 0 ? [lo, li] : [li, lo];
-    return `<g class="eo"><ellipse cx="${x}" cy="${y + 1.4}" rx="${er + 2.4}" ry="${ry + 2.4}" fill="rgba(0,0,0,.2)"/><ellipse cx="${x}" cy="${y}" rx="${er}" ry="${ry}" fill="url(#eyeW)" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`
-      + `<g class="pp"><circle cx="${x}" cy="${y}" r="${pr}" fill="#16171c"/><circle cx="${x - pr * .38}" cy="${y - pr * .4}" r="${pr * .32}" fill="#fff"/></g>`
-      + `<g clip-path="url(#cl-${c.id}${sg})"><path class="lid" transform="translate(0 ${-er * 1.35})" d="M${xa} ${y - er - 6}H${xb}V${yb}L${xa} ${ya}Z" fill="${camWarna(c.base, -.1)}" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/></g></g>`
-      + `<path class="tt" d="M${x - er * .78} ${y - 1}q${er * .78} ${er * .62} ${er * 1.56} 0" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" fill="none" opacity="0"/>`
-      + `<path class="sn" d="M${x - er * .78} ${y + er * .32}q${er * .78} ${-er} ${er * 1.56} 0" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" fill="none" opacity="0"/>`
-      + `<path class="al" d="M${x + sg * er * .75} ${y - er - 8}L${x - sg * er * .4} ${y - er - 3}" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" opacity="0"/>`; }).join('');
-  const hidung = `<path d="M${-nw / 2} ${ny}Q0 ${ny - nh * .4} ${nw / 2} ${ny}Q${nw * .14} ${ny + nh} 0 ${ny + nh}Q${-nw * .14} ${ny + nh} ${-nw / 2} ${ny}Z" fill="${c.nose}"/><ellipse cx="${-nw * .14}" cy="${ny + nh * .22}" rx="${nw * .14}" ry="${nh * .14}" fill="rgba(255,255,255,.5)"/>`;
-  const K = Math.min(58, Math.max(30, c.w * .44)), kx = nw * .95, ky = c.my + 1;
-  const kumis = [-1, 1].map(sg => `<path d="M${sg * kx} ${ky - 2}q${sg * K * .5} -4 ${sg * K} -6M${sg * kx} ${ky + 1}l${sg * K} 1M${sg * kx} ${ky + 4}q${sg * K * .5} 4 ${sg * K * .92} 9" stroke="${c.kumis}" stroke-width="1.1" stroke-linecap="round" fill="none"/>`).join('');
-  return `<g class="kt" data-k="${c.id}"><g class="ln"><use href="#fur-${c.id}"/><g class="mk">${mata}${hidung}<path class="m" d="${mulutKucing(c, 'idle')[0]}" stroke="${ink}" stroke-width="${Math.max(1.3, er * .11)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${kumis}</g></g></g>`;
-}
-const atK = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.setAttribute(k, v); } };
-// pegas: K kekakuan, Z redaman (1 = tanpa memantul). "Kurangi gerakan": langsung ke tujuan
-function pegasK(o, k, T, K, Z, dt) { if (REDUCED) { o[k] = T; o['v' + k] = 0; return; } const v = o['v' + k] || 0, nv = v + (K * (T - o[k]) - 2 * Z * Math.sqrt(K) * v) * dt; o['v' + k] = nv; o[k] += nv * dt; }
-function siapkanK(o) {
-  const g = o.g, all = s => [...g.querySelectorAll(s)], now = performance.now();
-  Object.assign(o, { ln: g.querySelector('.ln'), mk: g.querySelector('.mk'), m: g.querySelector('.m'), eo: all('.eo'), pp: all('.pp'), lid: all('.lid'), tt: all('.tt'), sn: all('.sn'), al: all('.al'),
-    open: 1, sad: 0, lx: 0, ly: .3, fx: 0, fy: .3, lean: 0, sq: 0, sqT: 0, hy: 0, vy: 0, sh: 0, ph: Math.random() * 6.3, kedip: now + 800 + Math.random() * 3000, tutupS: 0, glAt: now + 2000 + Math.random() * 4000, gl: null, mm: null });
-  return o;
-}
-function mukaK(o, mood, dt, now) {
-  const c = o.c, md = mood === 'peek' ? (c.pk ? 'peek' : 'shy') : mood;
-  if (md !== o.mm) { o.mm = md; const [d, f] = mulutKucing(c, md); o.m.setAttribute('d', d); o.m.setAttribute('fill', f); }
-  if (!REDUCED && now > o.kedip) { o.tutupS = now + 110; o.kedip = now + (Math.random() < .2 ? 300 : 2300 + Math.random() * 4300); }
-  const pejam = md === 'shy' || md === 'happy';
-  pegasK(o, 'open', pejam || now < o.tutupS ? 0 : 1, 900, .9, dt);
-  const op = Math.max(.03, Math.min(1.04, o.open));
-  o.eo.forEach(e => atK(e, 'transform', `translate(0 ${(c.eyeY * (1 - op)).toFixed(2)}) scale(1 ${op.toFixed(3)})`));
-  const tt = md === 'happy' ? 0 : Math.max(0, Math.min(1, (.42 - o.open) / .3)), sn = md === 'happy' ? Math.max(0, Math.min(1, (.6 - o.open) / .4)) : 0;
-  o.tt.forEach(e => atK(e, 'opacity', tt.toFixed(2))); o.sn.forEach(e => atK(e, 'opacity', sn.toFixed(2)));
-  pegasK(o, 'sad', md === 'sad' ? 1 : 0, 110, 1, dt);
-  const sd = Math.max(0, Math.min(1, o.sad));
-  o.lid.forEach(e => atK(e, 'transform', `translate(0 ${(-(1 - sd) * c.er * 1.35).toFixed(2)})`)); o.al.forEach(e => atK(e, 'opacity', sd.toFixed(2)));
-  const pl = Math.hypot(o.lx, o.ly), pk = pl > 1.05 ? 1.05 / pl : 1;
-  o.pp.forEach(p => atK(p, 'transform', `translate(${(o.lx * pk * c.er * .42).toFixed(2)} ${(o.ly * pk * c.er * .42).toFixed(2)})`));
-  atK(o.g, 'data-mata', md === 'happy' ? 'senang' : pejam ? 'tutup' : 'buka');
-}
-// satu jam (requestAnimationFrame) untuk semua panggung; berhenti sendiri bila panggung sudah hilang dari halaman
-const JAM = { set: new Set(), raf: 0, t: 0 };
-function jalanJam(E) { JAM.set.add(E); if (!JAM.raf) { JAM.t = 0; JAM.raf = requestAnimationFrame(detakJam); } }
-function detakJam(now) {
-  const dt = Math.min(.033, Math.max(.001, (now - (JAM.t || now)) / 1000)); JAM.t = now;
-  JAM.set.forEach(E => { if (E.mati || !E.svg.isConnected) { E.mati = true; JAM.set.delete(E); return; } if (E.svg.clientWidth) E.step(dt, now); });
-  JAM.raf = JAM.set.size ? requestAnimationFrame(detakJam) : 0;
-}
-/* ===== v5.13.0 · bola benang: menunggu server di login → dioper dari kepala ke kepala, semua mata ikut bola =====
-   Titik oper [x, y, kucing ke-] di viewBox 440×340: oranye → biru → hijau → kuning → hijau → biru. */
-const OPER = [[96, 176, 2], [188, 66, 0], [292, 161, 1], [368, 166, 3], [292, 161, 1], [188, 66, 0]];
-const BOLA = '<g class="bola" aria-hidden="true"><path class="bn" fill="none" stroke="#e6ecf3" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><g class="bb"><circle r="15" fill="#e6ecf3"/><path d="M-13-6C-5-12 6-12 13-5M-14.4 0C-5-6 7-6 14.3 1M-13.4 6C-5 1 5 1 12 8M-5-14C2-6 3 5-2 14.6M2-14.6C9-7 10 5 5 14" fill="none" stroke="#22A99E" stroke-width="1.7" stroke-linecap="round"/></g></g>';
-/** Satu langkah bola. Mengembalikan [x, y] bola, atau null bila bola sudah tidak ada. */
-function langkahBola(b, dt, cats) {
-  if (REDUCED) { if (b.f !== 'mulai') { b.habis = true; return null; } b.x = 188; b.y = 66; }
-  else if (b.f === 'mulai') {
-    const a = b.i < 0 ? [96, 58] : OPER[b.i], z = OPER[(b.i + 1) % 6]; b.s = Math.min(1, b.s + dt / (b.i < 0 ? .45 : .66));
-    const top = Math.min(a[1], z[1]) - 46, A = Math.sqrt(a[1] - top), Z = Math.sqrt(z[1] - top);
-    b.x = a[0] + (z[0] - a[0]) * b.s; b.y = b.i < 0 ? a[1] + (z[1] - a[1]) * b.s * b.s : top + Math.pow(A - (A + Z) * b.s, 2);
-    b.p += (z[0] >= a[0] ? 1 : -1) * dt * 300;
-    if (b.s >= 1) { b.s = 0; b.i = (b.i + 1) % 6; const o = cats[OPER[b.i][2]]; o.vsq = (o.vsq || 0) - 1.7; }   // kepala mengempis sedikit
-  } else { b.vy += (b.f === 'lempar' ? 60 : 900) * dt; b.y += b.vy * dt; b.p += dt * 200; if (b.y < -110 || b.y > 420) { b.habis = true; return null; } }
-  if (b.i >= 0) { b.j.unshift([b.x, b.y]); if (b.j.length > 22) b.j.pop(); }
-  b.bb.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.p.toFixed(0)}) scale(${(b.k = REDUCED ? 1 : Math.min(1, b.k + dt * 6)).toFixed(2)})`);
-  b.bn.setAttribute('d', !REDUCED && b.j.length > 2 ? 'M' + b.j.map((q, i) => q[0].toFixed(1) + ' ' + (q[1] + Math.sin(i * .9) * Math.min(4, i * .4)).toFixed(1)).join('L') : 'M0 0');
-  return [b.x, b.y];
-}
-// ===== berdiri =====
-function berdiriK(svg, opt) {
-  svg.innerHTML = KUCING.map(kucingG).join('');
-  const gs = svg.querySelectorAll(':scope > .kt');
-  const cats = KUCING.map((c, i) => { const o = siapkanK({ c, X: c.x, Y: 340, g: gs[i], i }); o.g.setAttribute('transform', `translate(${o.X} ${o.Y})`); return o; });
-  const E = { svg, mood: 'idle', terus: false,
-    step(dt, now) {
-      if (opt.moodFn) E.mood = opt.moodFn();
-      const m = svg.getScreenCTM(); if (!m) return;
-      const bl = E.b ? langkahBola(E.b, dt, cats) : null; if (E.b && E.b.habis) { E.b.g.remove(); E.b = null; }
-      const t = now / 1000, md = E.mood, sepi = !bl && (opt.sepi ? opt.sepi(now) : true);
-      atK(svg, 'data-mood', md);
-      cats.forEach((o, i) => {
-        const c = o.c, ey = o.Y + c.eyeY, sx = m.a * o.X + m.c * ey + m.e, sy = m.b * o.X + m.d * ey + m.f;
-        const T = bl ? [m.a * bl[0] + m.e, m.d * bl[1] + m.f] : (opt.look && opt.look(o, i, md)) || [sx + 140, sy + 160];
-        const dx = T[0] - sx, dy = T[1] - sy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / (bl ? 60 * m.a : 320));
-        let ux = dx / d * k, uy = dy / d * k, sk = c.sk;
-        if (md === 'idle' && sepi && !REDUCED) {   // kursor diam: sesekali melirik ke tempat lain
-          if (o.gl && now > o.gl.until) { o.gl = null; o.glAt = now + 2500 + Math.random() * 5000; }
-          if (!o.gl && now > o.glAt) { const a = Math.random() * 6.28; o.gl = { until: now + 700 + Math.random() * 1100, ux: Math.cos(a) * .9, uy: Math.sin(a) * .6 }; }
-          if (o.gl) { ux = o.gl.ux; uy = o.gl.uy; }
-        } else o.gl = null;
-        if (md === 'shy' || (md === 'peek' && !c.pk)) { ux = md === 'shy' ? -1 : -.8; uy = md === 'shy' ? -.35 : -.2; }
-        if (md === 'sad') { ux *= .3; uy = .7; }
-        if (md === 'peek' && c.pk) sk *= 1.4;
-        if (md === 'happy') { ux *= .3; uy = -.2; }
-        if (bl) sk *= .45;   // mengikuti bola: badan cukup condong sedikit
-        pegasK(o, 'lx', ux, 300, .85, dt); pegasK(o, 'ly', uy, 300, .85, dt);
-        pegasK(o, 'fx', ux, 70, .72, dt); pegasK(o, 'fy', uy, 70, .72, dt);
-        pegasK(o, 'lean', -ux * sk, 32, .5, dt);
-        pegasK(o, 'sh', 0, 420, .14, dt);
-        const h = o.hop;   // loncat: ancang-ancang (mendekam) → melar saat naik → mendarat empuk
-        if (h && !REDUCED) {
-          if (h.f === 0 && now >= h.t0) { h.f = 1; o.sqT = -.1; h.t1 = now + 120; }
-          else if (h.f === 1 && now >= h.t1) { h.f = 2; o.vy = 310; o.sqT = .07; }
-          else if (h.f === 2) { o.vy -= 1550 * dt; o.hy += o.vy * dt; if (o.vy < 0) o.sqT = .02;
-            if (o.hy <= 0) { o.hy = 0; o.vy = 0; o.vsq = (o.vsq || 0) - 2.4; o.sqT = 0; if (E.terus) { h.f = 0; h.t0 = now + 140 + Math.random() * 220; } else o.hop = null; } }
-        } else { o.hop = null; o.hy = 0; o.sqT = md === 'sad' ? -.03 : 0; }
-        pegasK(o, 'sq', o.sqT, 380, .45, dt);
-        const br = REDUCED ? 0 : .011 * Math.sin(t * 1.9 + o.ph);
-        atK(o.ln, 'transform', `translate(0 ${(-o.hy).toFixed(2)}) skewX(${o.lean.toFixed(2)}) scale(${(1 - o.sq * .55 - br * .4).toFixed(4)} ${(1 + o.sq + br).toFixed(4)})`);
-        atK(o.mk, 'transform', `translate(${(o.fx * Math.min(9, c.er * .6) + o.sh).toFixed(2)} ${(o.fy * Math.min(7, c.er * .45)).toFixed(2)})`);
-        mukaK(o, md, dt, now);
-      });
-    },
-    loncat(terus) { E.terus = !!terus; const now = performance.now(); cats.forEach((o, i) => { if (!o.hop) o.hop = { f: 0, t0: now + i * 75 }; }); },
-    /** f: 'mulai' (menunggu server) · 'lempar' (berhasil: bola terbang ke atas) · 'jatuh' (gagal: bola jatuh). */
-    bola(f) {
-      if (f !== 'mulai') { if (E.b) { E.b.f = f; E.b.vy = f === 'lempar' ? -330 : -60; } return; }
-      if (E.b) E.b.g.remove();
-      svg.insertAdjacentHTML('beforeend', BOLA); const g = svg.lastElementChild;
-      E.b = { g, bb: g.querySelector('.bb'), bn: g.querySelector('.bn'), f, x: 96, y: 58, i: -1, s: 0, p: 0, k: 0, vy: 0, j: [] };   // muncul membesar di atas kucing oranye (tidak lewat nama aplikasi di HP)
-      E.b.bb.setAttribute('transform', 'translate(96 58) scale(0)');
-    },
-    geleng() { if (REDUCED) return; cats.forEach((o, i) => { o.vsh = (o.vsh || 0) + (i % 2 ? -1 : 1) * (120 + Math.random() * 40); }); }
-  };
-  jalanJam(E); return E;
-}
-// ===== kaitan dengan halaman login / ganti password =====
+/* ---------------- login & ganti password ---------------- */
 const layarHP = () => matchMedia('(max-width:760px)').matches;
-const KC = { mx: innerWidth * .8, my: innerHeight * .45, gerak: 0, mood: 'idle', ketik: 0, E: null, main: false };   // main: menunggu server login (main bola)
-addEventListener('pointermove', e => { KC.mx = e.clientX; KC.my = e.clientY; KC.gerak = performance.now(); }, { passive: true });
-addEventListener('input', e => { if (e.target && e.target.id === 'lu') KC.ketik = performance.now(); });
-const ukurKanvas = document.createElement('canvas').getContext('2d');
-const lebarTeks = (el, s) => { try { ukurKanvas.font = getComputedStyle(el).font; return ukurKanvas.measureText(s).width; } catch (e) { return s.length * 8.6; } };
-function moodLogin() {
-  if (KC.mood === 'sad' || KC.mood === 'happy') return KC.mood;
-  if (KC.main) return 'idle';   // v5.13.0: mata terbuka mengikuti bola walau kursor masih di kolom password
-  const f = document.activeElement, p = $('#lp');
-  if (f && f.tagName === 'INPUT' && f.type === 'password') return 'shy';   // login & ganti password: tutup mata
-  return p && p.type === 'text' && p.value ? 'peek' : 'idle';
+/* v5.14.0 · halaman Ganti password memakai kucing yang sama dengan login (pentas-tinta.js). Menutup mata saat password diketik. */
+let kucingG = null;
+const panggung = () => `<div class="lgn-stage" id="gpentas"><div class="lgn-brand">${logo('#101B29')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div></div>`;
+function mulaiKucingGanti() {
+  const w = document.getElementById('gpentas'), f = document.getElementById('gform');
+  const P = kucingG = PentasKucing.buka(w, { hp: layarHP, tenang: REDUCED });
+  const mood = () => { if (kucingG === P) P.mood(f.contains(document.activeElement) && document.activeElement.matches('input') ? 'malu' : 'diam'); };
+  f.addEventListener('focusin', mood); f.addEventListener('focusout', () => setTimeout(mood, 60));
+  w.addEventListener('pointermove', e => { w.style.cursor = P.elus(e.clientX, e.clientY, false) ? 'grab' : ''; });
+  w.addEventListener('pointerdown', e => P.elus(e.clientX, e.clientY, true));
+  if (S.gantiErr) { P.mood('sedih'); setTimeout(mood, REDUCED ? 0 : 2600); } else mood();
 }
-function lihatLogin(o, i, md) {
-  const u = $('#lu'), p = $('#lp');
-  if (md === 'peek' && p) { const r = p.getBoundingClientRect(); return [r.left + r.width * .4, r.top + r.height / 2]; }
-  if (u && document.activeElement === u && performance.now() - KC.ketik < 1500) { const r = u.getBoundingClientRect(); return [r.left + Math.min(r.width - 8, lebarTeks(u, u.value)), r.top + r.height / 2]; }
-  if (!KC.gerak) { const f = u || $('.lgn-form .u'); if (f) { const r = f.getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height / 2]; } }
-  return [KC.mx, KC.my];
-}
-function mulaiKucing() {
-  const svg = document.getElementById('lcats'); if (!svg) return;
-  siapBulu();
-  KC.E = berdiriK(svg, { moodFn: moodLogin, look: lihatLogin, sepi: now => now - KC.gerak > 3500 && now - KC.ketik > 1500 });
-}
-function kucingSedih() { KC.mood = 'sad'; if (KC.E) KC.E.geleng(); }
-const panggung = () => `<div class="lgn-stage"><div class="lgn-brand">${logo('var(--panel)')}<div>${esc(S.app.nama)}<small>${SUBJUDUL}</small></div></div><svg class="cats" id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>`;
+function tutupKucingGanti() { if (kucingG) { kucingG.tutup(); kucingG = null; } }
+addEventListener('pointermove', e => { if (kucingG) kucingG.lihat(e.clientX, e.clientY); }, { passive: true });
+addEventListener('resize', () => { if (kucingG) kucingG.ukur(); });
 /* v5.7.0 · login dua mode (tongkat & kucing), mesin di src/ui/login.js. Selalu gelap; setelah masuk ikut tema akun. */
 async function masukServer(u, p, tunggu) {
   for (let i = 0; ; i++) {   // v5.5.1: server sibuk → coba ulang sendiri 2× (tanpa pesan merah dulu)
@@ -718,18 +464,23 @@ async function masukServer(u, p, tunggu) {
     }
   }
 }
+/** v5.14.0: server sudah bilang berhasil → data diambil selama cahaya menulis sapaan / kucing loncat, jadi tidak menambah waktu tunggu. */
+function siapkanData(r) {
+  if (r.user.wajibGanti || (r.user.izin || []).indexOf('kontrak.lihat') < 0) return;
+  S.token = r.token; D.awal = call('data.muat'); D.awal.catch(() => {});
+}
 function selesaiMasuk(r) {
   S.token = r.token; store.set('skm-token', r.token); S.me = r.user; S.app = r.app; S.katalog = r.katalog; S.loginErr = null;
   S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = '';
   pakaiPref(r.pref);   // tema akun DULU, baru layar memuat & halaman
-  KC.mood = 'idle';
   go(r.user.wajibGanti ? 'ganti' : 'beranda');
   mulaiData();
 }
 function bukaLogin(root) {
+  tutupKucingGanti();
   const e = S.loginErr; S.loginErr = null;
   root.innerHTML = Lumos.html({ nama: S.app.nama, sub: SUBJUDUL, versi: S.app.versi, info: !!(e && e.kind === 'info') });
-  Lumos.buka(root.firstElementChild, { login: masukServer, selesai: selesaiMasuk, pesan: e });
+  Lumos.buka(root.firstElementChild, { login: masukServer, siap: siapkanData, selesai: selesaiMasuk, pesan: e });
 }
 
 function pwRules() {
@@ -754,7 +505,7 @@ function viewGanti() {
   </form></div></div>`;
 }
 function bindGanti() {
-  KC.mood = 'idle'; mulaiKucing();
+  mulaiKucingGanti();
   const upd = () => {
     S.pw1 = $('#pw1').value; S.pw2 = $('#pw2').value; if ($('#pw0')) S.pwLama = $('#pw0').value;
     $('#rules').innerHTML = rulesHtml(); $('#gsave').disabled = !pwRules().every(x => x[0]);
@@ -868,9 +619,9 @@ function kartuTabel() {
     let kol = 0; sel.forEach(td => { if (!td.hasAttribute('data-l')) td.setAttribute('data-l', ths[kol] || ''); kol += td.colSpan;
       if (td.dataset.l.length > 15) td.classList.add('l2');
       if (!td.textContent.trim() && !td.querySelector('input,select,textarea,button,svg,img,i,.agebar')) td.classList.add('kosong'); });
-    let t = sel.findIndex(td => { const l = td.dataset.l; return l && l !== '#' && l !== 'Urutan'; }); if (t < 0) t = 0;
+    let t = sel.findIndex(td => { const l = td.dataset.l; return l && l !== '#' && l !== 'Urutan' && !td.querySelector('.kdm'); }); if (t < 0) t = 0;
     sel.forEach((td, i) => { if (i < t) td.classList.add('lead'); });
-    if (t === 1 && sel[0].dataset.l === 'Urutan') tr.classList.add('urut');   // v5.7.4: kode di kiri, panah di kanannya (CSS HP)
+    if (t > 0 && sel[0].dataset.l === 'Urutan') tr.classList.add('urut');   // v5.7.4: kode di kiri, panah di kanannya (CSS HP)
     sel[t].classList.add('ttl');
     sel.forEach((td, i) => { if (i > t && !td.dataset.l && !td.textContent.trim() && td.querySelectorAll('button,a').length === 1 && td.querySelector('.iconbtn')) td.classList.add('pojok'); });
     if (tb.dataset.rk) {
@@ -946,7 +697,7 @@ function ekstraHtml() {
   const R = rolePeta()[S.form.role] || [], daftar = (S.users && S.users.izinTambahan) || [];
   if (!daftar.length) return '';
   return `<div><div class="muted" style="font-size:12px;margin:4px 0 8px">Izin tambahan <b>di luar role</b>:</div><div style="display:flex;flex-direction:column;gap:8px">${daftar.map(p => { const dariRole = R.indexOf(p) >= 0, on = dariRole || (S.form.ekstra || []).indexOf(p) >= 0;
-    return `<label class="swrow" style="cursor:${dariRole ? 'default' : 'pointer'}"><input type="checkbox" class="chk" data-ekstra="${esc(p)}" ${on ? 'checked' : ''} ${dariRole ? 'disabled' : ''}><div style="flex:1"><b>${esc(labelIzin(p))}</b> <span class="mono dim" style="font-size:12.5px">${esc(p)}</span><small>${dariRole ? 'Sudah termasuk role ' + esc(S.form.role) + '.' : p === 'kontrak.import' ? 'Menambah banyak kontrak sekaligus dari file (Upload Excel & Import data lama). Bawaan hanya ADMIN.' : p === 'pic.atur' ? 'Memilih PIC kontrak (detail & centang), dan mengambil kontrak tanpa PIC dengan mengubahnya. Bawaan hanya ADMIN.' : 'Diberikan khusus ke user ini.'}</small></div></label>`; }).join('')}</div></div>`;
+    return `<label class="swrow" style="cursor:${dariRole ? 'default' : 'pointer'}"><input type="checkbox" class="chk" data-ekstra="${esc(p)}" ${on ? 'checked' : ''} ${dariRole ? 'disabled' : ''}><div style="flex:1"><b>${esc(labelIzin(p))}</b> ${tip('Kode izin: <span class="mono">' + esc(p) + '</span>')}<small>${dariRole ? 'Sudah termasuk role ' + esc(S.form.role) + '.' : p === 'kontrak.import' ? 'Menambah banyak kontrak sekaligus dari file (Upload Excel & Import data lama). Bawaan hanya ADMIN.' : p === 'pic.atur' ? 'Memilih PIC kontrak (detail & centang), dan mengambil kontrak tanpa PIC dengan mengubahnya. Bawaan hanya ADMIN.' : 'Diberikan khusus ke user ini.'}</small></div></label>`; }).join('')}</div></div>`;
 }
 const pwScore = p => { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return Math.min(4, s); };
 const SCOL = ['var(--crit)', 'var(--crit)', 'var(--warn)', 'var(--ok)', 'var(--ok)'], SLBL = ['lemah', 'lemah', 'cukup', 'kuat', 'sangat kuat'];
@@ -1029,9 +780,9 @@ async function saveUser() {
 function viewRole() {
   const base = {}; S.roles.roles.forEach(r => { base[r.role] = r.izin; });
   const R = S.roleDraft || base, roles = Object.keys(base), dirty = !!S.roleDraft;
-  return `<div class="card" data-fold="izin" data-fsum="${roles.length} role · ${S.roles.katalog.length} izin · matriks centang"><h2>Matriks izin<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
+  return `<div class="card" data-fold="izin" data-fsum="${roles.length} role · ${S.roles.katalog.length} izin · centang = boleh"><h2>Siapa boleh melakukan apa<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
    <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(roleLabel(r.role))}<div class="dim" style="font-size:12.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
-   ${S.roles.katalog.map(([p, d]) => `<tr><td><span class="mono" style="font-size:12px">${p}</span><div class="muted" style="font-size:12px">${esc(d)}</div></td>${roles.map(r => { const on = R[r].indexOf(p) >= 0, orig = base[r].indexOf(p) >= 0; return `<td style="${dirty && on !== orig ? 'background:var(--accent-bg)' : ''}"><input type="checkbox" class="chk" data-perm="${esc(r)}|${p}" aria-label="${esc(r)} ${p}" ${on ? 'checked' : ''}></td>`; }).join('')}</tr>`).join('')}
+   ${S.roles.katalog.map(([p, d]) => `<tr><td><b class="izn">${esc(d)}</b> ${tip('Kode izin: <span class="mono">' + esc(p) + '</span>')}</td>${roles.map(r => { const on = R[r].indexOf(p) >= 0, orig = base[r].indexOf(p) >= 0; return `<td style="${dirty && on !== orig ? 'background:var(--accent-bg)' : ''}"><input type="checkbox" class="chk" data-perm="${esc(r)}|${p}" aria-label="${esc(roleLabel(r))}: ${esc(d)}" ${on ? 'checked' : ''}></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
    ${dirty ? `<div class="bulk" style="margin-top:14px"><b>Ada perubahan belum disimpan</b><span class="sp"></span><button class="btn sm" id="roleCancel">Batal</button><button class="btn sm pri" id="roleSave">Simpan izin</button></div>` : ''}
   </div>
@@ -1064,18 +815,68 @@ function bindRole() {
 }
 
 /* ---------------- log ---------------- */
+/* v5.14.0 (5G): log dibaca sebagai kalimat, sama dengan tab Riwayat di detail kontrak. Kode aslinya tampil saat kursor di kalimat, dan tetap dipakai di file export. */
+const HASIL_LOG = { BERHASIL: ['p-ok', 'Berhasil'], GAGAL: ['p-crit', 'Gagal'], DITOLAK: ['p-warn', 'Ditolak'] };
+const LABEL_AKSI = { BUAT_KONTRAK: 'Membuat kontrak', BUAT_BAST: 'Membuat BAST', UBAH_TAHAP: 'Memindah tahap', UBAH_BAST: 'Mengubah BAST', REOPEN: 'Membuka kembali BAST', ATUR_PIC: 'Mengatur PIC', ATUR_UIC: 'Mengubah UIC', UPDATE_DETIL: 'Menulis Update detil', UBAH_KONTRAK: 'Mengubah kontrak',
+  BUKA_KENDALA: 'Membuka kendala', TUTUP_KENDALA: 'Menutup kendala', TAMBAH_ORDER: 'Menambah SO/MI', UBAH_ORDER: 'Mengubah SO/MI', HAPUS_ORDER: 'Menghapus SO/MI', ARSIP_KONTRAK: 'Arsip kontrak', TAMBAH_ALIAS: 'Mencatat nomor lain', VERIFIKASI: 'Verifikasi kontrak', REOPEN_DARI_ARSIP: 'Membuka kontrak dari arsip', PUTUS_NOTIF: 'Memutuskan notifikasi',
+  BAKU_CUSTOMER: 'Nama baku customer', UBAH_NAMA_BAKU: 'Mengubah nama baku', ADENDUM: 'Mencatat adendum', GABUNG_GRUP: 'Masuk kelompok BAKD / Eksepsi', TAUT_PRECEDING: 'Menautkan preceding', KELUAR_GRUP: 'Keluar dari kelompok', IKUT_INDUK: 'Ikut kontrak induk', LOGIN: 'Masuk ke SKM', LOGOUT: 'Keluar dari SKM', AKUN_TERKUNCI: 'Akun terkunci', IZIN_DITOLAK: 'Izin ditolak',
+  GANTI_PASSWORD: 'Mengganti password', RESET_PASSWORD: 'Mereset password', BUKA_KUNCI: 'Membuka kunci akun', BUAT_USER: 'Membuat akun', UBAH_USER: 'Mengubah akun', HAPUS_USER: 'Menghapus akun', AKTIFKAN_USER: 'Mengaktifkan akun', NONAKTIFKAN_USER: 'Menonaktifkan akun', BUAT_ROLE: 'Membuat peran', UBAH_IZIN: 'Mengubah izin',
+  DAFTAR_ANTRIAN: 'Mendaftarkan dari Antrian', ABAIKAN_ANTRIAN: 'Mengabaikan nomor Antrian', ANTRIAN_BEDA: 'Menandai nomor beda', BUKA_ANTRIAN: 'Mengembalikan ke Antrian', UPLOAD_EXCEL: 'Upload Excel', IMPORT_DATA_LAMA: 'Import data lama', EXPORT: 'Mengunduh data', LAPORAN: 'Membuat laporan', BACKUP: 'Backup database', PULIHKAN_BACKUP: 'Memulihkan backup',
+  SINKRON_UPDATE: 'Memperbarui sheet unit', JALANKAN_OTOMATIS: 'Menjalankan sinkron otomatis', ATUR_OTOMATIS: 'Mengatur sinkron otomatis', BUAT_TARGET: 'Menambah sheet unit', UBAH_TARGET: 'Mengubah sheet unit', TAB_BARU: 'Memakai tab baru', LIHAT_RAHASIA: 'Melihat kode rahasia', UBAH_PENGATURAN: 'Mengubah aturan', UBAH_CONFIG: 'Mengubah pengaturan', UBAH_NILAI_PUSH: 'Mengubah nilai push',
+  PINDAH_TAHAP_MASSAL: 'Memindah tahap sekaligus', PINDAH_ARSIP: 'Memindah kontrak lama ke arsip', SCAN_PERHATIAN: 'Memeriksa Perlu Perhatian', CEK_SISTEM: 'Cek sistem', PASANG_PEMICU: 'Memasang tugas terjadwal', MIGRASI_SKEMA: 'Memperbarui struktur database', SETUP: 'Menyiapkan database', PULIHKAN_ADMIN: 'Memulihkan akun admin' };
+const labelAksi = a => LABEL_AKSI[a] || String(a || '').toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+/** Satu catatan log → satu kalimat: "omPik membuat BAST 1 untuk K.TEL.1207 (dibantu, PIC Bagas)". */
+function kalimatAudit(l) {
+  const u = l.user === 'sistem' ? 'SKM' : l.user === '?' ? 'Seseorang' : namaUser(l.user), id = String(l.id || ''), siapa = `<b>${esc(u)}</b> `, tbl = x => `<b>${esc(x)}</b>`;
+  const m = /^(K-\d+)/.exec(id), kid = m ? m[1] : '', b = kid && kontrak(kid);
+  let isi, cat = catatanLog(l).replace(/^—$/, '');
+  if (kid && l.aksi === 'BUAT_BAST') { l = Object.assign({}, l, { baru: '' }); }
+  cat = cat.replace(/^(BAST )?dibuat bersama kontrak( · |$)/i, '').replace(/\bFIXED /g, 'tab ').replace(/\bTERBARU /g, 'tab terbaru ').replace(/\b[A-Z]+(?:_[A-Z]+)+\b/g, x => x.replace(/_/g, ' '));
+  if (kid) {   // nomor kontrak diletakkan di dekat kata kerjanya: "membuat kontrak X dari file Excel", "mengubah UIC untuk X: kosong → AR"
+    const no = `<b class="lno">${esc(b ? b.k.NoKontrak : kid)}</b>`, x = kalimatLog(l, kid), d = x.indexOf(': ');
+    isi = /^membuat kontrak/.test(x) ? x.replace('membuat kontrak', 'membuat kontrak ' + no) : / kontrak$/.test(x) ? x + ' ' + no : d > 0 ? x.slice(0, d) + ' untuk ' + no + x.slice(d) : x + ' untuk ' + no;
+  }
+  else {
+    const tujuan = (S.gs && S.gs.targets || D.targets || []).find(t => t.TargetID === id), nmT = tujuan ? tujuan.Nama : '';
+    switch (l.aksi) {
+      case 'LOGIN': isi = l.hasil === 'BERHASIL' ? 'masuk ke SKM' : 'gagal masuk ke SKM'; if (l.hasil === 'BERHASIL' && /^(ok|berhasil)?$/i.test(cat)) cat = ''; break;
+      case 'LOGOUT': isi = 'keluar dari SKM'; break;
+      case 'IZIN_DITOLAK': isi = 'mencoba hal yang tidak diizinkan'; { const p = /^(\S+) dibutuhkan$/.exec(cat); if (p) cat = 'butuh izin: ' + labelIzin(p[1]); } break;
+      case 'BUAT_USER': case 'UBAH_USER': case 'HAPUS_USER': case 'AKTIFKAN_USER': case 'NONAKTIFKAN_USER': case 'RESET_PASSWORD': case 'BUKA_KUNCI':
+        isi = labelAksi(l.aksi).toLowerCase() + ' ' + tbl(id); break;
+      case 'GANTI_PASSWORD': isi = 'mengganti passwordnya'; break;
+      case 'AKUN_TERKUNCI': isi = 'terkunci'; break;
+      case 'BUAT_ROLE': isi = 'membuat peran ' + tbl(roleLabel(id)); break;
+      case 'UBAH_IZIN': isi = l.field ? `${l.baru === 'ya' ? 'memberi' : 'mencabut'} izin ${tbl(labelIzin(l.field))} ${l.baru === 'ya' ? 'ke' : 'dari'} peran ${tbl(roleLabel(id))}` : 'mengubah izin'; break;
+      case 'UBAH_CONFIG': isi = `mengubah pengaturan ${tbl(id)}: ${KD.t(l.lama) ? esc(l.lama) : 'kosong'} → ${KD.t(l.baru) ? esc(l.baru) : 'kosong'}`; break;
+      case 'UBAH_NAMA_BAKU': isi = `mengubah nama baku ${tbl(l.lama)} → ${tbl(l.baru)}`; break;
+      case 'DAFTAR_ANTRIAN': { const d = /^(\d+) kontrak/.exec(cat); isi = `mendaftarkan ${d ? d[1] + ' ' : ''}kontrak dari Antrian`; if (d) cat = ''; } break;
+      case 'EXPORT': isi = 'mengunduh ' + tbl(id); break;
+      case 'UPLOAD_EXCEL': isi = 'mengupload Excel ' + tbl(id); break;
+      case 'IMPORT_DATA_LAMA': isi = 'mengimport data lama ' + tbl(id); break;
+      case 'BACKUP': isi = 'membuat backup' + (id && id !== '—' ? ' ' + tbl(id) : ''); break;
+      case 'PULIHKAN_BACKUP': isi = 'memulihkan database dari ' + tbl(id); break;
+      case 'PINDAH_ARSIP': isi = `memindah ${tbl(id)} ke arsip`; break;
+      case 'PINDAH_TAHAP_MASSAL': isi = 'memindah BAST sekaligus: ' + id.split('→').map(x => tbl(labelTahap(x))).join(' → '); break;
+      case 'SCAN_PERHATIAN': isi = 'memeriksa Perlu Perhatian'; cat = ''; break;
+      case 'PUTUS_NOTIF': isi = kalimatPutus(l.catatan); cat = ''; break;
+      default: isi = labelAksi(l.aksi).replace(/^./, c => c.toLowerCase()) + (nmT ? ' ' + tbl(nmT) : '') + (l.field ? ` · ${esc(l.field)}: ${KD.t(l.lama) ? esc(l.lama) : 'kosong'} → ${KD.t(l.baru) ? esc(l.baru) : 'kosong'}` : '');
+        if (nmT) cat = cat.replace(new RegExp('^' + nmT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*·\\s*'), '');
+    }
+  }
+  return siapa + isi + (cat ? ` <span class="muted">(${esc(cat)})</span>` : '');
+}
 function viewLog() {
   const L = S.log, f = S.logF;
-  const sel = (id, lbl, opts, v) => `<select class="inp" id="${id}" aria-label="${lbl}"><option value="">${lbl}: semua</option>${opts.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const sel = (id, lbl, opts, v, lb) => `<select class="inp" id="${id}" aria-label="${lbl}"><option value="">${lbl}: semua</option>${opts.map(o => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${esc(lb ? lb(o) : o)}</option>`).join('')}</select>`;
   const bln = b => new Date(b + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   return `<div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row">
    <select class="inp" id="lfb" aria-label="Periode"><option value="">30 hari terakhir</option>${(L.daftarBulan || []).map(b => `<option value="${esc(b)}" ${b === f.bulan ? 'selected' : ''}>${esc(bln(b))}</option>`).join('')}</select>
    <div class="search" style="max-width:260px">${ic('search', 's')}<input id="lfq" placeholder="Cari ID, nilai, catatan…" value="${esc(f.q || '')}"></div>
-   ${L.semua ? sel('lfu', 'User', L.users, f.user) : ''}${sel('lfa', 'Aksi', L.aksi, f.aksi)}${sel('lfr', 'Hasil', ['BERHASIL', 'GAGAL', 'DITOLAK'], f.hasil)}
-   <span class="sp"></span><span class="muted tnum">${L.entri.length < L.total ? `${L.entri.length} terbaru dari ${L.total}` : L.total + ' entri'}</span><button class="btn sm ton" id="logExp" title="Semua entri sesuai filter (bukan hanya yang tampil)">${ic('dl', 's')}Export xlsx</button><button class="btn sm" data-go2="sistem">Kembali ke Sistem</button></div>
-   <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Entitas</th><th>Detail</th><th>Hasil</th></tr></thead><tbody>
-   ${L.entri.map(l => `<tr><td class="tnum" style="white-space:nowrap" title="${esc(l.waktu)}">${esc(wkt(l.waktu))}</td><td class="mono">${esc(l.user)}</td><td><span class="pill p-dim">${esc(l.aksi)}</span></td><td>${esc(l.entitas)} <span class="mono" style="font-size:12px">${esc(l.id)}</span></td>
-     <td class="muted ldet">${l.field ? `<span class="mono">${esc(l.field)}</span>: ${esc(l.lama)} → ${esc(l.baru)} ` : ''}${esc(l.catatan)}</td><td class="${l.hasil === 'BERHASIL' ? 'res-ok' : 'res-no'}">${esc(l.hasil)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Tidak ada entri.</td></tr>'}
+   ${L.semua ? sel('lfu', 'Pengguna', L.users, f.user, u => u === 'sistem' ? 'SKM (otomatis)' : namaUser(u)) : ''}${sel('lfa', 'Kejadian', L.aksi, f.aksi, labelAksi)}${sel('lfr', 'Hasil', ['BERHASIL', 'GAGAL', 'DITOLAK'], f.hasil, h => HASIL_LOG[h][1])}
+   <span class="sp"></span><span class="muted tnum">${L.entri.length < L.total ? `${L.entri.length} terbaru dari ${L.total}` : L.total + ' entri'}</span><button class="btn sm ton" id="logExp" title="Semua catatan sesuai filter, bukan hanya yang tampil. File memakai kode aksi untuk penelusuran.">${ic('dl', 's')}Export xlsx</button><button class="btn sm" data-go2="sistem">Kembali ke Sistem</button></div>
+   <div class="tbl-wrap"><table class="t logt"><thead><tr><th>Waktu</th><th>Kejadian</th><th>Hasil</th></tr></thead><tbody>
+   ${L.entri.map(l => `<tr><td class="tnum" style="white-space:nowrap" title="${esc(l.waktu)}">${esc(wkt(l.waktu))}</td><td class="ldet" title="${esc([l.aksi, l.entitas, l.id].filter(Boolean).join(' · '))}">${kalimatAudit(l)}</td><td><span class="pill ${HASIL_LOG[l.hasil] ? HASIL_LOG[l.hasil][0] : 'p-dim'}">${esc(HASIL_LOG[l.hasil] ? HASIL_LOG[l.hasil][1] : l.hasil)}</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted" style="text-align:center;padding:24px">Tidak ada catatan.</td></tr>'}
    </tbody></table></div>
    <div class="muted" style="font-size:12px">Log disimpan per bulan (file per tahun, tab per bulan) supaya tetap cepat. Log hanya bisa ditambah; tidak ada yang bisa mengubah atau menghapus entri, termasuk admin. Password tidak pernah dicatat.</div></div>`;
 }

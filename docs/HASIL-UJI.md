@@ -682,6 +682,13 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.14.0 — login baru + animasi kecil + UX 5B–5L, 25 Des 2026
+- Dasar: Mockup rev 4, pengguna menulis "Build" tanpa koreksi baru; 1K, 2H, 2J, 5B, 6C dibangun seperti gambar terakhir.
+- Ditemukan dan diperbaiki saat memeriksa gambar: kertas warna cap CLOSE tidak keluar bila detail digambar ulang; panah urutan Kendala di HP tertutup ⓘ; kalimat Log mengulang kata atau memuat kode.
+- Tes baru `test/f514.ui.test.js` (6). Hasil: 253/253 tes lulus.
+- Belum dicek: perangkat asli (kelancaran di HP dan laptop kantor), suara dengan telinga, server Google asli.
+- Uji pengguna H1 (pasang v5.14.0), H98–H108 — belum.
+
 ## v5.13.2 — tabel keluar kotak di laptop (patch), 25 Des 2026
 - Ditemukan saat memeriksa ulang gambar halaman Sheet unit: di laptop 1366 px dengan menu kiri terkunci, tombol Cek dan Update tidak terlihat (tabel 150 px lebih lebar dari kotaknya). Sapuan pertama melewatkannya karena hanya tabel Kontrak dan Antrian yang diukur.
 - Setelah itu semua kotak yang bisa bergeser ke samping diukur di 13 halaman pada 1024, 1093, 1152, 1280, 1366, 1440 px, menu terbuka dan terkunci, ditambah hasil Upload, pratinjau Import, dan hasil Cek saja. Yang tersisa hanya Antrian (kolom tombolnya lengket di kanan) dan tabel hasil Cek (bergeser di kotaknya sendiri).

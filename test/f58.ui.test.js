@@ -35,31 +35,29 @@ test('UI v5.8.0: tur Admin — otomatis sekali, sorot bagian asli, Lanjut/Kembal
     await page.waitForSelector('#tur .tur-kartu', { timeout: 6000 });
     await page.waitForFunction(() => document.querySelector('#tur .tur-kartu').style.visibility === 'visible');
     let k = await kartu(page);
-    assert.equal(k.judul, 'Selamat datang di SKM'); assert.match(k.no, /^1 dari \d+$/);
-    const total = Number(k.no.split(' dari ')[1]); assert.ok(total >= 17, 'admin: ' + total + ' langkah');
+    assert.equal(k.judul, 'Beranda'); assert.match(k.no, /^1 dari \d+$/);
+    const total = Number(k.no.split(' dari ')[1]); assert.equal(total, 6, 'v5.14.0: 6 langkah');
     assert.equal(await page.isVisible('#tur button:has-text("Kembali")'), false, 'langkah 1 tanpa Kembali');
     assert.ok(await page.isVisible('#tur button:has-text("Lewati")'));
     // klik di luar kartu tidak sampai ke SKM (lapisan penuh)
     const atas = await page.evaluate(() => { const e = document.elementFromPoint(640, 400); return e && !!e.closest('#tur'); });
     assert.ok(atas);
-    // Lanjut → 5 angka utama, lubang tepat di .kpis
-    await page.click('#tur .tur-maju'); await page.waitForTimeout(500);
-    k = await kartu(page); assert.equal(k.judul, '5 angka utama');
+    // Beranda: lubang tepat di .kpis
+    await page.waitForTimeout(500);
     const pas = await page.evaluate(() => { const a = document.querySelector('#tur .tur-lubang').getBoundingClientRect(), b = document.querySelector('.kpis').getBoundingClientRect(); return Math.abs(a.left - (b.left - 8)) < 3 && Math.abs(a.width - (b.width + 16)) < 3; });
     assert.ok(pas, 'sorot pas di 5 angka');
-    // Kembali
+    // Lanjut lalu Kembali
+    await page.click('#tur .tur-maju'); await page.waitForTimeout(500); assert.equal((await kartu(page)).judul, 'Cari cepat');
     await page.click('#tur button:has-text("Kembali")'); await page.waitForTimeout(300);
-    assert.equal((await kartu(page)).judul, 'Selamat datang di SKM');
+    assert.equal((await kartu(page)).judul, 'Beranda');
     // ke langkah detail kontrak → drawer terbuka, stepper disorot; teks admin bisa ubah
-    k = await sampaiJudul(page, 'Tahap BAST');
+    k = await sampaiJudul(page, 'Pindah tahap');
     assert.match(k.teks, /Klik tahap berikutnya/);
     assert.ok(await page.isVisible('#sheet-root .ost'));
     // garis stepper: 4px, di tengah lingkaran (dulu ikut gaya menu kiri: 24px & turun)
     const garis = await page.evaluate(() => { const r = document.querySelector('.otrack .rail').getBoundingClientRect(), o = document.querySelector('.ost .dot, .ost').getBoundingClientRect(); return { h: r.height, beda: Math.abs((r.top + r.height / 2) - (o.top + Math.min(o.height, 44) / 2)) }; });
     assert.equal(Math.round(garis.h), 4);
-    k = await sampaiJudul(page, 'Kendala & catatan');
-    assert.match(k.teks, /Update ini penting, karena ini yang akan dipush ke gsheet-gsheet unit lain/);
-    k = await sampaiJudul(page, 'Sheet unit');
+    k = await sampaiJudul(page, 'Perlu Perhatian');
     assert.equal(await page.evaluate(() => !!document.querySelector('#sheet-root .drawer')), false, 'drawer ditutup lagi');
     k = await sampaiJudul(page, 'Putar lagi kapan saja');
     assert.match(k.teks, /menu kiri/); assert.doesNotMatch(k.teks, /PDF/);
@@ -68,7 +66,7 @@ test('UI v5.8.0: tur Admin — otomatis sekali, sorot bagian asli, Lanjut/Kembal
     await page.waitForFunction(() => !document.querySelector('#tur'));
     assert.equal(await page.evaluate(() => S.page), 'beranda');
     await page.waitForTimeout(900);
-    assert.equal((pref(g, 'admin') || { x: {} }).x.tur, 1, 'tanda tur tersimpan di akun');
+    assert.equal((pref(g, 'admin') || { x: {} }).x.tur, 2, 'tanda tur tersimpan di akun');
     // tombol Tur di menu kiri: putar lagi, Esc menghentikan
     assert.ok(await page.isVisible('#rail #turBtn'));
     assert.equal(await page.$('.top #turBtn'), null, 'bukan di kepala');
@@ -100,17 +98,16 @@ test('UI v5.8.0: tur Viewer — tanpa langkah ubah data; Lewati menghentikan & m
     const judul = [];
     for (let i = 0; i < 25; i++) {
       const k = await kartu(page); judul.push(k.judul);
-      if (k.judul === 'Tahap BAST') assert.match(k.teks, /hanya bisa melihat/);
+      if (k.judul === 'Pindah tahap') assert.match(k.teks, /hanya bisa melihat/);
       if ((await page.textContent('#tur .tur-maju')) === 'Selesai') break;
       await page.click('#tur .tur-maju'); await page.waitForTimeout(150);
       await page.waitForFunction(() => document.querySelector('#tur .tur-kartu').style.visibility === 'visible');
     }
-    for (const j of ['Kontrak saya', 'Tambah kontrak', 'Upload Excel', 'Kendala & catatan', 'Sheet unit', 'Pengaturan']) assert.ok(!judul.includes(j), j);
-    assert.ok(judul.includes('Seluruh tim') && judul.includes('Tahap BAST') && judul.includes('Laporan'));
+    assert.deepEqual(judul, ['Beranda', 'Cari cepat', 'Daftar kontrak', 'Pindah tahap', 'Perlu Perhatian', 'Putar lagi kapan saja']);
     await page.click('#tur button:has-text("Lewati")');
     await page.waitForFunction(() => !document.querySelector('#tur'));
     await page.waitForTimeout(900);
-    assert.equal(pref(g, 'rina').x.tur, 1);
+    assert.equal(pref(g, 'rina').x.tur, 2);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
@@ -134,7 +131,7 @@ test('UI v5.8.0: HP — tombol tur di menu Lainnya, sorot menu bawah', { skip: !
   } finally { await browser.close(); }
 });
 
-test('UI v5.8.1: database kosong — tur tidak macet di Upload Excel, langkah detail kontrak dilewati', { skip: !chromium, timeout: 120000 }, async () => {
+test('UI v5.8.1: database kosong — tur tidak macet, langkah detail kontrak dilewati', { skip: !chromium, timeout: 120000 }, async () => {
   const { createGas } = require('./helpers/fakegas');
   const g = createGas(); g.ctx.setup();
   const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1];
@@ -144,7 +141,7 @@ test('UI v5.8.1: database kosong — tur tidak macet di Upload Excel, langkah de
   try {
     const { page, errors } = await masuk(browser, g, 'admin');
     await page.waitForSelector('#tur .tur-kartu', { timeout: 6000 });
-    await sampaiJudul(page, 'Upload Excel');
+    await sampaiJudul(page, 'Daftar kontrak');
     const t0 = Date.now();
     await page.click('#tur .tur-maju');
     await page.waitForFunction(() => { const t = document.querySelector('#tur'); return t && t.querySelector('h2').textContent === 'Perlu Perhatian' && t.querySelector('.tur-kartu').style.visibility === 'visible'; }, null, { timeout: 4000 });

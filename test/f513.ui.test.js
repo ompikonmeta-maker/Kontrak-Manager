@@ -27,7 +27,7 @@ async function halaman(browser, g, mode, opt = {}) {
 const lihat = page => page.evaluate(() => {
   const b = document.querySelector('#lbtn'), x = document.querySelector('.lm-air .a1').getAttribute('transform') || '';
   return { air: b.classList.contains('air'), mati: b.disabled, teks: b.querySelector('.lm-bt').textContent, gambar: [...document.querySelectorAll('.lm-air text')].map(t => t.textContent),
-    x: +(x.match(/\(([-\d.]+)/) || [0, NaN])[1], lebar: b.clientWidth, bola: !!document.querySelector('.bola'), mood: (document.querySelector('#lcats[data-mood], #lcats [data-mood]') || { dataset: {} }).dataset.mood };
+    x: +(x.match(/\(([-\d.]+)/) || [0, NaN])[1], lebar: b.clientWidth, bola: !!(Lumos.kendali.pentas && Lumos.kendali.pentas.keadaan.bola), mood: Lumos.kendali.pentas && Lumos.kendali.pentas.keadaan.suasana };
 });
 
 test('login v5.13.0 kucing: air mengisi tombol selama menunggu, tidak penuh sebelum server menjawab; bola benang; gagal → tombol kembali', { skip: !chromium, timeout: 90000 }, async () => {
@@ -37,11 +37,11 @@ test('login v5.13.0 kucing: air mengisi tombol selama menunggu, tidak penuh sebe
     await page.fill('#lu', 'admin'); await page.fill('#lp', 'salah99'); await page.press('#lp', 'Enter');
     await page.waitForTimeout(1800); const a = await lihat(page);
     assert.equal(a.air, true); assert.equal(a.mati, true); assert.equal(a.teks, 'Memeriksa akun…'); assert.deepEqual(a.gambar, ['Memeriksa akun…', 'Memeriksa akun…']);
-    assert.equal(a.bola, true); assert.notEqual(a.mood, 'shy');
+    assert.equal(a.bola, true); assert.notEqual(a.mood, 'malu');
     await page.waitForTimeout(1500); const b = await lihat(page);
     assert.ok(b.x > a.x, `air maju: ${a.x} → ${b.x}`); assert.ok(b.x < b.lebar * .95, 'belum penuh sebelum dijawab');
     lepas(); await page.waitForFunction(() => /salah/i.test(document.querySelector('#note').textContent), null, { timeout: 10000 });
-    await page.waitForFunction(() => { const b = document.querySelector('#lbtn'); return !b.classList.contains('air') && !b.disabled && b.innerText.trim() === 'Masuk' && !document.querySelector('.bola'); }, null, { timeout: 8000 });
+    await page.waitForFunction(() => { const b = document.querySelector('#lbtn'); return !b.classList.contains('air') && !b.disabled && b.innerText.trim() === 'Masuk' && !Lumos.kendali.pentas.keadaan.bola; }, null, { timeout: 8000 });
     await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn'); await page.waitForSelector('.kpis', { timeout: 20000 });
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

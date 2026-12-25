@@ -71,7 +71,7 @@ test('UI v5: login kucing, layar logo setelah masuk, tema per akun ikut saat mas
     await page.goto('http://skm.test/'); await page.waitForSelector('#lu');
     // sebelum masuk: tidak ada layar logo, langsung login; kucing tampil; tema bawaan terang
     assert.equal(await page.$('.loadov'), null);
-    assert.equal(await page.$$eval('#lcats .kt', e => e.length), 4);
+    assert.equal(await page.evaluate(() => Lumos.kendali.pentas.kcg.length), 4);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
     assert.match(await page.textContent('.lm-brand'), /Status-Kontrak Manager\s*Fulfillment-Service Integration/);
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lm-on')), 'login selalu gelap');
@@ -152,43 +152,39 @@ test('UI v5.3 (v5.7.0): login HP mode kucing — kucing di atas form, password t
     const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + BRIDGE + g.ctx.UI_HTML;
     await page.route('http://skm.test/**', r => r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
     await page.goto('http://skm.test/'); await page.waitForSelector('#lu');
-    await page.waitForSelector('html.bulu', { state: 'attached', timeout: 15000 });   // bulu selesai digambar
+    await page.waitForFunction(() => Lumos.kendali.pentas && Lumos.kendali.pentas.kcg.every(c => c.muncul >= 1), null, { timeout: 15000 });   // semua kucing sudah muncul
     // awal: 4 kucing berbulu di atas form, tanpa fokus otomatis di HP; tanpa kerumunan (dibuang di v5.7.0)
     assert.equal(await page.evaluate(() => document.activeElement.id || ''), '');
-    assert.ok(await page.isVisible('#lcats')); assert.equal(await page.$('#lcrowd'), null);
-    assert.equal(await page.$$eval('#lcats .kt', e => e.length), 4);
-    assert.ok(await page.$$eval('#kdefs image', a => a.length === 4 && a.every(e => e.getAttribute('href').startsWith('data:image/png'))), 'gambar bulu 4 kucing');
-    const r1 = await page.$eval('#lcats', e => e.getBoundingClientRect()), r2 = await page.$eval('#lform', e => e.getBoundingClientRect());
+    assert.ok(await page.isVisible('#lpentas canvas'));
+    assert.equal(await page.evaluate(() => Lumos.kendali.pentas.kcg.length), 4);
+    const r1 = await page.$eval('#lpentas', e => e.getBoundingClientRect()), r2 = await page.$eval('#lform', e => e.getBoundingClientRect());
     assert.ok(r1.bottom <= r2.top + 30, 'kucing di atas form');
     await page.tap('#lu'); await page.keyboard.type('admin');
     // password → mata tertutup
     await page.tap('#lp'); await page.waitForTimeout(900);
-    assert.equal(await page.$$eval('#lcats .kt[data-mata="tutup"]', e => e.length), 4, 'mata tertutup');
-    // ikon mata → fokus tetap di password; navy & teal membuka mata, oranye & kuning tetap tertutup
+    assert.deepEqual(await page.evaluate(() => [Lumos.kendali.pentas.keadaan.suasana, Lumos.kendali.pentas.keadaan.tutup.length]), ['malu', 4], 'mata tertutup');
+    // ikon mata → fokus tetap di password; semua mengintip di sela cakar
     await page.fill('#lp', 'x'); await page.tap('#leye');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'lp');
-    await page.waitForFunction(() => { const m = k => document.querySelector(`#lcats .kt[data-k="${k}"]`).dataset.mata; return m('navy') === 'buka' && m('teal') === 'buka' && m('oranye') === 'tutup' && m('kuning') === 'tutup'; }, null, { timeout: 4000 });
+    await page.waitForFunction(() => { const k = Lumos.kendali.pentas.keadaan; return k.suasana === 'intip' && k.intip.every(Boolean); }, null, { timeout: 4000 });
     await page.tap('#leye');
     // salah password (Enter di keyboard) → cemberut (kelopak & alis), tidak loncat
     await page.fill('#lp', 'salah123'); await page.keyboard.press('Enter');
     await page.waitForSelector('#lform .lm-note.warn'); await page.locator('#lp').blur(); await page.waitForTimeout(900);
-    assert.ok(await page.isVisible('#lcats'));
-    assert.equal(await page.getAttribute('#lcats', 'data-mood'), 'sad');
-    assert.ok(await page.$$eval('#lcats .al', a => a.every(e => +e.getAttribute('opacity') > .8)), 'alis cemberut tampil');
-    assert.ok(await page.$$eval('#lcats .ln', a => a.every(e => e.getAttribute('transform').startsWith('translate(0 0.00)'))), 'tidak loncat');
+    assert.deepEqual(await page.evaluate(() => [Lumos.kendali.pentas.keadaan.suasana, Lumos.kendali.pentas.keadaan.loncat]), ['sedih', false], 'sedih, tidak loncat');
     // berhasil (tombol Masuk) → kucing loncat-loncat, pesan lama hilang, lalu layar logo
     await page.fill('#lp', 'Rahasia2026');
     await page.tap('#lbtn');
-    await page.waitForSelector('#lcats[data-mood="happy"]');
+    await page.waitForFunction(() => Lumos.kendali.pentas.keadaan.suasana === 'senang', null, { timeout: 4000 });
     assert.ok(await page.$eval('#note', e => e.hidden), 'pesan salah lama hilang saat berhasil');
-    await page.waitForFunction(() => [...document.querySelectorAll('#lcats .ln')].some(e => { const m = /^translate\(0 (-?[\d.]+)\)/.exec(e.getAttribute('transform')); return m && +m[1] < -10; }), null, { timeout: 3000 });
+    await page.waitForFunction(() => Lumos.kendali.pentas.keadaan.loncat, null, { timeout: 3000, polling: 30 });
     await page.waitForSelector('.loadov.lgo svg.logo', { timeout: 6000 });
     await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 });
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
 
-test('UI v5.3: login laptop — ikut kursor, tutup mata saat password, navy & teal mengintip, cemberut & geleng saat salah, loncat saat berhasil, tanpa kerumunan', { skip: !chromium, timeout: 120000 }, async () => {
+test('UI v5.3: login laptop — ikut kursor, tutup mata saat password, mengintip, sedih saat salah, loncat saat berhasil, tanpa kerumunan', { skip: !chromium, timeout: 120000 }, async () => {
   const { g } = siapkan();
   const browser = await chromium.launch();
   try {
@@ -197,34 +193,27 @@ test('UI v5.3: login laptop — ikut kursor, tutup mata saat password, navy & te
     await page.exposeFunction('__gas', async (k, a) => JSON.stringify(g.api(...JSON.parse(a))));
     await page.route('http://skm.test/**', r => r.fulfill({ body: '<!doctype html><meta charset="utf-8">' + BRIDGE + g.ctx.UI_HTML, contentType: 'text/html; charset=utf-8' }));
     await page.goto('http://skm.test/'); await page.waitForSelector('#lu');
-    await page.waitForSelector('html.bulu', { state: 'attached', timeout: 15000 });
+    await page.waitForFunction(() => Lumos.kendali.pentas && Lumos.kendali.pentas.kcg.every(c => c.muncul >= 1), null, { timeout: 15000 });
     assert.equal(await page.evaluate(() => document.activeElement.id), 'lu');
     await page.waitForTimeout(600);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('lcats')).opacity), '1', 'kucing tampil setelah bulu siap');
-    // ikut kursor: pupil navy ke kanan saat kursor di kanan, ke kiri saat di kiri
-    const px = () => page.$eval('#lcats .kt[data-k="navy"] .pp', e => +/translate\((-?[\d.]+)/.exec(e.getAttribute('transform'))[1]);
-    await page.mouse.move(1280, 420); await page.waitForTimeout(700); const kanan = await px();
-    await page.mouse.move(5, 420); await page.waitForTimeout(700); const kiri = await px();
-    assert.ok(kanan > 2 && kiri < -2, `pupil ikut kursor: ${kanan} / ${kiri}`);
-    // password: semua tutup mata
-    await page.click('#lp'); await page.waitForTimeout(500);
-    assert.equal(await page.$$eval('#lcats .kt[data-mata="tutup"]', e => e.length), 4);
-    // ikon mata (password terisi) → navy & teal melihat, oranye & kuning tetap tutup mata
-    await page.fill('#lp', 'salah123'); await page.click('#leye'); await page.waitForTimeout(500);
-    assert.deepEqual(await page.$$eval('#lcats .kt', a => a.map(e => e.dataset.mata)), ['buka', 'buka', 'tutup', 'tutup']);
+    // ikut kursor: kepala ke kanan saat kursor di kanan, ke kiri saat di kiri
+    const arah = () => page.evaluate(() => Lumos.kendali.pentas.keadaan.arah);
+    await page.mouse.move(1280, 420); await page.waitForTimeout(900); const kanan = await arah();
+    await page.mouse.move(5, 420); await page.waitForTimeout(900); const kiri = await arah();
+    assert.ok(kanan.every((x, i) => x > kiri[i] + .1), `kepala ikut kursor: ${kanan} / ${kiri}`);
+    // password: semua tutup mata; ikon mata → mengintip
+    await page.click('#lp'); await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => Lumos.kendali.pentas.keadaan.suasana), 'malu');
+    await page.fill('#lp', 'salah123'); await page.click('#leye'); await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(() => Lumos.kendali.pentas.keadaan.intip), [true, true, true, true]);
     await page.click('#leye');
-    assert.equal(await page.$('#lcrowd'), null); assert.ok(await page.isVisible('#lcats'));
-    // salah → cemberut + kepala menggeleng
+    // salah → sedih
     await page.fill('#lu', 'admin'); await page.click('#lbtn');
     await page.waitForSelector('#lform .lm-note.warn');
-    const xs = []; for (let i = 0; i < 10; i++) { xs.push(await page.$eval('#lcats .kt[data-k="oranye"] .mk', e => +/translate\((-?[\d.]+)/.exec(e.getAttribute('transform'))[1])); await page.waitForTimeout(35); }
-    assert.ok(Math.max(...xs) - Math.min(...xs) > 3, 'geleng: ' + xs.join(','));
-    await page.waitForTimeout(1200);
-    assert.equal(await page.getAttribute('#lcats', 'data-mood'), 'sad');
-    assert.ok(await page.$$eval('#lcats .al', a => a.every(e => +e.getAttribute('opacity') > .8)), 'alis cemberut tampil');
+    await page.waitForFunction(() => Lumos.kendali.pentas.keadaan.suasana === 'sedih', null, { timeout: 3000 });
     // berhasil → loncat, lalu layar logo
     await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');
-    await page.waitForFunction(() => [...document.querySelectorAll('#lcats .ln')].some(e => { const m = /^translate\(0 (-?[\d.]+)\)/.exec(e.getAttribute('transform')); return m && +m[1] < -10; }), null, { timeout: 3000 });
+    await page.waitForFunction(() => Lumos.kendali.pentas.keadaan.loncat, null, { timeout: 3000, polling: 30 });
     await page.waitForSelector('.loadov.lgo svg.logo', { timeout: 6000 });
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

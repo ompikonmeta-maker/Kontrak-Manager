@@ -15,12 +15,12 @@ function siapkan() {
   return { g, t };
 }
 // hash rekaman (djb2-xor, base36) dari handoff: isi base64 tidak boleh berubah satu huruf pun
-const BENAR = { p1: '1w3xqx7', p4: '1w0tfh5', m2: '119wkh8', m3: '1pos54c', m6: '1o4a3to', m7: '15tdy6l', h1: 'ndo1qs' };
+const BENAR = { h1: '13bd3s5', k1: '3goq7o', k2: '16m2s56', m3: 'f75i7s', m7: '85ylhv', p4: 'd7pptt' };   // v5.14.0: k1 & k2 baru (meong), sisanya dari paket lama
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h) ^ s.charCodeAt(i); return (h >>> 0).toString(36); };
 
-test('v5.7.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.13.2'); });
+test('v5.7.0: versi', () => { assert.equal(siapkan().g.ctx.APP.VERSI, '5.14.0'); });
 
-test('UI_HTML v5.7.0: rekaman kucing utuh (7 hash cocok), tanpa cadangan internet, font mantra tertanam, login terbungkus', () => {
+test('UI_HTML v5.7.0: rekaman kucing utuh (6 hash cocok), tanpa cadangan internet, font mantra tertanam, login terbungkus', () => {
   const h = siapkan().g.ctx.UI_HTML;
   const re = /<script type="text\/plain" data-rek="(\w+)">([\s\S]*?)<\/script>/g; let m; const dapat = {};
   while ((m = re.exec(h))) dapat[m[1]] = hash(m[2].replace(/\s+/g, ''));
@@ -32,7 +32,7 @@ test('UI_HTML v5.7.0: rekaman kucing utuh (7 hash cocok), tanpa cadangan interne
   // token SKM tidak ditimpa oleh CSS login: semua aturan login di bawah #login / #lmflash / html.lm-on
   const css = h.slice(h.indexOf('/* ================= v5.7.0 · Login dua mode'), h.indexOf('/* ---- aplikasi ---- */'));
   const sel = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\([^)]*\)/g, '()').replace(/@media[^{]+\{/g, '').match(/(^|\})\s*([^{}@]+)\{/g).map(x => x.replace(/^\}?\s*/, '').replace(/\{$/, '').trim()).filter(Boolean);
-  const liar = sel.flatMap(x => x.split(',')).map(x => x.trim()).filter(x => x && !/^(#login|#lmflash|html\.lm-on|html\.bulu #login)/.test(x) && !/^(from|to|\d+%)$/.test(x));
+  const liar = sel.flatMap(x => x.split(',')).map(x => x.trim()).filter(x => x && !/^(#login|#lmflash|html\.lm-on|#gpentas)/.test(x) && !/^(from|to|\d+%)$/.test(x));
   assert.deepEqual(liar, []);
 });
 
@@ -55,13 +55,13 @@ test('UI v5.7.0: login tongkat — form muncul setelah tongkat menyala, padam la
   const browser = await chromium.launch();
   try {
     const { page, errors, luar } = await buka(browser, g);
-    // bawaan: tongkat; halaman login gelap; form belum terlihat; petunjuk "Ayunkan tongkatnya"
+    // bawaan: tongkat; halaman login gelap; form belum terlihat; tanpa petunjuk
     assert.ok(await page.evaluate(() => document.documentElement.classList.contains('lm-on')));
     await page.waitForTimeout(500); assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(5, 8, 13)');
     assert.equal(await page.isVisible('#lu'), false);
-    assert.equal(await page.textContent('.lm-hint'), 'Ayunkan tongkatnya');
+    assert.equal(await page.$('.lm-hint'), null, 'v5.14.0: tanpa tulisan petunjuk');
     assert.equal(await page.$eval('#lform', f => f.inert), true, 'form tidak bisa diisi sebelum tongkat menyala');
-    assert.match(await page.textContent('#versi'), /v5\.13\.2/);
+    assert.match(await page.textContent('#versi'), /v5\.14\.0/);
     // ketuk tongkat (Enter) → Lumos: form muncul
     await nyalakan(page);
     assert.equal(await page.getAttribute('#wand', 'aria-pressed'), 'true');
@@ -120,7 +120,7 @@ test('UI v5.7.0: tombol mode & suara diingat di perangkat; sesi berakhir terliha
     // ganti ke kucing → kucing tampil, form langsung bisa diisi; diingat setelah muat ulang
     await page.click('#modeBtn'); await page.waitForSelector('#login.mode-cat');
     assert.equal(await page.evaluate(() => localStorage.getItem('skm-login-mode')), 'kucing');
-    assert.ok(await page.isVisible('#lu')); assert.equal(await page.$$eval('#lcats .kt', e => e.length), 4);
+    assert.ok(await page.isVisible('#lu')); assert.equal(await page.evaluate(() => Lumos.kendali.pentas.kcg.length), 4);
     assert.equal(await page.isVisible('#wand'), false);
     await page.reload(); await page.waitForSelector('#login.mode-cat');
     // suara mati → diingat
@@ -130,7 +130,7 @@ test('UI v5.7.0: tombol mode & suara diingat di perangkat; sesi berakhir terliha
     assert.equal(await page.evaluate(() => localStorage.getItem('lumos-suara')), '0');
     // kembali ke tongkat → mesin kucing berhenti
     await page.click('#modeBtn'); await page.waitForFunction(() => !document.getElementById('login').classList.contains('mode-cat'));
-    assert.equal(await page.evaluate(() => KC.E && KC.E.mati), true);
+    assert.equal(await page.evaluate(async () => { const c = Lumos.kendali.pentas.kcg[0], a = c.napas; await new Promise(r => setTimeout(r, 300)); return c.napas === a; }), true, 'kucing berhenti bergerak');
     // sesi berakhir saat di halaman lain → login tongkat dengan petunjuk khusus, pesan info di form
     await nyalakan(page);
     await page.fill('#lu', 'admin'); await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');

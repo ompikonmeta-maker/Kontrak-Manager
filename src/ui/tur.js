@@ -115,26 +115,12 @@ const adaKontrak = () => semuaKontrak().length > 0;   // v5.8.1: database kosong
 function babTur() {
   const nav = (h) => () => $qa(`[data-go="${h}"],[data-bgo="${h}"]`);
   const B = [
-    { judul: 'Selamat datang di SKM', teks: 'SKM (Status-Kontrak Manager) mencatat perjalanan dokumen tagih BAST/BAA setiap kontrak sampai selesai. Tur singkat ini menunjukkan bagian pentingnya.', buka: () => turKe('beranda') },
-    { judul: '5 angka utama', teks: 'Kondisi kontrak hari ini. Klik angka untuk membuka daftarnya.', buka: () => turKe('beranda'), target: () => $q('.kpis') },
-    { judul: 'Perjalanan kontrak', teks: 'Setiap kontrak melewati tahap BAST dari kiri ke kanan. Label merah = kontrak yang terlalu lama di tahap itu.', buka: () => turKe('beranda'), target: () => $q('#vbars') },
-    { judul: 'Warna umur', teks: 'Hijau aman, kuning mendekati batas, merah lewat batas. Yang merah perlu segera diurus.', buka: () => turKe('beranda'), target: () => $q('#donut') },
-    { judul: 'Kontrak saya', teks: 'Pilih Milik saya untuk melihat kontrak dengan PIC kamu saja. Tim SI = seluruh tim.', bila: ubah, buka: () => turKe('beranda'), target: () => $q('[data-dmine="true"]') },
-    { judul: 'Seluruh tim', teks: 'Tim SI menampilkan semua kontrak tim. Milik saya hanya berisi kontrak dengan PIC kamu.', bila: () => !ubah(), buka: () => turKe('beranda'), target: () => $q('[data-dmine="false"]') },
-    { judul: 'Perlu tindakan', teks: 'Ringkasan kerja yang harus diurus. Tombol di kanan atasnya membuka daftar lengkap.', buka: () => turKe('beranda'), target: () => $q('.card.tindak') },
+    { judul: 'Beranda', teks: 'Kondisi kontrak hari ini: berapa yang berjalan, yang berkendala, dan yang selesai. Klik angkanya untuk membuka daftarnya.', buka: () => turKe('beranda'), target: () => $q('.kpis') },
     { judul: 'Cari cepat', teks: 'Ketik nomor kontrak, SO/MI, atau nama pelanggan. Pintas: Ctrl K.', buka: () => turKe('beranda'), target: () => $q('#palBtn') },
-    { judul: 'Daftar kontrak', teks: 'Semua kontrak ada di menu Kontrak. Klik satu baris untuk membuka detailnya.', buka: () => turKe('kontrak'), target: () => $q('#content table') },
-    { judul: 'Tambah kontrak', teks: 'Daftarkan kontrak baru satu per satu dari sini.', bila: () => can('kontrak.daftar'), buka: () => turKe('kontrak'), target: () => $q('#addK') },
-    { judul: 'Upload Excel', teks: 'Tambah banyak kontrak sekaligus memakai template Excel.', bila: () => can('kontrak.import'), buka: () => turKe('kontrak'), target: () => $q('#content [data-go2="upload"]') },
-    { judul: 'Tahap BAST', teks: () => ubah() ? 'Klik tahap berikutnya untuk memindahkan kontrak. Tersimpan otomatis, tanpa tombol Simpan.' : 'Posisi kontrak di tahap BAST. Viewer hanya bisa melihat, tidak mengubah.', bila: adaKontrak, tunggu: 1500, buka: turDetail, target: () => $qa('#sheet-root .ost') },
-    { judul: 'Kendala & catatan', teks: 'Catat hambatan, UIC, dan kondisi terkini di sini. Update ini penting, karena ini yang akan dipush ke gsheet-gsheet unit lain. Semua tersimpan otomatis.', bila: () => ubah() && adaKontrak(), tunggu: 1500, buka: turDetail, target: () => $qa('#dkend, #duic, #dupd') },
+    { judul: 'Daftar kontrak', teks: 'Semua kontrak ada di menu Kontrak. Klik satu baris untuk membuka detailnya.', buka: () => turKe('kontrak'), target: () => [$q('#content table')].filter(tampakEl).concat([$q('#content .kcards')].filter(tampakEl)) },
+    { judul: 'Pindah tahap', teks: () => ubah() ? 'Klik tahap berikutnya untuk memindahkan kontrak. Tersimpan otomatis, tanpa tombol Simpan.' : 'Posisi kontrak di tahap BAST. Viewer hanya bisa melihat, tidak mengubah.', bila: adaKontrak, tunggu: 1500, buka: turDetail, target: () => $qa('#sheet-root .ost') },
     { judul: 'Perlu Perhatian', teks: 'Daftar kerja harian. Kontrak hilang sendiri dari daftar saat sudah beres.', buka: () => turKe('beranda'), target: nav('perhatian') },
-    { judul: 'Antrian', teks: () => can('kontrak.daftar') ? 'Nomor kontrak baru dari sheet unit. Daftarkan atau aliaskan dari sini.' : 'Nomor kontrak baru dari sheet unit yang belum terdaftar di SKM.', buka: () => turKe('beranda'), target: nav('antrian') },
-    { judul: 'Laporan', teks: 'Rekap per tahun, triwulan, atau bulan. Bisa dicetak dan diunduh ke Excel.', bila: () => can('export'), buka: () => turKe('beranda'), target: nav('laporan') },
-    { judul: 'Sheet unit', teks: 'SKM menulis status ke sheet unit lain. Cek saja dulu, lalu Update.', bila: () => can('sinkron.jalankan'), buka: () => turKe('beranda'), target: nav('gsheet') },
-    { judul: 'Pengaturan', teks: 'Tahap & batas umur, akun tim, izin role, dan backup database.', bila: () => can('user.kelola') || can('pengaturan.kelola'), buka: () => turKe('beranda'), target: () => $qa('[data-go="pengaturan"],[data-go="users"],[data-go="role"],[data-go="sistem"]') },
-    { judul: 'Notifikasi', teks: 'Kabar baru muncul di lonceng: antrian, perubahan di sheet, tugas PIC.', buka: () => turKe('beranda'), target: () => $q('#bellBtn') },
-    { judul: 'Putar lagi kapan saja', teks: () => tampakEl($q('#turBtn')) ? 'Tombol Tur di menu kiri memutar tur ini lagi kapan saja.' : 'Tur ini bisa diputar lagi dari menu Lainnya › Tur kenalan SKM.', buka: () => turKe('beranda'), target: () => $qa('#turBtn, [data-bgo="lain"]') }
+    { judul: 'Putar lagi kapan saja', teks: () => tampakEl($q('#turBtn')) ? 'Tombol Tur di menu kiri memutar tur ini lagi. Halaman lain punya satu kartu kecil waktu pertama kali dibuka.' : 'Tur ini bisa diputar lagi dari menu Lainnya › Tur kenalan SKM. Halaman lain punya satu kartu kecil waktu pertama kali dibuka.', buka: () => turKe('beranda'), target: () => $qa('#turBtn, [data-bgo="lain"]') }
   ];
   return B;
 }
@@ -148,12 +134,30 @@ async function turMulai(manual) {
   document.querySelectorAll('.menu,.msheet').forEach(m => m.remove());
   await Tur.mulai({ bab: babTur(),
     pulihkan: async () => { if (S.drawer) closeDrawer(true); if (S.page !== asal) go(asal); await jeda_(200); scrollTo(0, gulir); },
-    selesai: () => { if (S.ux.tur !== 1) uxSet('tur', 1); } });
+    selesai: () => { if (S.ux.tur !== 2) uxSet('tur', 2); } });   // 2 = tur singkat v5.14.0 (1 = tur panjang lama)
 }
 /** Dipanggil setelah halaman tampil: tur otomatis sekali untuk akun yang belum pernah melihatnya. */
 function turOtomatis() {
-  if (turDicoba || !S.me || S.me.wajibGanti || S.ux.tur === 1 || S.page !== 'beranda') return;
+  if (turDicoba || !S.me || S.me.wajibGanti || S.ux.tur || S.page !== 'beranda') return;
   if (navigator.webdriver && !window.__SKM_TUR_TES) return;   // tes otomatis lama: tanpa tur (tes tur sendiri menyalakannya)
   turDicoba = true;
   setTimeout(() => turMulai(false), 900);
+}
+
+/* v5.14.0 (5E): halaman lain dikenalkan lewat satu kartu kecil, sekali saja, waktu pertama kali dibuka.
+   Akun yang dulu sudah melihat tur panjang (tur = 1) tidak diganggu lagi. Antrian memakai banner "Mengerti" yang sudah ada. */
+const KENAL = {
+  upload: ['Upload Excel', 'Tambah banyak kontrak sekaligus. Unduh template, isi, lalu upload. Tidak ada yang tersimpan sebelum kamu menyetujui hasil ceknya.'],
+  laporan: ['Laporan', 'Rekap per tahun, triwulan, atau bulan. Bisa dicetak dan diunduh ke Excel.'],
+  gsheet: ['Sheet unit', 'SKM menulis status ke sheet unit lain. Cek saja dulu untuk melihat hasilnya, lalu Update untuk menulis.'],
+  pengaturan: ['Tahap & aturan', 'Tahap dan batas umurnya, jenis kendala, dan referensi. Perubahan tersimpan otomatis dan berlaku untuk semua orang.']
+};
+function kartuKenal(page) {
+  document.querySelectorAll('.kenal').forEach(e => e.remove());
+  const x = KENAL[page]; if (!x || S.page !== page || !S.me || S.me.wajibGanti || Tur.aktif || S.ux.tur === 1 || S.ux['k:' + page] || !can((PAGES[page] || {}).izin)) return;
+  if (navigator.webdriver && !window.__SKM_TUR_TES) return;
+  const e = document.createElement('div'); e.className = 'kenal'; e.setAttribute('role', 'note');
+  e.innerHTML = `<b>${esc(x[0])}</b><p>${esc(x[1])}</p><button type="button" class="btn sm ton">Mengerti</button>`; document.body.appendChild(e);
+  e.querySelector('button').onclick = () => { uxSet('k:' + page, 1); e.remove(); };
+  Gerak.g(e, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 350 });
 }

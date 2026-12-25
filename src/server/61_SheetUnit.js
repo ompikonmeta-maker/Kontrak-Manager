@@ -54,7 +54,7 @@ function notifSinkron_(id, r, galat) {
   if (r.tabBaru && r.tab !== r.tabBaru) Notif.kirim({ jenis: 'TAB_BERGANTI', kunci: 'TAB|' + id + '|' + r.tabBaru, untuk: admin, tid: id, judul: 'Tab baru di ' + t.Nama,
     pesan: 'Tab "' + r.tabBaru + '" terdeteksi. Klik "Pakai tab baru" di menu Sheet unit supaya SKM menulis ke tab itu.' });
   if (r.antrianBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'ANTRIAN|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.antrianBaru + ' nomor baru masuk Antrian',
-    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, aliaskan, atau abaikan di menu Antrian.', data: { nk: (r.baru || []).map(function (x) { return SKD.normKey(x.raw); }) } });
+    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, samakan dengan kontrak lama, atau abaikan di menu Antrian.', data: { nk: (r.baru || []).map(function (x) { return SKD.normKey(x.raw); }) } });
   if (r.miripBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'MIRIP|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.miripBaru + ' nomor mirip perlu dikonfirmasi',
     pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Nomor ini mirip nomor kontrak yang sudah ada (beda titik/garis miring/strip/spasi). Samakan atau Beda di menu Antrian.', data: { nk: (r.baru || []).filter(function (x) { return x.mirip; }).map(function (x) { return SKD.normKey(x.raw); }) } });
   tutupAntrian_();

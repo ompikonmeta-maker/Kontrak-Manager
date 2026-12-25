@@ -172,7 +172,7 @@ function dSheet(b) {
     ${tidakAda.map(t => { const z = luarFFdi(x, t.TargetID); return `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">${z ? ketLuarFF(z) : 'belum ditemukan di sheet ini' + (t.TerakhirCek ? '' : ' (belum pernah dicek)')}</td></tr>`; }).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
     : (x.luarFF || []).length ? (x.luarFF || []).map(z => `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
     : indukSaja(kid) ? catatanInduk(kid)
-    : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya penulisan nomor berbeda → aliaskan dari Antrian, atau sheet belum dicek.</span></div>`;
+    : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya karena penulisan nomornya berbeda (samakan dari Antrian), atau sheet belum dicek.</span></div>`;
   const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
   // data kontrak dari sheet
   const fields = Object.keys(FIELD_SKM).filter(f => x.posisi.some(p => p.d.b && p.d.b[f] !== undefined));

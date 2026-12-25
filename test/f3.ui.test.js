@@ -135,7 +135,7 @@ test('UI F3: dashboard → perlu perhatian → Ctrl+K → import data lama → i
     await page.click('[data-row="edo01"]'); await page.waitForSelector('#sheet-root [data-ekstra="kontrak.import"]');
     assert.match(await page.textContent('#sheet-root'), /Izin tambahan di luar role/);
     await page.check('#sheet-root [data-ekstra="kontrak.import"]');
-    assert.match(await page.textContent('#perms'), /Upload Excel & import data lama/);
+    assert.match(await page.textContent('#perms'), /Upload Excel dan import data lama/);
     await page.click('#ssave'); await tunggu(page, () => !document.querySelector('#sheet-root .drawer'));
     assert.equal(g.tab('Users').find(u => u.Username === 'edo01').IzinTambahan, 'kontrak.import');
     await tunggu(page, () => /\+ Upload Excel/.test(document.querySelector('[data-row="edo01"]').textContent));

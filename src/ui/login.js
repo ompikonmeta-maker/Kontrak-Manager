@@ -1,10 +1,8 @@
-/* ================= v5.7.0 · Login dua mode: tongkat ("Lumos") & kucing =================
-   Asal: lumos-login.html + SKM-LOGIN-HANDOFF.md. Dibungkus satu objek (Lumos) supaya nama di dalamnya tidak bentrok dengan SKM.
-   - Tongkat: diayun/diketuk → menyala (Lumos) → form muncul. Ketuk lagi → padam (Nox). Gagal → percikan api. Berhasil → cahaya memenuhi layar.
-     Gambar WebGL (tanpa WebGL: tampilan cadangan), suara disintesis.
-   - Kucing: kucing berbulu SKM (mulaiKucing/KC di app.js) + rekaman asli CC0 di <script data-rek> (tanpa efek).
-   - Halaman login selalu gelap. Setelah masuk: tema akun (pakaiPref) lalu layar memuat SKM.
-   - Password hanya dikirim ke server lewat opt.login; tidak pernah disimpan di localStorage/log. Pilihan mode & suara di localStorage (skm-login-mode, lumos-suara). */
+/* ================= v5.14.0 · Login dua mode: tongkat ("Lumos") & kucing =================
+   - Tongkat: benda 3D berukir (tongkat.js). Cahaya merambat lewat ukiran sampai ke ujung, lalu setelah berhasil menulis sapaan. Pilihan kayu disimpan di perangkat ini.
+   - Kucing: gambar tinta datar (kucing-tinta.js, pentas-tinta.js), canvas 2D biasa. Bisa dielus.
+   - Suara kucing: rekaman asli CC0 di <script data-rek> yang disusun ulang (suara-kucing.js). Suara tongkat dibuat di sini.
+   - Password hanya dikirim ke server lewat opt.login; tidak pernah disimpan di localStorage/log. */
 const Lumos = (() => {
 const VOL = .7;
 
@@ -25,7 +23,7 @@ const Sfx = (() => {
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n; lp += (.42 - .34 * t) * (R(-1, 1) - lp); d[i] = lp * Math.pow(1 - t, 2.8); } }
     const conv = ctx.createConvolver(); conv.buffer = ir; wet = ctx.createGain(); wet.gain.value = .9; wet.connect(conv).connect(out);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R(-1, 1);
-    ctx.onstatechange = flush; muatRek();
+    ctx.onstatechange = flush; siapKucing();
   }
   function flush() { if (!ctx || ctx.state !== 'running') return; const n = performance.now(); queue.filter(q => n - q.t < 700).forEach(q => q.f()); queue = []; }
   function unlock() { boot(); if (ctx && ctx.state !== 'running') ctx.resume().then(flush, () => {}); }      // harus di dalam gerakan user
@@ -57,44 +55,14 @@ const Sfx = (() => {
   }
   const CORE = [[726, .3], [737, 1], [741.5, .7], [752, .26], [1478, .085], [1112, .04], [2104, .02]], PAD = [[246.5, .8], [329, 1], [493, .75], [563, .3]];
   const snap = (t0, p) => hiss(t0, p, .0015, R(.012, .05), R(2200, 7000), R(900, 2600), R(1, 2.4), .22, 'bandpass', R(-.5, .5));
-  let lastSwish = 0, lastTick = 0, pur = null, mauPur = false, siapRek = null;
-  // ---------- kucing: rekaman asli (lihat <script data-rek>), cuma dipotong dan disamakan kerasnya. Tidak ada efek pengubah suara ----------
-  const DENGKUR = ['p1', 'p4'], MIAW = ['m2', 'm7', 'm3', 'm6'], DESIS = 'h1';
-  // SKM: tanpa cadangan MP3 dari internet (tidak ada panggilan ke layanan luar). Browser yang tidak bisa membaca Opus = kucing tanpa suara.
-  const rek = {}, NAMA = ['p1', 'p4', 'm2', 'm3', 'm6', 'm7', 'h1'];
-  let mentah = null;
-  function ambilRek() {                           // dimuat lebih dulu saat mode kucing dibuka, jadi tidak telat saat login
-    if (mentah) return;
-    mentah = NAMA.map(n => { try { return [n, Uint8Array.from(atob(document.querySelector('[data-rek=' + n + ']').textContent.replace(/\s+/g, '')), c => c.charCodeAt(0)).buffer]; } catch (e) { return [n, null]; } });
-    if (ctx) muatRek();
-  }
-  const urai = ab => new Promise((ok, no) => { if (!ab) return no(); const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(() => {}); });
-  const pakaiRek = (n, b, dari, sampai) => { const x = DENGKUR.includes(n) ? lingkar(potong(b, dari, sampai, 0)) : potong(b, dari, sampai, .03);
-    const d = x.getChannelData(0); let e = 0; for (const v of d) e += v * v; rek[n] = { b: x, k: 1 / Math.sqrt(e / d.length || 1) }; };      // k = penyama keras
-  function muatRek() {
-    siapRek = Promise.all((mentah || []).map(([n, ab]) => urai(ab).then(b => pakaiRek(n, b, DENGKUR.includes(n) ? .1 : 0, b.duration - .01))
-      .catch(() => {})));
-  }
-  function potong(b, dari, sampai, sunyi) {       // ambil bagian berisi suara, ratakan puncaknya ke 1, tepi dihaluskan
-    const sr = b.sampleRate, d = b.getChannelData(0).slice(dari * sr | 0, Math.min(b.length, sampai * sr | 0)); let mx = 0; for (const v of d) mx = Math.max(mx, Math.abs(v));
-    let i0 = 0, i1 = d.length; if (sunyi) { while (i0 < i1 && Math.abs(d[i0]) < mx * sunyi) i0++; while (i1 > i0 && Math.abs(d[i1 - 1]) < mx * sunyi) i1--; i0 = Math.max(0, i0 - .01 * sr | 0); i1 = Math.min(d.length, i1 + .04 * sr | 0); }
-    const n = i1 - i0, o = ctx.createBuffer(1, n, sr), q = o.getChannelData(0), a = .008 * sr, z = .05 * sr; for (let i = 0; i < n; i++) q[i] = d[i0 + i] / (mx || 1) * (sunyi ? Math.min(1, i / a, (n - i) / z) : 1);
-    return o;
-  }
-  function lingkar(b) {                           // ujung dilebur ke awal supaya ulangan dengkur tidak terdengar putus
-    const d = b.getChannelData(0), x = .7 * b.sampleRate | 0, n = d.length - x, o = ctx.createBuffer(1, n, b.sampleRate), q = o.getChannelData(0);
-    for (let i = 0; i < n; i++) { const k = i / x; q[i] = k >= 1 ? d[i] : d[i] * Math.sin(k * Math.PI / 2) + d[n + i] * Math.cos(k * Math.PI / 2); } return o;
-  }
-  const letak = (dari, pan, ke) => { if (!ctx.createStereoPanner) return dari.connect(ke); const p = ctx.createStereoPanner(); p.pan.value = pan; dari.connect(p).connect(ke); };
-  function putar(n, keras, t0, pan) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = rek[n].b; g.gain.value = keras * rek[n].k; s.connect(g); letak(g, pan, out); s.start(t0); return s.buffer.duration; }
-  // empat kucing bersahutan: urutan diacak, yang berikut menyahut sebelum yang tadi selesai
-  const sahut = play(() => siapRek.then(() => { let t = ctx.currentTime + .02; MIAW.filter(n => rek[n]).map(n => [Math.random(), n]).sort((a, b) => a[0] - b[0]).forEach(([, n], i) => { t += putar(n, .15, t, [-.5, .5, -.2, .25][i]) * .55; }); }));
-  // dua kucing mendengkur bersama: satu agak keras, yang lain pelan, bergantian tiap ±4,5 detik
-  const startPurr = play(() => siapRek.then(() => { const ada = DENGKUR.filter(n => rek[n]); if (pur || !mauPur || !ada.length) return; const g = ctx.createGain(), gilir = ctx.createOscillator(); gilir.frequency.value = .11;
-    const s = ada.map((n, i) => { const q = ctx.createBufferSource(), v = ctx.createGain(), a = ctx.createGain(), k = .1 * rek[n].k; q.buffer = rek[n].b; q.loop = true; v.gain.value = .64 * k; a.gain.value = (i ? -.36 : .36) * k; gilir.connect(a).connect(v.gain); q.connect(v); letak(v, i ? .4 : -.4, g); q.start(); return q; });
-    gilir.start(); s.push(gilir); g.gain.value = 0; g.connect(out); g.gain.setTargetAtTime(1, ctx.currentTime, .5); pur = { s, g }; }));
+  let lastSwish = 0, lastTick = 0, K = null, mauK = false, dk = 0, dkPan = -.35;
+  // ---------- kucing: semua dari rekaman asli (SuaraKucing) ----------
+  const ambilRek = n => { const e = document.querySelector('[data-rek="' + n + '"]'); return e ? Uint8Array.from(atob(e.textContent.replace(/\s+/g, '')), c => c.charCodeAt(0)).buffer : null; };
+  const siapKucing = () => { if (!K && ctx && mauK) K = SuaraKucing.buat(ctx, out, ambilRek); return K; };
+  const kucing = f => play((...a) => { const k = siapKucing(); if (k) k.siap.then(() => f(k, ...a)); });
+  const setelDengkur = kucing(k => { if (dk) k.dengkur(dk, dkPan); });
   return {
-    get on() { return on; }, unlock, siapkan: ambilRek,
+    get on() { return on; }, unlock, siapkan() { mauK = true; siapKucing(); },
     set(v) { on = v; try { localStorage.setItem('lumos-suara', v ? '1' : '0'); } catch (e) {} if (v) unlock(); if (out) out.gain.setTargetAtTime(v ? VOL : 0, ctx.currentTime, .04); },
     swish: play((v, pan) => { const t = ctx.currentTime; if (t - lastSwish < .16) return; lastSwish = t; hiss(t, .04 + .12 * v, .07, .2, 380 + 420 * v, 1300 + 1900 * v, 1.1, .25, 'bandpass', pan); }),
     tick: play(() => { const t = ctx.currentTime; if (t - lastTick < .05) return; lastTick = t; snap(t, .02); }),
@@ -116,9 +84,10 @@ const Sfx = (() => {
     fail: play(() => { const t = ctx.currentTime; hiss(t, .06, .02, 1.05, 5200, 3000, .7, .2, 'bandpass'); tone(t, 130, .13, .005, .2, .15, 'triangle', 60);
       for (let i = 0; i < 30; i++) { const x = Math.pow(i / 30, 1.5) * 1.15 + R(0, .04); snap(t + x, R(.07, .3) * (1 - x * .55)); } }),
     // ---------- kucing ----------
-    purr(v) { mauPur = v; if (!v) { if (pur) { const p = pur; pur = null; p.g.gain.cancelScheduledValues(ctx.currentTime); p.g.gain.setTargetAtTime(0, ctx.currentTime, .12); setTimeout(() => p.s.forEach(x => x.stop()), 900); } return; } startPurr(); },
-    meow: sahut,
-    growl: play(() => siapRek.then(() => { if (rek[DESIS]) putar(DESIS, .17, ctx.currentTime, 0); })),
+    /** dengkur: 0 = diam, .4 = santai, 1 = sedang dielus; pan = posisi kucing yang dielus */
+    purr(v, pan) { if (v === dk && pan == null) return; dk = v; if (pan != null) dkPan = pan; if (!v) { if (K) K.dengkur(0); return; } setelDengkur(); },
+    meow: kucing(k => k.sahut()), sedih: kucing(k => k.sedih()),
+    miaw: kucing((k, id, gaya, kuat) => k.miaw(id, gaya, { kuat })), buk: kucing((k, kuat, f, d) => k.buk(kuat, f, d)), bersin: kucing((k, pan) => k.bersin(pan)),
     tidur(h) { if (ctx) h ? ctx.suspend() : ctx.resume().then(flush, () => {}); }
   };
 })();
@@ -138,11 +107,19 @@ function airTombol() {
   const t = c => `<text class="${c}" x="50%" y="50%" dy=".35em" text-anchor="middle"></text>`;
   return `<svg class="lm-air" aria-hidden="true"><defs><clipPath id="lmairc"><path class="a1" d="${o}"/></clipPath></defs><path class="a2 bl" d="${o}"/>${t('tl')}<path class="a1 dp" d="${o}"/><g clip-path="url(#lmairc)">${[[7, 2.4], [15, 1.6], [24, 2], [78, 2.6]].map(([x, r]) => `<circle class="gb" cx="${x}%" cy="70" r="${r}"/>`).join('')}${t('tg')}</g></svg>`;
 }
+/* 2J · kayu tongkat: k = [dikali r g b, ditambah r g b] di gambar tongkat; w = warna di tombol. Pilihan disimpan di perangkat ini (halaman login belum tahu siapa orangnya). */
+const KAYU = {
+  gelap: { n: 'Gelap', w: 'linear-gradient(135deg,#6b4630,#2c1a10)', k: [1, 1, 1, 0, 0, 0] },
+  merah: { n: 'Merah', w: 'linear-gradient(135deg,#b4482f,#5a160f)', k: [1.75, .62, .55, .030, .002, .001] },
+  pucat: { n: 'Pucat', w: 'linear-gradient(135deg,#ecd3a8,#b98f5c)', k: [1.75, 2.0, 2.3, .155, .092, .036] }
+};
 /** HTML halaman login. a = { nama, sub, versi, info } (semua teks biasa; di-esc di sini). */
 function html(a) {
   return `<div id="login"><canvas id="room" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div class="lm-brand">${logoL()}<div>${esc(a.nama)}<small>${esc(a.sub)}</small></div></div>
 <div class="lm-tools">
+<button class="lm-snd lm-kyb" id="kayuBtn" type="button" aria-expanded="false" aria-controls="lkayu" aria-label="Pilih kayu tongkat" title="Pilih kayu tongkat"><i></i></button>
+<div class="lm-kayu" id="lkayu" role="radiogroup" aria-label="Kayu tongkat" hidden>${Object.entries(KAYU).map(([k, v]) => `<button type="button" role="radio" aria-checked="false" data-kayu="${k}"><i style="background:${v.w}"></i>${v.n}</button>`).join('')}</div>
 <button class="lm-snd" id="modeBtn" type="button">
   <svg class="lm-cat-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.2V4.4l4 2.7a9.4 9.4 0 0 1 6 0l4-2.7v4.8c.7 1 1 2.2 1 3.5 0 4.3-3.6 7.2-8 7.2s-8-2.9-8-7.2c0-1.3.3-2.5 1-3.5z"/><path d="M9 12.6v.1M15 12.6v.1M11 15.6l1 .8 1-.8"/></svg>
   <svg class="lm-cat-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 14.5 9.5"/><path d="M18 3v5M15.5 5.5h5M20.5 11.5v3M19 13h3M10 3v3M8.5 4.5h3"/></svg>
@@ -152,8 +129,8 @@ function html(a) {
 </button>
 </div>
 <button id="wand" type="button" aria-pressed="false" aria-label="Tongkat sihir. Nyalakan untuk membuka form masuk."></button>
-<div class="lm-say"><p class="lm-hint">${a.info ? 'Sesi berakhir. Ayunkan tongkatnya untuk masuk lagi' : 'Ayunkan tongkatnya'}</p></div>
-<main class="lm"><div class="lm-stage"><svg id="lcats" viewBox="0 0 440 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div><div class="lm-side">
+<div class="lm-say" aria-hidden="true">${a.info ? `<p class="lm-hint">Sesi berakhir. Nyalakan tongkatnya untuk masuk lagi.</p>` : ''}</div>
+<main class="lm"><div class="lm-stage" id="lpentas"></div><div class="lm-side">
   <form class="lm-form" id="lform" novalidate>
     <div class="lm-logo lm-rise" style="--n:0">${logoL()}</div>
     <h1 class="lm-rise" style="--n:1">Selamat datang</h1>
@@ -163,6 +140,7 @@ function html(a) {
     <div class="lm-f lm-rise" style="--n:3"><label for="lp">Password</label>
       <div class="lm-pw"><input class="lm-u" id="lp" name="password" type="password" autocomplete="current-password" aria-describedby="note">
         <button type="button" class="lm-eye" id="leye" aria-pressed="false" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button></div>
+      <small class="lm-caps" id="lcaps" role="status" hidden>${ic('warn')}Caps Lock menyala</small>
       <small>Lupa password? Minta admin FF untuk mereset.</small></div>
     <div class="lm-rise" style="--n:4"><button class="lm-btn" id="lbtn" type="submit"><span class="lm-bt" aria-live="polite">Masuk</span>${airTombol()}</button></div>
     <div class="lm-foot lm-rise" style="--n:5"><span id="versi">v${esc(a.versi)}</span></div>
@@ -170,144 +148,61 @@ function html(a) {
 </div></main></div>`;
 }
 
+/* derau halus −1…1 (dasar kelip cahaya) */
+const derau = s => x => { const i = Math.floor(x), f = x - i, h = k => { const v = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }; return (h(i) + (h(i + 1) - h(i)) * f * f * (3 - 2 * f)) * 2 - 1; };
+
 /**
  * Hidupkan halaman login yang sudah ada di DOM (box = #login).
  * opt.login(u, p, tunggu) → Promise {ok:true, …} / {ok:false, pesan, kind}; tunggu(teks) mengganti label tombol (mis. server sibuk).
+ * opt.siap(r) dipanggil begitu server bilang berhasil (sebelum sapaan / loncat).
  * opt.selesai(r, soft) dipanggil tepat saat layar putih penuh (tongkat) / setelah kucing loncat: set tema akun DULU, lalu buka SKM.
  * opt.pesan = { msg, kind: 'warn'|'crit'|'info', field: 'u'|'p', u } untuk pesan awal (mis. sesi berakhir).
  */
 function mulai(box, opt) {
   const $ = s => box.querySelector(s);
   const body = box, room = $('#room'), fx = $('#fx'), g2 = fx.getContext('2d');
-  const wandBtn = $('#wand'), form = $('#lform'), say = $('.lm-say'), U = $('#lu'), P = $('#lp'), note = $('#note'), flash = kilat();
-  const calm = REDUCED;
-  let hidup = true, raf = 0;
+  const wandBtn = $('#wand'), form = $('#lform'), say = $('.lm-say'), U = $('#lu'), P = $('#lp'), note = $('#note'), flash = kilat(), stage = $('#lpentas');
+  const calm = opt.tenang != null ? opt.tenang : REDUCED;
+  let hidup = true, raf = 0, jeda = false;
+  // bingkai: seluruh jendela, atau wadah (mockup)
+  const wd = opt.wadah || null, asal = () => { if (!wd) return [0, 0]; const r = wd.getBoundingClientRect(); return [r.left, r.top]; };
+  const ukuran = () => wd ? [wd.clientWidth, wd.clientHeight] : [document.documentElement.clientWidth, innerHeight];
+  const gulir = () => wd ? box.scrollTop : scrollY, kePuncak = halus => (wd ? box : window).scrollTo({ top: 0, behavior: halus ? 'smooth' : 'auto' });
+  const kotak = el => { const r = el.getBoundingClientRect(), [x, y] = asal(); return { left: r.left - x, top: r.top - y, right: r.right - x, bottom: r.bottom - y, width: r.width, height: r.height }; };
 
-  const VS = `attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
-  const FS = `precision highp float;
-  uniform vec2 uRes,uView,uTip,uTail;uniform float uTime,uI,uL,uFat,uEmber,uReach,uSpk;
-  float h1(vec2 p){p=mod(floor(p+.5),289.);float a=mod((34.*p.x+1.)*p.x,289.)+p.y;a=mod((34.*a+1.)*a,289.);return mod((34.*a+1.)*a,289.)/289.;}
-  float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
-  float sq(float x){return x*x;}
-  float G(float u,float c,float w){return exp(-sq((u-c)/w));}
-  // DESAIN SENDIRI: dahan walnut melengkung, gagang tiga sulur terpilin, pangkal bulat, cincin kaca teal, dua mata kayu di sisi berbeda
-  float bend(float u){return .034*u*(1.-u)*sin(u*8.2+.5);}
-  float knot(float u){return smoothstep(.045,.062,u)*smoothstep(.252,.232,u);}      // daerah gagang terpilin
-  const float PIL=150.;
-  float side=0.;                                                                    // -1 / +1: sisi tongkat yang sedang digambar
-  float rad(float u){
-   float g=.0150+.0040*sin(clamp((u-.05)/.20,0.,1.)*3.1416)+.0016*sin(u*PIL+side*2.36);
-   float r=mix(g,mix(.0132,.0040,pow(clamp((u-.27)/.73,0.,1.),.8)),smoothstep(.245,.262,u));
-   r=max(r,sqrt(max(0.,sq(.0215)-sq(u-.0225)))*step(u,.06));
-   r=max(r,.0178*smoothstep(.0075,.0055,abs(u-.266)));r+=.0016*(G(u,.2555,.003)+G(u,.2765,.003));
-   r+=.0062*G(u,.402,.016)*(.5+.5*side)+.0048*G(u,.588,.013)*(.5-.5*side)+.0022*G(u,.79,.010)*(.5+.5*side);
-   r+=.0006*sin(u*47.+side)*smoothstep(.3,.4,u)*(1.-u);
-   return r*sqrt(clamp((1.-u)/.006,0.,1.))*sqrt(clamp((u+.0015)/.004,0.,1.))*uFat;}
-  void main(){
-   vec2 p=vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView;
-   vec2 dl=uTip-p;float d=length(dl);vec3 tint=vec3(.90,.97,1.08);
-   float on=min(uI,1.);
-   // dinding polos warna panel SKM
-   vec2 q=p/uView-.5;
-   vec3 base=mix(vec3(.0010,.0018,.0032),vec3(.0037,.0069,.0131),on)*(1.-.5*dot(q,q));
-   float att=1./pow(1.+sq(d/(uReach*.62)),1.35);
-   vec3 wall=vec3(.056,.102,.178)*tint*att*uI;
-   // bayangan tongkat jatuh di dinding
-   vec2 ax=normalize(uTip-uTail),pn=vec2(-ax.y,ax.x);vec2 rl=p-uTail;float u=dot(rl,ax)/uL,v=dot(rl,pn),back=1.-u;
-   float sw=uL*(.014+.05*max(0.,back));
-   wall*=1.-.5*smoothstep(sw,sw*.2,abs(v))*smoothstep(.02,.22,back)*smoothstep(2.2,.9,back);
-   vec3 col=base+wall;
-   // sisa cahaya samar saat gelap
-   col+=vec3(.0016,.0030,.0056)*exp(-sq(length((p-(uTip+uTail)*.5)/(uL*.75))))*(1.-on);
-   // pendar di udara
-   float fog=.8+.4*(vn(p*.006+vec2(uTime*.05,-uTime*.035))*.65+vn(p*.015-vec2(uTime*.06,0.))*.35);
-   float ang=atan(dl.y,dl.x),ray=.88+.24*vn(vec2(ang*5.+9.+uTime*.12,uTime*.22))*smoothstep(0.,60.,d);
-   float gl=.62*exp(-d/(uReach*.075))+.21*exp(-d/(uReach*.28))*fog*ray+.012*exp(-d/uReach)*fog;
-   col+=mix(tint*vec3(.58,.80,1.14),tint,exp(-d/(uReach*.1)))*gl*uI;
-   col+=vec3(.75,.86,1.)*uEmber*(.5*exp(-d/5.)+.045*exp(-d/36.));
-   col+=vec3(1.,.60,.24)*uSpk*(.75*exp(-d/(uReach*.07))+.13*exp(-d/(uReach*.3)));
-
-   float px=uView.x/uRes.x;
-   if(u>-.01&&u<1.01&&abs(v)<uL*.05){
-    float uc=clamp(u,0.,1.),vv=v/uL-bend(uc);side=clamp(vv/.006,-1.,1.);float r=rad(uc);
-    float a=smoothstep(.75*px,-.75*px,(abs(vv)-r)*uL)*step(-.0015,u)*step(u,1.);
-    if(a>0.){
-     float s=clamp(vv/max(r,.0004),-.999,.999),ph=asin(s),e=.0018,k=knot(uc);
-     float nu=-(rad(uc+e)-rad(max(0.,uc-e)))/(2.*e),nv=s;
-     // gagang: tiga sulur kayu terpilin; batang: satu alur ukir spiral yang menipis
-     float tw=ph*1.5+uc*PIL,strand=sqrt(abs(cos(tw*.5)));
-     nu+=k*sin(tw)*.95;nv+=k*sin(tw)*.55;
-     float cg=abs(fract((ph+uc*150.)/6.2832)-.5),carve=smoothstep(.085,.03,cg)*smoothstep(.285,.30,uc)*smoothstep(.56,.36,uc);
-     nv+=carve*.35;
-     float gr=vn(vec2(uc*34.,ph*2.6+uc*6.))*.55+vn(vec2(uc*210.,ph*10.))*.45;
-     nv+=(gr-.5)*.34*(1.-k);
-     vec3 N=normalize(vec3(ax*nu+pn*nv,sqrt(max(.03,1.-s*s))));
-     vec3 wood=mix(vec3(.120,.058,.034),vec3(.34,.175,.085),smoothstep(.28,.95,uc))*(.5+.95*gr);
-     wood*=mix(1.,.20+.95*strand,k)*(1.-.62*carve);
-     wood*=1.-.45*exp(-sq((length(vec2((uc-.402)*55.,s*1.1-.55))-.32)/.14))*G(uc,.402,.03)-.45*exp(-sq((length(vec2((uc-.588)*62.,s*1.1+.5))-.30)/.14))*G(uc,.588,.03);   // mata kayu
-     float ring=smoothstep(.2595,.2610,uc)*smoothstep(.2725,.2710,uc);      // cincin kaca teal SKM
-     float rim=max(G(uc,.2555,.0030),G(uc,.2765,.0030));
-     vec3 al=mix(mix(wood,vec3(.50,.33,.15),rim),vec3(.03,.34,.31),ring);
-     float dd=(1.-uc)*uL;vec3 Lw=normalize(vec3(uTip-p,uL*.085));
-     float df=max(0.,(dot(N,Lw)+.25)/1.25),fa=1./(1.+sq(dd/(uL*.40)));
-     float ss=pow(max(0.,dot(N,normalize(Lw+vec3(0,0,1)))),18.);
-     vec3 wc=al*tint*(df*2.5*fa+.42*fa+.10)*uI+tint*ss*mix(.20,.10,k)*fa*uI;
-     vec3 Md=normalize(vec3(-.5,-.72,.5));float mo=max(0.,dot(N,Md));
-     float dark=mix(1.,.32,on);
-     wc+=(al*.8+.012)*vec3(.46,.60,.88)*(mo*.85+.06)*dark+vec3(.45,.62,.95)*pow(max(0.,dot(N,normalize(Md+vec3(0,0,1)))),20.)*.10*dark;
-     wc+=al*vec3(1.,.6,.26)*uSpk*1.6*fa;
-     wc+=ring*vec3(.02,.46,.41)*(.10+.75*on)*(.55+.45*(1.-s*s));                     // cincin ikut menyala
-     wc+=tint*uI*1.5*exp(-dd/(uL*.022));
-     col=mix(col,wc,a);
-    }
-   }
-   col+=tint*uI*2.6*exp(-sq(d/(uL*.0135+2.)));
-   col=pow(1.-exp(-col*1.75),vec3(1./2.2));
-   col+=(h1(gl_FragCoord.xy+floor(fract(uTime)*61.))-.5)/128.;
-   gl_FragColor=vec4(col,1);
-  }`;
-
-  let gl, prog;
-  function program(fs) {
-    const s = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-    const p = gl.createProgram(); gl.attachShader(p, s(gl.VERTEX_SHADER, VS)); gl.attachShader(p, s(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return { p, u };
-  }
-  function glInit() {
-    gl = room.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('WebGL tidak tersedia');
-    prog = program(FS); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  }
-  let ok = true;
-  try { glInit(); } catch (e) { console.warn('Lumos: pakai tampilan cadangan.', e.message); ok = false; body.classList.add('nogl'); }
-  room.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; });
-  room.addEventListener('webglcontextrestored', () => { try { glInit(); ok = true; layout(); } catch (e) { body.classList.add('nogl'); } });
+  /* ---------- mesin tongkat: dibuat saat mode tongkat pertama kali dibuka ---------- */
+  let wg = null, ok = true, muncul = 0;
+  function pasangMesin() { if (wg || !ok) return; try { wg = TongkatHD.buka(room, { kecil: phone, ketat: opt.ketat }); if (!wg) throw new Error('WebGL2 tidak tersedia'); } catch (e) { gagalMesin(e); } }
+  function gagalMesin(e) { console.warn('Lumos: pakai tampilan cadangan.', e && e.message); wg = null; ok = false; body.classList.add('nogl'); }
+  room.addEventListener('webglcontextlost', e => { e.preventDefault(); wg = null; });
+  room.addEventListener('webglcontextrestored', () => { if (hidup) { pasangMesin(); layout(); } });
 
   /* =====================================================================
      TATA LETAK
      ===================================================================== */
-  let VW = 0, VH = 0, phone = false, q = 1, fxS = 1, reach = 300, pose = {};
+  let VW = 0, VH = 0, phone = false, q = 1, fxS = 1, reach = 300, pose = {}, tenangF = [1e5, 2e5, 1e5, 2e5];
   const deg = Math.PI / 180;
-  const docPos = el => { let x = 0, y = 0; while (el) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
+  const docPos = el => { let x = 0, y = 0; while (el && el !== wd) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
   const dprOf = () => Math.min(devicePixelRatio || 1, 2);
   const sizeRoom = () => { room.width = VW * dprOf() * q | 0; room.height = VH * dprOf() * q | 0; };
   function layout() {
-    VW = document.documentElement.clientWidth; VH = innerHeight; phone = VW < 760;
+    [VW, VH] = ukuran(); phone = VW < 760;
     const [fl, ft] = docPos(form);
     reach = phone ? Math.max(210, VW * .66) : Math.max(230, Math.min(VW * .26, VH * .52));
     if (phone) {
-      const L = Math.min(VH * .52, VW * 1.12, 460), a = -66 * deg;
-      pose.off = { tx: VW * .5 + Math.cos(a) * L * .5, ty: VH * .44 + Math.sin(a) * L * .5, a, L };
-      const l2 = Math.min(VW * .74, 300), a2 = -23 * deg;
-      pose.on = { tx: VW * .5 + Math.cos(a2) * l2 * .5 + 4, ty: Math.max(88, ft - 22 + Math.sin(a2) * l2), a: a2, L: l2 };
-      say.style.left = say.style.top = '';
+      const L = Math.min(VH * .56, VW * 1.2, 500), a = -64 * deg;
+      pose.off = { tx: VW * .5 + Math.cos(a) * L * .5, ty: VH * .45 + Math.sin(a) * L * .5, a, L };
+      const l2 = Math.min(VW * .80, 320), a2 = -23 * deg;
+      pose.on = { tx: VW * .5 + Math.cos(a2) * l2 * .5 + 4, ty: Math.max(88, ft - 26 + Math.sin(a2) * l2), a: a2, L: l2 };
+      say.style.left = say.style.top = ''; tenangF = [1e5, 2e5, ft - 60, ft + 60];
     } else {
-      const low = VH < 600, L = Math.min(VW * .42, VH * (low ? .58 : .7), 660), cy = VH * (low ? .47 : .52);
+      const low = VH < 600, L = Math.min(VW * .45, VH * (low ? .62 : .76), 720), cy = VH * (low ? .49 : .53);
       pose.off = { tx: VW * .385, ty: cy - L * .42, a: -57 * deg, L };
       pose.on = { tx: VW * .37, ty: cy - L * .42, a: -62 * deg, L };
       const beside = fl - VW * .34 > 230, foot = pose.off.ty + Math.sin(57 * deg) * L;
       say.style.left = (beside ? VW * .34 : Math.max(30, Math.min(VW * .2, fl - 230))) + 'px';
       say.style.top = (beside ? VH * .66 : Math.min(VH - 76, foot + (low ? 26 : 40))) + 'px';
+      tenangF = [Math.max(VW * .40, fl - VW * .16), fl + 10, 1e5, 2e5];
     }
     fxS = Math.min(dprOf(), 1.5); fx.width = VW * fxS | 0; fx.height = VH * fxS | 0; if (ok) sizeRoom();
   }
@@ -315,12 +210,13 @@ function mulai(box, opt) {
   /* =====================================================================
      KEADAAN & GERAK
      ===================================================================== */
-  const S = { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, L: 1 };
+  const S = { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, L: 1, r: 0, vr: 0, r0: 0 };
   let mode = 'tongkat', masuk = false, lit = false, I = 0, anim = null, revealT = 0, sput = -9, spk = 0, burst = 0, drag = null, flick = null, aim = null, ptr = null, busy = false, tip = [0, 0], tail = [0, 0], pTip = null, tipV = 0;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, now = () => performance.now() / 1000;
+  const ALIR = calm ? 0 : .34;                                                            // detik yang dibutuhkan cahaya untuk merambat dari cincin ke ujung
   const KEY = calm ? { lumos: [[0, 0], [.8, 1]], nox: [[0, 1], [.5, 0]], win: [[0, 1], [.6, 1.5]] } : {
-    lumos: [[0, 0], [.07, .34], [.16, .14], [.62, 1.42], [1.05, 1.1], [2, 1]],        // mengembang bersama suara
-    nox: [[0, 1], [.07, 1.25], [.2, .42], [.5, .07], [.8, 0]],
+    lumos: [[0, 0], [ALIR - .03, .02], [ALIR + .05, .95], [ALIR + .12, .42], [ALIR + .44, 1.5], [ALIR + .9, 1.1], [2.2, 1]],   // ukiran penuh dulu, baru ujungnya menyala
+    nox: [[0, 1], [.06, 1.22], [.18, .40], [.48, .07], [.8, 0]],
     win: [[0, 1], [.12, .8], [.75, 2.4], [1.35, 7]]
   };
   function run(name) { anim = { k: KEY[name].map(x => x.slice()), t0: now(), name }; anim.k[0][1] = I; }
@@ -330,28 +226,56 @@ function mulai(box, opt) {
     let i = 1; while (k[i][0] < e) i++; const f = (e - k[i - 1][0]) / (k[i][0] - k[i - 1][0]); return mix(k[i - 1][1], k[i][1], f * f * (3 - 2 * f));
   }
   const setErr = (text, el, kind) => { kind = kind || 'warn'; note.hidden = !text; note.className = 'lm-note ' + kind; note.querySelector('.ni').innerHTML = ic(kind === 'crit' ? 'lock' : kind === 'info' ? 'person' : 'warn'); note.querySelector('.nt').textContent = text || ''; [U, P].forEach(i => { i.closest('.lm-f').classList.toggle('bad', i === el); if (i === el) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }); };
+  /* ---------- kelip: derau alami beberapa kecepatan + sesekali meredup sebentar seperti api tertiup ---------- */
+  const n1 = derau(1), n2 = derau(2), n3 = derau(3), n4 = derau(4); let redup = null, redupNanti = now() + 6;
+  function kelip(t) {
+    if (calm) return [1, .04]; if (t > redupNanti) { redup = { t0: t, d: .09 + Math.random() * .15 }; redupNanti = t + 4.5 + Math.random() * 7; }
+    let w = 0; if (redup) { const e = t - redup.t0; w = e < .06 ? e / .06 : Math.exp(-(e - .06) / .15) * Math.cos((e - .06) * 15); if (e > 1.1) redup = null; else w *= redup.d; }
+    return [1 + .050 * n1(t * .55) + .032 * n2(t * 1.7) + .020 * n3(t * 4.3) + .012 * n4(t * 11) - w, .06 + .05 * n1(t * .8 + 9) + 1.6 * Math.max(0, w)];
+  }
+  /* ---------- cahaya di dalam ukiran: cincin → jalinan → alur spiral → ujung ---------- */
+  const TEAL = [.17, .92, .82], AMBER = [1.25, .44, .10], AWAL = .30; let ubahT = -9, pernah = false, denyut = [], ujung = 0, muka = AWAL, terangMuka = 0, tetap = 0, kaca = .04;
+  const denyutkan = (lama, kuat, tiba) => { if (!calm && denyut.length < 4) denyut.push({ t0: now(), d: lama, k: kuat, tiba }); };
+  function aliran(t) {
+    const e = t - ubahT, h = x => x * x * (3 - 2 * x);
+    if (lit) { const f = clamp(e / Math.max(.01, ALIR), 0, 1); muka = AWAL + .78 * Math.pow(f, 1.35); terangMuka = f < 1 ? 2.2 : 2.2 * Math.exp(-(e - ALIR) / .30); tetap = (burst ? .42 + 1.5 * clamp((t - burst) / .7, 0, 1) : .42) * clamp(e / .25, 0, 1); kaca = .34 + 1.1 * Math.exp(-Math.max(0, e) / .45); }
+    else if (pernah) { const f = clamp(e / 1.7, 0, 1); muka = AWAL + .78 * (1 - h(f)); terangMuka = f < 1 ? .55 : 0; tetap = .42 * (1 - f * .55) * (f < 1 ? 1 : 0); kaca = .04 + .30 * Math.exp(-Math.max(0, e) / .9); }
+    else { muka = AWAL; terangMuka = tetap = 0; kaca = .05 + .025 * Math.sin(t * 1.3); }
+    for (const d of denyut) { d.u = AWAL + .74 * Math.pow(clamp((t - d.t0) / d.d, 0, 1), 1.25); kaca += .5 * d.k * Math.exp(-(t - d.t0) / .12); if (!d.sampai && t - d.t0 >= d.d) { d.sampai = true; if (d.tiba) d.tiba(); else { ujung = Math.min(.5, ujung + .16 * d.k); sparks(Math.random() < .6 ? 1 : 2, .13); } } }
+    denyut = denyut.filter(d => t - d.t0 < d.d + .05);
+  }
 
-  let awal = null;                                  // SKM: pesan awal dari halaman sebelumnya (sesi berakhir)
+  /* ---------- kayu tongkat pilihan orang ---------- */
+  const kunciKayu = opt.kunciKayu || 'skm-login-kayu', kayuBtn = $('#kayuBtn'), kayuKtk = $('#lkayu'); let kayu = 'gelap'; try { kayu = localStorage.getItem(kunciKayu) || kayu; } catch (e) {} if (!KAYU[kayu]) kayu = 'gelap'; let kayuK = KAYU[kayu].k.slice();
+  const bukaKayu = v => { kayuKtk.hidden = !v; kayuBtn.setAttribute('aria-expanded', v); if (v) kayuKtk.querySelector('[aria-checked=true]').focus({ preventScroll: true }); };
+  const lukisKayu = () => { kayuBtn.firstElementChild.style.background = KAYU[kayu].w; kayuKtk.querySelectorAll('button').forEach(b => { const y = b.dataset.kayu === kayu; b.setAttribute('aria-checked', y); b.tabIndex = y ? 0 : -1; }); };
+  function pilihKayu(k) { if (!KAYU[k]) return; kayu = k; try { localStorage.setItem(kunciKayu, k); } catch (e) {} lukisKayu(); denyutkan(.6, .9); Sfx.tick(); if (calm) kayuK = KAYU[k].k.slice(); }
+  kayuBtn.onclick = () => { Sfx.unlock(); bukaKayu(kayuKtk.hidden); };
+  kayuKtk.onclick = e => { const b = e.target.closest('[data-kayu]'); if (b) pilihKayu(b.dataset.kayu); };
+  kayuKtk.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { const n = Object.keys(KAYU); pilihKayu(n[(n.indexOf(kayu) + d + n.length) % n.length]); kayuKtk.querySelector('[aria-checked=true]').focus(); e.preventDefault(); } else if (e.key === 'Escape') { bukaKayu(false); kayuBtn.focus(); } };
+  body.addEventListener('pointerdown', e => { if (!kayuKtk.hidden && !e.target.closest('#lkayu,#kayuBtn')) bukaKayu(false); }); lukisKayu();
+
+  let awal = null;                                  // pesan awal dari halaman sebelumnya (sesi berakhir)
   const tampilAwal = () => setErr(awal.msg, awal.kind === 'info' ? null : (awal.field === 'u' ? U : P), awal.kind);
   function cast(on) {
     if (busy || on === lit || mode === 'kucing') return;
-    lit = on; run(on ? 'lumos' : 'nox'); revealT = now(); sput = -9;
+    lit = on; pernah = true; ubahT = now(); denyut = []; run(on ? 'lumos' : 'nox'); revealT = now() + (on ? ALIR * .8 : 0); sput = -9;
     body.classList.toggle('lit', on); wandBtn.setAttribute('aria-pressed', on);
     wandBtn.setAttribute('aria-label', on ? 'Tongkat sihir menyala. Ketuk untuk memadamkan.' : 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
-    form.inert = !on; if (on && awal) tampilAwal(); else setErr('');      // SKM: pesan awal (mis. sesi berakhir) tampil saat form muncul
-    spell(on ? 'Lumos' : 'Nox');
+    form.inert = !on; if (on && awal) tampilAwal(); else setErr('');
+    spell(on ? 'Lumos' : 'Nox'); if (!calm) S.r0 += Math.PI;                          // tongkat berputar setengah lingkaran di tangan 
     if (on) {
-      body.classList.add('show', 'wipe'); Sfx.lumos(); Sfx.humOn(); sparks(calm ? 0 : 40, .8);
-      if (!phone && matchMedia('(hover:hover)').matches) setTimeout(() => { if (lit && !drag && !form.contains(document.activeElement)) U.focus({ preventScroll: true }); }, 1500);
+      body.classList.add('show', 'wipe'); Sfx.lumos(); Sfx.humOn(); setTimeout(() => { if (lit && hidup) { sparks(calm ? 0 : 44, .8); sebar(300); } }, ALIR * 1000);
+      if (!phone && matchMedia('(hover:hover)').matches) setTimeout(() => { if (hidup && lit && !drag && !form.contains(document.activeElement)) U.focus({ preventScroll: true }); }, 1700);
     } else {
-      body.classList.add('wipe'); Sfx.nox(); Sfx.humOff(); aim = null; if (form.contains(document.activeElement)) document.activeElement.blur();
-      if (scrollY) scrollTo({ top: 0, behavior: 'smooth' });
+      body.classList.add('wipe'); Sfx.nox(); Sfx.humOff(); aim = null; if (form.contains(document.activeElement)) document.activeElement.blur(); berasap(calm ? 0 : 11);
+      if (gulir()) kePuncak(true);
     }
   }
 
   /* ---------- percikan ---------- */
   const parts = [], sprite = {};
-  for (const [n, c] of [['cool', '190,214,255'], ['warm', '255,196,120'], ['gold', '255,168,70']]) {
+  for (const [n, c] of [['cool', '190,214,255'], ['warm', '255,196,120'], ['gold', '255,168,70'], ['teal', '120,240,225']]) {
     const s = sprite[n] = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, '#fff'); r.addColorStop(.16, `rgba(${c},.95)`); r.addColorStop(.42, `rgba(${c},.22)`); r.addColorStop(1, `rgba(${c},0)`); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
   }
@@ -361,16 +285,25 @@ function mulai(box, opt) {
       parts.push({ x: tip[0], y: tip[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60 * pow, t: 0, m: .4 + Math.random() * 1.1, s: 1.5 + Math.random() * 3.1, k: kind ? (Math.random() < .25 ? 'warm' : kind) : (Math.random() < .25 ? 'warm' : 'cool') });
     }
   }
+  { const s = sprite.asap = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(150,172,205,.55)'); r.addColorStop(.5, 'rgba(130,152,190,.18)'); r.addColorStop(1, 'rgba(120,140,180,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }
+  /* ---------- asap tipis saat padam ---------- */
+  const asap = []; function berasap(n) { for (let i = 0; i < n; i++) asap.push({ x: tip[0], y: tip[1], t: -i * .085, m: 1.5 + Math.random() * .8, w: Math.random() * 6.3, s: 5 + Math.random() * 5, vx: (Math.random() - .5) * 10 }); }
+  /* ---------- kunang-kunang: mengitari ujung tongkat, tertinggal saat tongkat diayun, tersedot saat berhasil ---------- */
+  const kunang = Array.from({ length: 13 }, (_, i) => ({ a: Math.random() * 6.28, w: (.35 + Math.random() * .75) * (i % 3 ? 1 : -1), r: .05 + .15 * Math.pow(Math.random(), 1.2), e: .30 + Math.random() * .55, m: Math.random() * 3.14, x: 0, y: 0, vx: 0, vy: 0, s: 1.3 + Math.random() * 1.7, p: Math.random() * 9, v: 0 }));
+  function sebar(v) { for (const k of kunang) { k.x = tip[0]; k.y = tip[1]; const a = Math.random() * 6.28, z = v * (.4 + Math.random()); k.vx = Math.cos(a) * z; k.vy = Math.sin(a) * z; } }
+  /* ---------- jejak cahaya mengikuti ayunan ---------- */
+  let jejak = [];
+
   /* tulisan mantra: tembus pandang, lalu buyar dari kiri ke kanan seperti debu tertiup */
   let spellFx = null;
-  if (document.fonts && document.fonts.load) document.fonts.load('italic 62px "SKM Mantra"').catch(() => {});
+  if (document.fonts && document.fonts.load) { document.fonts.load('italic 62px "SKM Mantra"').catch(() => {}); document.fonts.load('44px "SKM Sapaan"').catch(() => {}); }
   function spell(txt) {
     const px = phone ? 54 : 62, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), f = `italic 400 ${px}px "SKM Mantra","Palatino Linotype",Georgia,serif`;
     x.font = f; const w = Math.ceil(x.measureText(txt).width) + 16, h = Math.ceil(px * 1.4); c.width = w; c.height = h; x.font = f; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(txt, 6, h / 2);
     const d = x.getImageData(0, 0, w, h).data, p = [], s = 1.3;
     for (let j = 0; j < h; j += s) for (let i = 0; i < w; i += s) { const a = d[((j | 0) * w + (i | 0)) * 4 + 3] / 255; if (a > .2) { const r = Math.random();
       p.push({ x: i + Math.random() * .9 - .45, y: j + Math.random() * .9 - .45, a, t: .75 + i / w * .75 + Math.random() * .35, vx: 14 + r * 58, vy: -(8 + Math.random() * 40), m: .9 + Math.random() * 1.3, w: Math.random() * 6.3 }); } }
-    const b = say.getBoundingClientRect(); spellFx = { p, t0: now(), x: phone ? (lit ? VW - w - 18 : (VW - w) / 2) : b.left - 4, y: phone && lit ? docPos(form)[1] - h - 4 : b.top - h * .35 };   // HP: di celah antara tongkat dan logo
+    const b = kotak(say); spellFx = { p, t0: now(), x: phone ? (lit ? VW - w - 18 : (VW - w) / 2) : b.left - 4, y: phone && lit ? docPos(form)[1] - h - 4 : b.top - h * .35 };   // HP: di celah antara tongkat dan logo
   }
   function drawSpell(g, t) {
     const e = t - spellFx.t0, masuk = clamp((e - .16) / .35, 0, 1); let hidup = false; g.fillStyle = '#d3e2ff';
@@ -380,6 +313,36 @@ function mulai(box, opt) {
       g.fillRect(spellFx.x + q.x + q.vx * k * (.35 + k) + Math.sin(k * 4 + q.w) * 5 * z, spellFx.y + q.y + q.vy * k * (.35 + k * .6) + Math.cos(k * 3 + q.w) * 4 * z, s, s);
     }
     g.globalAlpha = 1; if (!hidup) spellFx = null;
+  }
+  /* ---------- 2H · berhasil: cahaya lepas dari ujung tongkat, menulis sapaan, kembali ke ujung, baru layar memutih ---------- */
+  const SP = { pergi: .24, tulis: .85, pulang: .33 }; let sapa = null;
+  const salam = () => { const j = new Date().getHours(); return 'Selamat ' + (j >= 4 && j < 11 ? 'pagi' : j >= 11 && j < 15 ? 'siang' : j >= 15 && j < 18 ? 'sore' : 'malam'); };
+  function buatSapa(nama) {
+    const n = String(nama || '').trim().replace(/\s+/g, ' ').slice(0, 32), b = kotak(form), cx = phone ? VW / 2 : b.left + b.width / 2, lebar = phone ? VW - 44 : Math.min(620, 2 * Math.min(cx - VW * .44, VW - 26 - cx)), F = px => `400 ${px}px Calibri,"SKM Sapaan",Carlito,sans-serif`, uk = document.createElement('canvas').getContext('2d');
+    const garis = (n ? [[salam() + ',', phone ? 23 : 28], [n, phone ? 34 : 44]] : [[salam(), phone ? 30 : 38]]).map(([t, px]) => { uk.font = F(px); const w = uk.measureText(t).width; if (w > lebar) px = Math.max(16, px * lebar / w); uk.font = F(px); return { t, px, w: uk.measureText(t).width }; });
+    const PD = 34, D = Math.min(2, dprOf()), tinggi = garis.reduce((a, g) => a + g.px * 1.12, 0); let y = phone ? Math.max(tip[1] + 70, VH * .44 - tinggi / 2) : VH * .47 - tinggi / 2;
+    for (const g of garis) {
+      const w = Math.ceil(g.w + PD * 2), h = Math.ceil(g.px * 1.5 + PD * 2), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; x.font = F(g.px); x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(g.t, PD, h / 2);
+      const d = x.getImageData(0, 0, w, h).data; g.jalur = []; for (let i = PD - 4; i < w - PD + 6; i += 3) { let a = -1, z = -1; for (let j = 0; j < h; j += 2) if (d[(j * w + i) * 4 + 3] > 90) { if (a < 0) a = j; z = j; } g.jalur.push([i, a < 0 ? null : a, z]); }
+      let s = [h / 2, h / 2]; for (const q of g.jalur) { if (q[1] == null) { q[1] = s[0]; q[2] = s[1]; } s = [q[1], q[2]]; }
+      const k = g.c = document.createElement('canvas'); k.width = w * D; k.height = h * D; const q = k.getContext('2d'); q.scale(D, D); q.font = F(g.px); q.textBaseline = 'middle'; q.shadowColor = 'rgba(92,150,255,.95)'; q.shadowBlur = Math.min(20, g.px * .3) * D; q.fillStyle = 'rgba(150,190,255,.55)'; q.fillText(g.t, PD, h / 2); q.shadowBlur = Math.min(6, g.px * .09) * D; q.shadowColor = 'rgba(170,205,255,.9)'; q.fillStyle = '#eef4ff'; q.fillText(g.t, PD, h / 2);
+      g.x = cx - g.w / 2 - PD; g.y = y - PD - g.px * .19; g.lw = w; g.lh = h; y += g.px * 1.12;
+    }
+    const tot = garis.reduce((a, g) => a + g.w, 0); let u = 0; for (const g of garis) { g.u0 = u; u += g.w / tot; g.u1 = u; }
+    return { garis, t0: now(), total: calm ? .9 : SP.pergi + SP.tulis + SP.pulang, pena: null };
+  }
+  const titikSapa = (g, f) => { const i = Math.min(g.jalur.length - 1, Math.max(0, f * (g.jalur.length - 1) | 0)), q = g.jalur[i]; return [g.x + q[0], g.y + mix(q[1], q[2], .5 + .5 * Math.sin(q[0] * .21))]; };
+  function gambarSapa(g, t, dt) {
+    const s = sapa, e = t - s.t0; if (calm) { g.globalAlpha = clamp(e / .3, 0, 1); for (const l of s.garis) g.drawImage(l.c, l.x, l.y, l.lw, l.lh); g.globalAlpha = 1; return; }
+    const u = clamp((e - SP.pergi) / SP.tulis, 0, 1), w = u < .5 ? u * (1.06 - .12 * u) : 1 - (1 - u) * (.94 + .12 * (1 - u)); let pena = null, kuat = 1;
+    for (const l of s.garis) { const f = clamp((w - l.u0) / (l.u1 - l.u0), 0, 1); if (f <= 0) continue; const x1 = f >= 1 ? l.lw : 34 + (l.lw - 68) * f, D = l.c.width / l.lw, tepi = f >= 1 ? 0 : 26; g.globalAlpha = 1; if (x1 - tepi > 0) g.drawImage(l.c, 0, 0, (x1 - tepi) * D, l.c.height, l.x, l.y, x1 - tepi, l.lh);
+      for (let i = 0; i < tepi; i += 2) { const a = x1 - tepi + i; if (a < 0) continue; g.globalAlpha = 1 - i / tepi; g.drawImage(l.c, a * D, 0, 2 * D, l.c.height, l.x + a, l.y, 2, l.lh); } if (f < 1 || w >= 1) pena = titikSapa(l, f); }
+    const lengkung = (a, b, k, h) => { const m = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - h], q = 1 - k; return [q * q * a[0] + 2 * q * k * m[0] + k * k * b[0], q * q * a[1] + 2 * q * k * m[1] + k * k * b[1]]; };
+    if (e < SP.pergi) { const k = e / SP.pergi; pena = lengkung(tip, titikSapa(s.garis[0], 0), k * k * (3 - 2 * k), 40); }
+    else if (u >= 1) { const k = clamp((e - SP.pergi - SP.tulis) / SP.pulang, 0, 1), z = titikSapa(s.garis[s.garis.length - 1], 1); pena = lengkung(z, tip, k * k * (3 - 2 * k), 90); if (burst) kuat = 0; }
+    if (pena && kuat) { const a = s.pena || pena, d = Math.hypot(pena[0] - a[0], pena[1] - a[1]), n = Math.min(16, Math.ceil(d / 4)); for (let i = 1; i <= n; i++) if (parts.length < 230 && Math.random() < .5) { const r = Math.random() * 6.28, v = 8 + 34 * Math.random(); parts.push({ x: mix(a[0], pena[0], i / n), y: mix(a[1], pena[1], i / n), vx: Math.cos(r) * v, vy: Math.sin(r) * v - 12, t: 0, m: .35 + Math.random() * .6, s: .9 + Math.random() * 1.5, k: Math.random() < .2 ? 'warm' : 'cool' }); }
+      g.globalAlpha = .9; g.drawImage(sprite.cool, pena[0] - 34, pena[1] - 34, 68, 68); g.globalAlpha = 1; g.drawImage(sprite.cool, pena[0] - 13, pena[1] - 13, 26, 26); s.pena = pena; }
+    g.globalAlpha = 1;
   }
   const dust = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7, p: Math.random() * 9 }));
 
@@ -393,7 +356,7 @@ function mulai(box, opt) {
   });
   wandBtn.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return; speedOf(e); drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
-    if (drag.v > .5) Sfx.swish(clamp(drag.v / 2.6, 0, 1), clamp(e.clientX / VW * 2 - 1, -.8, .8));
+    if (drag.v > .5) Sfx.swish(clamp(drag.v / 2.6, 0, 1), clamp((e.clientX - asal()[0]) / VW * 2 - 1, -.8, .8));
     if (!lit && !drag.cast && !drag.touch && swung()) { drag.cast = true; cast(true); }
   });
   function drop(e) {
@@ -407,79 +370,98 @@ function mulai(box, opt) {
   wandBtn.addEventListener('pointerup', drop); wandBtn.addEventListener('pointercancel', drop);
   wandBtn.addEventListener('click', e => { if (e.detail === 0 && !drag && !busy) { Sfx.unlock(); flick = { t: now(), done: false, on: !lit }; Sfx.swish(.5, 0); } });
   wandBtn.addEventListener('contextmenu', e => e.preventDefault());
-  const onPtr = e => { if (e.pointerType === 'mouse') ptr = [e.clientX, e.clientY]; };
+  let ptrT = -9;
+  const onPtr = e => { const [ax, ay] = asal(), x = e.clientX - ax, y = e.clientY - ay; if (e.pointerType === 'mouse') { ptr = [x, y]; ptrT = now(); } };
 
   /* =====================================================================
      PUTARAN FRAME
      ===================================================================== */
-  const BURST = calm ? .5 : 1.35;
-  let last = now(), slow = 0, frames = 0, was = 0, tuned = false, nextNudge = now() + 1.6;
+  const BURST = calm ? .5 : 1.35; let lamaB = BURST, kali = 0, lewati = null;
+  let last = now(), slow = 0, frames = 0, was = 0, tuned = false, nextNudge = now() + 1.6, msLayar = 0;
   function step(dt, t) {
     const p = lit ? pose.on : pose.off;
-    const px = p.tx - Math.cos(p.a) * p.L * .75, py = p.ty - Math.sin(p.a) * p.L * .75 - (lit ? scrollY : 0);
+    const px = p.tx - Math.cos(p.a) * p.L * .75, py = p.ty - Math.sin(p.a) * p.L * .75 - (lit ? gulir() : 0);
     let ta = p.a, gx = px, gy = py, k = 62, c = 12.5, ka = 64, ca = 6.6;
     if (!calm) { gy += Math.sin(t * 1.15) * (phone ? 4 : 6); ta += Math.sin(t * .83) * .014; }
-    if (burst) { if (!calm) { const f = clamp((t - burst) / .6, 0, 1); gy -= 26 * f; ta -= .12 * f; } }                 // tongkat terangkat saat berhasil
+    if (sapa && !burst && !calm) { const e = t - sapa.t0; ta += e < .22 ? -.16 : e < SP.pergi + SP.tulis ? .10 + .05 * Math.sin((e - .22) * 9) : 0; }                 // tongkat ikut mengayun selama cahayanya menulis
+    else if (burst) { if (!calm) { const f = clamp((t - burst) / .6, 0, 1); gy -= 26 * f; ta -= .12 * f; } }                 // tongkat terangkat saat berhasil
     else if (drag) { gx += drag.dx * .62; gy += drag.dy * .62; ta += clamp(drag.dx * .0044 + drag.dy * .0022, -.95, .95); k = 420; c = 36; ka = 270; ca = 20; }
     else if (flick) {
       const e = t - flick.t, lite = flick.on ? 1 : .45;
       if (e < .18) { ta -= .5 * lite; gy -= 12 * lite; } else if (e < .36) { ta += .34 * lite; gx += 16 * lite; gy += 8; }
       ka = 320; ca = 22; k = 240; c = 24; if (!flick.done && e > (calm ? 0 : flick.on ? .27 : .2)) { flick.done = true; cast(flick.on); } if (e > .4) flick = null;
-    } else if (aim) { const b = aim.getBoundingClientRect(); ta += clamp((Math.atan2(b.top + b.height / 2 - S.y, b.left + b.width * .4 - S.x) - p.a) * .14, -.02, .16); }
+    } else if (aim) { const b = kotak(aim); ta += clamp((Math.atan2(b.top + b.height / 2 - S.y, b.left + b.width * .4 - S.x) - p.a) * .14, -.02, .16); }
     else if (ptr && !phone) ta += clamp((ptr[0] - VW * .4) / VW, -.5, .6) * .09 + clamp((ptr[1] - VH * .5) / VH, -.5, .5) * .07;
     S.vx += ((gx - S.x) * k - S.vx * c) * dt; S.vy += ((gy - S.y) * k - S.vy * c) * dt; S.va += ((ta - S.a) * ka - S.va * ca) * dt;
+    { const rt = S.r0 + (calm ? 0 : .10 * Math.sin(t * .46) + (drag ? clamp(drag.dx * .010, -.8, .8) : 0)); S.vr += ((rt - S.r) * 46 - S.vr * 9.5) * dt; S.r += S.vr * dt; }
     S.x += S.vx * dt; S.y += S.vy * dt; S.a += S.va * dt; S.L += (p.L - S.L) * (1 - Math.exp(-dt * 5.5));
   }
   function frame() {
-    raf = 0; if (!hidup || mode === 'kucing') return; raf = requestAnimationFrame(frame);      // berhenti sendiri setelah masuk / di mode kucing
+    raf = 0; if (!hidup || jeda || mode === 'kucing') return; raf = requestAnimationFrame(frame);      // berhenti sendiri setelah masuk / di mode kucing
     const t = now(); let dt = t - last; last = t;
-    if (dt < .25 && t > 2) { frames++; slow += dt; if (frames === 50) { const ms = slow / 50; frames = slow = 0;       // kualitas menyesuaikan perangkat
-      if (ok && !tuned) { if (was && ms > was * .88) { q = Math.min(1, q + .2); tuned = true; sizeRoom(); } else if (ms > .027 && q > .55) { was = ms; q -= .2; sizeRoom(); } else if (was) tuned = true; } } }
+    if (dt < .25 && muncul >= 1) { frames++; slow += dt; if (frames === 45) { const ms = slow / 45; msLayar = ms * 1000; frames = slow = 0;       // kualitas menyesuaikan perangkat
+      if (ok && !tuned) { if (was && ms > was * .88) { q = Math.min(1, q + .15); tuned = true; sizeRoom(); } else if (ms > .024 && q > .5) { was = ms; q -= .18; sizeRoom(); } else if (was) tuned = true; } } }
     dt = Math.min(dt, .05); const n = Math.ceil(dt / .008); for (let i = 0; i < n; i++) step(dt / n, t);
     const ca = Math.cos(S.a), sa = Math.sin(S.a);
     tip = [S.x + ca * S.L * .75, S.y + sa * S.L * .75]; tail = [S.x - ca * S.L * .25, S.y - sa * S.L * .25];
     if (pTip) tipV = mix(tipV, Math.hypot(tip[0] - pTip[0], tip[1] - pTip[1]) / Math.max(dt, .004), .3); pTip = tip;
-    I = level(t); let In = I * (lit && !anim && !calm ? 1 + .035 * Math.sin(t * 2.1) + .02 * Math.sin(t * 5.3) : 1);
+    kayuK = kayuK.map((v, i) => v + (KAYU[kayu].k[i] - v) * (1 - Math.exp(-dt * 6)));
+    aliran(t); ujung *= Math.exp(-dt * 7); const [kl, hg] = lit ? kelip(t) : [1, 0];
+    I = level(t); let In = I * (anim && anim.name === 'win' ? 1 : kl) * (1 + ujung);
 
-    // gagal: ujung tongkat memercik seperti kembang api kecil, cahaya ruang hanya goyang sedikit
-    const se = t - sput; spk = 0;
-    if (se < 1.3) { const e = Math.pow(1 - se / 1.3, .8), w = .5 + .5 * Math.sin(se * 31 + 2 * Math.sin(se * 17)); spk = e * (.45 + .75 * w) * (calm ? .4 : 1); In *= 1 - e * (calm ? .15 : .2 + .22 * w); if (!calm && se < .95) sparks(Math.random() < .75 ? 1 + (Math.random() * 2.4 * e | 0) : 0, .34 + .3 * Math.random(), 'gold'); }
+    // gagal: ukiran menyala jingga, ujung tongkat memercik seperti kembang api kecil, cahaya ruang hanya goyang sedikit
+    const se = t - sput; spk = 0; let am = 0;
+    if (se < 1.3) { const e = Math.pow(1 - se / 1.3, .8), w = .5 + .5 * Math.sin(se * 31 + 2 * Math.sin(se * 17)); am = Math.min(1, e * 1.5) * (calm ? 1 : .72 + .28 * w); spk = e * (.45 + .75 * w) * (calm ? .4 : 1); In *= 1 - e * (calm ? .15 : .2 + .22 * w); if (!calm && se < .95) sparks(Math.random() < .75 ? 1 + (Math.random() * 2.4 * e | 0) : 0, .34 + .3 * Math.random(), 'gold'); }
 
     wandBtn.style.width = S.L + 46 + 'px'; wandBtn.style.transform = `translate(${tail[0]}px,${tail[1]}px) rotate(${S.a}rad) translateX(-20px)`;
     if (body.classList.contains('wipe')) {
-      const b = form.getBoundingClientRect(), e = t - revealT, far = Math.hypot(Math.max(Math.abs(tip[0] - b.left), Math.abs(tip[0] - b.right)), Math.max(Math.abs(tip[1] - b.top), Math.abs(tip[1] - b.bottom))) + 260;
+      const b = kotak(form), e = Math.max(0, t - revealT), far = Math.hypot(Math.max(Math.abs(tip[0] - b.left), Math.abs(tip[0] - b.right)), Math.max(Math.abs(tip[1] - b.top), Math.abs(tip[1] - b.bottom))) + 260;
       const f = lit ? clamp((e - .22) / 1.25, 0, 1) : 1 - clamp(e / .55, 0, 1), r = far * (lit ? 1 - Math.pow(1 - f, 2) : f * f);
       form.style.setProperty('--mx', tip[0] - b.left + 'px'); form.style.setProperty('--my', tip[1] - b.top + 'px'); form.style.setProperty('--r', r + 'px');
       if (lit && f === 1) body.classList.remove('wipe'); if (!lit && f === 0) body.classList.remove('wipe', 'show');
     }
     // berhasil: pendar di ujung tongkat membesar sampai layar putih penuh
     if (burst && flash.className === 'on') {
-      const f = clamp((t - burst) / BURST, 0, 1), far = Math.hypot(Math.max(tip[0], VW - tip[0]), Math.max(tip[1], VH - tip[1]));
+      const f = clamp((t - burst) / lamaB, 0, 1), far = Math.hypot(Math.max(tip[0], VW - tip[0]), Math.max(tip[1], VH - tip[1]));
       if (calm) { flash.style.background = '#fff'; flash.style.opacity = f; }
       else { const r = far * 1.05 * Math.pow(f, 2.7), soft = 30 + far * .55 * Math.sin(Math.min(1, f * 1.15) * Math.PI * .5) * (1 - Math.pow(f, 6));
-        flash.style.background = f >= 1 ? '#fff' : `radial-gradient(circle at ${tip[0]}px ${tip[1]}px,#fff ${r}px,rgba(236,244,255,${.35 + .6 * f}) ${r + soft * .35}px,rgba(214,230,255,0) ${r + soft}px)`; }
+        const [ox, oy] = asal(), fr = flash.getBoundingClientRect(); flash.style.background = f >= 1 ? '#fff' : `radial-gradient(circle at ${tip[0] + ox - fr.left}px ${tip[1] + oy - fr.top}px,#fff ${r}px,rgba(236,244,255,${.35 + .6 * f}) ${r + soft * .35}px,rgba(214,230,255,0) ${r + soft}px)`; }
     }
 
     let ember = 0;
-    if (!lit && !drag && !flick) { ember = .5 + .3 * Math.sin(t * 2.2); if (!calm && t > nextNudge) { nextNudge = t + 3.6; S.va += 1.5; sparks(6, .24); } }
+    if (!lit && !drag && !flick) {
+      ember = .42 + .22 * Math.sin(t * 2.2) + .5 * Math.exp(-(t - ubahT) / .5) * (pernah ? 1 : 0);
+      // undangan: seberkas cahaya kecil merambat di ukiran, sampai di ujung, lalu berpercik dan padam lagi
+      if (!calm && t > nextNudge) { nextNudge = t + 4.4; denyutkan(.85, .55, () => { if (!lit && !drag) { S.va += 1.4; ujung = .5; sparks(7, .24); } }); }
+      ember += ujung * 1.6;
+    }
     if (!lit && drag) ember = .9 + clamp(tipV / 900, 0, 1.6);
     if (tipV > 420 && !calm && Math.random() < clamp(tipV / 2600, .1, .85)) { sparks(1 + (tipV > 1400), .22); if (drag) Sfx.tick(); }
-    if (ok) drawRoom(t, In, ember); else { body.style.setProperty('--lx', tip[0] + 'px'); body.style.setProperty('--ly', tip[1] + 'px'); body.style.setProperty('--i', Math.min(In, 1.4)); }
-    drawFx(dt, t, In, ember);
+    if (!calm && (tipV > 240 || jejak.length)) { if (tipV > 240) jejak.push([tip[0], tip[1], t, Math.min(1, tipV / 1500)]); while (jejak.length && t - jejak[0][2] > .42) jejak.shift(); }
+    let siapG = false;
+    if (ok) { try { pasangMesin(); if (wg) siapG = wg.gambar({ VW, VH, tip, tail, L: S.L, t, I: In, ember, spk, roll: S.r, reach, hangat: hg, muncul, gemuk: S.L < 340 ? 1.22 : 1, tenang: tenangF, alir: [muka, terangMuka, tetap * kl, kaca], denyut: [0, 1, 2, 3].map(i => denyut[i] ? denyut[i].u : -1), kuat: [0, 1, 2, 3].map(i => denyut[i] ? denyut[i].k : 0), ukir: TEAL.map((v, i) => mix(v, AMBER[i], am)), kayu: kayuK }); } catch (e) { gagalMesin(e); } }
+    if (siapG || !ok) muncul = Math.min(1, muncul + dt * 1.6);
+    if (!ok) { body.style.setProperty('--lx', tip[0] + 'px'); body.style.setProperty('--ly', tip[1] + 'px'); body.style.setProperty('--i', Math.min(In, 1.4)); }
+    drawFx(dt, t, In, ember, am);
   }
-  function drawRoom(t, In, ember) {
-    const u = prog.u; gl.viewport(0, 0, room.width, room.height); gl.useProgram(prog.p);
-    gl.uniform2f(u.uRes, room.width, room.height); gl.uniform2f(u.uView, VW, VH); gl.uniform2f(u.uTip, ...tip); gl.uniform2f(u.uTail, ...tail);
-    gl.uniform1f(u.uTime, t % 1000); gl.uniform1f(u.uI, In); gl.uniform1f(u.uL, S.L); gl.uniform1f(u.uFat, S.L < 340 ? 1.16 : 1); gl.uniform1f(u.uEmber, ember); gl.uniform1f(u.uReach, reach); gl.uniform1f(u.uSpk, spk);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  function drawFx(dt, t, In, ember) {
-    const g = g2; g.setTransform(fxS, 0, 0, fxS, 0, 0); g.clearRect(0, 0, VW, VH); g.globalCompositeOperation = 'lighter'; if (!ok) drawPlainWand(g, In, ember); if (spellFx) drawSpell(g, t);
+  function drawFx(dt, t, In, ember, am) {
+    const g = g2; g.setTransform(fxS, 0, 0, fxS, 0, 0); g.clearRect(0, 0, VW, VH); g.globalCompositeOperation = 'lighter'; if (!ok) drawPlainWand(g, In, ember); if (spellFx) drawSpell(g, t); if (sapa) gambarSapa(g, t, dt);
+    // debu di udara: hanya terlihat kalau tersorot
     for (const d of dust) { const x = (d.x * VW + Math.sin(t * .16 + d.p) * 42 + t * 5 * d.z) % VW, y = ((d.y * VH - t * 6 * d.z) % VH + VH) % VH, e = Math.hypot(x - tip[0], y - tip[1]);
       const a = Math.min(1, In) * .55 * d.z / (1 + (e / reach) ** 2) * (.6 + .4 * Math.sin(t * 1.3 + d.p)); if (a < .02) continue; g.globalAlpha = a; const s = 5 + 6 * d.z; g.drawImage(sprite.cool, x - s / 2, y - s / 2, s, s); }
+    // jejak ayunan
+    for (let i = 1; i < jejak.length; i++) { const a = jejak[i - 1], b = jejak[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.min(24, Math.ceil(d / 4)); for (let j = 0; j < n; j++) { const f = j / n, u = 1 - (t - mix(a[2], b[2], f)) / .42, v = mix(a[3], b[3], f); if (u <= 0) continue; const s = (5 + 20 * v) * u + 2; g.globalAlpha = .17 * u * u * (.35 + v); g.drawImage(sprite[i % 3 ? 'cool' : 'teal'], mix(a[0], b[0], f) - s / 2, mix(a[1], b[1], f) - s / 2, s, s); } }
+    // kunang-kunang
+    if (!calm && (In > .03 || kunang[0].v > .02)) { const isap = burst ? clamp((t - burst) / .7, 0, 1) : 0, Lr = S.L * (phone ? 1.25 : 1);
+      for (const k of kunang) { k.a += k.w * dt * (1 + isap * 6); const r = k.r * Lr * (1 - .92 * isap), cx = Math.cos(k.a) * r, cy = Math.sin(k.a) * r * k.e, c = Math.cos(k.m), s = Math.sin(k.m), tx = tip[0] + cx * c - cy * s, ty = tip[1] + cx * s + cy * c, dp = .5 + .5 * Math.sin(k.a);
+        k.vx += ((tx - k.x) * 24 - k.vx * 4.4) * dt; k.vy += ((ty - k.y) * 24 - k.vy * 4.4 + (am > .1 ? 260 * am : 0)) * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.v += ((lit ? 1 : 0) - k.v) * (1 - Math.exp(-dt * (lit ? 3 : 1.6)));
+        const a = k.v * (.30 + .70 * dp) * (.72 + .28 * Math.sin(t * 3.1 + k.p)) * (1 + ujung), z = k.s * (3.4 + 2.2 * dp), l = 1 + Math.min(2.4, Math.hypot(k.vx, k.vy) / 190); g.globalAlpha = Math.min(1, .85 * a); g.save(); g.translate(k.x, k.y); g.rotate(Math.atan2(k.vy, k.vx)); g.drawImage(sprite[am > .25 ? 'gold' : k.p > 6 ? 'teal' : 'cool'], -z * l / 2, -z / 2, z * l, z); g.restore(); } }
+    // percikan
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t > p.m) { parts.splice(i, 1); continue; }
       const k = Math.exp(-dt * 2.3); p.vx *= k; p.vy = p.vy * k + 210 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const f = 1 - p.t / p.m, s = p.s * (2 + 3 * f);
       g.globalAlpha = f * f * (.75 + .25 * Math.sin(p.t * 40 + i)); const st = 1 + Math.min(3.4, Math.hypot(p.vx, p.vy) / 130); g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.vy, p.vx)); g.drawImage(sprite[p.k], -s * st / 2, -s / 2, s * st, s); g.restore(); }
+    // asap
+    for (let i = asap.length - 1; i >= 0; i--) { const p = asap[i]; p.t += dt; if (p.t < 0) { p.x = tip[0]; p.y = tip[1]; continue; } if (p.t > p.m) { asap.splice(i, 1); continue; } const u = p.t / p.m; p.y -= (34 - 12 * u) * dt; p.x += (p.vx + 26 * Math.sin(p.t * 2.6 + p.y * .03) * u) * dt; const s = p.s + 46 * u; g.globalAlpha = .20 * Math.min(1, p.t / .12) * (1 - u) ** 1.6; g.drawImage(sprite.asap, p.x - s / 2, p.y - s / 2, s, s); }
     g.globalAlpha = 1;
   }
   function drawPlainWand(g, In, ember) {      // hanya kalau WebGL mati
@@ -491,34 +473,75 @@ function mulai(box, opt) {
   }
 
   /* =====================================================================
+     KUCING
+     ===================================================================== */
+  let pentas = null, ketikK = -9, sedihK = -9, elusT = -9, elusPan = null, bunyiT = -9, jam = 0;
+  const kucingDiHP = () => phone;
+  function bunyi(n, id, pan, k = 1) {
+    const t = now();
+    if (n === 'tanya' || n === 'nguap') { if (t - bunyiT < 11) return; bunyiT = t; Sfx.miaw(id, n, .8 * k); }       // celoteh kecil: jarang saja, supaya tidak mengganggu
+    else if (n === 'boop') Sfx.miaw(id, 'kecil', 1); else if (n === 'bersin') Sfx.bersin(pan);
+    else if (n === 'mendarat') Sfx.buk(.30 * k, 170, .07);
+    else if (n === 'elus') { elusT = t; elusPan = pan; if (Math.random() < .3) Sfx.miaw(id, 'kecil', .7); }
+  }
+  function bukaPentas() {
+    if (pentas) { pentas.jeda(false); pentas.ukur(); return; }
+    pentas = PentasKucing.buka(stage, { hp: kucingDiHP, bagian: 1.1 / 2.1, tenang: calm, suara: bunyi });
+  }
+  function tutupPentas() { if (pentas) { pentas.tutup(); pentas = null; } }
+  const ukurK = document.createElement('canvas').getContext('2d');
+  const posisiHuruf = el => { ukurK.font = getComputedStyle(el).font; const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width - 8, ukurK.measureText(el.type === 'password' ? '•'.repeat(el.value.length) : el.value).width), r.top + r.height / 2]; };
+  function suasana() {
+    if (mode !== 'kucing' || !pentas) return; const f = document.activeElement, t = now(); let m = 'diam', l = null;
+    if (masuk) m = 'senang';
+    else if (busy) m = 'diam';
+    else if (t - sedihK < 3.4) m = 'sedih';
+    else if (f === P) m = P.type === 'password' ? 'malu' : 'intip';
+    else if (P.type === 'text' && P.value) m = 'intip';
+    else if (f === U && t - ketikK < 2.2) m = 'ngetik';
+    if (m === 'intip' || (m === 'malu')) l = posisiHuruf(P); else if (m === 'ngetik') l = posisiHuruf(U);
+    else if (ptr && t - ptrT < 5) l = [ptr[0] + asal()[0], ptr[1] + asal()[1]]; else if (f === U) l = posisiHuruf(U);
+    pentas.mood(m); if (l) pentas.lihat(l[0], l[1]); else pentas.lihat(null);
+  }
+  stage.addEventListener('pointermove', e => { if (mode === 'kucing' && pentas) stage.style.cursor = pentas.elus(e.clientX, e.clientY, false) ? 'grab' : ''; });
+  stage.addEventListener('pointerdown', e => { if (mode === 'kucing' && pentas) { Sfx.unlock(); if (pentas.elus(e.clientX, e.clientY, true)) { stage.style.cursor = 'grabbing'; if (e.pointerType === 'mouse') e.preventDefault(); } } });
+  stage.addEventListener('pointerup', () => { stage.style.cursor = ''; });
+
+  /* =====================================================================
      FORM
      ===================================================================== */
   const snd = $('#snd'), paintSnd = () => { snd.setAttribute('aria-pressed', Sfx.on); snd.title = Sfx.on ? 'Matikan suara' : 'Nyalakan suara'; };
   snd.onclick = () => { Sfx.set(!Sfx.on); paintSnd(); if (!Sfx.on) Sfx.humOff(); else if (lit) Sfx.humOn(); purrSync(); }; paintSnd();
-  form.addEventListener('focusin', e => { if (e.target.matches('input')) aim = e.target; purrSync(); });
-  form.addEventListener('focusout', () => { aim = null; setTimeout(purrSync, 60); });
+  form.addEventListener('focusin', e => { if (e.target.matches('input')) aim = e.target; purrSync(); suasana(); });
+  form.addEventListener('focusout', () => { aim = null; setTimeout(() => { if (hidup) { purrSync(); suasana(); caps(false); } }, 60); });
+  // Caps Lock: penyebab umum "password salah"
+  const elCaps = $('#lcaps'), caps = v => { elCaps.hidden = !v; };
+  ['keydown', 'keyup'].forEach(n => P.addEventListener(n, e => { if (e.getModifierState) caps(e.getModifierState('CapsLock')); }));
 
   /* ---------- mode tongkat / kucing ---------- */
-  // dengkur: terus ada sebelum login, diam saat kotak password dipakai dan setelah berhasil
-  function purrSync() { Sfx.purr(mode === 'kucing' && Sfx.on && !masuk && document.activeElement !== P); }
-  const onGerak = () => { if (mode === 'kucing') { Sfx.unlock(); purrSync(); } };   // browser baru mengizinkan suara setelah gerakan user
+  // dengkur: terus ada sebelum login, lebih keras saat dielus, diam saat kotak password dipakai dan setelah berhasil
+  function purrSync() { const main = mode === 'kucing' && Sfx.on && !masuk && !busy && !jeda && document.activeElement !== P, e = now() - elusT < 1.6 || (pentas && pentas.dielus); Sfx.purr(main ? (e ? 1 : .4) : 0, main && e ? elusPan : null); }
+  const onGerak = () => { if (lewati && sapa && now() - sapa.t0 > .3) lewati(); if (mode === 'kucing') { Sfx.unlock(); purrSync(); if (pentas) pentas.aktif(); } };   // browser baru mengizinkan suara setelah gerakan user
   const modeBtn = $('#modeBtn');
-  function pasTongkat() { const p = lit ? pose.on : pose.off; S.L = p.L; S.a = p.a; S.x = p.tx - Math.cos(p.a) * p.L * .75; S.y = p.ty - Math.sin(p.a) * p.L * .75; S.vx = S.vy = S.va = 0; pTip = null; }
+  function pasTongkat() { const p = lit ? pose.on : pose.off; S.L = p.L; S.a = p.a; S.x = p.tx - Math.cos(p.a) * p.L * .75; S.y = p.ty - Math.sin(p.a) * p.L * .75; S.vx = S.vy = S.va = S.vr = 0; jejak = []; pTip = null; }
+  const detak = v => { clearInterval(jam); jam = v && !jeda ? setInterval(() => { suasana(); purrSync(); }, 260) : 0; };
   function setMode(m) {
-    mode = m; try { localStorage.setItem('skm-login-mode', m); } catch (e) {}
-    Sfx.humOff(); burst = 0; anim = null; I = 0; lit = false; drag = flick = aim = spellFx = null; sput = -9; parts.length = 0; masuk = busy = false;
+    mode = m; try { localStorage.setItem(opt.kunci || 'skm-login-mode', m); } catch (e) {}
+    Sfx.humOff(); kali++; sapa = lewati = null; body.classList.remove('sapa'); bukaKayu(false); burst = 0; anim = null; I = 0; lit = pernah = false; ubahT = -9; denyut = []; drag = flick = aim = spellFx = null; sput = -9; parts.length = asap.length = 0; masuk = busy = false; sedihK = -9;
     const cat = m === 'kucing', ke = cat ? 'Ganti ke mode tongkat' : 'Ganti ke mode kucing';
     body.classList.remove('lit', 'show', 'wipe'); body.classList.toggle('mode-cat', cat); modeBtn.title = ke; modeBtn.setAttribute('aria-label', ke);
     wandBtn.setAttribute('aria-pressed', 'false'); wandBtn.setAttribute('aria-label', 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
-    setErr(''); form.inert = !cat; layout(); scrollTo(0, 0); pasTongkat(); last = now();
-    if (cat) { Sfx.siapkan(); KC.mood = 'idle'; mulaiKucing(); if (!phone) U.focus({ preventScroll: true }); }
-    else { if (KC.E) KC.E.mati = true; jalan(); }      // kucing SKM berhenti di mode tongkat
+    setErr(''); caps(false); form.inert = !cat; layout(); kePuncak(false); pasTongkat(); last = now();
+    if (cat) { Sfx.siapkan(); bukaPentas(); detak(true); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); suasana(); }
+    else { if (pentas) pentas.jeda(true); detak(false); jalan(); }
     purrSync();
   }
   modeBtn.onclick = () => { if (busy) return; Sfx.unlock(); const ganti = () => setMode(mode === 'kucing' ? 'tongkat' : 'kucing'); if (document.startViewTransition && !calm) document.startViewTransition(ganti); else ganti(); };
-  $('#leye').onclick = e => { const b = e.currentTarget, s = P.type === 'password'; P.type = s ? 'text' : 'password'; b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? 'Sembunyikan password' : 'Tampilkan password'); P.focus(); };
+  $('#leye').onclick = e => { const b = e.currentTarget, s = P.type === 'password'; P.type = s ? 'text' : 'password'; b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? 'Sembunyikan password' : 'Tampilkan password'); P.focus(); suasana(); };
   [U, P].forEach(i => i.addEventListener('input', () => { if (!note.hidden) setErr(''); }));
-  function fail(text, el, kind) { setErr(text, el, kind); if (mode === 'kucing') { kucingSedih(); Sfx.purr(false); Sfx.growl(); el.focus(); return; } sput = now(); Sfx.fail(); sparks(calm ? 0 : 16, .5, 'gold'); if (!calm) S.va += 1.6; el.focus(); }
+  U.addEventListener('input', () => { ketikK = now(); if (pentas) pentas.ketik(); suasana(); if (lit) denyutkan(.42, .8); });
+  P.addEventListener('input', () => { suasana(); if (lit) denyutkan(.42, .8); });
+  function fail(text, el, kind) { setErr(text, el, kind); if (mode === 'kucing') { sedihK = now(); suasana(); Sfx.purr(0); Sfx.sedih(); el.focus(); return; } sput = now(); Sfx.fail(); sparks(calm ? 0 : 16, .5, 'gold'); if (!calm) S.va += 1.6; el.focus(); }
 
   /* v5.13.0 · loading tombol (dua mode): ditekan → air surut ke kiri, lalu maju ke kanan makin pelan; penuh HANYA bila server sudah menjawab.
      Kurangi gerakan: air diam di tengah, teks tetap memberi tahu. */
@@ -552,35 +575,44 @@ function mulai(box, opt) {
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (busy || (!lit && mode !== 'kucing')) return; Sfx.unlock();
     const u = U.value.trim(), p = P.value; if (!u || !p) return fail('Isi username dan password.', u ? P : U);
-    busy = true; Air.mulai(); if (mode === 'kucing') { KC.mood = 'idle'; KC.main = true; if (KC.E) KC.E.bola('mulai'); } let r;
+    busy = true; sedihK = -9; Air.mulai(); if (mode === 'kucing') { suasana(); purrSync(); if (pentas) pentas.bola('mulai'); } let r;
     try { r = await opt.login(u, p, Air.teks); } catch (_) { r = { ok: false, pesan: 'Server tidak menjawab. Coba lagi.' }; }
-    Air.selesai(r && r.ok ? 'Berhasil' : 'Masuk'); KC.main = false; if (KC.E) KC.E.bola(r && r.ok ? 'lempar' : 'jatuh');
+    if (!hidup) return; Air.selesai(r && r.ok ? 'Berhasil' : 'Masuk'); if (pentas) pentas.bola(r && r.ok ? 'lempar' : 'jatuh');
     if (!r || !r.ok) { busy = false; return fail((r && r.pesan) || 'Belum bisa masuk. Coba lagi.', P, r && r.kind); }
+    if (opt.siap) opt.siap(r);       // data mulai diambil selama kucing loncat / cahaya menulis sapaan
     masuk = true; if (document.activeElement) document.activeElement.blur(); sput = -9; setErr('');
     const lanjut = soft => { form.reset(); P.type = 'password'; $('#leye').setAttribute('aria-pressed', 'false'); opt.selesai(r, soft); };
-    if (mode === 'kucing') { Sfx.purr(false); Sfx.meow(); KC.mood = 'happy'; if (KC.E) KC.E.loncat(phone); setTimeout(() => lanjut(true), calm ? 300 : 1050); return; }
-    run('win'); Sfx.humOff(); Sfx.lumos(1.35); sparks(calm ? 0 : 40, .9); burst = now(); flash.style.opacity = ''; flash.className = 'on';
-    setTimeout(() => {
-      flash.style.background = '#fff'; lanjut(false);
+    if (mode === 'kucing') { Sfx.purr(0); Sfx.meow(); suasana(); setTimeout(() => lanjut(true), calm || !pentas ? 300 : 1500); return; }
+    const k = kali, putih = () => {
+     if (!hidup || burst || k !== kali) return; lewati = null; lamaB = sapa && !calm ? .92 : BURST; run('win'); anim.k.forEach(x => { x[0] *= lamaB / BURST; }); Sfx.humOff(); Sfx.lumos(1.35); sparks(calm ? 0 : 40, .9); burst = now(); flash.style.opacity = ''; flash.className = 'on';
+     setTimeout(() => {
+      if (!hidup || k !== kali) return; flash.style.background = '#fff'; lanjut(false);
       setTimeout(() => { flash.style.opacity = ''; flash.className = 'on out'; }, 160); setTimeout(() => { flash.className = ''; }, 900);
-    }, BURST * 1000 + 60);
+     }, lamaB * 1000 + 60);
+    };
+    // sapaan memakai nama yang dikembalikan server; klik atau tombol apa saja melewatinya
+    if (opt.sapaan === false) { putih(); return; } sapa = buatSapa(r.user && r.user.nama); body.classList.add('sapa'); denyutkan(.24, 1.2); if (!calm) sparks(14, .4); lewati = putih; setTimeout(putih, sapa.total * 1000);
   });
   /* ---------- mulai ---------- */
-  function jalan() { if (!raf && hidup && mode !== 'kucing') { last = now(); raf = requestAnimationFrame(frame); } }
-  [U, P].forEach(i => i.addEventListener('input', () => { awal = null; if (KC.mood === 'sad') KC.mood = 'idle'; }));
-  { let m = 'tongkat'; try { m = localStorage.getItem('skm-login-mode') || m; } catch (e) {} layout(); setMode(m === 'kucing' ? 'kucing' : 'tongkat'); }
+  function jalan() { if (!raf && hidup && !jeda && mode !== 'kucing') { last = now(); raf = requestAnimationFrame(frame); } }
+  [U, P].forEach(i => i.addEventListener('input', () => { awal = null; sedihK = -9; }));
+  { let m = 'tongkat'; try { m = localStorage.getItem(opt.kunci || 'skm-login-mode') || m; } catch (e) {} if (opt.mode) m = opt.mode; layout(); setMode(m === 'kucing' ? 'kucing' : 'tongkat'); }
   awal = opt.pesan || null; if (awal) { tampilAwal(); if (awal.u) U.value = awal.u; }
   let rz;
   const onResize = () => { clearTimeout(rz); rz = setTimeout(() => { if (!hidup) return;
-    if (phone && document.documentElement.clientWidth === VW && form.contains(document.activeElement)) return;   // keyboard HP terbuka
-    const w = VW, h = VH; layout(); if (Math.abs(w - VW) + Math.abs(h - VH) > 90) pasTongkat(); }, 120); };
+    if (phone && ukuran()[0] === VW && form.contains(document.activeElement)) return;   // keyboard HP terbuka
+    const w = VW, h = VH; layout(); if (pentas) pentas.ukur(); if (Math.abs(w - VW) + Math.abs(h - VH) > 90) pasTongkat(); }, 120); };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (hidup) layout(); });
   return {
     ptr: onPtr, gerak: onGerak, resize: onResize,
-    stop() {       // dipanggil saat halaman login ditutup (berhasil masuk / pindah halaman): semua gerak & suara dengkur berhenti
-      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); KC.main = false; Sfx.purr(false); Sfx.humOff(); clearTimeout(rz);
-      if (KC.E) KC.E.mati = true;
-      try { const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
+    /** hanya mockup: jeda saat tab lain dibuka, tombol keadaan, angka kecepatan */
+    jeda(v) { jeda = v; detak(!v && mode === 'kucing'); if (v) { if (raf) cancelAnimationFrame(raf); raf = 0; if (pentas) pentas.jeda(true); Sfx.humOff(); Sfx.purr(0); } else { if (mode === 'kucing') { if (pentas) { pentas.jeda(false); pentas.ukur(); } } else { layout(); jalan(); } purrSync(); } },
+    cast, get lit() { return lit; }, get mode() { return mode; }, get sibuk() { return busy; }, setMode, el: { U, P, form, mata: $('#leye') }, suasana, get pentas() { return pentas; },
+    info: () => mode === 'kucing' ? (pentas ? { fps: pentas.info().ms ? 1000 / pentas.info().ms : 0 } : null) : { fps: msLayar ? 1000 / msLayar : 0, tajam: Math.round(q * 100), ok },
+    kayu: pilihKayu, bukaKayu, get kayuPilihan() { return kayu; },
+    ulang() { masuk = busy = false; burst = 0; sedihK = -9; Air.stop(); Air.teks('Masuk'); $('#lbtn').disabled = false; flash.className = ''; if (pentas) pentas.bola('bersih'); setMode(mode); },
+    stop() {       // halaman login ditutup (berhasil masuk / pindah halaman): semua gerak & suara berhenti
+      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); Sfx.purr(0); Sfx.humOff(); clearTimeout(rz); clearInterval(jam); tutupPentas(); if (wg) { wg.buang(); wg = null; }
     }
   };
 }
@@ -592,9 +624,9 @@ addEventListener('pointermove', e => { if (cur) cur.ptr(e); }, { passive: true }
 addEventListener('resize', () => { if (cur) cur.resize(); });
 document.addEventListener('visibilitychange', () => Sfx.tidur(document.hidden));
 return {
-  html,
-  buka(box, opt) { if (cur) cur.stop(); document.documentElement.classList.add('lm-on'); cur = mulai(box, opt); },
+  html, Sfx,
+  buka(box, opt) { if (cur) cur.stop(); if (!opt.wadah) document.documentElement.classList.add('lm-on'); return cur = mulai(box, opt); },
   tutup() { if (!cur) return; cur.stop(); cur = null; document.documentElement.classList.remove('lm-on'); },
-  get hidup() { return !!cur; }
+  get hidup() { return !!cur; }, get kendali() { return cur; }
 };
 })();

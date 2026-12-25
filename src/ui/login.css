@@ -35,16 +35,15 @@ html.lm-on,html.lm-on body{background:#05080d;color-scheme:dark}
 #login #wand:active{cursor:grabbing}
 #login #wand:focus-visible{box-shadow:0 0 0 2px rgba(230,236,243,.7)}
 
-/* ---------- petunjuk (tulisan Lumos / Nox digambar di canvas) ---------- */
-#login .lm-say{position:absolute;z-index:4;width:min(260px,60vw);pointer-events:none}
-#login .lm-hint{font-size:17px;font-weight:500;line-height:1.35;color:var(--ink);transition:opacity .6s;transition-delay:2.7s}
+/* ---------- petunjuk (tulisan Lumos / Nox digambar di canvas; .lm-hint hanya saat sesi berakhir) ---------- */
+#login .lm-say{height:23px;position:absolute;z-index:4;width:min(260px,60vw);pointer-events:none}
+
+#login .lm-hint{font-size:15px;font-weight:500;line-height:1.4;color:var(--info);transition:opacity .6s}
 #login.lit .lm-hint{transition:opacity .2s;opacity:0}
 
-/* ---------- mode kucing: panggung kiri ---------- */
+/* ---------- mode kucing: langit malam + kucing tinta ---------- */
 #login .lm-stage{display:none}
-#login.mode-cat .lm-stage{display:flex;align-items:flex-end;justify-content:center;background:#0f1925;padding:90px 30px 0;overflow:hidden}
-#login #lcats{display:block;width:100%;max-width:640px;max-height:74vh;overflow:visible;opacity:0;transition:opacity .45s ease}
-html.bulu #login #lcats{opacity:1}
+#login.mode-cat .lm-stage{display:block;position:relative;pointer-events:auto;touch-action:pan-y;background:#101B29;overflow:hidden;-webkit-user-select:none;user-select:none}
 #login.mode-cat .lm-side{background:var(--card)}
 #login.mode-cat .lm-brand{opacity:1}
 #login.mode-cat #room,#login.mode-cat #fx,#login.mode-cat #wand,#login.mode-cat .lm-say{display:none}
@@ -79,6 +78,9 @@ html.bulu #login #lcats{opacity:1}
 #login .lm-f small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
 #login .lm-f.bad>label{color:var(--crit)}
 #login .lm-f.bad .lm-u{border-color:var(--crit)}
+#login .lm-f small.lm-caps{display:flex;align-items:center;gap:6px;color:var(--warn);font-weight:500}
+#login .lm-f small.lm-caps[hidden]{display:none}
+#login .lm-caps svg{width:15px;height:15px;flex:none;fill:currentColor}
 #login .lm-pw{position:relative}
 #login .lm-pw .lm-u{padding-right:46px}
 #login .lm-eye{position:absolute;right:-8px;bottom:0;width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:50%}
@@ -113,8 +115,7 @@ html.bulu #login #lcats{opacity:1}
   #login .lm-tools{right:6px;top:max(14px,env(safe-area-inset-top));gap:0}
   #login .lm{grid-template-columns:minmax(0,1fr)}
   #login.mode-cat .lm{grid-template-rows:auto 1fr}
-  #login.mode-cat .lm-stage{padding:72px 16px 0}
-  #login #lcats{max-height:clamp(120px,25vh,220px)}
+  #login.mode-cat .lm-stage{height:calc(66px + clamp(150px,25vh,220px))}
   #login.mode-cat .lm-side{padding-top:24px}
   #login .lm-side{grid-column:1;place-items:start center;padding:clamp(214px,28vh,250px) 24px 20px}
   #login .lm-say{left:24px;right:24px;width:auto;bottom:max(9vh,52px);text-align:center}
@@ -125,8 +126,7 @@ html.bulu #login #lcats{opacity:1}
   #login .lm-lead{margin:3px 0 16px}
   #login .lm-f{margin-bottom:14px}
   #login .lm-foot{margin-top:6px}
-  #login.mode-cat .lm-stage{padding-top:62px}
-  #login.mode-cat #lcats{max-height:108px}
+  #login.mode-cat .lm-stage{height:196px}
   #login.mode-cat .lm-side{padding-top:14px}
   #login.mode-cat .lm-note{padding:8px 12px;margin-bottom:12px}
 }
@@ -139,8 +139,30 @@ html.bulu #login #lcats{opacity:1}
   #login .lm-f{margin-bottom:12px}
   #login .lm-foot{margin-top:4px;min-height:24px}
   #login .lm-say{width:200px}
-  #login.mode-cat .lm-stage{padding-top:76px}
 }
 @media (prefers-reduced-motion:reduce){
   #login .lm-rise,#login.lit .lm-rise{transform:none;filter:none;transition:opacity .3s;transition-delay:0s}
+}
+
+/* desktop: langit malam selebar layar, tanpa garis pembatas. HP tetap terbagi: kucing di atas, form di bawah */
+@media (min-width:760px){
+  #login.mode-cat .lm-stage{position:absolute;inset:0}
+  #login.mode-cat .lm-side{position:relative;z-index:1;background:transparent}
+}
+/* 2H · form menyingkir selama cahaya menulis sapaan */
+#login.sapa .lm-form{opacity:0;transition:opacity .3s ease .06s}
+/* 2J · pilih kayu tongkat */
+#login.mode-cat .lm-kyb,#login.mode-cat .lm-kayu,#login.nogl .lm-kyb{display:none}
+#login .lm-kyb i{width:19px;height:19px;border-radius:50%;box-shadow:0 0 0 1.7px currentColor;outline:3px solid transparent}
+#login .lm-kayu{position:absolute;right:0;top:50px;display:grid;gap:2px;padding:7px;border-radius:20px;background:#17212e;box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(230,236,243,.12);min-width:148px}
+#login .lm-kayu[hidden]{display:none}
+#login .lm-kayu button{display:flex;align-items:center;gap:11px;height:44px;border:0;border-radius:14px;background:transparent;padding:0 14px 0 10px;font-size:14px;color:#cdd7e3;text-align:left}
+#login .lm-kayu button:hover{background:rgba(230,236,243,.07)}
+#login .lm-kayu button[aria-checked=true]{background:rgba(34,195,181,.17);color:#fff;font-weight:600}
+#login .lm-kayu i{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+@media (max-width:759px){
+  #login .lm-tools{left:0;justify-content:flex-end;pointer-events:none}
+  #login .lm-tools>*{pointer-events:auto}
+  #login .lm-kyb{position:absolute;left:14px;top:46px}
+  #login .lm-kayu{left:16px;right:auto;top:92px}
 }
