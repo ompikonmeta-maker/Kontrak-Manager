@@ -14,7 +14,7 @@ def css_login():
     s = ganti(s, "#login #lcats{display:block;width:100%;max-width:640px;max-height:74vh;overflow:visible;opacity:0;transition:opacity .45s ease}\nhtml.bulu #login #lcats{opacity:1}\n", "")
     s = ganti(s, "#login .lm-pw{position:relative}", "#login .lm-f small.lm-caps{display:flex;align-items:center;gap:6px;color:var(--warn);font-weight:500}\n#login .lm-f small.lm-caps[hidden]{display:none}\n#login .lm-caps svg{width:15px;height:15px;flex:none;fill:currentColor}\n#login .lm-pw{position:relative}")
     s = ganti(s, "  #login.mode-cat .lm-stage{padding:72px 16px 0}\n  #login #lcats{max-height:clamp(120px,25vh,220px)}\n", "  #login.mode-cat .lm-stage{height:calc(66px + clamp(150px,25vh,220px))}\n")
-    s = ganti(s, "  #login.mode-cat .lm-stage{padding-top:62px}\n  #login.mode-cat #lcats{max-height:108px}\n", "  #login.mode-cat .lm-stage{height:178px}\n")
+    s = ganti(s, "  #login.mode-cat .lm-stage{padding-top:62px}\n  #login.mode-cat #lcats{max-height:108px}\n", "  #login.mode-cat .lm-stage{height:196px}\n")
     s = ganti(s, "  #login.mode-cat .lm-stage{padding-top:76px}\n", "")
     return s
 

@@ -75,7 +75,7 @@ function hidupkan(P, opt = {}) {
   function oper() { const b = bola, c = b.urut[b.n++ % b.urut.length], g = 5.2, q = titikPukul(c), T = R(.78, .98); b.ke = c; b.T = T; b.t = 0; b.v = [(q[0] - b.p[0]) / T, (q[1] - b.p[1]) / T + g * T / 2, (q[2] - b.p[2]) / T]; b.wv = -b.v[0] * 3.2 + R(-2, 2); b.w = V.n([R(-.3, .3), R(-.3, .3), 1]); b.sisi = q[0] >= c.x.x ? 1 : 0; b.pukul = 0; }
   function langkahBola(dt) {
     const b = bola; if (!b) return; const g = 5.2; b.t += dt; P.maju(b.sk, dt);
-    if (b.fase === 'terbang') { b.v[1] -= g * dt; b.p = V.t(b.p, V.s(b.v, dt)); if (b.t > b.T - .16) b.pukul = 1; if (b.t >= b.T) { b.sk.v -= 3; b.ke.kena = { t: 0, i: b.sisi }; b.ke.sy.v -= .55; b.ke.lgB[0].v += 2; suara('tepuk', b.ke); if (KU.lempar) { b.fase = 'lepas'; b.v = [R(-1, 1), 5.4, .6]; b.wv = 14; } else if (b.jatuhkan) { b.fase = 'jatuh'; b.v = [R(.2, .6), .6, .3]; } else oper(); } }
+    if (b.fase === 'terbang') { b.v[1] -= g * dt; b.p = V.t(b.p, V.s(b.v, dt)); if (b.t > b.T - .16) b.pukul = 1; if (b.t >= b.T) { b.sk.v -= 3; b.ke.kena = { t: 0, i: b.sisi }; b.ke.sy.v -= .55; b.ke.lgB[0].v += 2; suara('tepuk', b.ke); oper(); } }
     else if (b.fase === 'lepas') { b.v[1] -= g * dt; b.p = V.t(b.p, V.s(b.v, dt)); if (b.p[1] < b.r && b.v[1] < 0) { b.p[1] = b.r; b.v[1] *= -.5; b.sk.v -= 4; } b.t2 = (b.t2 || 0) + dt; if (b.t2 > 2.6) { bola = st.bola = null; return; } }
     else { b.v[1] -= g * dt * 1.5; b.p = V.t(b.p, V.s(b.v, dt)); if (b.p[1] < b.r) { b.p[1] = b.r; if (b.v[1] < -.4) { b.sk.v -= 3; b.v[1] *= -.42; } else b.v[1] = 0; b.v[0] *= 1 - 1.1 * dt; b.v[2] *= 1 - 2 * dt; b.wv = -b.v[0] / b.r; } b.t2 = (b.t2 || 0) + dt; if (b.t2 > 3.2) { b.sk.t = 0; b.sk.k = 60; b.sk.c = 1; if (b.sk.x < .05) { bola = st.bola = null; return; } } }
     b.pt = putar3(b.pt, b.w, b.wv * dt);
@@ -95,13 +95,14 @@ function hidupkan(P, opt = {}) {
   /* ---------- satu langkah ---------- */
   function langkah(dt) {
     const t = st.t, m = KU.mood, lama = t - KU.sejak; if (m !== KU.moodL) { KU.moodL = m; KU.sejak = t; KU.aktifT = t; }
-    const sibuk = !!bola, kosong = t - KU.aktifT;
+    const sibuk = !!bola && bola.fase === 'terbang', kosong = t - KU.aktifT;
     for (const c of kcg) {
       const S = c.sifat, K = c.K, s = c.s, sm = lama - c.i * .07;
+      { const dy = c.y.x - (c.yL || 0); c.yL = c.y.x; if (!c.masuk) for (const g of c.tg) g.p[1].x += dy * .86; }                     // saat meloncat, tangan ikut badan (tidak tertinggal menutupi muka)
       // dasar: menoleh ke arah tujuan
-      let tj = KU.tuju; if (c.tatap && t < c.tatap.t) tj = c.tatap.p(); else c.tatap = null; if (bola) tj = bola.p;
-      const d = tj ? P.arahKe(c, tj) : [0, 0, 5], jz = max(.9, d[2]), yw = jepit(Math.atan2(d[0], jz), -.80, .80), pt = jepit(-Math.atan2(d[1], Math.hypot(d[0], jz)), -.45, .42), ikut = bola ? .8 : .55;
-      c.kY.t = yw * ikut; c.kP.t = pt * ikut * .9; c.kR.t = sin(t * .31 + c.acuh) * .035 - yw * .05; c.gx.t = jepit(yw * .34, -.24, .24); c.gy.t = jepit(-pt * .42, -.20, .20); c.mir.t = sin(t * .43 + c.acuh * 2) * .012; c.con.t = 0; c.yaw.t = yw * .10; c.sy.t = 1; c.pup.t = bola ? .95 : .64; c.mul.t = 0; c.basah.t = 0; c.lajuNapas = 1.55; c.dalamNapas = 1;
+      let tj = KU.tuju; if (c.tatap && t < c.tatap.t) tj = c.tatap.p(); else c.tatap = null; if (bola && (sibuk || lama < 1)) tj = bola.p;
+      const d = tj ? P.arahKe(c, tj) : [0, 0, 5], jz = max(.9, d[2]), yw = jepit(Math.atan2(d[0], jz), -.80, .80), pt = jepit(-Math.atan2(d[1], Math.hypot(d[0], jz)), -.45, .42), ikut = sibuk ? .8 : .55;
+      c.kY.t = yw * ikut; c.kP.t = pt * ikut * .9; c.kR.t = sin(t * .31 + c.acuh) * .035 - yw * .05; c.gx.t = jepit(yw * .34, -.24, .24); c.gy.t = jepit(-pt * .42, -.20, .20); c.mir.t = sin(t * .43 + c.acuh * 2) * .012; c.con.t = 0; c.yaw.t = yw * .10; c.sy.t = 1; c.pup.t = sibuk ? .95 : .64; c.mul.t = 0; c.basah.t = 0; c.lajuNapas = 1.55; c.dalamNapas = 1;
       for (const k of [0, 1]) { c.tz[k].t = .02 * sin(t * .7 + k * 2 + c.i); c.tx[k].t = 0; c.ty[k].t = yw * (k ? -.12 : .12); tanganDiam(c, k); } lelapkan(c, .06, .05);
       c.ek.ayun.t = .55; c.ek.naik.t = 0; c.ek.cepat.t = 1;
       if (c.masuk) { langkahMasuk(c, dt); continue; }
@@ -130,7 +131,7 @@ function hidupkan(P, opt = {}) {
       // bola: tangan memukul
       if (bola && bola.ke === c && bola.fase === 'terbang' && bola.pukul) { const g = bola.sisi, q = bola.p; tanganKe(c, g, V.t(q, [g ? -.05 : .05, -bola.r * .4, -.12]), [(g ? 1 : -1) * .10, -.05, .22], [0, .7, .8], 0); c.tg[g].p.forEach(p => { p.k = 520; }); }
       if (c.kena) { c.kena.t += dt; const g = c.kena.i; if (c.kena.t < .16) { const q = titikPukul(c); tanganKe(c, g, V.t(q, [0, .22, .10]), [(g ? 1 : -1) * .10, -.05, .2], [0, 1, .5], 0); } else { c.tg[g].p.forEach(p => { p.k = 120; }); c.kena = null; } }
-      if (bola && bola.ke !== c) { c.con.t += .02; c.ek.cepat.t = 2.2; }
+      if (sibuk && bola.ke !== c) { c.con.t += .02; c.ek.cepat.t = 2.2; }
       // boop hidung
       if (c.boop) { c.boop.t += dt; const b = c.boop.t; if (b < .5) { lelapkan(c, .55, .35); c.kP.t = -.20; c.gx.t = 0; c.gy.t = -.2; } if (b > .5 && !c.boop.s) { c.boop.s = 1; c.kP.v += 7; c.sy.v -= 1; suara('bersin', c); } if (b > .5 && b < .85) lelapkan(c, 1, .2); if (b > 1) c.boop = null; }
       // kedip
@@ -143,7 +144,7 @@ function hidupkan(P, opt = {}) {
     KU.emote = KU.emote.filter(e => (e.t += dt) < e.m);
     P.langkah(dt);
   }
-  Object.assign(KU, { P, langkah, elus, emo, masuk, loncatSemua(k = 1) { kcg.forEach((c, i) => setTimeout(() => !c.masuk && loncat(c, k * (c.K.id === 'oren' ? .78 : c.K.id === 'tosca' ? 1.15 : 1)), opt.serempak ? 0 : i * 90)); }, loncat, mulaiBola, akhirBola(menang) { if (!bola) return; if (menang) KU.lempar = 1; else bola.jatuhkan = 1; if (bola.fase === 'terbang' && bola.T - bola.t > .5) bola.t = bola.t; }, get bola() { return bola; }, bersihBola() { bola = st.bola = null; KU.lempar = 0; }, aktif() { KU.aktifT = st.t; }, AKSI });
+  Object.assign(KU, { P, langkah, elus, emo, masuk, loncatSemua(k = 1) { kcg.forEach((c, i) => setTimeout(() => !c.masuk && loncat(c, k * (c.K.id === 'oren' ? .78 : c.K.id === 'tosca' ? 1.15 : 1)), opt.serempak ? 0 : i * 90)); }, loncat, mulaiBola, akhirBola(menang) { const b = bola; if (!b || b.fase !== 'terbang') return; b.pukul = 0; b.t2 = 0; if (menang) { b.fase = 'lepas'; b.v = [b.v[0] * .2, 5.7, .5]; b.wv = 14; } else { b.fase = 'jatuh'; b.v = [b.v[0] * .3, min(b.v[1], .3), b.v[2] * .3]; } }, get bola() { return bola; }, bersihBola() { bola = st.bola = null; }, aktif() { KU.aktifT = st.t; }, AKSI });
   return KU;
 }
 return { hidupkan };

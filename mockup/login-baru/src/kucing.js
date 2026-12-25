@@ -211,7 +211,7 @@ float sq(float x){return x*x;}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float lidA(float x,float a,float b){return mix(1.14,mix(-.36+.40*x*x,.17-.58*x*x,smoothstep(.25,.95,b)),a);}
-float lidB(float x,float b){return mix(-1.14,.15-.58*x*x,b);}
+float lidB(float x,float a,float b){float s=smoothstep(.25,.95,b);return mix(-1.14,mix(-.37+.40*x*x,.15-.58*x*x,s),max(b,smoothstep(.70,1.,a)));}
 `;
 const TEMPAT = `
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);}
@@ -250,7 +250,7 @@ void main(){
   for(int i=0;i<4;i++){float k=uEl[i].w;if(k<.01)continue;vec3 d=aP.xyz-uEl[i].xyz;float g=k*exp(-dot(d,d)/.035);teg*=1.-.72*g;f0=normalize(mix(f0,uElA[i]+normalize(d+1e-4)*.55,min(.9,g)));}
   float sk=uMl.z;if(uMl.y>.02&&aP.z>0.){vec2 e=(aP.xy-vec2(0.,uMl.x-.055*sk*uMl.y))/(vec2(.050+.018*uMl.y,.010+.062*uMl.y)*sk);L*=smoothstep(.95,1.25,length(e));}
  }
- if(bg>=8&&bg<=9){int i=bg-8;vec3 d=aP.xyz-uMc[i];vec2 u=vec2(dot(d,uMr[i]),dot(d,uMu[i])/1.03)/uMs;float x=u.x/max(.3,sqrt(1.-u.y*u.y*.6));float a=u.y-lidA(u.x,uMt[i].z,uMt[i].w),b=lidB(u.x,uMt[i].w)-u.y;L*=smoothstep(.03,.16,max(a,b));if(b>a)f0.y=-f0.y;}
+ if(bg>=8&&bg<=9){int i=bg-8;vec3 d=aP.xyz-uMc[i];vec2 u=vec2(dot(d,uMr[i]),dot(d,uMu[i])/1.03)/uMs;float x=u.x/max(.3,sqrt(1.-u.y*u.y*.6));float a=u.y-lidA(u.x,uMt[i].z,uMt[i].w),b=lidB(u.x,uMt[i].z,uMt[i].w)-u.y;L*=smoothstep(.03,.16,max(a,b));if(b>a)f0.y=-f0.y;}
  tempat(bg,aP.xyz,n0,f0,P,N,F,w);
  vec3 lag=mix(uLgB,uLgK,w);if(bg==7)lag=vec3(0);
  float kumis=bg==10?1.:0.;
@@ -318,7 +318,7 @@ void main(){
  c=mix(c,ir,smoothstep(1.02,.96,ri));
  vec2 pr=vec2(mix(.13,.80,uPup),mix(.58,.82,uPup));float pp=length(g/pr);c=mix(vec3(.004,.005,.010),c,smoothstep(.93,1.06,pp));
  c+=uIr1*.10*smoothstep(1.25,.95,pp)*smoothstep(.9,1.05,pp);
- float ya=lidA(u.x,m.z,m.w),yb=lidB(u.x,m.w);
+ float ya=lidA(u.x,m.z,m.w),yb=lidB(u.x,m.z,m.w);
  c*=mix(.34,1.,smoothstep(ya+.02,ya-.42,u.y));                                // bayangan kelopak
  c*=1.18;
  vec2 k=u-m.xy*.35;c+=vec3(1.,.98,.95)*1.35*smoothstep(1.,.72,length((k-vec2(-.27,.36))/vec2(.215,.235)));c+=vec3(.80,.92,1.)*.62*smoothstep(1.,.5,length((k-vec2(.30,-.36))/vec2(.135,.115)));
