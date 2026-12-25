@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.13.1'
+VERSI = '5.13.2'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -138,6 +138,7 @@ langkah = r"""var F4=[
  ['HP: Filter, form, tombol (v5.13.1)','HP. (1) Kontrak → <b>Filter</b>, gulir sampai isian terakhir. (2) <b>Tambah</b> → langsung Simpan. Isi nomor saja, gulir ke bawah, Simpan lagi. Tutup tanpa menyimpan. (3) Buka satu kontrak, lihat tab Sheet unit. (4) Menu Sheet unit.','(1) Menu bawah menyingkir selama Filter terbuka; <b>Segment</b> terlihat dan bisa disentuh. (2) Kotak yang salah jadi <b>merah</b>, pesannya tepat di bawah kotak itu, form bergulir sendiri ke sana. Tombol <b>Simpan</b> selalu terlihat di bawah. (3) ⋮ di pojok kanan atas; tombol "Kirim ke sheet sekarang" tidak menempel ke kartu. (4) Tombol <b>Buka, Cek, Update, ⋮</b> satu baris dan ada namanya.'],
  ['Kode mesin jadi kalimat (v5.13.1)','(1) Sheet unit: lihat alarm dan hasil terakhir. (2) Kontrak anggota BAKD di daftar dan detail. (3) Modal <b>Sertim AR</b> / pindah tahap di kontrak dengan beberapa BAST. (4) Ctrl+K, ketik <b>dashboard</b>.','(1) "judul kolom di sheet berubah", bukan KOLOM_BERUBAH. (2) "ikut <b>BAKD-0001</b>", bukan "BAKD BAKD-0001". (3) "BAST 1", bukan K-000010-B1. (4) Yang muncul <b>Beranda</b>.'],
  ['Induk BAKD &amp; angka merah menu (v5.13.1)','(1) Buka kontrak induk BAKD / Eksepsi → tab <b>Sheet unit</b>. (2) Muat ulang SKM, tunggu ±10 detik di Beranda, catat angka merah <b>Perlu Perhatian</b>. Buka halamannya, lihat angkanya lagi.','(1) Tulisan "Nomor kelompok … tidak ada di sheet unit. <b>Itu wajar</b>: yang ditulis ke sheet adalah N kontrak di dalamnya" (dulu disuruh "aliaskan"). (2) Angka <b>sama</b> sebelum dan sesudah halamannya dibuka.'],
+ ['Laptop: tombol dan kolom tidak lagi keluar kotak (v5.13.2)','Laptop, kunci menu kiri terbuka (ikon pin). (1) <b>Sheet unit</b>: lihat ujung kanan tiap baris, lalu klik <b>Cek saja</b>. (2) <b>Beranda</b>: tabel Tim per PIC. (3) <b>Laporan</b>: Per kelompok → 10 customer teratas. (4) <b>Sistem › Log</b>. (5) <b>Upload Excel</b>: pilih file, lihat tabel hasil pemeriksaan (tidak perlu disimpan). (6) <b>HP</b>: Upload Excel dengan file yang sama.','(1) Tombol <b>Buka, Cek, Update, ⋮</b> satu baris dan terlihat semua tanpa menggeser ke samping, juga setelah Cek (dulu Cek dan Update di luar layar). Rincian baris punya isian <b>Terakhir menulis</b>. (2) Kolom <b>Update 7 hari</b> utuh. (3) Kolom <b>OPEN akhir</b> utuh. (4) Kolom <b>Hasil</b> utuh. (5) Kolom <b>Nilai</b> dan <b>BAST-1 &amp; PIC</b> terlihat; tombol <b>Simpan</b> di ujung kanan bar bawah. (6) Hasil pemeriksaan jadi <b>kartu</b>; alasan error langsung terbaca tanpa menggeser.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

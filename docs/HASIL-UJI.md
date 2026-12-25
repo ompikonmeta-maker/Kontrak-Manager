@@ -682,6 +682,14 @@ bagian simpan yang dikunci dipersingkat.
 - H1–H67 semua **OK** (termasuk v5.9.0 H54–H67: label form, Jenis Dok hilang, template 14 kolom, tahap dari tanggal, template lama, kunci Sertim AR, Perlu Perhatian Sertim tanpa tanggal BAST, nama customer baku otomatis/mirip/✎, nama baku di Laporan/Export/Cari, Takeout per tanggal Sertim, rata-rata Laporan, Beres-beres BAST tanpa tanggal).
 - v5.9.0 **LULUS**. Tidak ada bug terbuka.
 
+## v5.13.2 — tabel keluar kotak di laptop (patch), 25 Des 2026
+- Ditemukan saat memeriksa ulang gambar halaman Sheet unit: di laptop 1366 px dengan menu kiri terkunci, tombol Cek dan Update tidak terlihat (tabel 150 px lebih lebar dari kotaknya). Sapuan pertama melewatkannya karena hanya tabel Kontrak dan Antrian yang diukur.
+- Setelah itu semua kotak yang bisa bergeser ke samping diukur di 13 halaman pada 1024, 1093, 1152, 1280, 1366, 1440 px, menu terbuka dan terkunci, ditambah hasil Upload, pratinjau Import, dan hasil Cek saja. Yang tersisa hanya Antrian (kolom tombolnya lengket di kanan) dan tabel hasil Cek (bergeser di kotaknya sendiri).
+- Tes: 247/247 lulus (1 tes baru `test/f5132.ui.test.js`, 6 halaman di 1366 dan 1280 px, hasil Upload di HP, kursor awal form).
+- Bug lain yang terbuka oleh tes lama yang sesekali gagal: form kontrak memindahkan kursor ke No. kontrak 80 md setelah dibuka, walau orang sudah mengetik di kotak lain. Diperbaiki (`fokusAwal`).
+- Tes lama kedua yang sesekali gagal (`f4a3.ui`): kotak cari di jendela Riwayat tulis baru bekerja 50 md setelah jendela muncul, jadi ketikan cepat hilang. Kini langsung bekerja; sama untuk pilihan BAST di jendela Buka kendala dan tombol Salin password sementara.
+- Uji pengguna H1 (pasang v5.13.2), H97 — belum.
+
 ## v5.13.1 — perbaikan hasil sapu bersih (patch), 25 Des 2026
 - Permintaan pengguna: "lalu coba cek kembali dan sweeping kembali seluruh SKM, apakah masih ada bug, masih ada yg terlalu robotik, apakah UXnya sudah memudahkan experience pengguna, jika ada animasi2 yg mau ditambah infokan ke saya".
 - Cara menyapu: Chromium + server tiruan, 67 kontrak contoh, 13 halaman × ADMIN/MASTER/VIEWER × laptop 1366 & HP 390 px × terang/gelap; lalu alur (tambah, ubah, tutup, upload, import, antrian, BAKD, sinkron), menu kiri terkunci, lebar 800–1920 px, tinggi 620–1080 px. Tidak ada galat JavaScript atau server.

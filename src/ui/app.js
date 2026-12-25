@@ -760,7 +760,7 @@ function bindGanti() {
     $('#rules').innerHTML = rulesHtml(); $('#gsave').disabled = !pwRules().every(x => x[0]);
   };
   ['pw0', 'pw1', 'pw2'].forEach(id => { const el = document.getElementById(id); if (el) el.oninput = upd; });
-  setTimeout(() => { const el = $('#pw0') || $('#pw1'); if (el) el.focus(); }, 50);
+  fokusAwal(() => $('#pw0') || $('#pw1'), 50);
   if ($('#gback')) $('#gback').onclick = () => go('beranda');
   if ($('#gout')) $('#gout').onclick = () => keluar();
   $('#gform').onsubmit = async ev => {
@@ -817,7 +817,7 @@ function showTempPw(u, pw, judul) {
   modal(judul, `<div>Berikan password sementara ini ke <b>${esc(u.nama)}</b> (<span class="mono">${esc(u.username)}</span>). Password <b>tidak ditampilkan lagi</b> setelah jendela ini ditutup, dan wajib diganti saat login.</div>
    <div class="secret"><span id="tpw" style="flex:1">${esc(pw)}</span><button class="btn sm ton" id="cpw">${ic('copy', 's')}Salin</button></div>
    <div class="muted" style="font-size:12px">Yang disimpan di database hanya hash + salt, bukan passwordnya.</div>`, [{ l: 'Selesai', pri: true }]);
-  setTimeout(() => { const b = document.getElementById('cpw'); if (b) b.onclick = () => copyText(pw, 'Password sementara disalin.', document.getElementById('tpw')); }, 60);
+  { const b = document.getElementById('cpw'); if (b) b.onclick = () => copyText(pw, 'Password sementara disalin.', document.getElementById('tpw')); }
 }
 function copyText(t, msg, el) {
   const pilih = () => { if (!el) { toast('Salin manual: ' + t); return; } const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Teks sudah dipilih, tekan Ctrl+C.'); };
@@ -926,7 +926,7 @@ function openUserSheet(u, opt) {
   S.form = u ? { username: u.username, nama: u.nama, alias: u.alias, role: u.role, aktif: u.aktif, pwOn: !!opt.reset, pwMode: 'acak', pwTyped: '', pwShow: false, version: u.version, ekstra: (u.izinTambahan || []).slice() }
              : { username: '', nama: '', alias: '', role: 'STAFF', aktif: true, pwOn: true, pwMode: 'acak', pwTyped: '', pwShow: false, ekstra: [] };
   S.formOrig = u || null; S.formErr = ''; renderSheet(true);
-  setTimeout(() => { const el = document.querySelector(opt.reset ? '#sheet-root [data-pwmode="acak"]' : u ? '#fn' : '#fu'); if (el) el.focus(); }, 80);
+  fokusAwal(opt.reset ? '#sheet-root [data-pwmode="acak"]' : u ? '#fn' : '#fu', 80);
 }
 function closeSheet(instant) {
   const r = document.getElementById('sheet-root'); if (!r.firstChild) return;
@@ -1075,7 +1075,7 @@ function viewLog() {
    <span class="sp"></span><span class="muted tnum">${L.entri.length < L.total ? `${L.entri.length} terbaru dari ${L.total}` : L.total + ' entri'}</span><button class="btn sm ton" id="logExp" title="Semua entri sesuai filter (bukan hanya yang tampil)">${ic('dl', 's')}Export xlsx</button><button class="btn sm" data-go2="sistem">Kembali ke Sistem</button></div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Entitas</th><th>Detail</th><th>Hasil</th></tr></thead><tbody>
    ${L.entri.map(l => `<tr><td class="tnum" style="white-space:nowrap" title="${esc(l.waktu)}">${esc(wkt(l.waktu))}</td><td class="mono">${esc(l.user)}</td><td><span class="pill p-dim">${esc(l.aksi)}</span></td><td>${esc(l.entitas)} <span class="mono" style="font-size:12px">${esc(l.id)}</span></td>
-     <td class="muted">${l.field ? `<span class="mono">${esc(l.field)}</span>: ${esc(l.lama)} → ${esc(l.baru)} ` : ''}${esc(l.catatan)}</td><td class="${l.hasil === 'BERHASIL' ? 'res-ok' : 'res-no'}">${esc(l.hasil)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Tidak ada entri.</td></tr>'}
+     <td class="muted ldet">${l.field ? `<span class="mono">${esc(l.field)}</span>: ${esc(l.lama)} → ${esc(l.baru)} ` : ''}${esc(l.catatan)}</td><td class="${l.hasil === 'BERHASIL' ? 'res-ok' : 'res-no'}">${esc(l.hasil)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Tidak ada entri.</td></tr>'}
    </tbody></table></div>
    <div class="muted" style="font-size:12px">Log disimpan per bulan (file per tahun, tab per bulan) supaya tetap cepat. Log hanya bisa ditambah; tidak ada yang bisa mengubah atau menghapus entri, termasuk admin. Password tidak pernah dicatat.</div></div>`;
 }
@@ -1174,7 +1174,12 @@ function modal(title, body, acts) {
     }
     if (r !== false) close();
   });
-  setTimeout(() => { const f = d.querySelector('input:not([disabled]),select,.btn.pri'); if (f) f.focus(); }, 60);
+  fokusAwal(() => d.querySelector('input:not([disabled]),select,.btn.pri'), 60);
+}
+/** v5.13.2 · fokus awal jendela/form yang baru dibuka. Di laptop lambat pengguna bisa sudah mengetik di kotak lain: kursornya tidak direbut (dulu angka Nilai bisa masuk ke No. kontrak). */
+function fokusAwal(cari, ms) {
+  setTimeout(() => { const el = typeof cari === 'function' ? cari() : document.querySelector(cari), a = document.activeElement; if (!el) return;
+    const w = el.closest('[role=dialog],.modal,.drawer,.card') || document.body; if (a && a !== el && w.contains(a) && a.matches('input,select,textarea')) return; el.focus(); }, ms);
 }
 let toastT;
 /** v5.4.0 · toast dengan tombol Batalkan (8 detik). undo() dipanggil sekali bila diklik. */

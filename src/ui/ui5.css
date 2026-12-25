@@ -1075,3 +1075,57 @@ details.more[open] summary{display:none}
   table.t.stk.tg>tbody>tr>td.gakt .btn{min-height:44px;padding:0 10px;gap:5px;flex:1 1 auto;justify-content:center;min-width:0}
   table.t.stk.tg>tbody>tr>td.gakt .iconbtn{flex:none}
 }
+/* ================= v5.13.2 · tabel lain yang keluar kotaknya di laptop (menu terkunci / layar 1280–1366 px) =================
+   Ukurannya ikut kotak masing-masing, bukan lebar layar. */
+@media (min-width:761px){
+  .tgw{container:tgw/inline-size}
+  .timw{container:timw/inline-size}
+  .lpw{container:lpw/inline-size}
+  .lpkel{container:lpkel/inline-size}
+  .utw{container:utw/inline-size}
+  /* Sheet unit: Buka, Cek, Update, ⋮ selalu utuh dalam satu baris, dan tetap menempel di kanan walau tabelnya perlu digeser */
+  .tg .gakt .iconbtn{display:inline-grid;vertical-align:middle;width:34px;height:34px}
+  .tg tr.grow>td.gakt{position:sticky;right:0;background:var(--card);z-index:1}
+  .tg tr.grow:hover>td.gakt{background:var(--surface2)}
+  .tg tr.grow.open>td.gakt{background:var(--accent-bg)}
+  .tg .gdet .tbl-wrap{contain:inline-size}                       /* hasil Cek yang lebar digeser di kotaknya sendiri, tidak mendorong tombol keluar */
+  .bulk:has(>#upSave),.bulk:has(>#impSimpan){flex-wrap:nowrap}  /* tombol Simpan tetap di kanan, kalimatnya yang turun baris */
+  .bulk:has(>#upSave)>*,.bulk:has(>#impSimpan)>*{flex-shrink:0}.bulk:has(>#upSave)>.muted,.bulk:has(>#impSimpan)>.muted{flex-shrink:1}
+  .ldet{overflow-wrap:anywhere;min-width:180px}                  /* Log: detail turun baris, kolom Hasil terlihat */
+}
+@container tgw (max-width:1150px){
+  .tg tr.grow .bsheet .bsl{display:none}.tg tr.grow .bsheet .bss{display:inline}
+  .tg .gakt .btn{padding-left:12px;padding-right:12px}.tg .gakt .btn>svg{display:none}
+}
+@container tgw (max-width:1040px){.tg .ktab{display:none}.tg select.inp{max-width:128px!important}}         /* tab & waktu tetap ada di rincian baris */
+@container tgw (max-width:940px){.tg .ktul{display:none}.tg tr.grow>td,.tg thead th{padding-left:6px;padding-right:6px}}
+@container timw (max-width:600px){
+  .timw th,.timw td{padding-left:6px;padding-right:6px}
+  .timw .agebar{min-width:76px}
+  .timw th{white-space:normal}
+}
+@container timw (max-width:430px){.timw .agebar{min-width:44px}.timw th,.timw td{padding-left:4px;padding-right:4px}}
+@container lpw (max-width:480px){.lpw th,.lpw td{padding-left:5px;padding-right:5px}}
+@container lpw (max-width:420px){.lpw th,.lpw td{padding-left:3px;padding-right:3px;font-size:12px}}
+@container lpkel (max-width:500px){.lpkel .seg button{padding:0 9px;font-size:12px}}
+@container lpkel (max-width:430px){.lpkel .seg{flex-wrap:wrap;border-radius:20px}}
+@container utw (max-width:1080px){                                /* hasil Upload / Import: isi turun baris, semua kolom terlihat */
+  .utbl{--k1:190px;--k2:190px;--k3:130px}
+  .utbl td .pill,.utbl td .sub{white-space:normal}.utbl td .no,.utbl td .sub{overflow-wrap:anywhere}.utbl td select{max-width:100%}
+}
+@container utw (max-width:900px){.utbl{--k1:160px;--k2:170px;--k3:110px}.utbl th,.utbl td{padding-left:6px;padding-right:6px}}
+@media screen and (max-width:760px){                               /* HP: hasil Upload / Import jadi kartu, alasan error langsung terlihat (dulu 520 px di luar layar) */
+  .utw{overflow:visible}
+  .utbl,.utbl>tbody{display:block;width:100%}
+  .utbl>thead{display:none}
+  .utbl>tbody>tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:12px 10px;border-top:1px solid var(--line)}
+  .t.utbl>tbody>tr>td{grid-column:1/-1;display:block;position:relative;min-width:0;max-width:none!important;padding:0;border:0;text-align:left;overflow-wrap:anywhere;background:none}
+  .t.utbl>tbody>tr>td:nth-child(-n+2):not([colspan]){grid-column:auto}
+  .utbl>tbody>tr>td.tnum:first-child::before{content:"Baris "}
+  .t.utbl>tbody>tr>td[data-l]{padding-left:96px;min-height:19px}
+  .utbl>tbody>tr>td[data-l]::before{content:attr(data-l);position:absolute;left:0;top:0;color:var(--mute);font:500 12.5px/1.5 var(--font)}
+  .t.utbl>tbody>tr>td[data-l]:empty{display:none}
+  .utbl>tbody>tr.u-error{background:color-mix(in oklab,var(--crit) 5%,transparent)}
+  .utbl>tbody>tr:is(.ugh,.ugh2){display:block;padding:9px 10px}.utbl>tbody>tr.ugh{background:var(--soft)}
+  .utbl td .sub{white-space:normal;max-width:none}
+}

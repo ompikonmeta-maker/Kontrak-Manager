@@ -107,7 +107,7 @@ function lpKartu(L, p) {
   if (L.pic.length) k.push(`<div class="card"><h2>Per PIC ${tip('PIC = PIC kontrak saat ini (untuk kontrak selesai: PIC terakhir).')}</h2>${lpTabelKel(L.pic, 'PIC', true)}</div>`);
   const kel = [['segment', 'Segment'], ['populasi', 'Populasi'], ['jenisCustomer', 'Jenis customer'], ['customer', '10 customer teratas']].filter(([x]) => (L[x] || []).length);
   if (kel.length) { const kk = kel.some(([x]) => x === p.kel) ? p.kel : kel[0][0];
-    k.push(`<div class="card"><h2>Per kelompok<span class="sp"></span><span class="seg noprint" role="group" aria-label="Kelompok">${kel.map(([x, l]) => `<button type="button" data-lpk="${x}" class="${kk === x ? 'on' : ''}">${l}</button>`).join('')}</span></h2>
+    k.push(`<div class="card lpkel"><h2>Per kelompok<span class="sp"></span><span class="seg noprint" role="group" aria-label="Kelompok">${kel.map(([x, l]) => `<button type="button" data-lpk="${x}" class="${kk === x ? 'on' : ''}">${l}</button>`).join('')}</span></h2>
     ${lpTabelKel(L[kk] || [], { segment: 'Segment', populasi: 'Populasi', jenisCustomer: 'Jenis customer', customer: 'Customer' }[kk], kk !== 'customer')}</div>`); }
   const nb = k.length - (adaSeri ? 1 : 0); if (nb % 2 === 1) k[k.length - 1] = k[k.length - 1].replace('<div class="card">', '<div class="card lp-wide">');   // kartu ganjil terakhir: selebar penuh
   return `<div class="grid g2 lp-g2">${k.join('')}</div>`;
@@ -129,7 +129,7 @@ function lpTabelKel(list, judul, denganKendala) {
   const tot = list.reduce((a, x) => ({ masuk: a.masuk + x.masuk, selesai: a.selesai + x.selesai, nilai: a.nilai + x.nilai, kendala: a.kendala + x.kendala, open: a.open + x.open }), { masuk: 0, selesai: 0, nilai: 0, kendala: 0, open: 0 });
   // v5.4.0 (5B) / v5.5.0 (7A): kolom yang semuanya kosong disembunyikan, tanpa catatan
   const kN = list.some(x => x.nilai), kR = list.some(x => x.rata !== null && x.rata !== undefined && x.rata !== ''), kK = denganKendala && list.some(x => x.kendala);
-  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>${esc(judul)}</th><th class="num">Masuk</th><th class="num">Selesai</th>${kN ? '<th class="num">Nilai selesai</th>' : ''}${kR ? '<th class="num">Rata lama</th>' : ''}${kK ? '<th class="num">Kendala</th>' : ''}<th class="num">OPEN akhir</th></tr></thead><tbody>
+  return `<div class="tbl-wrap lpw"><table class="t"><thead><tr><th>${esc(judul)}</th><th class="num">Masuk</th><th class="num">Selesai</th>${kN ? '<th class="num">Nilai selesai</th>' : ''}${kR ? '<th class="num">Rata lama</th>' : ''}${kK ? '<th class="num">Kendala</th>' : ''}<th class="num">OPEN akhir</th></tr></thead><tbody>
    ${list.map(x => `<tr><td>${/^\(/.test(x.nama) ? `<span class="bd">${esc(lpNama(x.nama))}</span>` : esc(x.nama)}</td><td class="num">${nf(x.masuk)}</td><td class="num">${nf(x.selesai)}</td>${kN ? `<td class="num">${x.nilai ? rpShort(x.nilai) : '—'}</td>` : ''}${kR ? `<td class="num">${hr(x.rata)}</td>` : ''}${kK ? `<td class="num">${nf(x.kendala)}</td>` : ''}<td class="num">${nf(x.open)}</td></tr>`).join('') || `<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Tidak ada data.</td></tr>`}
    ${list.length > 1 && judul !== 'Customer' ? `<tr style="font-weight:700"><td>Total</td><td class="num">${nf(tot.masuk)}</td><td class="num">${nf(tot.selesai)}</td>${kN ? `<td class="num">${tot.nilai ? rpShort(tot.nilai) : '—'}</td>` : ''}${kR ? '<td class="num"></td>' : ''}${kK ? `<td class="num">${nf(tot.kendala)}</td>` : ''}<td class="num">${nf(tot.open)}</td></tr>` : ''}</tbody></table></div>
 `;

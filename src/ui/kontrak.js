@@ -682,7 +682,7 @@ function bindDrawer(b, ro, lama) {
       const nb = kontrak(kid) || b, uBaru = nb.k.UIC;
       if (jp && jp.UicOtomatis === 'COMM-SEG' && !KD.t(nb.k.Segment)) toast('Kendala: ' + jp.Label + '. Segment kontrak belum diisi: pilih UIC COMM-… di dropdown UIC (segment ikut terisi).', true);
       else toast((v ? 'Kendala: ' + labelKendala(v) : 'Kendala ditutup') + (uBaru !== uLama ? ` · UIC → ${uBaru} (otomatis)` : '') + (jp && jp.Arsipkan ? ' · kontrak diarsipkan' : v ? ' · isi Update detil di bawah' : '') + '.');
-      if (v && !(jp && jp.Arsipkan)) setTimeout(() => { const u = document.querySelector('#sheet-root #dupd'); if (u && !u.disabled) u.focus(); }, 50);
+      if (v && !(jp && jp.Arsipkan)) fokusAwal('#sheet-root #dupd:not([disabled])', 50);
     };
     if (jp && jp.Arsipkan) modal(esc(jp.Label) + '?', `<div>${esc(kid)} akan:</div><ul style="margin:0;padding-left:18px">${KD.uicKendala(jp, b.k) ? `<li>UIC → <b>${esc(KD.uicKendala(jp, b.k))}</b></li>` : ''}${jp.DetilOtomatis ? `<li>Update detil → <b>${esc(jp.DetilOtomatis)}</b></li>` : ''}<li><b>Diarsipkan</b> (hilang dari daftar aktif &amp; Perlu Perhatian, tetap bisa dicari di filter Diarsipkan). Bisa dibuka lagi.</li></ul>
       ${KD.uicKendala(jp, b.k) ? '' : `<label class="of"><span>UIC (wajib)${jp.UicOtomatis === 'COMM-SEG' ? ' · segment kontrak belum diisi' : ''}</span><select class="inp" id="kaUic">${opsi(aktifRef(D.ref.uic).map(x => x.Kode).sort((p, q) => (/^COMM-/.test(q) - /^COMM-/.test(p)) || p.localeCompare(q)), '', '— pilih UIC —')}</select><small>Ditulis ke kolom UIC sheet unit. Memilih COMM-… ikut mengisi Segment bila kosong.</small></label>`}
@@ -926,7 +926,7 @@ function kendalaModal(b, luar) {   // luar = dari tombol notif (PIC tidak pindah
       if (kt) delete S.updDraft[b.k.KontrakID];
       toast(kt ? 'Kendala dibuka dan BAST di-reopen' + (String(b.k.UpdateDetil || '').trim() ? '. Update detil dikosongkan; isi lama ada di Riwayat.' : '.') : 'Kendala dibuka.');
     } }]);
-  setTimeout(() => { const s = document.getElementById('kB'); if (s) s.onchange = () => { document.getElementById('kIsi').innerHTML = isi(s.value); }; }, 50);
+  { const s = document.getElementById('kB'); if (s) s.onchange = () => { document.getElementById('kIsi').innerHTML = isi(s.value); }; }
 }
 function reopenModal(b) {
   const jenis = aktifRef(D.ref.kendala).filter(j => j.MemicuReopen), basts = KD.hidup(b.bast);
@@ -981,7 +981,7 @@ function openKontrakForm(b, luar) {   // luar = dari Perlu Perhatian (PIC tidak 
   S.kfmOrig = b || null;
   const keep = S.drawer; S.drawerSimpan = keep;
   renderKForm(true);
-  setTimeout(() => { const el = document.querySelector('#overlay-root #fNo'); if (el) el.focus(); }, 80);
+  fokusAwal('#overlay-root #fNo', 80);
 }
 function closeKForm() { const r = document.getElementById('kform-root'); if (r) r.remove(); }
 function goyang(el) { if (!el) return; el.classList.remove('goyang'); void el.offsetWidth; el.classList.add('goyang'); toast('Klik Batal atau ✕ untuk menutup. Isian tidak hilang bila diklik di luar.'); }

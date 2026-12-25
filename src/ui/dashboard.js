@@ -68,7 +68,7 @@ function timTabel() {
   const noPic = S.dMine ? 0 : open.filter(b => !b.k.PIC).length;
   const upd = t => !r7 ? '<span class="bspin" style="width:12px;height:12px;color:var(--accent)"></span>' : !t.u ? '<span class="dim">0</span>'
     : `<div class="row" style="flex-wrap:nowrap;gap:10px"><span class="spark" title="Perubahan per hari, 7 hari terakhir">${t.u.n.map(v => `<i style="height:${4 + Math.min(18, v * 2)}px"></i>`).join('')}</span><b class="tnum">${t.u.n.reduce((a, b) => a + b, 0)}</b></div>${t.u.bantu ? `<div class="muted" style="font-size:11.5px;white-space:nowrap" title="Perubahan di kontrak milik PIC lain">membantu ${t.u.bantu}</div>` : ''}`;   // v5.12.1 (R4 3.1): baris kedua, tabel tidak melebar
-  return `<div id="timTbl"><div class="tbl-wrap"><table class="t"><thead><tr><th>PIC</th><th class="num">OPEN</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Umur di tahap</th><th>Update 7 hari</th></tr></thead><tbody>
+  return `<div id="timTbl"><div class="tbl-wrap timw"><table class="t"><thead><tr><th>PIC</th><th class="num">OPEN</th><th class="num">Kendala</th><th class="num">Lewat batas</th><th>Umur di tahap</th><th>Update 7 hari</th></tr></thead><tbody>
     ${team.map(t => `<tr class="click" data-dpic="${esc(t.p)}"><td><div class="row" style="flex-wrap:nowrap">${avatarPic(t.p, 1)}<b>${esc(t.p)}</b></div></td><td class="num"><b>${t.open}</b></td>
       <td class="num">${t.kend ? `<span class="pill p-crit">${t.kend}</span>` : '<span class="dim">0</span>'}</td><td class="num">${t.lewat ? `<span class="pill p-warn">${t.lewat}</span>` : '<span class="dim">0</span>'}</td>
       <td><div class="agebar" title="Aman ${t.ag.fresh} · mendekati batas ${t.ag.stale} · lewat batas ${t.ag.cold}">${AG3.map(([k, q, w]) => t.ag[k] ? `<i style="flex:${t.ag[k]};background:var(--${w})"></i>` : '').join('')}</div></td>
@@ -413,7 +413,7 @@ function bbRender(st) {
     m.querySelectorAll('[data-bburut]').forEach(b => b.onclick = () => { o.urut = b.dataset.bburut; ul(); });
     m.querySelector('#bbBatal').onclick = () => st.d._close();
     m.querySelector('#bbMulai').onclick = () => { st.q = antreBeres(o).map(b => b.k.KontrakID); st.i = 0; bbRender(st); };
-    setTimeout(() => { const b = m.querySelector('#bbMulai'); if (b && !b.disabled) b.focus(); }, 30);
+    fokusAwal(() => m.querySelector('#bbMulai:not([disabled])'), 30);
     return;
   }
   // lewati kontrak yang sudah lengkap sejak daftar dihitung (mis. diisi orang lain / sinkron)
@@ -490,5 +490,5 @@ function bbRender(st) {
     } catch (x) { err.hidden = false; err.textContent = x.message || String(x); return; }
     st.isi++; toast('Tersimpan: ' + isi.join(', ') + '.'); lanjut();
   };
-  setTimeout(() => { const first = m.querySelector('input:not([type=checkbox]), .opts .chipf'); if (first) first.focus(); }, 30);
+  fokusAwal(() => m.querySelector('input:not([type=checkbox]), .opts .chipf'), 30);
 }
