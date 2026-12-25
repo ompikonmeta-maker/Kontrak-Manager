@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}canvas{display:block}</style><canvas id="c"></canvas><script src="src/tongkat.js"></script>
+<script>
+const q=new URLSearchParams(location.search),n=(k,v)=>q.has(k)?+q.get(k):v,W=n('w',1366),H=n('h',768),D=n('d',1),cv=document.getElementById('c');cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';
+let T0=performance.now();const P=TongkatHD.buka(cv);while(!P.cek()){const e=performance.now();while(performance.now()-e<5);}P.gl.finish();console.log('siap',performance.now()-T0|0,'ms');
+const L=n('L',Math.min(W*.42,H*.7,660)),a=n('a',-62)*Math.PI/180,tip=[n('x',W*.37),n('y',H*.52-L*.42)],tail=[tip[0]-Math.cos(a)*L,tip[1]-Math.sin(a)*L];
+const zoom=n('z',1);window.potret=()=>{const t=performance.now();const s={VW:W,VH:H,tip,tail,L,t:n('t',3),I:n('I',1),ember:n('e',0),spk:n('s',0),roll:n('r',0),reach:Math.max(230,Math.min(W*.26,H*.52)),hangat:n('hg',0),alir:[n('al',1.1),n('am',0),n('an',.55),n('ac',.35)],denyut:[n('d1',-1),-1,-1,-1],ukir:[.20,.95,.86]};
+ if(zoom>1){const f=v=>[(v[0]-n('zx',W*.2))*zoom+W/2,(v[1]-n('zy',H*.7))*zoom+H/2];s.tip=f(tip);s.tail=f(tail);s.L=L*zoom;s.reach*=zoom;}
+ P.gambar(s);P.gl.finish();const b=new Uint8Array(4);P.gl.readPixels(0,0,1,1,P.gl.RGBA,P.gl.UNSIGNED_BYTE,b);return performance.now()-t|0;};window.siap=1;
+</script>

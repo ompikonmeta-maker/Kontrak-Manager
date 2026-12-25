@@ -17,8 +17,15 @@ function buka(cv, opt = {}) {
   const gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !!opt.ketat });
   if (!gl) return null;
   const G = siapkan(opt.padat || .62), tenang = !!opt.tenang, S3 = Kucing3.sh;
-  const prog = (vs, fs) => { const s = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }; const p = gl.createProgram(); gl.attachShader(p, s(gl.VERTEX_SHADER, vs)); gl.attachShader(p, s(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
+  // semua shader disusun di latar (kalau browser bisa), supaya halaman tidak membeku saat dibuka
+  const par = gl.getExtension('KHR_parallel_shader_compile'), semuaP = [];
+  const prog = (vs, fs) => { const s = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, p = gl.createProgram(), a = s(gl.VERTEX_SHADER, vs), b = s(gl.FRAGMENT_SHADER, fs), o = { p, a, b, u: {} }; gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); semuaP.push(o); return o; };
+  let shaderSiap = false;
+  function cek() {
+    if (shaderSiap) return true; if (par && !semuaP.every(o => gl.getProgramParameter(o.p, par.COMPLETION_STATUS_KHR))) return false;
+    for (const { p, a, b, u } of semuaP) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error((gl.getShaderInfoLog(a) || '') + (gl.getShaderInfoLog(b) || '') + (gl.getProgramInfoLog(p) || 'gagal menyusun shader')); const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[k] = gl.getUniformLocation(p, k); } }
+    return shaderSiap = true;
+  }
   const PB = prog(S3.VS_BULU, S3.FS_BULU), PK = prog(S3.VS_KULIT, S3.FS_KULIT), PM = prog(S3.VS_MATA, S3.FS_MATA), PL = prog(S3.VS_LANTAI, S3.FS_LANTAI), PO = prog(S3.VS_BOLA, S3.FS_BOLA), PN = prog(S3.VS_BENANG, S3.FS_BENANG);
   const buf = (d, t = gl.ARRAY_BUFFER, g = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, g); return b; };
   const pita = buf(new Float32Array([0, -1, 0, 1, .33, -1, .33, 1, .68, -1, .68, 1, 1, 0])), kotak = buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
@@ -108,6 +115,7 @@ function buka(cv, opt = {}) {
   }
   let kualitas = 1;
   function gambar() {
+    if (!cek()) return false;
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u.uVP, false, cam.VP); gl.uniform1f(PL.u.uZ, 0); gl.uniform1f(PL.u.uTerang, st.terang); const by = new Float32Array(36); kcg.forEach((c, i) => { if (!c.siap) return; const h = max(0, c.y.x), k = 1 / (1 + h * 2.4); by.set([c.x.x + .05, c.z.x + .02, (c.K.bdn[2] + c.K.paha[3] * .4) * 1.14 * (1 + h * .3), .95 * k], i * 4); by.set([c.x.x, c.z.x + c.K.bdn[4] * .85, c.K.bdn[2] * .72, .5 * k], 16 + i * 4); }); if (st.bola) by.set([st.bola.p[0], st.bola.p[2], st.bola.r * 1.15 / (1 + max(0, st.bola.p[1] - st.bola.r) * .6), .8 / (1 + max(0, st.bola.p[1] - st.bola.r) * 1.6)], 32); gl.uniform4fv(PL.u.uByg, by); gl.bindVertexArray(vKotak); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -145,7 +153,7 @@ function buka(cv, opt = {}) {
       for (let i = 0; i < 6; i++) { if (!E.t[i]) E.t[i] = ar[i].slice(); else { const k = 1 - exp(-dt * (26 - 3.4 * i)); for (let j = 0; j < 3; j++) E.t[i][j] += (ar[i][j] - E.t[i][j]) * k; E.t[i][1] = max(E.t[i][1], .085 * c.s); } if (i === 0) E.t[0] = ar[0].slice(); }
     }
   }
-  const api = { gl, cv, kcg, tanam, st, cam, titik, arahKe, layar, bidang, kena, ukur, gambar, langkah, tenang, pg, maju, tuju3, nil3, get kualitas() { return kualitas; }, set kualitas(v) { kualitas = v; }, buang() { mati = true; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
+  const api = { gl, cv, cek, kcg, tanam, st, cam, titik, arahKe, layar, bidang, kena, ukur, gambar, langkah, tenang, pg, maju, tuju3, nil3, get kualitas() { return kualitas; }, set kualitas(v) { kualitas = v; }, buang() { mati = true; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
   return api;
 }
 return { buka, siapkan, pg, maju };

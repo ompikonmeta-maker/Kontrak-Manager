@@ -9,11 +9,11 @@ const PentasKucing = (() => {
     wadah.append(cv, ov); const g = ov.getContext('2d'), KU = KucingHidup.hidupkan(P, { suara: (n, c, k) => { if (n === 'gedebuk') guncang = .22; if (opt.suara) opt.suara(n, c, k); } });
     let raf = 0, lalu = 0, mati = false, jeda = false, W = 1, H = 1, kotak = null, guncang = 0, fokus = null, bersih = true;
     /* ---------- kualitas menyesuaikan perangkat: bulu lebih sedikit & gambar lebih kecil kalau berat ---------- */
-    const TK = [[1, 2], [.72, 1.6], [.5, 1.3], [.34, 1], [.22, .8]]; let tk = 0, jml = 0, tot = 0, ms = 0, buruk = 0, sudahNaik = false;
+    const TK = [[1, 2], [.72, 1.6], [.5, 1.3], [.34, 1], [.22, .8]]; let t0Nilai = 2.2, tk = 0, jml = 0, tot = 0, ms = 0, buruk = 0, sudahNaik = false;
     const dprMau = () => { const d = devicePixelRatio || 1; return min(TK[tk][1], tk === 0 ? max(d, 1.5) : d); };
     function pakaiTingkat() { P.kualitas = TK[tk][0]; ukur(); }
     function nilai(dt) {
-      if (dt > .25 || document.hidden) return; jml++; tot += dt; if (jml < 40) return; ms = tot / jml * 1000; jml = tot = 0;
+      if (dt > .25 || document.hidden || t0Nilai > 0 && (t0Nilai -= dt) > 0) return; jml++; tot += dt; if (jml < 40) return; ms = tot / jml * 1000; jml = tot = 0;
       if (ms > 25 && tk < TK.length - 1) { tk++; pakaiTingkat(); } else if (ms > 60 && tk === TK.length - 1 && ++buruk > 2 && opt.menyerah) { opt.menyerah(); } else if (ms < 11 && tk > 0 && !sudahNaik) { sudahNaik = true; tk--; pakaiTingkat(); }
     }
     /* ---------- kamera: empat kucing selalu utuh, karpet di bawah ---------- */
@@ -38,12 +38,12 @@ const PentasKucing = (() => {
     function bingkai(t) {
       raf = 0; if (mati || jeda) return; raf = requestAnimationFrame(bingkai); if (!lalu) lalu = t; let dt = (t - lalu) / 1000; lalu = t; nilai(dt); dt = min(dt, .05); const n = max(1, Math.ceil(dt / .017)); for (let i = 0; i < n; i++) KU.langkah(dt / n);
       if (guncang > 0) { guncang -= dt; const k = max(0, guncang) * 22; cv.style.transform = guncang > 0 ? `translateY(${(sin(guncang * 70) * k).toFixed(1)}px)` : ''; }
-      P.gambar(); emote();
+      if (P.cek()) { while (antreMasuk.length) KU.masuk(antreMasuk.shift(), .05); P.gambar(); emote(); }
     }
     const jalan = () => { if (!raf && !mati && !jeda) { lalu = 0; raf = requestAnimationFrame(bingkai); } };
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!mati && opt.menyerah) opt.menyerah(); });
     const keDunia = (x, y, z) => P.bidang(x - kotak.left, y - kotak.top, z);
-    pakaiTingkat(); jalan(); P.tanam(c => KU.masuk(c, .05));                                       // kucing melompat masuk begitu bulunya siap
+    pakaiTingkat(); jalan(); const antreMasuk = []; P.tanam(c => { antreMasuk.push(c); });                                       // kucing melompat masuk begitu bulunya siap
     return {
       P, KU, ukur, el: cv,
       /** titik layar yang dilihat kucing (kursor, huruf yang sedang diketik); null = lihat ke depan */

@@ -3,7 +3,7 @@
 <script>
 const q=new URLSearchParams(location.search),W=+q.get('w')||715,H=+q.get('h')||678,D=+q.get('d')||2,cv=document.getElementById('c');cv.style.width=W+'px';cv.style.height=H+'px';
 let sd=+q.get('sd')||7;Math.random=()=>(sd=sd*16807%2147483647)/2147483647;
-const t0=performance.now();const P=PanggungKucing.buka(cv,{padat:+q.get('p')||.62,tebal:+q.get('tb')||1});if(q.get('cy'))P.cam.tuju[1]=+q.get('cy');if(q.get('cl'))P.cam.lebar=+q.get('cl');if(q.get('ct'))P.cam.tinggi=+q.get('ct');P.ukur(W,H,D);P.tanam(null,true);const KU=KucingHidup.hidupkan(P,{serempak:1});window.P=P;window.KU=KU;console.log('siap',performance.now()-t0|0,'ms',P.kcg.map(c=>c.n).join('+'),'=',P.kcg.reduce((a,c)=>a+c.n,0));
+const t0=performance.now();const P=PanggungKucing.buka(cv,{padat:+q.get('p')||.62,tebal:+q.get('tb')||1});if(q.get('cy'))P.cam.tuju[1]=+q.get('cy');if(q.get('cl'))P.cam.lebar=+q.get('cl');if(q.get('ct'))P.cam.tinggi=+q.get('ct');P.ukur(W,H,D);while(!P.cek()){const e=performance.now();while(performance.now()-e<5);}P.tanam(null,true);const KU=KucingHidup.hidupkan(P,{serempak:1});window.P=P;window.KU=KU;console.log('siap',performance.now()-t0|0,'ms',P.kcg.map(c=>c.n).join('+'),'=',P.kcg.reduce((a,c)=>a+c.n,0));
 window.maju=(s)=>{for(let i=0;i<s*60;i++)KU.langkah(1/60);};
 window.potret=()=>{const t=performance.now();P.gambar();P.gl.finish();const a=new Uint8Array(4);P.gl.readPixels(0,0,1,1,P.gl.RGBA,P.gl.UNSIGNED_BYTE,a);return performance.now()-t|0;};
 if(q.get('k')){const c=P.kcg[+q.get('k')-1];P.cam.tuju=[c.x.x,c.K.tinggi*(+q.get('y')||.55),0];P.cam.lebar=+q.get('l')||2.4;P.cam.tinggi=+q.get('t')||2;P.ukur(W,H,D);}
