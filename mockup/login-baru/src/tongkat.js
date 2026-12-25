@@ -103,6 +103,7 @@ uniform vec4 uAlir;   // posisi muka cahaya di ukiran, terang mukanya, nyala tet
 uniform vec4 uDenyut,uKuat; // denyut cahaya yang merambat di ukiran: posisi (−1 = tidak ada) dan kuatnya
 uniform vec4 uTenang; // daerah form: relief dinding dihaluskan (x mulai, x penuh, y mulai, y penuh)
 uniform vec3 uUkir;   // warna cahaya di ukiran
+uniform vec3 uKayuK,uKayuT; // warna kayu pilihan orang: dikali, lalu ditambah
 float bend(float u){return .030*u*(1.-u)*sin(u*7.6+.5);}
 /* nyala ukiran di sepanjang tongkat */
 float nyala(float u){float e=S(uAlir.x+.004,uAlir.x-.030,u)*(uAlir.z*(.80+.20*sin(uT*2.3-u*17.))+uAlir.y*exp(-max(0.,uAlir.x-u)/.13));for(int i=0;i<4;i++){float q=uDenyut[i];if(q>0.)e+=uKuat[i]*exp(-sq((u-q)/.030))*S(1.02,.9,q);}return e;}
@@ -145,7 +146,7 @@ void main(){
    P=O+D*(kena?t:tm);vec3 k=P-PA;u=clamp(dot(k,KT)/LW,0.,1.);float x0=dot(k,KS)-bend(u)*LW,z0=dot(k,KW),ff=atan(x0,z0);f=ff+uRoll;float X=u*1000.;
    vec3 ro=normalize(KS*x0+KW*z0),fi=cross(KT,ro);fi*=sign(dot(fi,KS*cos(ff)-KW*sin(ff)));vec4 R=ambil(u,f);vec4 A=textureLod(tA,vec2(u,f/(2.*PI)),uLod);float ds=2.,sl=(R0(X+ds)-R0(X-ds))/(2.*ds);sl=clamp(sl,-2.2,2.2);
    float gx=(R.g-.5)*6.+sl,gy=(R.b-.5)*6.;vec3 N=normalize(ro-KT*gx-fi*gy);vec3 al=A.rgb*A.rgb,Vv=-D;if(dot(N,Vv)<.02)N=normalize(N+Vv*(.04-dot(N,Vv)));
-   bool kn=(X>295.6&&X<304.4)||(X>321.6&&X<330.4)||(X>493.8&&X<502.2),kc=X>=304.4&&X<=321.6;float ks=kn?.23:kc?.10:mix(.40,.33,S(300.,520.,X))+.30*(1.-A.a);vec3 F0=kn?al:vec3(kc?.07:.05);
+   bool kn=(X>295.6&&X<304.4)||(X>321.6&&X<330.4)||(X>493.8&&X<502.2),kc=X>=304.4&&X<=321.6;if(!kn&&!kc)al=al*uKayuK+uKayuT*(.35+.65*A.a);float ks=kn?.23:kc?.10:mix(.40,.33,S(300.,520.,X))+.30*(1.-A.a);vec3 F0=kn?al:vec3(kc?.07:.05);
    // cahaya ujung: bola terang, bukan titik. Bayangan ukiran dirunut ke arah ujung
    vec3 Lp=PB+KT*.010*LW+vec3(0,0,.085*uL);vec3 l=Lp-P;float dj=length(l);l/=dj;float bg=1.;{float el=max(.16,dot(ro,l)),h0=jari(u,f),oc=0.;for(int i=1;i<=7;i++){float du=.0026*pow(float(i),1.45);if(u+du>.995)break;float e=(jari(u+du,f)-h0-el*du*LW)/(LW*(.0012+du*.16));oc=max(oc,e);}bg=1.-.86*S(.05,1.05,oc);}
    float nl=dot(N,l),df=max(0.,(nl+.10)/1.10)*bg,fa=1./(1.+sq(dj/(uL*.56)));
@@ -195,7 +196,7 @@ function buka(cv, opt = {}) {
       if (!cek()) return false; dinding(s.VW, s.VH); const P = semua.utama, u = P.u; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P.p); pasang(0, tR, u.tR); pasang(1, tA, u.tA); pasang(2, tW, u.tW);
       gl.uniform2f(u.uRes, cv.width, cv.height); gl.uniform2f(u.uView, s.VW, s.VH); gl.uniform2f(u.uTip, ...s.tip); gl.uniform2f(u.uTail, ...s.tail);
       for (const [k, v] of [['uT', s.t % 1000], ['uI', s.I], ['uL', s.L], ['uReach', s.reach], ['uEmber', s.ember], ['uSpk', s.spk], ['uRoll', s.roll], ['uHangat', s.hangat || 0], ['uGemuk', s.gemuk || 1], ['uMuncul', s.muncul == null ? 1 : s.muncul], ['uLod', Math.max(0, Math.log2(NX / (s.L * cv.width / s.VW)) * .85 - .15)]]) gl.uniform1f(u[k], v);
-      gl.uniform4f(u.uAlir, ...s.alir); gl.uniform4f(u.uDenyut, ...s.denyut); gl.uniform4f(u.uKuat, ...(s.kuat || [.9, .9, .9, .9])); gl.uniform4f(u.uTenang, ...(s.tenang || [1e5, 2e5, 1e5, 2e5])); gl.uniform3f(u.uUkir, ...s.ukir); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
+      gl.uniform4f(u.uAlir, ...s.alir); gl.uniform4f(u.uDenyut, ...s.denyut); gl.uniform4f(u.uKuat, ...(s.kuat || [.9, .9, .9, .9])); gl.uniform4f(u.uTenang, ...(s.tenang || [1e5, 2e5, 1e5, 2e5])); gl.uniform3f(u.uUkir, ...s.ukir); gl.uniform3f(u.uKayuK, ...(s.kayu || [1, 1, 1]).slice(0, 3)); gl.uniform3f(u.uKayuT, ...(s.kayu && s.kayu.length > 5 ? s.kayu.slice(3) : [0, 0, 0])); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
     },
     buang() { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   };

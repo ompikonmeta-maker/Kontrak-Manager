@@ -704,6 +704,12 @@ bagian simpan yang dikunci dipersingkat.
 - Kucing jadi menyeramkan → wajah kembali ke gaya kucing lama: mata putih, pupil hitam besar, mulut kecil tanpa gigi, tanpa belang di muka, bulu pendek; sedih, senang, mengintip, menggaruk dibuat ulang.
 - Hapus semua animasi kucing di dalam SKM → 4E, 4F, 4H dihapus; 4B, 4C, 4J tanpa kucing.
 
+## Mockup Login baru SKM: jawaban rev 2 → rev 3 (25 Des 2026)
+- Kucing 3D: "agak mengkhawatirkan bentuknya, tidak sesuai harapan", pengguna melampirkan video kucing hitam sebagai rujukan → kucing 3D dibuang, digambar ulang gaya tinta datar seperti video. Dua pilihan: berempat atau satu kucing hitam. Videonya tidak disimpan di repo, kecuali satu potongan kecil untuk pembanding di mockup (`gambar/rujukan.webp`).
+- Jawaban: 1 tetap yang lama (untuk versi 3D); 2 Pakai; 2H Mau; 2I Tidak; 2J Mau; 3 Baru; 4A, 4B, 4C, 4G, 4I, 4J Mau; 4D Tidak; 5C–5L Setuju; 6A Mau; 6B 1,5 detik.
+- 5B (dikutip): "BAST Eksepsi pasti 1 PICnya walau kontraknya beda. jadi lgsg pilih satu saja." → form pembuatan meminta satu PIC untuk nomor Eksepsi/BAKD dan semua kontraknya.
+- Belum dibuild. Masih ditanya: 1, 2H, 2J, 5B (gambarnya), 6C (kucing di Ganti password).
+
 ## v5.13.0 — animasi tunggu saat tombol Masuk ditekan, 24 Des 2026
 - Laporan pengguna: tidak ada animasi saat menunggu setelah tombol Masuk ditekan (benar: tombol hanya redup + "Masuk…"). Mockup rev 1 berisi 3 ide (https://claude.ai/artifact/FtvSn4Um7Cjfmb1eERhjVF).
 - Jawaban (dikutip apa adanya): "saya suka versi 1 tapi dengan animasi kucing di 2A saya setuju juga. Untuk 2B tidak ya. jadi build 1A ditambhan 2A untuk anismasi bola untuk tema kucing. tema tongkat tetep sama saja mekanismenya, tapi loading air pada tombol aja yg dipake".

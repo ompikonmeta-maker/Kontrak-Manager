@@ -117,7 +117,7 @@ body{margin:0;background:var(--out);color:var(--fg);font:15px/1.55 var(--huruf);
 .pn.usl .pn-j{color:var(--c2)}
 .us{background:var(--card);border-radius:24px;padding:16px 18px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;min-width:0}
 .us>.pl{justify-self:end}
-.us.lbr{grid-column:1/-1;box-shadow:inset 0 0 0 2px var(--crit)}
+.us.lbr{grid-column:1/-1;box-shadow:inset 0 0 0 2px var(--c2)}
 .us-k{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .us-k h3{font-size:15.5px;font-weight:600;margin:0;color:var(--ink);flex:1 1 220px;min-width:0;line-height:1.3}
 .brsp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
@@ -270,3 +270,10 @@ details.lagi .dft{margin-top:4px;grid-template-columns:repeat(auto-fit,minmax(mi
 .d-ls b{color:var(--fg);font-size:13.5px;display:block}
 .d-ls .pil{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.d-tt i{animation:none}}
+
+.fm5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fm5>*{display:grid;gap:4px;min-width:0}
+.fm5 span{font-size:12.5px;color:var(--mute)}
+.fm5 i{font-style:normal;background:var(--soft);border-radius:12px;padding:0 13px;height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.fm5 label{grid-column:1/-1}
+.fm5 select{height:44px;border-radius:12px;border:2px solid var(--c2);background:var(--card);color:var(--fg);font:500 16px var(--huruf);padding:0 10px;width:100%}

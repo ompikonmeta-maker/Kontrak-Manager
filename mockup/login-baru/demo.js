@@ -71,25 +71,6 @@ const C4 = { id: '4C', t: 'Perlu Perhatian habis satu-satu', saran: 1, lama: '0,
     return async () => { for (const b of [...d.querySelectorAll('.d-br')]) { if (!H.hidup()) return; await beres(b); await tunggu(160); } };
   } };
 
-/* ---------- 4D ---------- */
-const SH = [['K.TEL.1228/HK.810', 'FF', 'BAST DONE 19/11/2026'], ['SPK-0117/TSAT', 'SO-FF', 'Drafting Dokumen', 2, 'BAST DONE 17/12/2026'], ['K.TEL.1298/HK.810', 'FF', 'Sirkulir Dokumen'], ['SPK-0234/TSAT', '(kosong)', 'Sirkulir Dokumen', 1, 'SO-FF']];
-const D4 = { id: '4D', t: 'Data jalan ke sheet unit', saran: 1, lama: 'Selama menunggu server',
-  kapan: 'Tombol Cek saja dan Update di Sheet unit.', skg: 'Roda putar dan tulisan.', guna: 'Bedanya kelihatan: Cek saja hanya menyinari, Update benar-benar mengisi sel.',
-  html: () => `<div class="d-ds"><div class="d-dr">${logo('var(--bg)')}<div data-t><b>Mansol</b> · tab Data Mansol</div></div><div class="d-sh"><div><span>No. kontrak</span><span>UIC</span><span>UPDATE SI</span></div>${SH.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span></div>`).join('')}<i class="d-spu"></i></div><div class="d-ak" style="margin:0"><button type="button" class="bt kecil" data-c>Cek saja</button><button type="button" class="bt ac kecil" data-u>Update</button></div></div>`,
-  pasang(el) {
-    const w = el.querySelector('.d-ds'), sh = el.querySelector('.d-sh'), t = el.querySelector('[data-t]'), sp = el.querySelector('.d-spu'), lg = el.querySelector('.logo'), c = el.querySelector('[data-c]'), u = el.querySelector('[data-u]'), br = [...sh.children].slice(1), beda = SH.map((r, i) => r[3] ? { s: br[i].children[r[3]], v: r[4] } : null).filter(Boolean); let sibuk = false, sudah = false;
-    const kunci = v => { sibuk = v; c.disabled = u.disabled = v; };
-    const cek = async () => { if (sibuk) return; kunci(true); t.innerHTML = 'Mengecek <b>4 baris</b>, belum menulis apa pun…'; const H0 = sh.offsetHeight, L = 1150; g(sp, [{ opacity: 1, transform: 'translateY(-40px)' }, { opacity: 1, transform: `translateY(${H0 - 20}px)`, offset: .92 }, { opacity: 0, transform: `translateY(${H0}px)` }], { duration: L, easing: 'linear' });
-      if (!sudah) for (const b of beda) setTimeout(() => { b.s.classList.add('beda'); g(b.s, [{ filter: 'brightness(1.35)' }, { filter: 'none' }], 380); }, TENANG ? 0 : L * (b.s.parentElement.offsetTop + 24) / (H0 + 20)); await tunggu(L + 60); t.innerHTML = sudah ? '<b>Sudah sama semua.</b>' : '<b>2 sel berbeda.</b> Belum ada yang ditulis.'; kunci(false); };
-    const tulis = async () => { if (sibuk) return; if (sudah) { t.innerHTML = '<b>Tidak ada yang perlu ditulis.</b>'; return; } kunci(true); let n = 0; t.innerHTML = 'Menulis <b><span class="gl">0</span> dari 2</b> sel…'; const q = w.getBoundingClientRect(), a = lg.getBoundingClientRect(), x0 = a.left - q.left + a.width / 2 - 7, y0 = a.top - q.top + a.height / 2 - 7;
-      g(lg, [{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], 360);
-      await Promise.all(beda.map(async (b, i) => { await tunggu(120 + i * 330); const s = b.s.getBoundingClientRect(), x1 = s.left - q.left + s.width / 2 - 7, y1 = s.top - q.top + s.height / 2 - 7, e = document.createElement('i'); e.className = 'd-pkt'; w.appendChild(e);
-        await g(e, [{ opacity: 0, transform: `translate(${x0}px,${y0}px) scale(.4)` }, { opacity: 1, transform: `translate(${x0 + (x1 - x0) * .22}px,${y0 + (y1 - y0) * .04}px) scale(1.1)`, offset: .25 }, { opacity: 1, transform: `translate(${x0 + (x1 - x0) * .74}px,${y0 + (y1 - y0) * .42}px) scale(1)`, offset: .66 }, { opacity: 1, transform: `translate(${x1}px,${y1}px) scale(.8)` }], { duration: 560, easing: 'cubic-bezier(.45,0,.4,1)' }).finished.catch(() => {}); e.remove();
-        b.s.textContent = b.v; b.s.className = 'isi'; g(b.s, [{ transform: 'scale(1.07)', filter: 'brightness(1.25)' }, { transform: 'none', filter: 'none' }], { duration: 420, easing: PEGAS }); const m = t.querySelector('.gl'); if (m) gulir(m, ++n, { lama: 240 }); }));
-      await tunggu(420); sudah = true; t.innerHTML = `<b>2 sel ditulis.</b> Terakhir ditulis hari ini ${jamKini()}`; kunci(false); };
-    c.onclick = cek; u.onclick = tulis; return async () => { await cek(); await tunggu(700); await tulis(); };
-  } };
-
 /* ---------- 4G ---------- */
 const G4 = { id: '4G', t: 'Tanda tersimpan di tempatnya', saran: 1, lama: '0,4 detik',
   kapan: 'Semua isian yang tersimpan otomatis di detail kontrak.', skg: 'Pesan kecil di bawah layar, jauh dari isian yang diketik.', guna: 'Jawaban ada di tempat mata melihat. Tidak perlu menebak "ini sudah tersimpan belum?"',
@@ -123,7 +104,7 @@ const J4 = { id: '4J', t: 'Daftar kosong yang menolong', saran: 1, lama: '0,3 de
     kosong(); return null;
   } };
 
-const DAFTAR = [A4, B4, C4, D4, G4, I4, J4];
+const DAFTAR = [A4, B4, C4, G4, I4, J4];
 /** pasang satu contoh ke wadah; mengembalikan { ulang(main) } */
 function hidupkan(w, c) {
   let sesi = 0, jam = [];

@@ -1,11 +1,9 @@
-<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:radial-gradient(90% 60% at 50% 74%,#21384c 0,#16273a 38%,#0f1925 78%)}canvas{display:block}</style><canvas id="c"></canvas>
-<script src="src/kucing.js"></script><script src="src/kucing-gerak.js"></script><script src="src/kucing-otak.js"></script>
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fdfdfd}canvas{display:block}</style><canvas id="c"></canvas><script src="src/kucing-tinta.js"></script>
 <script>
-const q=new URLSearchParams(location.search),W=+q.get('w')||715,H=+q.get('h')||678,D=+q.get('d')||2,cv=document.getElementById('c');cv.style.width=W+'px';cv.style.height=H+'px';
-let sd=+q.get('sd')||7;Math.random=()=>(sd=sd*16807%2147483647)/2147483647;
-const t0=performance.now();const P=PanggungKucing.buka(cv,{padat:+q.get('p')||.62,tebal:+q.get('tb')||1});if(q.get('cy'))P.cam.tuju[1]=+q.get('cy');if(q.get('cl'))P.cam.lebar=+q.get('cl');if(q.get('ct'))P.cam.tinggi=+q.get('ct');P.ukur(W,H,D);while(!P.cek()){const e=performance.now();while(performance.now()-e<5);}P.tanam(null,true);const KU=KucingHidup.hidupkan(P,{serempak:1});window.P=P;window.KU=KU;console.log('siap',performance.now()-t0|0,'ms',P.kcg.map(c=>c.n).join('+'),'=',P.kcg.reduce((a,c)=>a+c.n,0));
-window.maju=(s)=>{for(let i=0;i<s*60;i++)KU.langkah(1/60);};
-window.potret=()=>{const t=performance.now();P.gambar();P.gl.finish();const a=new Uint8Array(4);P.gl.readPixels(0,0,1,1,P.gl.RGBA,P.gl.UNSIGNED_BYTE,a);return performance.now()-t|0;};
-if(q.get('k')){const c=P.kcg[+q.get('k')-1];P.cam.tuju=[c.x.x,c.K.tinggi*(+q.get('y')||.55),0];P.cam.lebar=+q.get('l')||2.4;P.cam.tinggi=+q.get('t')||2;P.ukur(W,H,D);}
-KU.tuju=[+(q.get('tx')||2),1.2,6];if(q.get('m'))P.kcg.forEach((c,i)=>KU.masuk(c,[.3,0,.9,.15][i]));else{P.kcg.forEach(c=>c.masuk=null);maju(1.2);}window.siap=1;
+// lembar pose: ?w=hitam ; tiap kotak satu pose. Tiga pertama meniru bingkai video rujukan.
+const Q=new URLSearchParams(location.search),w=Q.get('w')||'hitam',S=+Q.get('s')||95,D=2,KT=360,LB=5,c=document.getElementById('c'),K=KucingTinta.buat(w,{badan:+Q.get('b')||1,lebar:+Q.get('l')||1});
+const P=[{yw:.20,pt:.24,rl:-.10,gx:.03,gy:-.05},{yw:-.62,pt:.26,rl:.26,gx:-.24,gy:-.10},{yw:-.12,pt:.10,rl:.08,gx:-.06,gy:-.03},{yw:-.62,pt:.26,rl:.26,A:[1,1]},{yw:-.62,pt:.26,rl:.26,A:[.6,.6],gx:-.4},
+ {},{yw:.5,pt:0,gx:.4},{tg:[1,1],A:[1,1],pt:-.08},{pt:-.35,gy:.3},{pt:.5,gy:-.4},{A:[1,1],sn:1,senyum:1},{tl:[1,1],basah:1,pup:1,pt:-.12,sedih:1},{mul:1,A:[1,1],pt:.25},{tg:[1,1],ts:[.42,0],yw:.2,pup:.9},{tw:[.4,0],yw:-.3,mul:.35}];
+const g=c.getContext('2d'),B=Math.ceil(P.length/LB);c.width=KT*LB*D;c.height=KT*B*D;c.style.width=KT*LB+'px';g.fillStyle=Q.get('bg')||'#fdfdfd';g.fillRect(0,0,9999,9999);const t0=performance.now();
+P.forEach((p,i)=>{g.save();g.scale(D,D);g.beginPath();g.rect(i%LB*KT,(i/LB|0)*KT,KT,KT);g.clip();g.translate(i%LB*KT+KT/2,(i/LB|0)*KT+KT*.50);g.scale(S,S);K.gambar(g,Object.assign(KucingTinta.DIAM(),{dasar:2},p),1/S);g.restore();});document.title=((performance.now()-t0)/P.length).toFixed(2)+' ms/kucing';
 </script>
