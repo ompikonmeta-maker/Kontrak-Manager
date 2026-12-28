@@ -151,18 +151,7 @@ html.lm-on,html.lm-on body{background:#05080d;color-scheme:dark}
 }
 /* 2H · form menyingkir selama cahaya menulis sapaan */
 #login.sapa .lm-form{opacity:0;transition:opacity .3s ease .06s}
-/* 2J · pilih kayu tongkat */
-#login.mode-cat .lm-kyb,#login.mode-cat .lm-kayu,#login.nogl .lm-kyb{display:none}
-#login .lm-kyb i{width:19px;height:19px;border-radius:50%;box-shadow:0 0 0 1.7px currentColor;outline:3px solid transparent}
-#login .lm-kayu{position:absolute;right:0;top:50px;display:grid;gap:2px;padding:7px;border-radius:20px;background:#17212e;box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(230,236,243,.12);min-width:148px}
-#login .lm-kayu[hidden]{display:none}
-#login .lm-kayu button{display:flex;align-items:center;gap:11px;height:44px;border:0;border-radius:14px;background:transparent;padding:0 14px 0 10px;font-size:14px;color:#cdd7e3;text-align:left}
-#login .lm-kayu button:hover{background:rgba(230,236,243,.07)}
-#login .lm-kayu button[aria-checked=true]{background:rgba(34,195,181,.17);color:#fff;font-weight:600}
-#login .lm-kayu i{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 @media (max-width:759px){
   #login .lm-tools{left:0;justify-content:flex-end;pointer-events:none}
   #login .lm-tools>*{pointer-events:auto}
-  #login .lm-kyb{position:absolute;left:14px;top:46px}
-  #login .lm-kayu{left:16px;right:auto;top:92px}
 }

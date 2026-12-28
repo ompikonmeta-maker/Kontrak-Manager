@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login piknik SKM</title>
-<meta name="claude:search" content="Mockup halaman login SKM bersuasana piknik tepi sungai, dalam gaya kartun dan realistis, masing-masing cerah, senja, dan hujan. Bisa dicoba: pegang pohon, balik halaman buku ke kiri atau kanan, usap rumput, geser jam, dan pilih cuaca. Kotak login berefek kaca. Ada tampilan laptop dan HP serta label nomor untuk memberi masukan.">
+<meta name="claude:search" content="Mockup halaman login SKM bersuasana piknik tepi sungai bergaya kartun: cerah, senja, dan hujan. Bisa dicoba: pegang pohon, balik halaman buku ke kiri atau kanan, usap rumput, geser jam, dan pilih cuaca. Kotak login berefek kaca. Ada tampilan laptop dan HP serta label nomor untuk memberi masukan.">
 <style>
 /*FONT*/
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101a1c);--ink:light-dark(#16303a,#e8f2f3);--mute:light-dark(#4a636c,#a6bcc2);--garis:light-dark(#cddde1,#2a4048);--isi:light-dark(#e8f3f4,#1a2d34);--ak:light-dark(#0f6b78,#1a8592)}
@@ -16,7 +16,7 @@ h1{font-size:32px;line-height:1.1;margin:0;font-weight:600}
 .pil button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--garis);background:transparent;font-weight:500;font-size:15px}
 .pil button:hover{background:var(--isi)}
 .pil button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff}
-.atur{display:grid;grid-template-columns:auto minmax(220px,1fr) auto;gap:10px 30px;align-items:end;margin-bottom:14px}
+.atur{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;align-items:end;margin-bottom:14px}
 .atur>div>b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px}
 .atur input{display:block;width:100%;height:44px;margin:0;accent-color:var(--ak)}
 .atur output{font-weight:600;font-variant-numeric:tabular-nums}
@@ -96,10 +96,9 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 12px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.lp .masuk.tunggu i{transition:none;width:50%}}
 </style></head><body>
 <div class="hal">
-<header class="kpl"><div><h1>Login piknik SKM</h1><p>Mockup rev 4. Klik di mana saja untuk menyalakan suara.</p></div>
+<header class="kpl"><div><h1>Login piknik SKM</h1><p>Mockup rev 5. Klik di mana saja untuk menyalakan suara.</p></div>
 <div class="pil"><button id="bLap" aria-pressed="true">Laptop</button><button id="bHp" aria-pressed="false">HP</button><button id="bLab" aria-pressed="true">Label nomor</button></div></header>
 <div class="atur">
-<div><b><span class="no">4</span>Gaya gambar</b><div class="pil" id="gy"><button data-g="kartun">Kartun</button><button data-g="nyata">Realistis</button></div></div>
 <div><b><span class="no">2</span><label for="jam">Jam login</label><output id="jamT" for="jam"></output></b><input id="jam" type="range" min="0" max="1425" step="15"></div>
 <div><b><span class="no">3</span>Cuaca (contoh)</b><div class="pil" id="cu"><button data-h="0">Tidak hujan</button><button data-h="1">Hujan</button></div></div>
 </div>
@@ -117,22 +116,22 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 12px;font-weight:600}
     <p class="salah" id="salah" role="alert" hidden></p>
     <div class="f"><label class="t" for="lu">Username</label><input id="lu" autocapitalize="none" spellcheck="false"></div>
     <div class="f"><label class="t" for="lp1">Password</label><input id="lp1" type="password" autocomplete="off"><button class="mata" id="mata" type="button" aria-pressed="false" aria-label="Tampilkan password"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button><small>Lupa password? Minta admin FF untuk mereset.</small></div>
-    <button class="masuk" id="masuk" type="submit"><i></i><span>Masuk</span></button><p class="kaki"><span>Mockup rev 4</span><span>Cuaca: BMKG Kuningan Barat</span></p></form>
+    <button class="masuk" id="masuk" type="submit"><i></i><span>Masuk</span></button><p class="kaki"><span>Mockup rev 5</span><span>Cuaca: BMKG Kuningan Barat</span></p></form>
   <div class="mekar" id="mekar"></div>
   <div class="skm" id="skm" hidden><div><!--LOGO--><h3>Sampai di Beranda SKM</h3><p>Di SKM asli, Beranda langsung terbuka di sini.</p><button id="ulang" type="button">Kembali ke login</button></div></div>
 </div></div></div>
-<h2>Enam gambar, klik untuk membandingkan</h2>
+<h2>Tiga gambar, klik untuk membandingkan</h2>
 <div class="enam" id="enam"></div>
 <h2>Yang bisa dicoba</h2>
 <ul class="coba" id="coba">
-<li><span class="no">1A</span><div><b>Pohon</b><p>Sentuh atau usap daun. Tiap gerombol daun bergetar sendiri, merambat dari titik yang dipegang. Dahannya diam. Bunyinya gemerisik daun dan ranting.</p><div class="pil"><button data-a="pohon">Coba</button></div></div></li>
+<li><span class="no">1A</span><div><b>Pohon</b><p>Sentuh atau usap daun. Tiap lembar daun menyibak sendiri menjauhi tangan, lalu kembali. Dahannya diam. Bunyinya gemerisik daun dan ranting.</p><div class="pil"><button data-a="pohon">Coba</button></div></div></li>
 <li><span class="no">1B</span><div><b>Buku</b><p>Klik halaman kanan, kertas terbuka ke kiri. Klik halaman kiri, kertas terbuka ke kanan. Bunyinya kertas dibalik.</p><div class="pil"><button data-a="buku-kanan">Halaman kanan</button><button data-a="buku-kiri">Halaman kiri</button></div></div></li>
-<li><span class="no">1C</span><div><b>Rumput</b><p>Usap atau tekan. Tiap helai tersibak sendiri, lalu tegak lagi dengan kecepatan berbeda. Bunyinya gemerisik rumput, lebih rendah dari daun.</p><div class="pil"><button data-a="rumput">Coba</button></div></div></li>
+<li><span class="no">1C</span><div><b>Rumput</b><p>Usap atau tekan. Tiap helai tersibak sendiri, lalu tegak lagi. Hanya rumput di bagian bawah gambar. Bunyinya gemerisik rumput, lebih rendah dari daun.</p><div class="pil"><button data-a="rumput">Coba</button></div></div></li>
 <li><span class="no">2</span><div><b>Ikut jam</b><p>Pukul 05.00 sampai 14.59 cerah. Mulai 15.00 senja, sampai pagi. Geser jam di atas untuk mencoba.</p></div></li>
 <li><span class="no">3</span><div><b>Ikut cuaca</b><p>Kalau hujan, gambar hujan dipakai, jam berapa pun. Di mockup ini cuaca dipilih sendiri. Di SKM asli diambil dari BMKG untuk Kelurahan Kuningan Barat, lokasi Telkom Landmark Tower.</p></div></li>
 <li><span class="no">5</span><div><b>Kaca</b><p>Kaca bening. Pemandangan yang bergerak tetap terlihat di baliknya, diredupkan sedikit supaya tulisan jelas.</p></div></li>
 <li><span class="no">6</span><div><b>Suara dan halaman login</b><p>Satu tombol mematikan semua suara. Satu lagi memilih Piknik, Tongkat sihir, atau Kucing.</p></div></li>
-<li><span class="no">7</span><div><b>Saat tombol Masuk ditekan</b><p>Tombol terisi pelan. Gagal hanya kalimat pendek. Berhasil: angin berhembus, cahaya melebar, SKM terbuka.</p><div class="pil"><button data-a="tunggu">Menunggu</button><button data-a="gagal">Gagal</button><button data-a="hasil">Berhasil</button></div></div></li>
+<li><span class="no">7</span><div><b>Saat tombol Masuk ditekan</b><p>Tombol terisi pelan. Gagal hanya kalimat pendek. Berhasil: angin sepoi lewat dari kiri ke kanan sekitar 2,5 detik, cahaya melebar, SKM terbuka.</p><div class="pil"><button data-a="tunggu">Menunggu</button><button data-a="gagal">Gagal</button><button data-a="hasil">Berhasil</button></div></div></li>
 </ul>
 <p class="kecil">Suara memakai rekaman bebas lisensi (CC0) dari OpenGameArt. Isi form di mockup ini tidak dikirim ke mana pun.</p>
 </div>
@@ -141,7 +140,7 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 12px;font-weight:600}
 {
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lp=$('#lp'),pe=$('#pentas'),fm=$('#form'),U=$('#lu'),P=$('#lp1'),tb=$('#masuk'),menu=$('#menu');
 const simpan=(k,v)=>{try{if(v===undefined)return localStorage.getItem('mockup-piknik3-'+k);localStorage.setItem('mockup-piknik3-'+k,v)}catch(e){return null}};
-let hp=innerWidth<640,skala=1,sibuk=false,kali=0,gaya=Q.get('g')||simpan('gaya')||'kartun',hujan=Q.get('h')==='1',jam=Q.has('j')?+Q.get('j')*60:new Date().getHours()*60+Math.floor(new Date().getMinutes()/15)*15;
+let hp=innerWidth<640,skala=1,sibuk=false,kali=0,gaya='kartun',hujan=Q.get('h')==='1',jam=Q.has('j')?+Q.get('j')*60:new Date().getHours()*60+Math.floor(new Date().getMinutes()/15)*15;
 const labs=[['1A','left:31%;top:9%','left:14px;top:63px'],['1B','left:52%;top:87.5%','left:66%;top:93%'],['1C','left:3.5%;top:82%','left:5%;top:92%'],['6','right:136px;top:29px','right:14px;top:63px']].map(([t,a,b])=>{const s=document.createElement('span');s.className='no lab';s.textContent=t;lp.append(s);return[s,a,b]});
 for(const[t,e,c]of[['5',fm,'left:-12px;top:44px'],['7',tb,'right:14px;top:11px;z-index:2']]){const s=document.createElement('span');s.className='no lab';s.textContent=t;s.style.cssText=c;e.append(s)}
 function tata(){const h=$('.hal'),w=h.clientWidth-2*parseFloat(getComputedStyle(h).paddingLeft),LL=hp?390:1280,TT=hp?800:720;skala=hp?Math.min(1,(w-18)/LL):w/LL;const b=$('#layar');b.classList.toggle('hp',hp);lp.classList.toggle('kecilan',hp);b.style.width=LL*skala+'px';b.style.height=TT*skala+'px';const s=$('#skala');s.style.width=LL+'px';s.style.height=TT+'px';s.style.transform=`scale(${skala})`;$('#bLap').setAttribute('aria-pressed',!hp);$('#bHp').setAttribute('aria-pressed',hp);labs.forEach(([e,a,c])=>e.style.cssText=hp?c:a)}
@@ -150,15 +149,14 @@ const kaca=()=>fm.hidden?null:{x:fm.offsetLeft,y:fm.offsetTop-(hp?0:fm.offsetHei
 const pk=Piknik.buka(pe,{gambar:GAMBAR,peta:PETA,bawah:BAWAH,topeng:TOPENG,komposisi:KOMPOSISI,panel:kaca,skala:()=>skala,tenang:calm,hd:Q.has('hd'),bunyi:(n,k,x)=>Suara.bunyi(n,k,x)});window.pk=pk;if(!pk.gl)lp.classList.add('tanpagl');
 new ResizeObserver(()=>pk.kaca(kaca())).observe(fm);
 const NM={cerah:'cerah',senja:'senja',hujan:'hujan'},pilih=()=>hujan?'hujan':jam>=300&&jam<900?'cerah':'senja',jt=()=>String(jam/60|0).padStart(2,'0')+'.'+String(jam%60).padStart(2,'0');
-const DARI={'kartun-cerah':'Gambar kamu','kartun-senja':'Gambar kamu','kartun-hujan':'Gambar kamu','nyata-cerah':'Gambar kamu','nyata-senja':'Saya olah dari foto cerah','nyata-hujan':'Saya olah dari foto cerah'};
-$('#enam').innerHTML=['kartun','nyata'].flatMap((g,i)=>['cerah','senja','hujan'].map((c,j)=>`<button data-g="${g}" data-c="${c}"><img alt="" src="${GAMBAR[g+'-'+c]}"><span class="t"><span class="no">4${'ABCDEF'[i*3+j]}</span>${g==='nyata'?'Realistis':'Kartun'}, ${c}</span><small>${DARI[g+'-'+c]}</small></button>`)).join('');
+$('#enam').innerHTML=['kartun'].flatMap((g,i)=>['cerah','senja','hujan'].map((c,j)=>`<button data-g="${g}" data-c="${c}"><img alt="" src="${GAMBAR[g+'-'+c]}"><span class="t"><span class="no">4${'ABCDEF'[i*3+j]}</span>${c[0].toUpperCase()+c.slice(1)}</span></button>`)).join('');
 function pasang(cepat){const c=pilih(),h=jam/60;lp.dataset.c=c;Suara.latar(c);pk.ganti(gaya,c,cepat).then(()=>pk.kaca(kaca()));$('#jam').value=jam;$('#jamT').textContent=jt();$('#sapa').textContent='Selamat '+(h<4?'malam':h<11?'pagi':h<15?'siang':h<18.5?'sore':'malam');$('#jadi').innerHTML=`Pukul ${jt()}, ${hujan?'hujan':'tidak hujan'}: yang tampil <b>gambar ${NM[c]}</b>.`;
-document.querySelectorAll('#gy button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===gaya));document.querySelectorAll('#cu button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='1')===hujan));document.querySelectorAll('#enam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===gaya&&b.dataset.c===c))}
+document.querySelectorAll('#cu button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='1')===hujan));document.querySelectorAll('#enam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===gaya&&b.dataset.c===c))}
 const mk=$('#mekar'),mekar=(a,b,ms)=>{mk.getAnimations().forEach(x=>x.cancel());if(calm)return Promise.resolve();return mk.animate([{opacity:a},{opacity:b}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{})};
 pasang(true);if(!calm){fm.animate([{opacity:0},{opacity:1}],{duration:1100,delay:250,fill:'backwards'});mekar(1,0,1500)}
-$('#gy').onclick=e=>{const b=e.target.closest('[data-g]');if(b){gaya=b.dataset.g;simpan('gaya',gaya);pasang()}};$('#cu').onclick=e=>{const b=e.target.closest('[data-h]');if(b){hujan=b.dataset.h==='1';pasang()}};$('#jam').oninput=e=>{jam=+e.target.value;pasang()};
+$('#cu').onclick=e=>{const b=e.target.closest('[data-h]');if(b){hujan=b.dataset.h==='1';pasang()}};$('#jam').oninput=e=>{jam=+e.target.value;pasang()};
 const keLayar=()=>{const r=$('#layar').getBoundingClientRect();if(r.bottom<240||r.top<-r.height*.3)$('#layar').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})};
-$('#enam').onclick=e=>{const b=e.target.closest('button');if(!b)return;gaya=b.dataset.g;simpan('gaya',gaya);const c=b.dataset.c;hujan=c==='hujan';if(c==='cerah')jam=600;if(c==='senja')jam=1050;pasang();keLayar()};
+$('#enam').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;hujan=c==='hujan';if(c==='cerah')jam=600;if(c==='senja')jam=1050;pasang();keLayar()};
 const ubah=v=>{hp=v;tata();pk.ukur();pk.kaca(kaca())};addEventListener('resize',()=>ubah(hp));$('#bLap').onclick=()=>ubah(false);$('#bHp').onclick=()=>ubah(true);
 $('#bLab').onclick=e=>{const t=lp.classList.toggle('tanpa');e.currentTarget.setAttribute('aria-pressed',!t)};
 ['pointerup','keydown','click'].forEach(n=>addEventListener(n,()=>Suara.unlock(),true));
@@ -173,8 +171,8 @@ if(matchMedia('(pointer:coarse)').matches)pe.style.touchAction='pan-y';
 U.oninput=P.oninput=()=>$('#salah').hidden=true;
 $('#mata').onclick=e=>{const s=P.type==='password';P.type=s?'text':'password';e.currentTarget.setAttribute('aria-pressed',s);P.focus({preventScroll:true})};
 const label=t=>tb.querySelector('span').textContent=t,lepas=()=>{sibuk=false;tb.classList.remove('tunggu','penuh');tb.disabled=false;label('Masuk')};
-function gagal(t,f){lepas();$('#salah').textContent=t;$('#salah').hidden=false;pk.hembus(.25);if(f&&!hp)f.focus({preventScroll:true})}
-async function berhasil(){const k=kali;tb.classList.add('penuh');label('Berhasil');pk.hembus(.9);Suara.bunyi('angin');Suara.bunyi('pohon',.6,.3);await new Promise(r=>setTimeout(r,calm?0:500));await mekar(0,1,1000);if(k!==kali)return;$('#skm').hidden=false;pk.jeda(true);Suara.redam(0)}
+function gagal(t,f){lepas();$('#salah').textContent=t;$('#salah').hidden=false;pk.hembus(.3,2.2);if(f&&!hp)f.focus({preventScroll:true})}
+async function berhasil(){const k=kali;tb.classList.add('penuh');label('Berhasil');pk.hembus(1,4.4);Suara.bunyi('angin');Suara.bunyi('pohon',.6,.3);await new Promise(r=>setTimeout(r,calm?0:2500));await mekar(0,1,1000);if(k!==kali)return;$('#skm').hidden=false;pk.jeda(true);Suara.redam(0)}
 function kirim(ok,lama){if(sibuk)return;kali++;const k=kali;$('#salah').hidden=true;sibuk=true;tb.disabled=true;label('Memeriksa akun…');tb.classList.add('tunggu');setTimeout(()=>{if(k!==kali)return;ok?berhasil():gagal('Username atau password belum cocok. Coba lagi.',P)},lama||1700)}
 fm.onsubmit=e=>{e.preventDefault();if(!U.value.trim()||!P.value)return gagal('Isi username dan password dulu.',U.value.trim()?P:U);kirim(P.value!=='salah')};
 function ulang(){kali++;lepas();U.value=P.value='';P.type='password';$('#mata').setAttribute('aria-pressed',false);$('#salah').hidden=true;$('#skm').hidden=true;pk.jeda(false);Suara.redam(1);mekar(1,0,1400)}

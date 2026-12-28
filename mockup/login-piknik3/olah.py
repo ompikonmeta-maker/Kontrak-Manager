@@ -46,8 +46,7 @@ def peta(k, nama):
     c = KOMP[k]; tb = isi(c['batang']); d = dalam(isi(c['daun']), 0, 46) * luar(tb, 2, 60)
     j = dalam(isi(c['jauh']), 0, 16) * .34 * luar(tb, 4, 30) * luar(isi(c['tikar']), 4, 16)
     air = isi(c['air']); bt = isi([], c['batu']); w = dalam(cv2.bitwise_and(air, 255 - bt), 1, 11)
-    dep = np.clip((yy - c['ufuk']) / 260, .06, 1)
-    r = dalam(isi(c['tanah']), 0, 10) * luar(isi(c['tikar']), 3, 17) * luar(air, 0, 8) * luar(bt, 2, 12) * luar(tb, 2, 26) * dep
+    r = dalam(isi(c['tanah']), 0, 4) * luar(isi(c['tikar']), 0, 2) * luar(air, 0, 2) * luar(bt, 0, 3) * luar(tb, 0, 5)
     s = dalam(isi(c['langit'], ()), 5, 26)
     b = 128 + 127 * w * (s < .01) - 127 * s; m = np.dstack([b, 255 * r, 255 * np.maximum(d, j)])
     m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6); m = cv2.resize(m, (448, 252), interpolation=cv2.INTER_AREA).round().clip(0, 255).astype(np.uint8)
@@ -89,38 +88,38 @@ if len(sys.argv) > 1:
         m = cv2.resize(P[k], (W, H)).astype(np.float32); b = m[..., 0]; c = np.dstack([np.abs(b - 128) * 2 * (b > 128) + np.abs(b - 128) * 2 * (b < 128) * .6, m[..., 1] + (128 - b).clip(0) * 2, m[..., 2]]).clip(0, 255); o.append((G[n] * .5 + c * .5).astype(np.uint8))
     cv2.imwrite(sys.argv[1] + '/peta.png', cv2.resize(np.vstack(o), (W * 2 // 3, H * 2)))
     cv2.imwrite(sys.argv[1] + '/nyata.png', cv2.resize(np.vstack([G['nyata-senja'], G['nyata-hujan']]), (1100, 1238)))
-# ===== rev 4: tiap daun & helai rumput bergerak sendiri =====
-# topeng-<komp>: R = daun (yang boleh bergerak), G = kepala bunga. bawah-<gambar>: apa yang terlihat kalau daun/rumput tersibak
+# ===== rev 5: helai rumput & daun digambar satu-satu di atas gambar yang diam. Rumput hanya hidup di bawah garis ZONA =====
+# topeng-<komp>: R = tajuk pohon utama, G = kepala bunga, B = seberapa jauh dari tepi rumput. bawah-<gambar>: tanah tanpa bunga; di luar rumput diisi warna rumput terdekat
+ZONA = 583
 def topeng(k, im):
     c = KOMP[k]; f = im.astype(np.float32) / 255; b, g, r = cv2.split(cv2.GaussianBlur(f, (0, 0), .6)); v = f.max(2)
-    wil = cv2.bitwise_or(isi(c['daun']), isi(c['jauh'][:-1] if k != 'A' else c['jauh'])); hijau = np.minimum(lembut(-.012, .018, g - r + .055 * lembut(.35, .7, v)), lembut(.004, .035, g - b))
-    d = hijau * dalam(wil, 0, 5) * (1 if k != 'C' else 1); d = cv2.GaussianBlur(d.astype(np.float32), (0, 0), .6)
-    # bunga: putih / kuning / ungu / merah muda di atas rumput
-    rum = (cv2.resize(P[k], (W, H))[..., 1] > 25) & (yy > c['ufuk'] + 60); lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB); lk = cv2.GaussianBlur(lab, (0, 0), 16)
-    put = (lab[..., 0] > 66) & (np.abs(lab[..., 2]) < 26) & (lab[..., 0] - lk[..., 0] > 17); kun = (r > .72) & (r - b > .42) & (r - g > .03) & (lab[..., 0] > 58); ung = (lab[..., 1] > 6) & (lab[..., 2] < 6) & (v > .35)
+    hijau = np.minimum(lembut(-.012, .018, g - r + .055 * lembut(.35, .7, v)), lembut(.004, .035, g - b))
+    d = cv2.GaussianBlur((hijau * dalam(isi(c['daun']), 0, 5)).astype(np.float32), (0, 0), .8)
+    gr = cv2.resize(P[k], (W, H))[..., 1]; rum = (gr > 60) & (yy > ZONA + 6); lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB); lk = cv2.GaussianBlur(lab, (0, 0), 16)
+    put = (lab[..., 0] > 66) & (np.abs(lab[..., 2]) < 26) & (lab[..., 0] - lk[..., 0] > 17); kun = (r > .72) & (r - b > .42) & (r - g > .03) & (lab[..., 0] > 58) & (lab[..., 2] - lk[..., 2] > 17); ung = (lab[..., 1] > 6) & (lab[..., 2] < 6) & (v > .35)
     if k == 'A': kun &= False; ung &= False
     m = ((put | kun | ung) & rum).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); n, lb, st, ce = cv2.connectedComponentsWithStats(m)
     G2 = np.zeros((H, W), np.uint8); L = []
     for i in range(1, n):
         x, y, w, h, a = st[i]
-        if a < 34 or w > 90 or h > 90 or a / (w * h) < .28 or not .45 < w / h < 2.1 or (k != 'C' and y < 560) or y < 440: continue
+        if a < 34 or w > 90 or h > 90 or a / (w * h) < .28 or not .45 < w / h < 2.1 or y + h > H - 4: continue
         G2[lb == i] = 255; L.append([round(float(ce[i][0]), 1), round(float(ce[i][1]), 1), int(max(w, h) / 2 + 3), int(y + h)])
     G2 = cv2.GaussianBlur(cv2.dilate(G2, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))), (0, 0), .8)
-    cv2.imwrite(f'{A}/hasil/topeng-{k}.webp', np.dstack([np.zeros((H, W), np.uint8), G2, (255 * d).round().clip(0, 255).astype(np.uint8)]), [cv2.IMWRITE_WEBP_QUALITY, 88]); return d, G2, L
-def bawah(n, k, d, bunga):
-    im = G[n]; f = im.astype(np.float32); lan = (np.abs(cv2.resize(P[k], (W, H)).astype(np.float32)[..., 0] - 128)); langit = isi(KOMP[k]['langit'])
-    # celah daun: warna langit terdekat bila daunnya di tepi, kalau di dalam tajuk pakai versi gelap
-    s = ((d < .08) & (cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) > 95) & (isi(KOMP[k]['batang']) == 0)).astype(np.float32); num, den = 0, 0
-    for sg, w in ((6, 1), (16, .05), (40, .002)): num = num + w * cv2.GaussianBlur(f * s[..., None], (0, 0), sg); den = den + w * cv2.GaussianBlur(s, (0, 0), sg)
-    lg = num / (den[..., None] + 1e-6); tepi = lembut(.30, .62, cv2.GaussianBlur(s, (0, 0), 13))[..., None]; dl = cv2.erode(cv2.GaussianBlur(f, (0, 0), 1.2), np.ones((3, 3), np.uint8)); hj = cv2.GaussianBlur(f * d[..., None], (0, 0), 7) / (cv2.GaussianBlur(d.astype(np.float32), (0, 0), 7)[..., None] + 1e-3); o = np.minimum(dl * .86, hj * .95) * (1 - tepi) + lg * tepi; o = f * (1 - d[..., None]) + o * d[..., None]
-    ru = cv2.inpaint(im, cv2.dilate(bunga, np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA).astype(np.float32); t = np.clip(cv2.resize(P[k], (W, H))[..., 1:2].astype(np.float32) / 20, 0, 1); o = o * (1 - t) + ru * t
+    jr = dalam((gr > 110).astype(np.uint8) * 255, 3, 48) * lembut(ZONA + 4, ZONA + 72, yy); jr = cv2.GaussianBlur(jr.astype(np.float32), (0, 0), 6)
+    q = lambda a: (255 * a).round().clip(0, 255).astype(np.uint8)
+    cv2.imwrite(f'{A}/hasil/topeng-{k}.webp', np.dstack([q(jr), G2, q(d)]), [cv2.IMWRITE_WEBP_QUALITY, 90]); return d, G2, L
+def bawah(n, k, bunga):
+    im = G[n]; f = im.astype(np.float32); ru = cv2.inpaint(im, cv2.dilate(bunga, np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA).astype(np.float32)
+    ada = (cv2.erode((cv2.resize(P[k], (W, H))[..., 1] > 150).astype(np.uint8), np.ones((7, 7), np.uint8)) * (yy > KOMP[k]['ufuk'] + 40)).astype(np.float32); num, den = 0, 0
+    for sg, w in ((7, 1), (24, .02), (90, .0005)): num = num + w * cv2.GaussianBlur(ru * ada[..., None], (0, 0), sg); den = den + w * cv2.GaussianBlur(ada, (0, 0), sg)
+    t = cv2.GaussianBlur(ada, (0, 0), 1.2)[..., None]; fl = cv2.dilate(bunga, np.ones((9, 9), np.uint8))[..., None] > 0; o = np.where(fl, ru, ru * t + num / (den[..., None] + 1e-7) * (1 - t))
     cv2.imwrite(f'{A}/hasil/bawah-{n}.webp', cv2.resize(o.clip(0, 255).astype(np.uint8), (W // 2, H // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 78]); return o
 D = {'A': topeng('A', G['kartun-hujan']), 'B': topeng('B', G['nyata-cerah']), 'C': topeng('C', G['kartun-cerah'])}
 KM = {'kartun-cerah': 'C', 'kartun-senja': 'A', 'kartun-hujan': 'A', 'nyata-cerah': 'B', 'nyata-senja': 'B', 'nyata-hujan': 'B'}
-BW = {n: bawah(n, k, D[k][0], D[k][1]) for n, k in KM.items()}
+BW = {n: bawah(n, k, D[k][1]) for n, k in KM.items()}
 json.dump({k: dict(batang=KOMP[k]['batang'], alir=KOMP[k]['alir'], ufuk=KOMP[k]['ufuk'], bunga=D[k][2]) for k in 'ABC'}, open(f'{A}/hasil/komposisi.json', 'w'))
 if len(sys.argv) > 1:
     v = []
     for n, k in (('kartun-hujan', 'A'), ('kartun-cerah', 'C'), ('nyata-cerah', 'B')):
-        m = G[n].astype(np.float32) * .45; m[..., 2] += D[k][0] * 140; m[..., 0] += D[k][1] * .8; m[..., 1] += D[k][1] * .8; v.append(np.hstack([m.clip(0, 255).astype(np.uint8), BW[n].clip(0, 255).astype(np.uint8)])); print(k, 'bunga', len(D[k][2]))
+        m = G[n].astype(np.float32) * .45; m[..., 2] += D[k][0] * 140; m[..., 0] += D[k][1] * .8 + cv2.imread(f'{A}/hasil/topeng-{k}.webp')[..., 0] * .6; m[..., 1] += D[k][1] * .8; v.append(np.hstack([m.clip(0, 255).astype(np.uint8), BW[n].clip(0, 255).astype(np.uint8)])); print(k, 'bunga', len(D[k][2]))
     cv2.imwrite(sys.argv[1] + '/topeng.png', cv2.resize(np.vstack(v), (1900, 1602)))

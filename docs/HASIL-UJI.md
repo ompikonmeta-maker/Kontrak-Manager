@@ -776,3 +776,15 @@ bagian simpan yang dikunci dipersingkat.
 - Kaca: buram 2,6 px, pemandangan hidup terlihat; tulisan putih, kotak isian diberi latar. Kontras titik terburuk (1%) ≥ 6,1.
 - Lokasi cuaca: Telkomsat, Telkom Landmark Tower lt. 21, Jl. Gatot Subroto Kav. 52, Kel. Kuningan Barat, Kec. Mampang Prapatan (sumber: telkomsat.co.id/hubungi-kami). Kode BMKG adm4 = `31.74.03.1005` (kode Kemendagri dari paket `kode-wilayah-id`). Belum dicoba memanggil BMKG.
 - Menunggu: pilihan kartun/realistis, koreksi, atau "build".
+
+## Mockup Login piknik: jawaban rev 4 → rev 5, dan v5.14.1 (28 Des 2026)
+- Garis di batas tikar/sungai saat rumput digerakkan → helai digambar terpisah sampai tepi, warna tidak tercampur tikar/air, kekuatan dibaca halus (bukan per kotak).
+- Pohon masih "bergelombang seperti kain" → pergeseran gambar dibuang; ribuan daun digambar satu-satu, menyibak dari tangan, pegas sendiri (sama seperti rumput).
+- Efek rumput hanya di bagian bawah gambar (kotak kuning, y ≥ 583 dari 756), semua mode.
+- Lembar buku kartun tembus pandang (senja, hujan) → kertas pejal. Buku kartun cerah dan realistis tidak diubah.
+- Kunang-kunang juga di kanan atas sungai (9 dari 24). Awan kabur (dua salinan gambar bertumpuk) → langit diam dan tajam.
+- Angin saat berhasil: sepoi, dari kiri ke kanan, 2,5 detik sebelum layar terang (dulu 0,5).
+- "lebih cocok di kartun" → realistis dikeluarkan dari mockup.
+- "hilangkan menu pilih warna tongkat" → langsung dikerjakan di SKM: v5.14.1.
+- Dicek di Chromium tanpa GPU: tidak ada garis di tepi tikar & sungai, kontras tulisan ≥ 7,6, HP 400 px tidak melebar, berhasil → Beranda ±4,3 detik, diam lagi ±7 detik setelah disentuh, suara menyala/mati. Belum dicek di laptop/HP sungguhan; BMKG belum dicoba.
+- Tes `laporan.buat` gagal hanya bila dijalankan akhir Desember (skenario maju 5 hari lewat ke tahun depan). Aplikasi benar; jam tes dikunci mulai 15 Juni.

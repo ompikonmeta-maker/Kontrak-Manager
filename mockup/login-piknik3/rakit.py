@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""python3 mockup/login-piknik3/rakit.py -> mockup/login-piknik-rev4.html (satu berkas)"""
+"""python3 mockup/login-piknik3/rakit.py -> mockup/login-piknik-rev5.html (satu berkas)"""
 import base64, pathlib, re
 D = pathlib.Path(__file__).resolve().parent; UI = D.parent.parent / 'src' / 'ui'
 s = (D / 'halaman.html').read_text()
@@ -12,8 +12,8 @@ s = re.sub(r'<!--LOGO()-->', logo, s)
 b64 = lambda p, m: f'data:{m};base64,' + base64.b64encode(p.read_bytes()).decode()
 import json
 g = {p.stem: b64(p, 'image/webp') for p in sorted((D / 'hasil').glob('*.webp'))}
-data = ('const GAMBAR=' + json.dumps({k: v for k, v in g.items() if k.split('-')[0] in ('kartun', 'nyata')}) + ',PETA=' + json.dumps({k[5:]: v for k, v in g.items() if k.startswith('peta')})
-  + ',BAWAH=' + json.dumps({k[6:]: v for k, v in g.items() if k.startswith('bawah')}) + ',TOPENG=' + json.dumps({k[7:]: v for k, v in g.items() if k.startswith('topeng')})
+data = ('const GAMBAR=' + json.dumps({k: v for k, v in g.items() if k.split('-')[0] == 'kartun'}) + ',PETA=' + json.dumps({k[5:]: v for k, v in g.items() if k in ('peta-A', 'peta-C')})
+  + ',BAWAH=' + json.dumps({k[6:]: v for k, v in g.items() if k.startswith('bawah-kartun')}) + ',TOPENG=' + json.dumps({k[7:]: v for k, v in g.items() if k in ('topeng-A', 'topeng-C')})
   + ',KOMPOSISI=' + (D / 'hasil' / 'komposisi.json').read_text() + ',SUARA=' + json.dumps({p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted((D / 'suara').glob('*.mp3'))}) + ';')
 s = s.replace('/*JS*/', data + '\n' + '\n'.join((D / f).read_text() for f in ('piknik.js', 'suara.js')))
-(D.parent / 'login-piknik-rev4.html').write_text(s); print(len(s))
+(D.parent / 'login-piknik-rev5.html').write_text(s); print(len(s))

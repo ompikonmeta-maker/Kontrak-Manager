@@ -8,7 +8,10 @@ const ok = r => { assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); ret
 const HARI = 864e5;
 
 function siapkan(opts) {
-  const g = createGas(opts); g.ctx.setup();
+  const g = createGas(opts);
+  // skenario maju beberapa hari: mulai 15 Juni supaya tidak melewati pergantian tahun saat tes dijalankan akhir Desember
+  if (opts && opts.tengahTahun) g.clock.tambah(Date.UTC(new Date().getUTCFullYear(), 5, 15, 3) - Date.now());
+  g.ctx.setup();
   const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1];
   const t = g.api(null, 'login', { username: 'admin', password: pw }).data.token;
   ok(g.api(t, 'gantiPassword', { baru: 'Rahasia2026' }));
@@ -30,7 +33,7 @@ const isiTab = (f, tab) => { const sh = f.getSheetByName(tab); return sh ? sh.da
 
 /** K1 selesai (Sertim AR), K2 CANCEL (keluar), K3 masih OPEN. */
 function skenario() {
-  const s = siapkan();
+  const s = siapkan({ tengahTahun: true });
   const { g } = s; let t = s.t;
   buat(g, t, 'KL.0001/2026'); buat(g, t, 'KL.0002/2026'); buat(g, t, 'KL.0003/2026', { Segment: 'GOS', PIC: '' });
   t = maju(g, 3 * HARI);
