@@ -152,7 +152,7 @@ function createGas(opts = {}) {
       // sheet unit tiruan (F4a): POST ke /exec diteruskan ke doPost script penerima
       const unit = (units || []).find(u => u.url === url);
       if (unit) { if (unit.galatHtml > 0) { unit.galatHtml--; return { getResponseCode: () => 200, getContentText: () => '<!DOCTYPE html><html><head><title>Kesalahan</title><style>x{}</style></head><body><div>Maaf, tidak dapat membuka file saat ini.</div></body></html>' }; } if (unit.mati) return { getResponseCode: () => unit.mati, getContentText: () => '<html>error</html>' }; const isi = JSON.stringify(unit.post(opt.payload)); return { getResponseCode: () => 200, getContentText: () => isi }; }
-      if (/^https:\/\/api\.bmkg\.go\.id\//.test(url)) { if (!opts.bmkg) throw new Error('DNS error: ' + url); const b = typeof opts.bmkg === 'function' ? opts.bmkg() : opts.bmkg; return { getResponseCode: () => b.kode || 200, getContentText: () => typeof b === 'string' ? b : JSON.stringify(b.isi || b) }; }
+      if (/^https:\/\/www\.bmkg\.go\.id\/publik\//.test(url)) { if (!opts.bmkg) throw new Error('DNS error: ' + url); const b = typeof opts.bmkg === 'function' ? opts.bmkg() : opts.bmkg; return { getResponseCode: () => b.kode || 200, getContentText: () => typeof b === 'string' ? b : JSON.stringify(b.isi || b) }; }
       if (/^https:\/\/script\.google\.com\/macros\//.test(url)) return { getResponseCode: () => 200, getContentText: () => '<!doctype html><title>Google Drive</title>' };
       const isi = 'XLSX:' + url; return { getResponseCode: () => (opts.fetchGagal ? 500 : 200), getBlob: () => ({ getBytes: () => [...Buffer.from(isi)] }) }; } },
     DriveApp: {

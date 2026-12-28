@@ -2,7 +2,7 @@
  * v5.15.0 · Login piknik: gambar & suara dari file HTML "piknik" di project ini, dan cuaca dari BMKG.
  * Dua aksi publik (dipakai sebelum login). Isinya hanya berkas gambar/suara dan prakiraan cuaca umum; tidak ada data SKM.
  */
-var CUACA_URL = 'https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.74.03.1005';   // Kelurahan Kuningan Barat (Telkom Landmark Tower)
+var CUACA_URL = 'https://www.bmkg.go.id/publik/cuaca/31.74.03.1005';   // Kelurahan Kuningan Barat (Telkom Landmark Tower). Alamat lama api.bmkg.go.id dialihkan ke sini
 var PIKNIK_BAGIAN = ['inti', 'cerah', 'senja', 'hujan', 'suara', 'suara-cerah', 'suara-senja', 'suara-hujan'];
 
 /** Isi file piknik.html; '' bila filenya belum ditambahkan. */

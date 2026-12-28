@@ -802,5 +802,6 @@ bagian simpan yang dikunci dipersingkat.
 ## v5.15.0 · login piknik (28 Des 2026) — menunggu uji pengguna
 - Dibangun dari mockup rev 7 setelah pengguna menulis "Build".
 - 259 tes lulus (6 baru di `test/f515.ui.test.js`: file piknik ada/belum/terpotong, cuaca & simpanannya, pilihan gambar, sentuhan, suara, gagal/berhasil, tiga ukuran layar kecil, tanpa WebGL, gambar gagal diambil).
+- BMKG dicoba sungguhan 28 Des dari lingkungan kerja: alamat lama dialihkan (301), alamat baru menjawab ±1,2 dtk, lokasinya Kuningan Barat, Mampang Prapatan. Belum dicoba dari server Google.
 - Belum diperiksa: laptop/HP sungguhan, file 1,8 MB di editor Apps Script akun FF, lama mengambil gambar lewat jaringan kantor.
 - Uji pengguna H109–H113 — belum.

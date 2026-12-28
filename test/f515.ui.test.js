@@ -43,7 +43,11 @@ test('server: cuaca BMKG dibaca, disimpan 3 jam, gagal diingat 15 menit; permint
   const s = ok(g.api(null, 'login.cuaca')).slot; assert.equal(s.length, 8); assert.deepEqual(s.map(x => x[1]), [1, 0, 1, 0, 0, 0, 0, 0]); assert.equal(s[0][0], awal);
   ok(g.api(null, 'login.cuaca')); assert.equal(n, 1); assert.deepEqual(ok(g.api(null, 'boot', {})).piknik.slot, s);
   g.clock.now = (f => () => f() + 3.1 * JAM)(g.clock.now); ok(g.api(null, 'login.cuaca')); assert.equal(n, 2);
-  const f = g.fetches.filter(x => /bmkg/.test(x[0])); assert.deepEqual(f[0], ['https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.74.03.1005', f[0][1]]); assert.deepEqual(Object.keys(f[0][1]), ['muteHttpExceptions']);
+  const f = g.fetches.filter(x => /bmkg/.test(x[0])); assert.deepEqual(f[0], ['https://www.bmkg.go.id/publik/cuaca/31.74.03.1005', f[0][1]]); assert.deepEqual(Object.keys(f[0][1]), ['muteHttpExceptions']);
+  // jawaban asli BMKG (disimpan 28 Des 2026): tiap 3 jam, hujan sama dengan tulisan BMKG
+  const asli = JSON.parse(fs.readFileSync(path.join(__dirname, 'contoh', 'bmkg-kuningan-barat.json'), 'utf8')), rata = asli.data[0].cuaca.flat(), a = g.ctx.cuacaSlot_(asli, Date.parse('2026-12-28T13:45:00Z'));
+  assert.equal(asli.lokasi.desa, 'Kuningan Barat'); assert.equal(new Date(a[0][0]).toISOString(), '2026-12-28T14:00:00.000Z'); assert.ok(a.length >= 10);
+  for (const [t, h] of a) { const x = rata.find(x => Date.parse(x.datetime) === t); assert.equal(h, /hujan|petir/i.test(x.weather_desc) ? 1 : 0, x.weather_desc); }
   // gagal: tetap jawab, tidak bertanya terus
   for (const b of [null, { kode: 503, isi: {} }, '<html>rusak', { data: 'aneh' }]) { let m = 0; const x = siapkan({ bmkg: () => { m++; if (!b) throw new Error('mati'); return b; } }).g; assert.deepEqual(ok(x.api(null, 'login.cuaca')).slot.length, 0); ok(x.api(null, 'login.cuaca')); assert.equal(m, 1); }
 });
