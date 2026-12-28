@@ -79,14 +79,15 @@ test('UI: bawaan piknik; form langsung bisa diisi; gambar disimpan di browser; m
     await page.waitForTimeout(700); const b1 = bagian(panggil); assert.ok(b1.includes('inti') && b1.includes('cerah') && b1.includes('suara') && b1.includes('suara-cerah')); assert.ok(!b1.includes('senja') && !b1.includes('hujan'), 'gambar lain tidak diambil');
     // muat ulang: semua dari browser
     panggil.length = 0; await page.reload(); await siapGambar(page, 'cerah'); await page.waitForTimeout(600); assert.deepEqual(bagian(panggil), []);
-    // menu: tiga pilihan, Escape menutup, pilihan diingat
-    await page.click('#modeBtn'); assert.deepEqual(await page.$$eval('#modeMenu button', l => l.map(b => b.textContent + ':' + b.getAttribute('aria-checked'))), ['Piknik:true', 'Tongkat sihir:false', 'Kucing:false']);
-    await page.keyboard.press('Escape'); assert.equal(await page.isVisible('#modeMenu'), false);
-    await page.click('#modeBtn'); await page.click('[data-mode=tongkat]'); await page.waitForFunction(() => !document.querySelector('#login.mode-piknik')); await page.waitForSelector('#wand:visible'); assert.equal(await page.isVisible('#lu'), false);
+    // v5.15.1: tiga ikon tema, garis tipis, lalu suara; pilihan diingat; isian tidak hilang saat ganti tema
+    assert.deepEqual(await page.$$eval('#ltema button', l => l.map(b => b.title + ':' + b.getAttribute('aria-pressed'))), ['Tema Tongkat sihir:false', 'Tema Kucing:false', 'Tema Piknik:true']);
+    const xs = await page.$$eval('#ltema button, .lm-batas, #snd', l => l.map(e => e.getBoundingClientRect().left)); assert.deepEqual(xs, [...xs].sort((a, b) => a - b)); assert.equal(await page.$eval('.lm-batas', e => e.getBoundingClientRect().width), 1);
+    await page.fill('#lu', 'admin'); await page.fill('#lp', 'abc12345'); await page.click('[data-mode=kucing]'); await page.waitForSelector('#login.mode-cat'); assert.deepEqual(await page.evaluate(() => [document.getElementById('lu').value, document.getElementById('lp').value]), ['admin', 'abc12345']);
+    await page.click('[data-mode=tongkat]'); await page.waitForFunction(() => !document.querySelector('#login.mode-piknik')); await page.waitForSelector('#wand:visible'); assert.equal(await page.isVisible('#lu'), false);
     assert.equal(await page.textContent('#lsalam'), 'Selamat datang');
     await page.reload(); await page.waitForSelector('#wand:visible'); assert.equal(await page.$('#login.mode-piknik'), null, 'tongkat yang dipilih tetap tongkat');
-    await page.click('#modeBtn'); await page.click('[data-mode=piknik]'); await siapGambar(page, 'cerah');
-    await page.click('#modeBtn'); await page.click('[data-mode=kucing]'); await page.waitForSelector('#login.mode-cat'); await page.reload(); await page.waitForSelector('#login.mode-cat');
+    await page.click('[data-mode=piknik]'); await siapGambar(page, 'cerah');
+    await page.click('[data-mode=kucing]'); await page.waitForSelector('#login.mode-cat'); await page.reload(); await page.waitForSelector('#login.mode-cat');
     assert.deepEqual(luar, [], 'browser tidak memanggil layanan luar (BMKG lewat server)'); assert.deepEqual(errors, []); await c.close();
     // perangkat yang dulu memilih kucing tetap kucing
     const k = await buka(browser, g, { ls: { 'skm-login-mode': 'kucing' } }); assert.ok(await k.page.$('#login.mode-cat')); await k.c.close();
@@ -128,7 +129,7 @@ test('UI: gagal = kalimat pendek, berhasil = angin lalu cahaya lalu Beranda; pas
     assert.deepEqual(errors, []); await c.close();
     for (const vp of [{ width: 390, height: 800 }, { width: 360, height: 640 }, { width: 1024, height: 560 }]) {
       const h = await buka(browser, g, { ctx: { viewport: vp, reducedMotion: 'reduce' } }); await siapGambar(h.page, 'cerah');
-      const o = await h.page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), f = r('#lform'), b = r('.lm-brand'), t = r('#modeBtn'); return { sx: document.documentElement.scrollWidth - innerWidth, f: [f.left, f.top, innerWidth - f.right, innerHeight - f.bottom], tindih: f.top < b.bottom && f.left < b.right, tool: t.bottom > f.top && t.right > f.left && t.left < f.right }; });
+      const o = await h.page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), f = r('#lform'), b = r('.lm-brand'), t = r('.lm-tools'); return { sx: document.documentElement.scrollWidth - innerWidth, f: [f.left, f.top, innerWidth - f.right, innerHeight - f.bottom], tindih: f.top < b.bottom && f.left < b.right || t.left < b.right && t.top < b.bottom, tool: t.bottom > f.top && t.right > f.left && t.left < f.right }; });
       assert.ok(o.sx <= 0 && o.f[0] >= 8 && o.f[1] >= 8 && o.f[2] >= 8 && o.f[3] >= 0, JSON.stringify([vp, o])); assert.ok(!o.tindih && !o.tool, JSON.stringify([vp, o]));
       if (vp.width === 390) { await h.page.fill('#lu', 'admin'); await h.page.fill('#lp', 'Rahasia2026'); const t = Date.now(); await h.page.press('#lp', 'Enter'); await h.page.waitForFunction(() => !document.getElementById('login'), null, { timeout: 15000 }); assert.ok(Date.now() - t < 2500, 'kurangi gerakan: tanpa menunggu angin'); }
       assert.deepEqual(h.errors, []); await h.c.close();
@@ -139,7 +140,7 @@ test('UI: gagal = kalimat pendek, berhasil = angin lalu cahaya lalu Beranda; pas
 test('UI: tanpa file → tongkat & menu dua pilihan; gambar gagal diambil / tanpa WebGL → login tetap jalan', { skip: !chromium, timeout: 150000 }, async () => {
   const browser = await chromium.launch(), masuk = async p => { await p.fill('#lu', 'admin'); await p.fill('#lp', 'Rahasia2026'); await p.press('#lp', 'Enter'); await p.waitForSelector('.kpis', { timeout: 25000 }); };
   try {
-    const a = await buka(browser, siapkan({}).g); assert.equal(await a.page.isVisible('#wand'), true); await a.page.click('#modeBtn'); assert.deepEqual(await a.page.$$eval('#modeMenu button', l => l.map(b => b.dataset.mode)), ['tongkat', 'kucing']); await a.c.close();
+    const a = await buka(browser, siapkan({}).g); assert.equal(await a.page.isVisible('#wand'), true); assert.deepEqual(await a.page.$$eval('#ltema button', l => l.map(b => b.dataset.mode)), ['tongkat', 'kucing']); await a.c.close();
     const { g } = siapkan(); const b = await buka(browser, g, { gagalAset: true }); await b.page.waitForTimeout(600); assert.ok(await b.page.$('#login.mode-piknik.pk-css')); await masuk(b.page); assert.deepEqual(b.errors, []); await b.c.close();
     const d = await buka(browser, g, { tanpaGL: true }); await siapGambar(d.page, 'cerah'); assert.ok(await d.page.$('#login.pk-css')); await masuk(d.page); assert.deepEqual(d.errors, []); await d.c.close();
   } finally { await browser.close(); }

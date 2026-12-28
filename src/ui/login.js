@@ -108,20 +108,23 @@ function airTombol() {
   const t = c => `<text class="${c}" x="50%" y="50%" dy=".35em" text-anchor="middle"></text>`;
   return `<svg class="lm-air" aria-hidden="true"><defs><clipPath id="lmairc"><path class="a1" d="${o}"/></clipPath></defs><path class="a2 bl" d="${o}"/>${t('tl')}<path class="a1 dp" d="${o}"/><g clip-path="url(#lmairc)">${[[7, 2.4], [15, 1.6], [24, 2], [78, 2.6]].map(([x, r]) => `<circle class="gb" cx="${x}%" cy="70" r="${r}"/>`).join('')}${t('tg')}</g></svg>`;
 }
-const MODE = [['piknik', 'Piknik'], ['tongkat', 'Tongkat sihir'], ['kucing', 'Kucing']];   // v5.15.0: urutan di menu; Piknik hanya bila file piknik.html terpasang
+/* v5.15.1 · ikon tema login di kanan atas (urutan dari pengguna); bunga = Piknik, hanya bila file piknik.html terpasang */
+const MODE = [
+  ['tongkat', 'Tongkat sihir', '<path d="M4 20 13.6 10.4"/><path d="M4 20l4-4" stroke-width="3.1"/><path d="M17.3 3.2l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/><path d="M20 13.2v2.4M18.8 14.4h2.4M10.2 4.2v2.4M9 5.4h2.4"/>'],
+  ['kucing', 'Kucing', '<path d="M4.6 4.2 8.3 7a10 10 0 0 1 7.4 0l3.7-2.8v8.6a7.4 7 0 0 1-14.8 0z"/><path d="M9.1 11.8v1M14.9 11.8v1" stroke-width="2.1"/><path d="M10.5 15.4q.75.9 1.5 0 .75.9 1.5 0"/>'],
+  ['piknik', 'Piknik', '<path d="M10.2 5.7A2.5 2.5 0 1 1 13.8 5.7A2.5 2.5 0 1 1 14.9 9.2A2.5 2.5 0 1 1 12 11.3A2.5 2.5 0 1 1 9.1 9.2A2.5 2.5 0 1 1 10.2 5.7z"/><circle cx="12" cy="8.2" r="1.1"/><path d="M12 13.6V21M12 20.2c0-2.4 1.7-3.8 4.6-3.8 0 2.5-1.7 3.8-4.6 3.8z"/>']
+];
 /** HTML halaman login. a = { nama, sub, versi, info } (semua teks biasa; di-esc di sini). */
 function html(a) {
   return `<div id="login"><canvas id="room" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div class="lm-brand">${logoL()}<div>${esc(a.nama)}<small>${esc(a.sub)}</small></div></div>
 <div class="lm-piknik" id="lpiknik" aria-hidden="true"></div>
 <div class="lm-tools">
-<button class="lm-snd" id="modeBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Pilih halaman login" title="Pilih halaman login">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 4.5"/><circle cx="15.5" cy="9" r="1.4"/></svg>
-</button>
+<div class="lm-tema" id="ltema" role="group" aria-label="Tema halaman login">${MODE.filter(([m]) => m !== 'piknik' || LoginPiknik.ada).map(([m, t, g]) => `<button class="lm-snd" type="button" aria-pressed="false" data-mode="${m}" aria-label="Tema ${t}" title="Tema ${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg></button>`).join('')}</div>
+<i class="lm-batas" aria-hidden="true"></i>
 <button class="lm-snd" id="snd" type="button" aria-pressed="true" aria-label="Suara">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z"/><g class="on"><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.7 6.6a7.7 7.7 0 0 1 0 10.8"/></g><g class="off"><path d="m16.3 9.7 4.6 4.6M20.9 9.7l-4.6 4.6"/></g></svg>
 </button>
-<div class="lm-menu" id="modeMenu" role="menu" aria-label="Halaman login" hidden><p>Halaman login</p>${MODE.filter(([m]) => m !== 'piknik' || LoginPiknik.ada).map(([m, t]) => `<button type="button" role="menuitemradio" aria-checked="false" data-mode="${m}">${t}</button>`).join('')}</div>
 </div>
 <button id="wand" type="button" aria-pressed="false" aria-label="Tongkat sihir. Nyalakan untuk membuka form masuk."></button>
 <div class="lm-say" aria-hidden="true">${a.info ? `<p class="lm-hint">Sesi berakhir. Nyalakan tongkatnya untuk masuk lagi.</p>` : ''}</div>
@@ -508,14 +511,13 @@ function mulai(box, opt) {
   function purrSync() { const main = mode === 'kucing' && Sfx.on && !masuk && !busy && !jeda && document.activeElement !== P, e = now() - elusT < 1.6 || (pentas && pentas.dielus); Sfx.purr(main ? (e ? 1 : .4) : 0, main && e ? elusPan : null); }
   const onGerak = () => { if (lewati && sapa && now() - sapa.t0 > .3) lewati(); if (mode === 'kucing') { Sfx.unlock(); purrSync(); if (pentas) pentas.aktif(); } };
   const onKetuk = () => { if (mode === 'piknik' && hidup && !jeda) SuaraPiknik.unlock(); };   // browser baru mengizinkan suara setelah gerakan user
-  const modeBtn = $('#modeBtn');
   function pasTongkat() { const p = lit ? pose.on : pose.off; S.L = p.L; S.a = p.a; S.x = p.tx - Math.cos(p.a) * p.L * .75; S.y = p.ty - Math.sin(p.a) * p.L * .75; S.vx = S.vy = S.va = S.vr = 0; jejak = []; pTip = null; }
   const detak = v => { clearInterval(jam); jam = v && !jeda ? setInterval(() => { suasana(); purrSync(); }, 260) : 0; };
   function setMode(m) {
     mode = m;
     Sfx.humOff(); kali++; sapa = lewati = null; body.classList.remove('sapa'); burst = 0; anim = null; I = 0; lit = pernah = false; ubahT = -9; denyut = []; drag = flick = aim = spellFx = null; sput = -9; parts.length = asap.length = 0; masuk = busy = false; sedihK = -9;
     const cat = m === 'kucing', pikn = m === 'piknik';
-    body.classList.remove('lit', 'show', 'wipe'); body.classList.toggle('mode-cat', cat); body.classList.toggle('mode-piknik', pikn); menu.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === m)); $('#lsalam').textContent = pikn ? salam() : 'Selamat datang';
+    body.classList.remove('lit', 'show', 'wipe'); body.classList.toggle('mode-cat', cat); body.classList.toggle('mode-piknik', pikn); tema.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); $('#lsalam').textContent = pikn ? salam() : 'Selamat datang';
     wandBtn.setAttribute('aria-pressed', 'false'); wandBtn.setAttribute('aria-label', 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
     setErr(''); caps(false); form.inert = m === 'tongkat'; layout(); kePuncak(false); pasTongkat(); last = now();
     if (pik && !pikn) { pik.jeda(true); SuaraPiknik.henti(); }
@@ -524,20 +526,13 @@ function mulai(box, opt) {
     else { if (pentas) pentas.jeda(true); detak(false); jalan(); }
     purrSync();
   }
-  /* v5.15.0 · menu Halaman login. Hanya pilihan dari menu yang disimpan ('skm-login-mode' + tanda 'skm-login-pilih') */
-  const menu = $('#modeMenu'), bukaMenu = v => { menu.hidden = !v; modeBtn.setAttribute('aria-expanded', v); if (v) (menu.querySelector('[aria-checked=true]') || menu.querySelector('button')).focus(); };
-  modeBtn.onclick = () => { if (!busy) bukaMenu(menu.hidden); };
-  menu.onclick = e => {
-    const b = e.target.closest('[data-mode]'); if (!b || busy) return; const m = b.dataset.mode; bukaMenu(false); modeBtn.focus(); if (m === mode) return;
+  /* v5.15.1 · tiga ikon tema (dulu menu). Hanya pilihan pengguna yang disimpan ('skm-login-mode' + tanda 'skm-login-pilih') */
+  const tema = $('#ltema');
+  tema.onclick = e => {
+    const b = e.target.closest('[data-mode]'), m = b && b.dataset.mode; if (!m || busy || m === mode) return;
     try { localStorage.setItem(opt.kunci || 'skm-login-mode', m); localStorage.setItem('skm-login-pilih', '1'); } catch (_) { /* tidak diingat */ }
     if (m !== 'piknik') Sfx.unlock(); const ganti = () => { setMode(m); onKetuk(); }; if (document.startViewTransition && !calm) document.startViewTransition(ganti); else ganti();
   };
-  menu.onkeydown = e => {
-    if (e.key === 'Escape') { e.stopPropagation(); bukaMenu(false); modeBtn.focus(); return; }
-    const k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!k) return; e.preventDefault(); const l = [...menu.querySelectorAll('button')], i = l.indexOf(document.activeElement); l[(i + k + l.length) % l.length].focus();
-  };
-  box.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#modeMenu, #modeBtn')) bukaMenu(false); });
-  menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== modeBtn) bukaMenu(false); });
 
   /* ---------- v5.15.0 · piknik (gambar, cuaca & simpanan: piknik-login.js; mesin: piknik.js) ---------- */
   let pik = null; const wadahP = $('#lpiknik');

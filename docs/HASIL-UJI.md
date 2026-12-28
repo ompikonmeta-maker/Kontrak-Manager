@@ -805,3 +805,12 @@ bagian simpan yang dikunci dipersingkat.
 - BMKG dicoba sungguhan 28 Des dari lingkungan kerja: alamat lama dialihkan (301), alamat baru menjawab ±1,2 dtk, lokasinya Kuningan Barat, Mampang Prapatan. Belum dicoba dari server Google.
 - Belum diperiksa: laptop/HP sungguhan, file 1,8 MB di editor Apps Script akun FF, lama mengambil gambar lewat jaringan kantor.
 - Uji pengguna H109–H113 — belum.
+
+## v5.15.1 · ikon tema login; pertanyaan password antar tema (28 Des 2026)
+- Permintaan: ikon tongkat, kucing, bunga; garis tipis sebelum speaker → dikerjakan.
+- "password yang disimpan di mode tongkat tidak kepanggil di mode kucing … setelah login masih menawarkan simpan" → **bukan karena tema**. Diuji di Chromium 158 sungguhan (jendela biasa, aplikasi asli di dalam iframe beralamat lain seperti Google):
+  - Simpan di tongkat, alamat bingkai sama → daftar akun muncul di tongkat, kucing, dan piknik setelah kotak Username diklik; terisi; masuk; tidak ditawari simpan lagi.
+  - Di dalam iframe Chrome tidak mengisi sendiri saat halaman dibuka (di halaman tanpa iframe langsung terisi). Pengguna harus klik lalu memilih.
+  - Chrome menyimpan password per alamat bingkai (`n-….googleusercontent.com`), bukan per alamat script.google.com. Alamat lain → di pembukaan halaman tidak terisi dan tersimpan sebagai baris kedua.
+- Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
+- Uji pengguna H113–H114 — belum.
