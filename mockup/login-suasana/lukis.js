@@ -1,0 +1,38 @@
+/* Melukis pemandangan piknik tepi sungai (tanpa gambar luar). Semua bagian yang diam dilukis sekali, lalu dipakai ulang tiap bingkai. */
+const Lukis = (() => {
+  const TAU = Math.PI * 2, mix = (a, b, f) => a + (b - a) * f, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const acak = s => () => (s = s * 16807 % 2147483647) / 2147483647, hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, camp = (a, b, f) => [mix(a[0], b[0], f), mix(a[1], b[1], f), mix(a[2], b[2], f)];
+  // derau halus yang menyambung, 256 x 256
+  const NZ = (() => { const n = 256, o = new Float32Array(n * n), r = acak(97); let am = .5, tot = 0; for (let f = 4; f <= 64; f *= 2) { const g = Float32Array.from({ length: f * f }, r); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * f, v = y / n * f, i = u | 0, j = v | 0, a = u - i, b = v - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), i2 = (i + 1) % f, j2 = (j + 1) % f; o[y * n + x] += am * mix(mix(g[j * f + i], g[j * f + i2], p), mix(g[j2 * f + i], g[j2 * f + i2], p), q); } tot += am; am *= .55; } for (let i = 0; i < o.length; i++) o[i] /= tot; return o; })();
+  const nz = (x, y) => { x = x - Math.floor(x / 256) * 256; y = y - Math.floor(y / 256) * 256; const i = x | 0, j = y | 0, a = x - i, b = y - j, i2 = (i + 1) & 255, j2 = (j + 1) & 255; return mix(mix(NZ[(j & 255) * 256 + (i & 255)], NZ[(j & 255) * 256 + i2], a), mix(NZ[j2 * 256 + (i & 255)], NZ[j2 * 256 + i2], a), b); };
+  const kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+
+  const TEMA = {
+    cerah: { langit: [[0, '#1C62C4'], [.38, '#4C9DE8'], [.72, '#A5DCF7'], [1, '#E9F8F6']], sinar: '#FFF8DA', sun: [.50, .13], pancar: .55, awan: ['#6E9CCB', '#D5E9F8', '#FFFFFF'], gunung: ['#86B4DA', '#6FA3C4'], bukit: ['#5E9E92', '#3F8466', '#2F7350'], rumput: ['#1F6A3A', '#3F9A3E', '#8CCB45', '#DDEB7E'], teduh: '#123F38', daun: ['#0C3A2B', '#1B6A37', '#4FA83A', '#BEE05A'], air: '#2F86C9', kilau: '#FFFFFF', batang: ['#3A2A25', '#6B4A35', '#C79A66'], kabut: '#DDF1F5', kab: .22, kain: 1, gelap: 0 },
+    senja: { langit: [[0, '#2B2B72'], [.30, '#6A4AA0'], [.55, '#D4679A'], [.80, '#FF9C62'], [1, '#FFD98A']], sinar: '#FFD9A0', sun: [.475, .50], pancar: .60, awan: ['#6A4A94', '#E8809A', '#FFD3A0'], gunung: ['#8E6CB0', '#75589E'], bukit: ['#6B5490', '#4E4478', '#3A3A62'], rumput: ['#222B4A', '#3B5360', '#7C7C5C', '#F2B26E'], teduh: '#1D2247', daun: ['#10142F', '#23264A', '#4F3E58', '#E8965C'], air: '#B7628F', kilau: '#FFE3B0', batang: ['#1D1833', '#43304A', '#E08A5A'], kabut: '#FFB888', kab: .26, kain: .82, gelap: .10 },
+    hujan: { langit: [[0, '#4A6B82'], [.35, '#7E9FAF'], [.70, '#BFD6D6'], [1, '#EEF3E2']], sinar: '#FFF6D2', sun: [.52, .16], pancar: .85, awan: ['#516B7E', '#93ABB8', '#F2F6F2'], gunung: ['#8FB0B8', '#749BA1'], bukit: ['#5C8F86', '#34705F', '#235A47'], rumput: ['#0F5234', '#1E7F48', '#4DB45C', '#B6E89A'], teduh: '#0A332C', daun: ['#062C22', '#0D5434', '#239150', '#8FE07F'], air: '#5E8E9C', kilau: '#FFFFFF', batang: ['#1F1B1A', '#46362D', '#9A7E62'], kabut: '#E4F0EC', kab: .42, kain: .92, gelap: 0 }
+  };
+
+  /* awan kumulus: bola-bola bertumpuk di peta tinggi, lalu disinari dari arah matahari */
+  function awan(w, h, benih, T, arah) {
+    const r = acak(benih), Z = new Float32Array(w * h), Al = new Float32Array(w * h), bola = []; const puncak = Array.from({ length: 4 }, (_, i) => [w * (.18 + i * .21 + (r() - .5) * .10), (.45 + r() * .55), w * (.10 + r() * .08)]);
+    const env = x => { let m = .12; for (const [p, t, l] of puncak) m = Math.max(m, t * Math.exp(-((x - p) ** 2) / (2 * l * l))); return m * ss(0, w * .14, x) * ss(0, w * .14, w - x); };
+    for (let i = 0; i < 900; i++) { const x = w * (.05 + .9 * r()), e = env(x) * h * .80, y = h * .90 - Math.pow(r(), .75) * e, k = 1 - (h * .90 - y) / (h * .9); bola.push([x, y, h * (.018 + .070 * r() * r() * (.35 + k * 1.2) + .012 * r()), r() * h * .10]); }
+    for (const [cx, cy, R, z0] of bola) { const x0 = Math.max(0, cx - R * 1.3 | 0), x1 = Math.min(w, cx + R * 1.3 + 1 | 0), y0 = Math.max(0, cy - R * 1.3 | 0), y1 = Math.min(h, cy + R * 1.3 + 1 | 0); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const n = nz(x * 1.35 + z0 * 9, y * 1.35), d = Math.hypot(x - cx, y - cy) / (R * (.66 + .72 * n)); if (d >= 1) continue; const z = z0 + R * Math.sqrt(1 - d * d), i = y * w + x; if (z > Z[i]) Z[i] = z; const a = ss(0, .30, 1 - d); if (a > Al[i]) Al[i] = a; } }
+    // peta tinggi dihaluskan dua tingkat: lekuk besar memberi bentuk, lekuk kecil hanya bisikan. Ini yang membuatnya lembut, bukan seperti batu
+    const kabur = (A, q) => { const B = new Float32Array(w * h), C = new Float32Array(w * h), n = 2 * q + 1; for (let y = 0; y < h; y++) { let s = 0; for (let x = -q; x < w; x++) { s += x + q < w ? A[y * w + x + q] : 0; if (x - q - 1 >= 0) s -= A[y * w + x - q - 1]; if (x >= 0) B[y * w + x] = s / n; } } for (let x = 0; x < w; x++) { let s = 0; for (let y = -q; y < h; y++) { s += y + q < h ? B[(y + q) * w + x] : 0; if (y - q - 1 >= 0) s -= B[(y - q - 1) * w + x]; if (y >= 0) C[y * w + x] = s / n; } } return C; };
+    const Zb = kabur(kabur(Z, Math.max(3, h * .022 | 0)), Math.max(3, h * .022 | 0)), Zk = kabur(Z, 2), Zl = kabur(Zb, Math.max(6, h * .07 | 0));
+    const c = kanvas(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data, [s0, s1, s2] = T.awan.map(hx), lx = arah[0], ly = arah[1];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!Al[i]) continue; const xa = Math.max(0, x - 2), xb = Math.min(w - 1, x + 2), ya = Math.max(0, y - 2), yb = Math.min(h - 1, y + 2), bd = (Z, k) => ((Z[y * w + xa] - Z[y * w + xb]) * -lx + (Z[ya * w + x] - Z[yb * w + x]) * -ly) * k, t = clamp(.60 - clamp(bd(Zb, .115), -.24, .30) - clamp(bd(Zk, .028), -.10, .12) + clamp((Zb[i] - Zl[i]) / h * 2.6, -.16, .14) - (y / h - .42) * .74 + (nz(x * .7, y * .7) - .5) * .20, 0, 1), k = t < .5 ? camp(s0, s1, ss(-.05, .52, t)) : camp(s1, s2, ss(.46, .80, t)); D[i * 4] = k[0]; D[i * 4 + 1] = k[1]; D[i * 4 + 2] = k[2]; D[i * 4 + 3] = 255 * Al[i] * ss(h * .97, h * .74, y) * ss(0, w * .08, x) * ss(0, w * .08, w - x); }
+    g.putImageData(im, 0, 0); return c;
+  }
+
+  /* gumpalan daun: dibuat beberapa macam, ditempel puluhan kali */
+  function gumpal(R, S, T, tingkat, benih, sx, sy) {
+    const c = kanvas(R * 2.5 * S, R * 2.5 * S), g = c.getContext('2d'), r = acak(benih), P = T.daun.map(hx); g.setTransform(S, 0, 0, S, R * 1.25 * S, R * 1.25 * S); const n = [380, 460, 330][tingkat];
+    for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.pow(r(), .55) * R * (.80 + .3 * Math.sin(a * 3 + benih)), x = Math.cos(a) * d, y = Math.sin(a) * d * .76, L = (x * sx + y * sy) / R, t = clamp([.10, .30, .52][tingkat] + L * .42 + (r() - .5) * .30, 0, 1), k = t < .4 ? camp(P[0], P[1], t / .4) : t < .72 ? camp(P[1], P[2], (t - .4) / .32) : camp(P[2], P[3], (t - .72) / .28), s = R * (.040 + .045 * r());
+      g.save(); g.translate(x, y); g.rotate(r() * TAU); g.fillStyle = rgb(k, tingkat ? .96 : 1); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .72, s, 0); g.quadraticCurveTo(0, s * .72, -s, 0); g.fill(); if (t > .62) { g.strokeStyle = rgb(P[3], .5); g.lineWidth = s * .10; g.beginPath(); g.moveTo(-s * .7, 0); g.lineTo(s * .8, 0); g.stroke(); } g.restore(); }
+    return c;
+  }
+  return { TAU, mix, clamp, ss, acak, hx, rgb, camp, nz, kanvas, TEMA, awan, gumpal };
+})();

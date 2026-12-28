@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login piknik SKM</title>
+<meta name="claude:search" content="Mockup halaman login SKM bersuasana piknik tepi sungai bergaya anime: cerah, senja, dan setelah hujan. Bisa dicoba: usap rumput, sentuh pohon, sungai, buku, dan cangkir, atur suara alam, lalu tekan Masuk. Ada tampilan laptop dan HP serta label nomor untuk memberi masukan.">
+<style>
+/*FONT*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1c20);--ink:light-dark(#16303a,#e8f2f3);--mute:light-dark(#4a636c,#a6bcc2);--garis:light-dark(#cddde1,#2a4048);--isi:light-dark(#e8f3f4,#1a2d34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Poppins,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.hal{max-width:1300px;margin:auto;padding:20px max(16px,2.4vw) 56px}
+.kpl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;justify-content:space-between;margin-bottom:14px}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:600}
+.kpl p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.pil{display:flex;flex-wrap:wrap;gap:8px}
+.pil button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--garis);background:transparent;font-weight:500;font-size:15px}
+.pil button:hover{background:var(--isi)}
+.pil button[aria-pressed=true]{background:#0f6b78;border-color:#0f6b78;color:#fff}
+.layar{position:relative;margin:0 auto;overflow:hidden;border-radius:18px;background:#dfeef0}
+.layar.hp{border-radius:34px;box-shadow:0 0 0 9px #10191c}
+.skala{position:absolute;left:0;top:0;transform-origin:0 0}
+h2{font-size:22px;line-height:1.2;margin:34px 0 12px;font-weight:600}
+.no{display:inline-grid;place-items:center;min-width:32px;height:26px;padding:0 7px;border-radius:8px;background:#d12f3f;color:#fff;font-weight:700;font-size:14px;flex:none}
+.coba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 26px;padding:0;margin:0;list-style:none}
+.coba li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-top:1px solid var(--garis)}
+.coba b{font-weight:600}.coba p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.coba .pil{margin-top:9px}.coba .pil button{padding:0 14px;font-size:14px}
+.kecil{color:var(--mute);font-size:14px;max-width:80ch}
+:focus-visible{outline:3px solid #0f6b78;outline-offset:2px}
+
+/* ================= login suasana ================= */
+.lp{position:absolute;inset:0;overflow:hidden;background:#e9f5f3;font-size:14px;line-height:1.5;color-scheme:light;--logo:#fff;--tx:#15323a;--mt:#3f5a62;--kaca:rgba(255,255,255,.86);--gr:#6f8a91;--fk:#0b6f7d;--ab:#a3241c}
+.lp[data-t=senja]{color-scheme:dark;--tx:#fff6ec;--mt:#e6d3dc;--kaca:rgba(38,27,66,.80);--gr:#b79bb8;--fk:#ffc98a;--ab:#ffb4a6}
+.lp .pentas{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lp .merek{position:absolute;z-index:3;left:30px;top:24px;display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:15px;line-height:1.35;pointer-events:none;text-shadow:0 1px 6px rgba(4,30,24,.75)}
+.lp .merek svg{width:36px;height:36px}
+.lp .merek small{display:block;font-size:12px;font-weight:400}
+.lp .alat{position:absolute;z-index:5;right:22px;top:20px;display:flex;gap:8px}
+.lp .bt{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--kaca);color:var(--tx)}
+.lp .bt:hover{filter:brightness(1.08)}
+.lp .bt svg,.lp .panel svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lp .bt .of,.lp .bt[aria-pressed=false] .on{display:none}.lp .bt[aria-pressed=false] .of{display:inline}
+.lp .tm button{white-space:nowrap}
+.lp .panel{position:absolute;z-index:8;right:22px;top:72px;width:312px;padding:14px;border-radius:22px;background:#fff;color:#15323a;color-scheme:light;box-shadow:0 14px 36px rgba(12,40,48,.30)}
+.lp[data-t=senja] .panel{background:#2b1f4a;color:#fff6ec;color-scheme:dark}
+.lp .panel p{margin:12px 6px 6px;font-size:13px;font-weight:500;color:var(--mt)}.lp .panel p:first-child{margin-top:2px}
+.lp .tm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lp .tm button{display:flex;align-items:center;gap:9px;height:44px;padding:0 10px;border:0;border-radius:13px;background:none;text-align:left;font-size:13.5px}
+.lp .tm button:hover{background:rgba(90,150,160,.14)}
+.lp .tm button[aria-checked=true]{background:rgba(34,195,181,.24);font-weight:600}
+.lp .tm i{width:24px;height:24px;border-radius:50%;flex:none}
+.lp .gs{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;height:40px;padding:0 6px;font-size:13.5px}
+.lp .gs input{width:100%;height:32px;accent-color:#14a397}
+.lp .sisi{position:absolute;z-index:4;right:0;top:0;bottom:0;width:42%;display:grid;place-items:center;pointer-events:none}
+.lp form{position:relative;width:100%;max-width:384px;padding:28px 34px 22px;border-radius:28px;background:var(--kaca);color:var(--tx);pointer-events:auto;text-align:center;animation:datang 1.5s cubic-bezier(.2,.7,.2,1) .5s backwards}
+@keyframes datang{from{opacity:0;transform:translateY(16px)}}
+.lp form>svg{width:48px;height:48px;--logo:#0F2A4A;display:block;margin:0 auto}.lp[data-t=senja] form>svg{--logo:#fff}
+.lp h3{font-size:27px;font-weight:600;line-height:1.3;margin:10px 0 0}
+.lp .lead{color:var(--mt);margin:4px 0 18px}
+.lp .f{text-align:left;margin-bottom:18px;position:relative}
+.lp label.t{display:block;font-size:13px;font-weight:500;color:var(--mt)}
+.lp .f input{width:100%;height:44px;border:0;border-bottom:1.5px solid var(--gr);background:none;font-size:16px;padding:0;outline:0;border-radius:0}
+.lp .f input:focus{border-color:var(--fk);box-shadow:0 1.5px 0 var(--fk)}
+.lp .f small{display:block;font-size:12px;color:var(--mt);margin-top:6px}
+.lp .mata{position:absolute;right:-8px;top:19px;width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--mt)}
+.lp .mata svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.lp .mata[aria-pressed=false] .x{display:none}
+.lp .masuk{position:relative;overflow:hidden;width:100%;height:48px;border:0;border-radius:99px;background:#22C3B5;color:#062320;font-weight:600}
+.lp .masuk:hover{background:#3ad3c6}
+.lp .masuk i{position:absolute;left:0;top:0;bottom:0;width:0;background:#22C3B5}
+.lp .masuk.tunggu{background:#bfe9e4;cursor:progress}.lp .masuk.tunggu i{width:86%;transition:width 6s cubic-bezier(.1,.7,.2,1)}
+.lp .masuk.tunggu.penuh i{width:100%;transition:width .35s}
+.lp .masuk>span:not(.lab){position:relative}
+.lp .salah{text-align:left;margin:-6px 0 14px;color:var(--ab);font-size:13.5px;font-weight:500}
+.lp .versi{text-align:left;color:var(--mt);font-size:12px;margin:12px 0 0}
+.lp .skm{position:absolute;z-index:15;inset:0;background:#fffdf6;color:#15323a;display:grid;place-items:center;text-align:center;padding:24px}
+.lp .skm svg{width:50px;height:50px;--logo:#0F2A4A}.lp .skm p{margin:4px 0 0}
+.lp .skm button{margin-top:16px;height:46px;padding:0 22px;border:0;border-radius:99px;background:#22C3B5;color:#062320;font-weight:600}
+.kecilan .pentas{bottom:auto;height:49%}
+.kecilan .sisi{left:0;right:0;width:auto;top:45.5%;place-items:start stretch}
+.kecilan form{max-width:none;height:100%;border-radius:28px 28px 0 0;padding:18px 24px 12px;background:#fdfefd}.kecilan[data-t=senja] form{background:#2b1f4a}
+.kecilan form>svg{display:none}.kecilan h3{font-size:24px;margin:0}.kecilan .lead{margin-bottom:14px}
+.kecilan .merek{left:16px;top:16px}.kecilan .alat{right:10px;top:12px;gap:6px}
+.kecilan .panel{right:10px;top:62px}
+.lab{position:absolute;z-index:6;pointer-events:none;box-shadow:0 0 0 2px #fff}
+.tanpa .lab{display:none}
+@media (prefers-reduced-motion:reduce){.lp .masuk.tunggu i{transition:none;width:50%}.lp form{animation:none}}
+</style></head><body>
+<div class="hal">
+<header class="kpl"><div><h1>Login piknik SKM</h1><p>Mockup rev 2. Klik di mana saja untuk menyalakan suara alam.</p></div>
+<div class="pil"><button id="bLap" aria-pressed="true">Laptop</button><button id="bHp" aria-pressed="false">HP</button><button id="bLab" aria-pressed="true">Label nomor</button></div></header>
+<div class="layar" id="layar"><div class="skala" id="skala"><div class="lp" id="lp">
+  <div class="pentas" id="pentas"></div>
+  <div class="merek"><!--LOGO--><div>Status-Kontrak Manager<small>Unit Fulfillment</small></div></div>
+  <div class="alat">
+    <button class="bt" id="atur" type="button" aria-expanded="false" aria-label="Atur suasana" title="Atur suasana"><svg viewBox="0 0 24 24"><path d="M3 18.500c3-1.800 6-1.800 9 0s6 1.800 9 0M7 14.200c-1.800-1-3-2.700-3-4.700C4 6.500 6.500 4 9.500 4c2.300 0 4.300 1.400 5.100 3.500.4-.1.700-.1 1.100-.1 2 0 3.600 1.600 3.600 3.500 0 1.500-.9 2.700-2.200 3.300z"/></svg></button>
+    <button class="bt" id="snd" type="button" aria-pressed="true" aria-label="Suara" title="Suara"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/><g class="on"><path d="M16 9.200a4 4 0 0 1 0 5.600M18.700 6.600a7.700 7.700 0 0 1 0 10.800"/></g><g class="of"><path d="m16.300 9.700 4.600 4.600M20.900 9.700l-4.600 4.600"/></g></svg></button>
+  </div>
+  <div class="panel" id="panel" hidden>
+    <p>Suasana</p><div class="tm" id="tm" role="radiogroup" aria-label="Suasana">
+      <button role="radio" data-t="jam"><i style="background:conic-gradient(#4c9de8 0 50%,#d4679a 0)"></i>Ikut jam</button><button role="radio" data-t="cerah"><i style="background:linear-gradient(#4c9de8 55%,#7cc845 0)"></i>Cerah</button>
+      <button role="radio" data-t="senja"><i style="background:linear-gradient(#6a4aa0,#ff9c62)"></i>Senja</button><button role="radio" data-t="hujan"><i style="background:linear-gradient(#7e9faf 50%,#239150 0)"></i>Habis hujan</button></div>
+    <p>Suara</p>
+    <label class="gs">Sungai<input id="v1" data-v="sungai" type="range" min="0" max="100" value="70"></label>
+    <label class="gs">Angin<input id="v2" data-v="angin" type="range" min="0" max="100" value="55"></label>
+    <label class="gs">Burung<input id="v3" data-v="burung" type="range" min="0" max="100" value="50"></label>
+    <p>Halaman login</p><div class="tm" id="ml" role="radiogroup" aria-label="Halaman login"><button role="radio" aria-checked="true">Piknik</button><button role="radio" aria-checked="false" disabled>Tongkat</button><button role="radio" aria-checked="false" disabled>Kucing</button></div>
+  </div>
+  <div class="sisi"><form id="form" novalidate autocomplete="off"><!--LOGO-->
+    <h3 id="sapa">Selamat pagi</h3><p class="lead">Tarik napas dulu. Masuk kalau sudah siap.</p>
+    <p class="salah" id="salah" role="alert" hidden></p>
+    <div class="f"><label class="t" for="lu">Username</label><input id="lu" autocapitalize="none" spellcheck="false"></div>
+    <div class="f"><label class="t" for="lp1">Password</label><input id="lp1" type="password" autocomplete="off"><button class="mata" id="mata" type="button" aria-pressed="false" aria-label="Tampilkan password"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button><small>Lupa password? Minta admin FF untuk mereset.</small></div>
+    <button class="masuk" id="masuk" type="submit"><i></i><span>Masuk</span></button><p class="versi">Mockup rev 2</p></form></div>
+  <div class="skm" id="skm" hidden><div><!--LOGO--><h3>Sampai di Beranda SKM</h3><p>Di SKM asli, Beranda langsung terbuka di sini.</p><button id="ulang" type="button">Kembali ke login</button></div></div>
+</div></div></div>
+<h2>Yang bisa dicoba</h2>
+<ul class="coba" id="coba">
+<li><span class="no">1</span><div><b>Suasana saat dibuka</b><p>Layar terang perlahan, angin sudah berjalan, form muncul pelan. Tidak menghalangi mengetik.</p><div class="pil"><button data-a="buka">Putar pembuka</button></div></div></li>
+<li><span class="no">2</span><div><b>Tiga suasana</b><p>Bawaan ikut jam: siang cerah, mulai pukul 16 senja. Habis hujan dipilih sendiri.</p><div class="pil" id="wk"><button data-t="cerah">Cerah</button><button data-t="senja">Senja</button><button data-t="hujan">Habis hujan</button></div></div></li>
+<li><span class="no">3A</span><div><b>Rumput</b><p>Usap dengan kursor atau jari. Rumput menepi, lalu tegak lagi.</p><div class="pil"><button data-a="rumput">Coba</button></div></div></li>
+<li><span class="no">3B</span><div><b>Pohon</b><p>Sentuh daun. Dahan bergoyang, daun gugur, burung kecil terbang jauh. Habis hujan: air menetes.</p><div class="pil"><button data-a="pohon">Coba</button></div></div></li>
+<li><span class="no">3C</span><div><b>Sungai</b><p>Sentuh air. Riak melebar pelan.</p><div class="pil"><button data-a="sungai">Coba</button></div></div></li>
+<li><span class="no">3D</span><div><b>Buku, teh, keranjang</b><p>Buku membalik halaman, uap teh naik, keranjang mengganti suasana.</p><div class="pil"><button data-a="buku">Buku</button><button data-a="teh">Teh</button><button data-a="keranjang">Keranjang</button></div></div></li>
+<li><span class="no">4</span><div><b>Atur suasana dan suara</b><p>Tombol awan: suasana, volume sungai, angin, burung, dan pilihan halaman login. Tombol sebelahnya mematikan semua suara.</p><div class="pil"><button data-a="panel">Buka</button></div></div></li>
+<li><span class="no">5A</span><div><b>Menunggu dan gagal</b><p>Tombol terisi pelan. Kalau salah, hanya kalimat pendek. Tidak ada getar, bunyi salah, atau warna merah besar.</p><div class="pil"><button data-a="tunggu">Menunggu</button><button data-a="gagal">Gagal</button></div></div></li>
+<li><span class="no">5B</span><div><b>Berhasil masuk</b><p>Angin berhembus, cahaya melebar lembut, SKM terbuka.</p><div class="pil"><button data-a="hasil">Coba</button></div></div></li>
+</ul>
+<p class="kecil">Pemandangan dan suara dibuat oleh kode, tanpa gambar atau rekaman dari luar. Isi form di mockup ini tidak dikirim ke mana pun.</p>
+</div>
+<script>
+/*JS*/
+{
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lp=$('#lp'),pe=$('#pentas'),U=$('#lu'),P=$('#lp1'),tb=$('#masuk'),panel=$('#panel');
+const simpan=(k,v)=>{try{if(v===undefined)return localStorage.getItem('mockup-suasana-'+k);localStorage.setItem('mockup-suasana-'+k,v)}catch(e){return null}};
+let hp=innerWidth<640,skala=1,sibuk=false,kali=0,pil=new URLSearchParams(location.search).get('t')||simpan('tema')||'jam';
+const nyata=()=>pil==='jam'?Suasana.ikutJam():pil;
+const labs=[['1','left:50%;top:22px','left:16px;top:70px'],['3A','left:53%;bottom:26px','right:14px;top:43%'],['3B','left:23%;top:17%','left:45%;top:12%'],['3C','left:52.5%;top:63%','right:14px;top:34%'],['3D','left:27.5%;top:73%','left:38%;top:36%'],['4','right:136px;top:29px','right:14px;top:64px']].map(([t,a,b])=>{const s=document.createElement('span');s.className='no lab';s.textContent=t;lp.append(s);return[s,a,b]});
+{const s=document.createElement('span');s.className='no lab';s.textContent='5A';s.style.cssText='right:14px;top:11px;z-index:2';tb.append(s)}
+function tata(){const h=$('.hal'),w=h.clientWidth-2*parseFloat(getComputedStyle(h).paddingLeft),LL=hp?390:1240,TT=hp?800:720;skala=hp?Math.min(1,(w-18)/LL):w/LL;const b=$('#layar');b.classList.toggle('hp',hp);lp.classList.toggle('kecilan',hp);b.style.width=LL*skala+'px';b.style.height=TT*skala+'px';const s=$('#skala');s.style.width=LL+'px';s.style.height=TT+'px';s.style.transform=`scale(${skala})`;$('#bLap').setAttribute('aria-pressed',!hp);$('#bHp').setAttribute('aria-pressed',hp);labs.forEach(([e,a,c])=>e.style.cssText=hp?c:a)}
+tata();lp.dataset.t=nyata();
+const su=Suasana.buka(pe,{hp:()=>hp,tema:nyata(),tenang:calm,bunyi:(n,k,x)=>Alam.bunyi(n,k,x)});window.su=su;
+function tandai(){const t=su.tema,j=new Date().getHours();lp.dataset.t=t;Alam.tema(t);document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));document.querySelectorAll('#tm button').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===pil));$('#sapa').textContent='Selamat '+(j<11?'pagi':j<15?'siang':j<18?'sore':'malam')}
+function tema(t){pil=t;simpan('tema',t);su.ganti(nyata());tandai()}tandai();
+const naik=()=>{if(calm){su.mekar(0);return}const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/1700);su.mekar(Math.pow(1-k,2));if(k<1)requestAnimationFrame(f)};f()};naik();
+addEventListener('resize',()=>{tata();su.ukur()});$('#bLap').onclick=()=>{hp=false;tata();su.ukur()};$('#bHp').onclick=()=>{hp=true;tata();su.ukur()};
+$('#bLab').onclick=e=>{const t=lp.classList.toggle('tanpa');e.currentTarget.setAttribute('aria-pressed',!t)};
+$('#wk').onclick=$('#tm').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tema(b.dataset.t)};
+['pointerup','keydown','click'].forEach(n=>addEventListener(n,()=>Alam.unlock(),true));
+const snd=$('#snd'),cat=()=>snd.setAttribute('aria-pressed',Alam.on);if(simpan('suara')==='0')Alam.set(false);cat();snd.onclick=()=>{Alam.set(!Alam.on);simpan('suara',Alam.on?'1':'0');cat()};
+document.querySelectorAll('.gs input').forEach(i=>{const s=simpan(i.dataset.v);if(s!==null&&s!==undefined)i.value=s;Alam.volume(i.dataset.v,i.value/100);i.oninput=()=>{Alam.volume(i.dataset.v,i.value/100);simpan(i.dataset.v,i.value)}});
+document.addEventListener('visibilitychange',()=>{su.jeda(document.hidden);Alam.redam(document.hidden?0:1)});
+const buka=v=>{panel.hidden=!v;$('#atur').setAttribute('aria-expanded',v)};$('#atur').onclick=()=>buka(panel.hidden);
+addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#atur,[data-a=panel]'))buka(false)});addEventListener('keydown',e=>{if(e.key==='Escape')buka(false)});
+const titik=e=>{const r=lp.getBoundingClientRect();return[(e.clientX-r.left)/skala,(e.clientY-r.top)/skala]};
+const putar=()=>tema({cerah:'senja',senja:'hujan',hujan:'cerah'}[su.tema]);
+function sentuh(x,y){const a=su.sentuh(x,y),w=hp?390:1240;if(a==='genangan')Alam.bunyi('sungai',.6,x/w);else if(a==='keranjang')putar();else if(a)Alam.bunyi(a,.7,x/w)}
+pe.onpointermove=e=>{const p=titik(e);su.usap(...p);const a=su.apa(...p);pe.style.cursor=a&&a!=='rumput'?'pointer':''};
+let turun=null;pe.onpointerdown=e=>{turun=titik(e);su.usap(...turun)};pe.onpointerup=e=>{const p=titik(e);if(turun&&Math.hypot(p[0]-turun[0],p[1]-turun[1])<12)sentuh(...p);turun=null};
+U.oninput=P.oninput=()=>$('#salah').hidden=true;
+$('#mata').onclick=e=>{const s=P.type==='password';P.type=s?'text':'password';e.currentTarget.setAttribute('aria-pressed',s);P.focus({preventScroll:true})};
+const label=t=>tb.querySelector('span').textContent=t,lepas=()=>{sibuk=false;tb.classList.remove('tunggu','penuh');tb.disabled=false;label('Masuk')};
+function gagal(t,f){lepas();$('#salah').textContent=t;$('#salah').hidden=false;su.hembus(.4);if(f&&!hp)f.focus({preventScroll:true})}
+function berhasil(){const k=kali;tb.classList.add('penuh');label('Berhasil');su.hembus(1.5);Alam.bunyi('angin');const akhir=()=>{if(k!==kali)return;$('#skm').hidden=false;su.jeda(true);su.mekar(0);Alam.redam(0)};if(calm)return akhir();setTimeout(()=>{const t0=performance.now(),fm=$('#form');fm.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).id='pergi';const f=()=>{if(k!==kali)return;const q=Math.min(1,(performance.now()-t0)/900);su.mekar(q*q*(3-2*q));q<1?requestAnimationFrame(f):akhir()};f()},450)}
+function kirim(ok,lama){if(sibuk)return;kali++;const k=kali;$('#salah').hidden=true;sibuk=true;tb.disabled=true;label('Memeriksa akun…');tb.classList.add('tunggu');setTimeout(()=>{if(k!==kali)return;ok?berhasil():gagal('Username atau password belum cocok. Coba lagi.',P)},lama||1700)}
+$('#form').onsubmit=e=>{e.preventDefault();if(!U.value.trim()||!P.value)return gagal('Isi username dan password dulu.',U.value.trim()?P:U);kirim(P.value!=='salah')};
+function ulang(){kali++;lepas();U.value=P.value='';P.type='password';$('#mata').setAttribute('aria-pressed',false);$('#salah').hidden=true;$('#skm').hidden=true;const fm=$('#form');fm.getAnimations().forEach(a=>a.id==='pergi'&&a.cancel());su.jeda(false);Alam.redam(1);if(!calm)fm.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:1500,delay:500,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});naik()}
+$('#ulang').onclick=ulang;const isi=()=>{U.value='rani.ff';P.value='contoh123'},K=()=>su.K();
+const aksi={buka:ulang,panel(){buka(true)},pohon(){sentuh((hp?390:1240)*.22,(hp?392:720)*.14)},sungai(){sentuh(...su.titikSungai())},buku(){const q=K().buku;sentuh(q[0],q[1])},teh(){const q=K().cangkir;sentuh(q[0],q[1]-q[2]*.4)},keranjang(){const q=K().keranjang;sentuh(q[0],q[1]-q[2]*.3)},
+ rumput(){const w=hp?390:1240,h=hp?392:720,t0=performance.now(),f=()=>{const k=(performance.now()-t0)/1500;if(k>1)return;su.usap(w*(.42+.5*Math.sin(k*Math.PI)),h*.94);requestAnimationFrame(f)};f()},tunggu(){isi();kirim(true,5000)},gagal(){isi();kirim(false,900)},hasil(){isi();kirim(true,700)}};
+$('#coba').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(sibuk&&$('#skm').hidden)return;if(!$('#skm').hidden&&a!=='buka')ulang();const r=$('#layar').getBoundingClientRect();if(r.bottom<240||r.top<-r.height*.3)$('#layar').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});aksi[a]()});
+}
+</script></body></html>
