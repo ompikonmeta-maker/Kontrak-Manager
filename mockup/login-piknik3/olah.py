@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Olah gambar kiriman pengguna -> gambar siap pakai + peta gerak (R daun, G rumput, B<128 langit / B>128 air).
 Jalankan: python3 mockup/login-piknik3/olah.py   (butuh opencv, numpy)"""
+import tanaman
 import cv2, numpy as np, json, os, sys
 A = os.path.dirname(os.path.abspath(__file__)); W, H = 1344, 756
 baca = lambda n: cv2.imread(f'{A}/sumber/{n}.webp')
@@ -132,10 +133,11 @@ def topeng(k, im):
         if tk:
             t = np.zeros((H, W), np.uint8); cv2.polylines(t, [np.int32(np.array(tk) * 16)], False, 255, tb, cv2.LINE_AA, 4); TG = np.maximum(TG, cv2.GaussianBlur((t * np.clip((tk[-1][1] - yy) / 16, 0, 1)).astype(np.uint8), (0, 0), .9)); p += [tk[-1][0], tk[-1][1], tb / 2 + 6]
         G2 = np.maximum(G2, cv2.GaussianBlur(m, (0, 0), .9)); L.append(p)
+    tm, TN = tanaman.buat(k, im, G2); TG = np.maximum(TG, tm)
     jr = dalam((gr > 110).astype(np.uint8) * 255, 3, 48) * lembut(ZONA + 4, ZONA + 72, yy); jr = cv2.GaussianBlur(jr.astype(np.float32), (0, 0), 6)
     q = lambda a: (255 * a).round().clip(0, 255).astype(np.uint8)
-    cv2.imwrite(f'{A}/hasil/topeng-{k}.webp', np.dstack([q(jr), G2, np.where(yy > 400, TG, q(d))]), [cv2.IMWRITE_WEBP_QUALITY, 90]); return d, np.maximum(G2, TG), L
-def bawah(n, k, bunga):
+    cv2.imwrite(f'{A}/hasil/topeng-{k}.webp', np.dstack([q(jr), G2, np.where(yy > 400, TG, q(d))]), [cv2.IMWRITE_WEBP_QUALITY, 90]); return d, np.maximum(G2, TG), L, TN, tm
+def bawah(n, k, bunga, tm):
     # tikar/air di dekat bunga diganti warna rumput dulu, supaya bekas tempat bunga tidak ikut warna merah
     im = G[n]; lb = cv2.dilate((bunga > 8).astype(np.uint8), np.ones((7, 7), np.uint8)); rm = cv2.erode((cv2.resize(P[k], (W, H))[..., 1] > 150).astype(np.uint8), np.ones((5, 5), np.uint8)) * (1 - lb) * (yy > KOMP[k]['ufuk'] + 40); rm = rm.astype(np.float32); a0, a1 = 0, 0
     for sg, w in ((5, 1), (16, .02), (60, .0005)): a0 = a0 + w * cv2.GaussianBlur(im.astype(np.float32) * rm[..., None], (0, 0), sg); a1 = a1 + w * cv2.GaussianBlur(rm, (0, 0), sg)
@@ -143,11 +145,13 @@ def bawah(n, k, bunga):
     ada = (cv2.erode((cv2.resize(P[k], (W, H))[..., 1] > 150).astype(np.uint8), np.ones((7, 7), np.uint8)) * (yy > KOMP[k]['ufuk'] + 40)).astype(np.float32); num, den = 0, 0
     for sg, w in ((7, 1), (24, .02), (90, .0005)): num = num + w * cv2.GaussianBlur(ru * ada[..., None], (0, 0), sg); den = den + w * cv2.GaussianBlur(ada, (0, 0), sg)
     t = cv2.GaussianBlur(ada, (0, 0), 1.2)[..., None]; fl = cv2.dilate(lb, np.ones((5, 5), np.uint8))[..., None] > 0; o = np.where(fl, ru, ru * t + num / (den[..., None] + 1e-7) * (1 - t))
+    # di balik daun yang menjulang di atas air atau tikar: pakai air atau tikarnya, bukan warna rumput
+    tl = cv2.dilate((tm > 8).astype(np.uint8), np.ones((5, 5), np.uint8)); la = cv2.inpaint(G[n], tl, 4, cv2.INPAINT_TELEA).astype(np.float32); ba = cv2.GaussianBlur((tl * (cv2.resize(P[k], (W, H))[..., 1] < 120)).astype(np.float32), (0, 0), 1.5)[..., None]; o = o * (1 - ba) + la * ba
     cv2.imwrite(f'{A}/hasil/bawah-{n}.webp', cv2.resize(o.clip(0, 255).astype(np.uint8), (W // 2, H // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 78]); return o
 D = {'A': topeng('A', G['kartun-hujan']), 'B': topeng('B', G['nyata-cerah']), 'C': topeng('C', G['kartun-cerah'])}; D['S'] = topeng('S', G['kartun-senja'])
 KM = {'kartun-cerah': 'C', 'kartun-senja': 'S', 'kartun-hujan': 'A', 'nyata-cerah': 'B', 'nyata-senja': 'B', 'nyata-hujan': 'B'}
-BW = {n: bawah(n, k, D[k][1]) for n, k in KM.items()}
-json.dump({k: dict(batang=KOMP[k]['batang'], alir=KOMP[k]['alir'], ufuk=KOMP[k]['ufuk'], bunga=D[k][2]) for k in 'ABCS'}, open(f'{A}/hasil/komposisi.json', 'w'))
+BW = {n: bawah(n, k, D[k][1], D[k][4]) for n, k in KM.items()}
+json.dump({k: dict(batang=KOMP[k]['batang'], alir=KOMP[k]['alir'], ufuk=KOMP[k]['ufuk'], bunga=D[k][2], tanaman=D[k][3]) for k in 'ABCS'}, open(f'{A}/hasil/komposisi.json', 'w'))
 if len(sys.argv) > 1:
     v = []
     for n, k in (('kartun-hujan', 'A'), ('kartun-cerah', 'C'), ('nyata-cerah', 'B')):

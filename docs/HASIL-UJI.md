@@ -793,3 +793,8 @@ bagian simpan yang dikunci dipersingkat.
 - "bunga panah merah kenapa ga ikut goyang?" → kepala bunganya di atas batas daerah rumput, jadi tidak terdaftar. Sekarang bunga didaftar satu-satu (cerah 41, hujan 20, senja 3) dan melengkung bersama tangkainya; bunga juga bisa disentuh langsung.
 - "bingung ngebedain pohon depan atau pohon belakang" → peta daun cerah digambar ulang, hanya pohon depan. Pohon belakang tidak bisa disentuh dan tidak bergerak. Daun tidak lagi menutupi burung.
 - Ikut dirapikan: kunang-kunang yang tercetak diam di gambar senja (4 titik) dihapus, tinggal yang terbang.
+
+## Mockup Login piknik: jawaban rev 6 → rev 7 (28 Des 2026)
+- "1C … rumput besar dan daun hijau dibawahnya menghilang" → helai baru menutupi gambarnya. Sekarang rumput besar, daun, dan semanggi punya lapisan sendiri di atas helai dan ikut melengkung (`mockup/login-piknik3/tanaman.py`; berlaku di cerah, senja, hujan).
+- "lembar buku terlihat lebih panjang" → tinggi kertas saat berdiri salah ukur, lengkungnya ikut meregang. Sekarang panjang kertas tetap sepanjang halaman aslinya.
+- "ada garis yang jalan dari kanan ke kiri" → angin latar memunculkan helai dan daun mengikuti pita yang bergeser. Pitanya dihapus; tiap helai dan daun bergoyang dengan waktunya sendiri. Angin saat login berhasil juga datang merata.
