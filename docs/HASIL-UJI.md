@@ -769,3 +769,10 @@ bagian simpan yang dikunci dipersingkat.
 - Otomatis: `npm test` semua lulus (baru: `test/f510.test.js` 8 tes — awalan UPDATE SI/pecah sel/peran hitung, adendum + izin + DOBEL + indeks sinkron, BAKD buat/kunci perikatan/ikut tahap/gabung/keluar/kontrak baru, Eksepsi + export SUM, Laporan BAKD 1 kontrak, preceding baru/ikut CLOSE/tautkan/lepas, sel multi sinkron, upload sel multi; `test/f510.ui.test.js` — BAKD dari daftar, gembok perikatan, tab Kontrak, detail kontrak terkait, adendum di form, kendala BAST Preceding).
 - Belum diukur: kecepatan `ikutInduk_` untuk kelompok besar (puluhan anggota) dan sinkron dengan banyak sel multi.
 - Uji pengguna: H1 (pasang v5.10.0), H68–H80 — belum.
+
+## Mockup Login piknik: jawaban rev 3 → rev 4 (28 Des 2026)
+- Pengguna: interaksi rev 3 "tidak nyata, malah kayak pegang kain"; rev 2 lebih nyata karena rumput bergerak satu-satu. Buku sudah OK. Kaca login minta semi transparan, tulisan tetap jelas.
+- Rev 4 (URL sama, `mockup/login-piknik-rev4.html`): gambar tidak lagi digeser. Rumput = 6.766–10.447 helai, daun = ratusan–ribuan gerombol kecil, masing-masing punya pegas sendiri (`piknik.js`); kepala bunga ikut tangkainya. Dahan diam. Buku & suara tidak diubah.
+- Kaca: buram 2,6 px, pemandangan hidup terlihat; tulisan putih, kotak isian diberi latar. Kontras titik terburuk (1%) ≥ 6,1.
+- Lokasi cuaca: Telkomsat, Telkom Landmark Tower lt. 21, Jl. Gatot Subroto Kav. 52, Kel. Kuningan Barat, Kec. Mampang Prapatan (sumber: telkomsat.co.id/hubungi-kami). Kode BMKG adm4 = `31.74.03.1005` (kode Kemendagri dari paket `kode-wilayah-id`). Belum dicoba memanggil BMKG.
+- Menunggu: pilihan kartun/realistis, koreksi, atau "build".
