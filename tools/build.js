@@ -12,6 +12,21 @@ const sharedCode = fs.readdirSync(shared).filter(f => f.endsWith('.js')).sort().
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 
+// ---------- v5.15.0 · gambar & suara login piknik → dist/piknik.html (file HTML kedua di Apps Script) ----------
+const PIKNIK = (() => {
+  const dir = path.join(root, 'src', 'piknik'), b64 = (...f) => fs.readFileSync(path.join(dir, ...f)).toString('base64');
+  const G = n => b64('gambar', n + '.webp'), bagian = { inti: { komposisi: JSON.parse(fs.readFileSync(path.join(dir, 'komposisi.json'), 'utf8')), peta: { A: G('peta-A'), C: G('peta-C') } }, suara: {} }, kecil = {};
+  for (const [c, t] of [['cerah', 'C'], ['senja', 'S'], ['hujan', 'A']]) { bagian[c] = { gambar: G(c), bawah: G('bawah-' + c), topeng: G('topeng-' + t) }; kecil[c] = 'data:image/webp;base64,' + G('kecil-' + c); }
+  const latar = { hutan: 'cerah', jangkrik: 'senja', hujan: 'hujan' };
+  for (const f of fs.readdirSync(path.join(dir, 'suara')).filter(f => f.endsWith('.mp3')).sort()) { const n = f.slice(0, -4), b = latar[n] ? 'suara-' + latar[n] : 'suara'; (bagian[b] = bagian[b] || {})[n] = b64('suara', f); }
+  // baris dipotong 1.000 huruf supaya ringan di editor Apps Script; spasi & baris baru dibuang lagi oleh server
+  const isi = Object.keys(bagian).map(n => `<pre data-b="${n}">\n${JSON.stringify(bagian[n]).replace(/(.{1000})/g, '$1\n')}\n</pre>`).join('\n');
+  if (/\s/.test(JSON.stringify(bagian))) throw new Error('piknik: isi tidak boleh mengandung spasi');
+  const versi = require('crypto').createHash('sha256').update(isi).digest('hex').slice(0, 10);
+  return { versi, kecil, html: `<!-- SKM · gambar dan suara halaman login piknik. versi:${versi} · Hasil build, jangan diubah. Suara: rekaman CC0 (OpenGameArt). -->\n${isi}\n<!--SELESAI-->\n` };
+})();
+fs.writeFileSync(path.join(dist, 'piknik.html'), PIKNIK.html);
+
 // ---------- UI ----------
 function buildUi() {
   const tpl = path.join(ui, 'index.html');
@@ -33,7 +48,8 @@ function buildUi() {
       `@font-face{font-family:"SKM Sapaan";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${b64('carlito-sapaan.woff2')}) format("woff2")}`]).join('\n');
   html = html.split('/*FONTS*/').join(fonts);
   html = html.split('/*SHARED*/').join(sharedCode);
-  html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'terkait.js', 'upload.js', 'pengaturan.js', 'dashboard.js', 'import.js', 'sync.js', 'notif.js', 'tur.js', 'laporan.js', 'gerak.js', 'kucing-tinta.js', 'pentas-tinta.js', 'suara-kucing.js', 'tongkat.js', 'login.js'].map(read).join('\n'));
+  html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'terkait.js', 'upload.js', 'pengaturan.js', 'dashboard.js', 'import.js', 'sync.js', 'notif.js', 'tur.js', 'laporan.js', 'gerak.js', 'kucing-tinta.js', 'pentas-tinta.js', 'suara-kucing.js', 'tongkat.js', 'piknik.js', 'suara-piknik.js', 'piknik-login.js', 'login.js'].map(read).join('\n'));
+  html = html.split('/*PIKNIK_KECIL*/{}').join(JSON.stringify(PIKNIK.kecil));
   // v5.7.0: rekaman kucing login (CC0, base64) — disalin apa adanya dari file, tidak diformat ulang
   html = html.split('<!--REKAMAN-->').join(read('rekaman-kucing.html'));
   return html;
@@ -47,6 +63,7 @@ let code = files.map(f => `// ===== ${f} =====\n` + fs.readFileSync(path.join(sr
 // script penerima untuk sheet unit (F4a): disalin dari wizard
 const penerima = fs.readFileSync(path.join(root, 'src', 'receiver', 'Penerima.gs'), 'utf8');
 code += `\n// ===== src/receiver/Penerima.gs (teks untuk disalin pemilik sheet unit) =====\nvar RECEIVER_CODE = ${JSON.stringify(penerima)};\nvar RECEIVER_VERSI = ${(penerima.match(/var SKM_VERSI = (\d+);/) || [])[1] || 1};\n`;
+code += `\nvar PIKNIK_VERSI = ${JSON.stringify(PIKNIK.versi)};   // versi file piknik.html yang cocok\n`;
 code += `\n// ===== UI (src/ui, disematkan saat build) =====\nvar UI_HTML = ${JSON.stringify(buildUi())};\n`;
 fs.writeFileSync(path.join(dist, 'Code.gs'), code);
 
@@ -58,4 +75,4 @@ const manifest = {
 };
 fs.writeFileSync(path.join(dist, 'appsscript.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-console.log(`dist/Code.gs (${(code.length / 1024).toFixed(0)} KB, v${versi}) dan dist/appsscript.json ditulis`);
+console.log(`dist/Code.gs (${(code.length / 1024).toFixed(0)} KB, v${versi}) dist/piknik.html (${(PIKNIK.html.length / 1024).toFixed(0)} KB, versi ${PIKNIK.versi}) dan dist/appsscript.json ditulis`);

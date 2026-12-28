@@ -37,6 +37,7 @@ function setup() {
     catch (e) { console.log('Pemicu sinkron otomatis belum bisa dipasang: ' + e.message + ' — jalankan mintaIzin lalu setup() lagi.'); }
     try { console.log(pasangPemicuHarian_(false) ? 'Pemicu harian dipasang (±' + aturBackup_().jam + '.00: backup mingguan, laporan tahunan).' : 'Pemicu harian sudah ada.'); }
     catch (e) { console.log('Pemicu harian belum bisa dipasang: ' + e.message + ' — jalankan mintaIzin lalu setup() lagi.'); }
+    console.log(piknikCatatan_());
     console.log('Selesai (aplikasi v' + APP.VERSI + ', skema v' + APP.SKEMA + '). Buka Web app URL untuk login.');
   } finally { try { Repo.flushLog(); } finally { Repo.lepasTanda(); lock.releaseLock(); } }
 }

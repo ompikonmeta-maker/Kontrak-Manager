@@ -20,6 +20,6 @@ Baca dulu: `docs/HANDOFF.md` (status terakhir, arsitektur, keputusan, link halam
 
 ## Teknis singkat
 - `npm test` = build + semua tes (node --test; Apps Script ditiru di `test/helpers/fakegas.js`, sheet unit + script penerima asli dijalankan di `test/helpers/fakeunit.js`; tes UI pakai Playwright/Chromium terpasang).
-- `npm run build` = `dist/Code.gs` + `install/install-ui5.html`. `dist/` jangan diedit langsung.
+- `npm run build` = `dist/Code.gs` + `dist/piknik.html` (gambar/suara login piknik, dari `src/piknik/`) + `install/install-ui5.html`. `dist/` jangan diedit langsung.
 - Tes UI F2 kadang gagal hanya saat seluruh suite berjalan bersamaan (timing); ulangi sendiri untuk memastikan.
 - Kode rahasia target hanya di Script Properties (`RAHASIA_<id>`), tidak pernah di DB/Log. Data pengguna (email, nama) jangan dikirim ke layanan luar.

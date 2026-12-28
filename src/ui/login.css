@@ -21,7 +21,6 @@ html.lm-on,html.lm-on body{background:#05080d;color-scheme:dark}
 #login.lit .lm-brand{opacity:1}
 #login.lit .lm-brand small{color:#b6c2d1}
 #login .lm-tools{position:absolute;z-index:6;right:max(20px,env(safe-area-inset-right));top:max(22px,env(safe-area-inset-top));display:flex;gap:2px}
-#login.mode-cat .lm-cat-off,#login:not(.mode-cat) .lm-cat-on{display:none}
 #login .lm-snd{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--mute);transition:color .2s,background .2s}
 #login.lit .lm-snd{color:#fff}
 #login .lm-snd:hover{color:var(--ink);background:rgba(230,236,243,.08)}
@@ -154,4 +153,78 @@ html.lm-on,html.lm-on body{background:#05080d;color-scheme:dark}
 @media (max-width:759px){
   #login .lm-tools{left:0;justify-content:flex-end;pointer-events:none}
   #login .lm-tools>*{pointer-events:auto}
+}
+
+/* ---------- v5.15.0 · menu Halaman login (semua mode) ---------- */
+#login .lm-menu{position:absolute;z-index:8;right:0;top:52px;width:216px;padding:8px;border-radius:18px;background:#fff;color:#15323a;color-scheme:light;box-shadow:0 14px 36px rgba(6,24,24,.34);pointer-events:auto}
+#login .lm-menu[hidden]{display:none}
+#login .lm-menu p{margin:6px 10px;font-size:13px;font-weight:500;color:#3f5a62}
+#login .lm-menu button{display:block;width:100%;height:44px;padding:0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px}
+#login .lm-menu button:hover{background:#eaf6f5}
+#login .lm-menu button[aria-checked=true]{background:#d3f3ef;font-weight:600}
+#login .lm-menu button:focus-visible{outline:2px solid #0f6b78;outline-offset:-2px}
+
+/* ---------- v5.15.0 · mode piknik: gambar memenuhi layar, kotak login dari kaca bening ----------
+   Kacanya digambar mesin (piknik.js). .pk-css = kaca pengganti dari CSS: selama gambar belum datang atau tanpa WebGL */
+#login .lm-piknik,#login .lm-bmkg{display:none}
+#login.mode-piknik{--ink:#fff;--mute:#f2fbf6;--logo:#fff;--fk:#a9f5e4;background:#4f6f58;font-size:14px}
+#login.mode-piknik[data-cuaca=senja]{--mute:#f3eaf0;--fk:#ffd9a6;background:#4a2f45}
+#login.mode-piknik[data-cuaca=hujan]{--mute:#e6f0f4;--fk:#a8efe6;background:#3c5257}
+#login.mode-piknik .lm-piknik{display:block;position:fixed;z-index:0;left:0;top:0;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#login .pk-kecil,#login .pk-lapis{position:absolute;inset:0}
+#login .pk-kecil{inset:-24px;background:center/cover no-repeat;filter:blur(14px)}
+#login .pk-lapis{opacity:0;transition:opacity 1.1s ease}
+#login .pk-lapis.ada{opacity:1}
+#login.mode-piknik #room,#login.mode-piknik #fx,#login.mode-piknik #wand,#login.mode-piknik .lm-say,#login.mode-piknik .lm-lead{display:none}
+#login.mode-piknik .lm-brand{opacity:1;pointer-events:none;text-shadow:0 1px 3px rgba(0,16,10,.9),0 0 14px rgba(0,16,10,.8)}
+#login.mode-piknik .lm-brand::before{content:"";position:absolute;z-index:-1;inset:-46px -90px -40px -60px;background:radial-gradient(closest-side,rgba(4,26,20,.62),rgba(4,26,20,0))}
+#login.mode-piknik .lm-brand small{color:#fff;font-weight:500}
+#login.mode-piknik .lm-tools{gap:8px}
+#login.mode-piknik .lm-snd{background:rgba(8,40,32,.62);color:#fff}
+#login.mode-piknik[data-cuaca=senja] .lm-snd{background:rgba(38,16,44,.62)}
+#login.mode-piknik[data-cuaca=hujan] .lm-snd{background:rgba(12,32,42,.62)}
+#login.mode-piknik .lm-snd:hover{filter:brightness(1.2)}
+#login.mode-piknik .lm-side{place-items:center end;padding:76px max(24px,5.2vw) 24px 24px}
+#login.mode-piknik .lm-form{visibility:visible;width:366px;max-width:100%;padding:26px 32px 14px;border-radius:30px;text-shadow:0 1px 2px rgba(0,14,12,.75),0 0 10px rgba(0,14,12,.45);transition:background-color 1.1s ease,box-shadow 1.1s ease,-webkit-backdrop-filter 1.1s ease,backdrop-filter 1.1s ease}
+#login.mode-piknik.pk-css .lm-form{background:rgba(6,34,28,.60);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+#login.mode-piknik.pk-css[data-cuaca=senja] .lm-form{background:rgba(34,18,40,.62)}
+#login.mode-piknik.pk-css[data-cuaca=hujan] .lm-form{background:rgba(12,30,38,.62)}
+#login.mode-piknik .lm-rise{opacity:1;transform:none;filter:none;transition:none}
+#login.mode-piknik .lm-logo svg{width:46px;height:46px}
+#login.mode-piknik h1{font-size:27px;line-height:1.3;margin:8px 0 16px}
+#login.mode-piknik .lm-f{margin-bottom:16px}
+#login.mode-piknik .lm-f>label{font-size:14px;font-weight:600;margin-bottom:5px}
+#login.mode-piknik .lm-u{height:44px;border:1px solid rgba(255,255,255,.42);background:rgba(0,18,16,.34);font-weight:500;padding:0 14px;border-radius:14px;caret-color:#fff}
+#login.mode-piknik .lm-pw .lm-u{padding-right:48px}
+#login.mode-piknik .lm-u:hover{border-color:rgba(255,255,255,.7)}
+#login.mode-piknik .lm-u:focus{border-color:var(--fk);box-shadow:0 0 0 1.5px var(--fk)}
+#login.mode-piknik .lm-f small{font-size:12.5px;font-weight:500}
+#login.mode-piknik .lm-f small.lm-caps{color:#ffe08a;font-weight:600}
+#login.mode-piknik .lm-eye{right:2px;color:var(--mute)}
+#login.mode-piknik .lm-f.bad>label{color:#ffe3da}
+#login.mode-piknik .lm-f.bad .lm-u{border-color:#ffb9a6}
+#login.mode-piknik .lm-note{background:rgba(0,18,16,.46);color:#ffe3da;font-weight:600;margin-bottom:14px}
+#login.mode-piknik .lm-note.info{color:#d5f3ff}
+#login.mode-piknik .lm-btn{text-shadow:none}
+#login.mode-piknik .lm-foot{justify-content:space-between;gap:10px;margin-top:10px;min-height:30px;font-weight:500}
+#login.mode-piknik.pk-bmkg .lm-bmkg{display:inline}
+@media (max-width:759px){
+  #login .lm-menu{right:4px}
+  #login.mode-piknik .lm-side{place-items:start center;padding:92px 14px 20px}
+  #login.mode-piknik .lm-form{width:100%;max-width:440px;padding:16px 22px 8px;border-radius:26px}
+  #login.mode-piknik .lm-logo{display:none}
+  #login.mode-piknik h1{font-size:24px;margin:0 0 8px}
+  #login.mode-piknik .lm-f{margin-bottom:12px}
+  #login.mode-piknik .lm-foot{margin-top:4px}
+  #login.mode-piknik .lm-tools{gap:6px;right:12px}
+}
+@media (min-width:760px) and (max-height:600px){
+  #login.mode-piknik .lm-side{padding:12px max(84px,5.2vw) 12px 24px}
+  #login.mode-piknik .lm-form{padding:16px 28px 8px}
+  #login.mode-piknik h1{font-size:24px;margin:0 0 8px}
+  #login.mode-piknik .lm-f{margin-bottom:10px}
+  #login .lm-menu{top:0;right:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  #login .pk-lapis{transition:none}
 }

@@ -147,7 +147,7 @@ var AKSI = {
 
   /** Satu panggilan saat halaman dibuka: status aplikasi + profil (bila token masih sah) + katalog izin. */
   boot: { publik: true, fn: function (ctx) {
-    var hasil = { siap: Repo.siap(), app: infoApp_(), user: null, katalog: IZIN };
+    var hasil = { siap: Repo.siap(), app: infoApp_(), user: null, katalog: IZIN, piknik: piknikInfo_() };
     if (!hasil.siap || !ctx.token) return hasil;
     try { hasil.user = Auth.profil(userSesi_(ctx.token), petaKini_()); } catch (e) { if (e.kode !== 'SESI_HABIS') throw e; }
     if (hasil.user) hasil.pref = prefUi_(hasil.user.username);
@@ -161,6 +161,10 @@ var AKSI = {
     }
     return hasil;
   } },
+
+  /** v5.15.0 · login piknik (66_Piknik.js): berkas gambar/suara dan prakiraan cuaca umum. Tanpa data SKM. */
+  'login.piknik': { publik: true, fn: function (ctx) { return piknikAmbil_(ctx.payload.bagian); } },
+  'login.cuaca': { publik: true, fn: function () { return { slot: cuaca_() }; } },
 
   login: { publik: true, fn: function (ctx) {
     wajib_(Repo.siap(), 'Database belum dibuat. Jalankan setup() di editor Apps Script.', 'BELUM_SETUP');

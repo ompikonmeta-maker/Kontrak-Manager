@@ -152,6 +152,7 @@ function createGas(opts = {}) {
       // sheet unit tiruan (F4a): POST ke /exec diteruskan ke doPost script penerima
       const unit = (units || []).find(u => u.url === url);
       if (unit) { if (unit.galatHtml > 0) { unit.galatHtml--; return { getResponseCode: () => 200, getContentText: () => '<!DOCTYPE html><html><head><title>Kesalahan</title><style>x{}</style></head><body><div>Maaf, tidak dapat membuka file saat ini.</div></body></html>' }; } if (unit.mati) return { getResponseCode: () => unit.mati, getContentText: () => '<html>error</html>' }; const isi = JSON.stringify(unit.post(opt.payload)); return { getResponseCode: () => 200, getContentText: () => isi }; }
+      if (/^https:\/\/api\.bmkg\.go\.id\//.test(url)) { if (!opts.bmkg) throw new Error('DNS error: ' + url); const b = typeof opts.bmkg === 'function' ? opts.bmkg() : opts.bmkg; return { getResponseCode: () => b.kode || 200, getContentText: () => typeof b === 'string' ? b : JSON.stringify(b.isi || b) }; }
       if (/^https:\/\/script\.google\.com\/macros\//.test(url)) return { getResponseCode: () => 200, getContentText: () => '<!doctype html><title>Google Drive</title>' };
       const isi = 'XLSX:' + url; return { getResponseCode: () => (opts.fetchGagal ? 500 : 200), getBlob: () => ({ getBytes: () => [...Buffer.from(isi)] }) }; } },
     DriveApp: {
@@ -163,7 +164,8 @@ function createGas(opts = {}) {
       getFileById: id => { if (!files[id] && !drive[id]) throw new Error('File tidak ada'); drive[id] = drive[id] || { name: files[id].name, trashed: false }; return driveObj(id); },
     },
     Session: { getEffectiveUser: () => ({ getEmail: () => owner }), getScriptTimeZone: () => 'Asia/Jakarta' },
-    HtmlService: { createHtmlOutput(h) { const o = { html: h, title: '', meta: [], setTitle(t) { o.title = t; return o; }, addMetaTag(n, c) { o.meta.push([n, c]); return o; }, getContent: () => h }; return o; } },
+    HtmlService: { createTemplateFromFile(n) { const f = (opts.html || {})[n]; if (f == null) throw new Error('No HTML file named ' + n + ' was found.'); return { getRawContent: () => f }; },
+      createHtmlOutput(h) { const o = { html: h, title: '', meta: [], setTitle(t) { o.title = t; return o; }, addMetaTag(n, c) { o.meta.push([n, c]); return o; }, getContent: () => h }; return o; } },
     console: { log: (...a) => logs.push(a.join(' ')), error: (...a) => logs.push('ERROR ' + a.join(' ')), warn: (...a) => logs.push('WARN ' + a.join(' ')) },
   };
   const ctx = vm.createContext(gas);

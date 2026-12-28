@@ -163,7 +163,7 @@ async function boot() {
   const ld = S.token ? layarLogo('Memuat data kontrak') : null;
   try {
     const b = await call('boot', { data: true });   // satu panggilan: status + profil (bila token masih sah) + katalog + data aktif
-    S.app = b.app; S.katalog = b.katalog;
+    S.app = b.app; S.katalog = b.katalog; LoginPiknik.atur(b.piknik);
     if (!b.siap) { if (ld) ld.batal(); renderBelumSetup(); return; }
     S.me = b.user || null;
     if (!S.me && S.token) { S.token = null; store.set('skm-token', null); }

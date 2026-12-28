@@ -798,3 +798,9 @@ bagian simpan yang dikunci dipersingkat.
 - "1C … rumput besar dan daun hijau dibawahnya menghilang" → helai baru menutupi gambarnya. Sekarang rumput besar, daun, dan semanggi punya lapisan sendiri di atas helai dan ikut melengkung (`mockup/login-piknik3/tanaman.py`; berlaku di cerah, senja, hujan).
 - "lembar buku terlihat lebih panjang" → tinggi kertas saat berdiri salah ukur, lengkungnya ikut meregang. Sekarang panjang kertas tetap sepanjang halaman aslinya.
 - "ada garis yang jalan dari kanan ke kiri" → angin latar memunculkan helai dan daun mengikuti pita yang bergeser. Pitanya dihapus; tiap helai dan daun bergoyang dengan waktunya sendiri. Angin saat login berhasil juga datang merata.
+
+## v5.15.0 · login piknik (28 Des 2026) — menunggu uji pengguna
+- Dibangun dari mockup rev 7 setelah pengguna menulis "Build".
+- 259 tes lulus (6 baru di `test/f515.ui.test.js`: file piknik ada/belum/terpotong, cuaca & simpanannya, pilihan gambar, sentuhan, suara, gagal/berhasil, tiga ukuran layar kecil, tanpa WebGL, gambar gagal diambil).
+- Belum diperiksa: laptop/HP sungguhan, file 1,8 MB di editor Apps Script akun FF, lama mengambil gambar lewat jaringan kantor.
+- Uji pengguna H109–H113 — belum.

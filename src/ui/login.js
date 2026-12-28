@@ -1,4 +1,5 @@
-/* ================= v5.14.0 · Login dua mode: tongkat ("Lumos") & kucing =================
+/* ================= v5.15.0 · Login tiga mode: piknik (bawaan), tongkat ("Lumos") & kucing =================
+   - Piknik: tepi sungai kartun yang bisa disentuh (piknik-login.js, piknik.js, suara-piknik.js). Gambar ikut jam & cuaca BMKG.
    - Tongkat: benda 3D berukir (tongkat.js). Cahaya merambat lewat ukiran sampai ke ujung, lalu setelah berhasil menulis sapaan.
    - Kucing: gambar tinta datar (kucing-tinta.js, pentas-tinta.js), canvas 2D biasa. Bisa dielus.
    - Suara kucing: rekaman asli CC0 di <script data-rek> yang disusun ulang (suara-kucing.js). Suara tongkat dibuat di sini.
@@ -107,25 +108,27 @@ function airTombol() {
   const t = c => `<text class="${c}" x="50%" y="50%" dy=".35em" text-anchor="middle"></text>`;
   return `<svg class="lm-air" aria-hidden="true"><defs><clipPath id="lmairc"><path class="a1" d="${o}"/></clipPath></defs><path class="a2 bl" d="${o}"/>${t('tl')}<path class="a1 dp" d="${o}"/><g clip-path="url(#lmairc)">${[[7, 2.4], [15, 1.6], [24, 2], [78, 2.6]].map(([x, r]) => `<circle class="gb" cx="${x}%" cy="70" r="${r}"/>`).join('')}${t('tg')}</g></svg>`;
 }
+const MODE = [['piknik', 'Piknik'], ['tongkat', 'Tongkat sihir'], ['kucing', 'Kucing']];   // v5.15.0: urutan di menu; Piknik hanya bila file piknik.html terpasang
 /** HTML halaman login. a = { nama, sub, versi, info } (semua teks biasa; di-esc di sini). */
 function html(a) {
   return `<div id="login"><canvas id="room" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <div class="lm-brand">${logoL()}<div>${esc(a.nama)}<small>${esc(a.sub)}</small></div></div>
+<div class="lm-piknik" id="lpiknik" aria-hidden="true"></div>
 <div class="lm-tools">
-<button class="lm-snd" id="modeBtn" type="button">
-  <svg class="lm-cat-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.2V4.4l4 2.7a9.4 9.4 0 0 1 6 0l4-2.7v4.8c.7 1 1 2.2 1 3.5 0 4.3-3.6 7.2-8 7.2s-8-2.9-8-7.2c0-1.3.3-2.5 1-3.5z"/><path d="M9 12.6v.1M15 12.6v.1M11 15.6l1 .8 1-.8"/></svg>
-  <svg class="lm-cat-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 14.5 9.5"/><path d="M18 3v5M15.5 5.5h5M20.5 11.5v3M19 13h3M10 3v3M8.5 4.5h3"/></svg>
+<button class="lm-snd" id="modeBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Pilih halaman login" title="Pilih halaman login">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 4.5"/><circle cx="15.5" cy="9" r="1.4"/></svg>
 </button>
 <button class="lm-snd" id="snd" type="button" aria-pressed="true" aria-label="Suara">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z"/><g class="on"><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.7 6.6a7.7 7.7 0 0 1 0 10.8"/></g><g class="off"><path d="m16.3 9.7 4.6 4.6M20.9 9.7l-4.6 4.6"/></g></svg>
 </button>
+<div class="lm-menu" id="modeMenu" role="menu" aria-label="Halaman login" hidden><p>Halaman login</p>${MODE.filter(([m]) => m !== 'piknik' || LoginPiknik.ada).map(([m, t]) => `<button type="button" role="menuitemradio" aria-checked="false" data-mode="${m}">${t}</button>`).join('')}</div>
 </div>
 <button id="wand" type="button" aria-pressed="false" aria-label="Tongkat sihir. Nyalakan untuk membuka form masuk."></button>
 <div class="lm-say" aria-hidden="true">${a.info ? `<p class="lm-hint">Sesi berakhir. Nyalakan tongkatnya untuk masuk lagi.</p>` : ''}</div>
 <main class="lm"><div class="lm-stage" id="lpentas"></div><div class="lm-side">
   <form class="lm-form" id="lform" novalidate>
     <div class="lm-logo lm-rise" style="--n:0">${logoL()}</div>
-    <h1 class="lm-rise" style="--n:1">Selamat datang</h1>
+    <h1 class="lm-rise" style="--n:1" id="lsalam">Selamat datang</h1>
     <p class="lm-lead lm-rise" style="--n:1">Masuk untuk mengelola status kontrak.</p>
     <div class="lm-note warn" id="note" role="alert" hidden><span class="ni"></span><span class="nt"></span></div>
     <div class="lm-f lm-rise" style="--n:2"><label for="lu">Username</label><input class="lm-u" id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="note"></div>
@@ -135,7 +138,7 @@ function html(a) {
       <small class="lm-caps" id="lcaps" role="status" hidden>${ic('warn')}Caps Lock menyala</small>
       <small>Lupa password? Minta admin FF untuk mereset.</small></div>
     <div class="lm-rise" style="--n:4"><button class="lm-btn" id="lbtn" type="submit"><span class="lm-bt" aria-live="polite">Masuk</span>${airTombol()}</button></div>
-    <div class="lm-foot lm-rise" style="--n:5"><span id="versi">v${esc(a.versi)}</span></div>
+    <div class="lm-foot lm-rise" style="--n:5"><span id="versi">v${esc(a.versi)}</span><span class="lm-bmkg">Cuaca: BMKG Kuningan Barat</span></div>
   </form>
 </div></main></div>`;
 }
@@ -241,7 +244,7 @@ function mulai(box, opt) {
   let awal = null;                                  // pesan awal dari halaman sebelumnya (sesi berakhir)
   const tampilAwal = () => setErr(awal.msg, awal.kind === 'info' ? null : (awal.field === 'u' ? U : P), awal.kind);
   function cast(on) {
-    if (busy || on === lit || mode === 'kucing') return;
+    if (busy || on === lit || mode !== 'tongkat') return;
     lit = on; pernah = true; ubahT = now(); denyut = []; run(on ? 'lumos' : 'nox'); revealT = now() + (on ? ALIR * .8 : 0); sput = -9;
     body.classList.toggle('lit', on); wandBtn.setAttribute('aria-pressed', on);
     wandBtn.setAttribute('aria-label', on ? 'Tongkat sihir menyala. Ketuk untuk memadamkan.' : 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
@@ -380,7 +383,7 @@ function mulai(box, opt) {
     S.x += S.vx * dt; S.y += S.vy * dt; S.a += S.va * dt; S.L += (p.L - S.L) * (1 - Math.exp(-dt * 5.5));
   }
   function frame() {
-    raf = 0; if (!hidup || jeda || mode === 'kucing') return; raf = requestAnimationFrame(frame);      // berhenti sendiri setelah masuk / di mode kucing
+    raf = 0; if (!hidup || jeda || mode !== 'tongkat') return; raf = requestAnimationFrame(frame);      // berhenti sendiri setelah masuk / di mode kucing
     const t = now(); let dt = t - last; last = t;
     if (dt < .25 && muncul >= 1) { frames++; slow += dt; if (frames === 45) { const ms = slow / 45; msLayar = ms * 1000; frames = slow = 0;       // kualitas menyesuaikan perangkat
       if (ok && !tuned) { if (was && ms > was * .88) { q = Math.min(1, q + .15); tuned = true; sizeRoom(); } else if (ms > .024 && q > .5) { was = ms; q -= .18; sizeRoom(); } else if (was) tuned = true; } } }
@@ -493,7 +496,7 @@ function mulai(box, opt) {
      FORM
      ===================================================================== */
   const snd = $('#snd'), paintSnd = () => { snd.setAttribute('aria-pressed', Sfx.on); snd.title = Sfx.on ? 'Matikan suara' : 'Nyalakan suara'; };
-  snd.onclick = () => { Sfx.set(!Sfx.on); paintSnd(); if (!Sfx.on) Sfx.humOff(); else if (lit) Sfx.humOn(); purrSync(); }; paintSnd();
+  snd.onclick = () => { Sfx.set(!Sfx.on); SuaraPiknik.set(Sfx.on); if (pik) pik.suara(); paintSnd(); if (!Sfx.on) Sfx.humOff(); else if (lit) Sfx.humOn(); purrSync(); }; paintSnd();
   form.addEventListener('focusin', e => { if (e.target.matches('input')) aim = e.target; purrSync(); suasana(); });
   form.addEventListener('focusout', () => { aim = null; setTimeout(() => { if (hidup) { purrSync(); suasana(); caps(false); } }, 60); });
   // Caps Lock: penyebab umum "password salah"
@@ -503,27 +506,62 @@ function mulai(box, opt) {
   /* ---------- mode tongkat / kucing ---------- */
   // dengkur: terus ada sebelum login, lebih keras saat dielus, diam saat kotak password dipakai dan setelah berhasil
   function purrSync() { const main = mode === 'kucing' && Sfx.on && !masuk && !busy && !jeda && document.activeElement !== P, e = now() - elusT < 1.6 || (pentas && pentas.dielus); Sfx.purr(main ? (e ? 1 : .4) : 0, main && e ? elusPan : null); }
-  const onGerak = () => { if (lewati && sapa && now() - sapa.t0 > .3) lewati(); if (mode === 'kucing') { Sfx.unlock(); purrSync(); if (pentas) pentas.aktif(); } };   // browser baru mengizinkan suara setelah gerakan user
+  const onGerak = () => { if (lewati && sapa && now() - sapa.t0 > .3) lewati(); if (mode === 'kucing') { Sfx.unlock(); purrSync(); if (pentas) pentas.aktif(); } };
+  const onKetuk = () => { if (mode === 'piknik' && hidup && !jeda) SuaraPiknik.unlock(); };   // browser baru mengizinkan suara setelah gerakan user
   const modeBtn = $('#modeBtn');
   function pasTongkat() { const p = lit ? pose.on : pose.off; S.L = p.L; S.a = p.a; S.x = p.tx - Math.cos(p.a) * p.L * .75; S.y = p.ty - Math.sin(p.a) * p.L * .75; S.vx = S.vy = S.va = S.vr = 0; jejak = []; pTip = null; }
   const detak = v => { clearInterval(jam); jam = v && !jeda ? setInterval(() => { suasana(); purrSync(); }, 260) : 0; };
   function setMode(m) {
-    mode = m; try { localStorage.setItem(opt.kunci || 'skm-login-mode', m); } catch (e) {}
+    mode = m;
     Sfx.humOff(); kali++; sapa = lewati = null; body.classList.remove('sapa'); burst = 0; anim = null; I = 0; lit = pernah = false; ubahT = -9; denyut = []; drag = flick = aim = spellFx = null; sput = -9; parts.length = asap.length = 0; masuk = busy = false; sedihK = -9;
-    const cat = m === 'kucing', ke = cat ? 'Ganti ke mode tongkat' : 'Ganti ke mode kucing';
-    body.classList.remove('lit', 'show', 'wipe'); body.classList.toggle('mode-cat', cat); modeBtn.title = ke; modeBtn.setAttribute('aria-label', ke);
+    const cat = m === 'kucing', pikn = m === 'piknik';
+    body.classList.remove('lit', 'show', 'wipe'); body.classList.toggle('mode-cat', cat); body.classList.toggle('mode-piknik', pikn); menu.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === m)); $('#lsalam').textContent = pikn ? salam() : 'Selamat datang';
     wandBtn.setAttribute('aria-pressed', 'false'); wandBtn.setAttribute('aria-label', 'Tongkat sihir. Nyalakan untuk membuka form masuk.');
-    setErr(''); caps(false); form.inert = !cat; layout(); kePuncak(false); pasTongkat(); last = now();
-    if (cat) { Sfx.siapkan(); bukaPentas(); detak(true); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); suasana(); }
+    setErr(''); caps(false); form.inert = m === 'tongkat'; layout(); kePuncak(false); pasTongkat(); last = now();
+    if (pik && !pikn) { pik.jeda(true); SuaraPiknik.henti(); }
+    if (pikn) { if (pentas) pentas.jeda(true); detak(false); bukaPiknik(); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); }
+    else if (cat) { Sfx.siapkan(); bukaPentas(); detak(true); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); suasana(); }
     else { if (pentas) pentas.jeda(true); detak(false); jalan(); }
     purrSync();
   }
-  modeBtn.onclick = () => { if (busy) return; Sfx.unlock(); const ganti = () => setMode(mode === 'kucing' ? 'tongkat' : 'kucing'); if (document.startViewTransition && !calm) document.startViewTransition(ganti); else ganti(); };
+  /* v5.15.0 · menu Halaman login. Hanya pilihan dari menu yang disimpan ('skm-login-mode' + tanda 'skm-login-pilih') */
+  const menu = $('#modeMenu'), bukaMenu = v => { menu.hidden = !v; modeBtn.setAttribute('aria-expanded', v); if (v) (menu.querySelector('[aria-checked=true]') || menu.querySelector('button')).focus(); };
+  modeBtn.onclick = () => { if (!busy) bukaMenu(menu.hidden); };
+  menu.onclick = e => {
+    const b = e.target.closest('[data-mode]'); if (!b || busy) return; const m = b.dataset.mode; bukaMenu(false); modeBtn.focus(); if (m === mode) return;
+    try { localStorage.setItem(opt.kunci || 'skm-login-mode', m); localStorage.setItem('skm-login-pilih', '1'); } catch (_) { /* tidak diingat */ }
+    if (m !== 'piknik') Sfx.unlock(); const ganti = () => { setMode(m); onKetuk(); }; if (document.startViewTransition && !calm) document.startViewTransition(ganti); else ganti();
+  };
+  menu.onkeydown = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); bukaMenu(false); modeBtn.focus(); return; }
+    const k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!k) return; e.preventDefault(); const l = [...menu.querySelectorAll('button')], i = l.indexOf(document.activeElement); l[(i + k + l.length) % l.length].focus();
+  };
+  box.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#modeMenu, #modeBtn')) bukaMenu(false); });
+  menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== modeBtn) bukaMenu(false); });
+
+  /* ---------- v5.15.0 · piknik (gambar, cuaca & simpanan: piknik-login.js; mesin: piknik.js) ---------- */
+  let pik = null; const wadahP = $('#lpiknik');
+  const kacaP = () => { if (!hidup || form.hidden || !form.offsetWidth) return null; const f = kotak(form); return { x: f.left, y: f.top, w: f.width, h: f.height, r: phone ? 26 : 30 }; };
+  function ukurPiknik() { wadahP.style.height = VH + 'px'; wadahP.style.touchAction = matchMedia('(pointer:coarse)').matches && document.documentElement.scrollHeight > VH + 2 ? 'pan-y' : 'none'; if (pik) pik.ukur(); }
+  const roK = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (pik && mode === 'piknik') pik.kaca(); }) : null; if (roK) roK.observe(form);
+  const onGulir = () => { if (pik && mode === 'piknik') pik.kaca(); }; (wd ? box : window).addEventListener('scroll', onGulir, { passive: true });
+  function bukaPiknik() {
+    ukurPiknik(); SuaraPiknik.set(Sfx.on); SuaraPiknik.mulai();
+    if (pik) { pik.jeda(!!jeda); return; }
+    pik = LoginPiknik.buka(wadahP, { box, panel: kacaP, tenang: calm, on: () => Sfx.on && mode === 'piknik', kapan: opt.kapan });
+  }
+  function pergiPiknik(lanjut) {       // berhasil: angin sepoi ±2,5 detik, cahaya melebar, SKM terbuka
+    pik.hembus(1, 4.4); SuaraPiknik.bunyi('angin'); SuaraPiknik.bunyi('pohon', .6, .3); const k = kali;
+    setTimeout(() => {
+      if (!hidup || k !== kali) return; flash.style.background = '#fffdf4'; flash.style.opacity = ''; flash.className = 'on'; flash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, easing: 'ease-in-out', fill: 'backwards' });
+      setTimeout(() => { if (!hidup || k !== kali) return; lanjut(false); setTimeout(() => { flash.className = 'on out'; }, 160); setTimeout(() => { flash.className = ''; flash.style.background = ''; }, 900); }, 1010);
+    }, 2500);
+  }
   $('#leye').onclick = e => { const b = e.currentTarget, s = P.type === 'password'; P.type = s ? 'text' : 'password'; b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? 'Sembunyikan password' : 'Tampilkan password'); P.focus(); suasana(); };
   [U, P].forEach(i => i.addEventListener('input', () => { if (!note.hidden) setErr(''); }));
   U.addEventListener('input', () => { ketikK = now(); if (pentas) pentas.ketik(); suasana(); if (lit) denyutkan(.42, .8); });
   P.addEventListener('input', () => { suasana(); if (lit) denyutkan(.42, .8); });
-  function fail(text, el, kind) { setErr(text, el, kind); if (mode === 'kucing') { sedihK = now(); suasana(); Sfx.purr(0); Sfx.sedih(); el.focus(); return; } sput = now(); Sfx.fail(); sparks(calm ? 0 : 16, .5, 'gold'); if (!calm) S.va += 1.6; el.focus(); }
+  function fail(text, el, kind) { setErr(text, el, kind); if (mode === 'kucing') { sedihK = now(); suasana(); Sfx.purr(0); Sfx.sedih(); el.focus(); return; } if (mode === 'piknik') { pik.hembus(.3, 2.2); el.focus({ preventScroll: true }); return; } sput = now(); Sfx.fail(); sparks(calm ? 0 : 16, .5, 'gold'); if (!calm) S.va += 1.6; el.focus(); }
 
   /* v5.13.0 · loading tombol (dua mode): ditekan → air surut ke kiri, lalu maju ke kanan makin pelan; penuh HANYA bila server sudah menjawab.
      Kurangi gerakan: air diam di tengah, teks tetap memberi tahu. */
@@ -555,7 +593,7 @@ function mulai(box, opt) {
   })();
 
   form.addEventListener('submit', async e => {
-    e.preventDefault(); if (busy || (!lit && mode !== 'kucing')) return; Sfx.unlock();
+    e.preventDefault(); if (busy || (!lit && mode === 'tongkat')) return; if (mode === 'piknik') SuaraPiknik.unlock(); else Sfx.unlock();
     const u = U.value.trim(), p = P.value; if (!u || !p) return fail('Isi username dan password.', u ? P : U);
     busy = true; sedihK = -9; Air.mulai(); if (mode === 'kucing') { suasana(); purrSync(); if (pentas) pentas.bola('mulai'); } let r;
     try { r = await opt.login(u, p, Air.teks); } catch (_) { r = { ok: false, pesan: 'Server tidak menjawab. Coba lagi.' }; }
@@ -565,6 +603,7 @@ function mulai(box, opt) {
     masuk = true; if (document.activeElement) document.activeElement.blur(); sput = -9; setErr('');
     const lanjut = soft => { form.reset(); P.type = 'password'; $('#leye').setAttribute('aria-pressed', 'false'); opt.selesai(r, soft); };
     if (mode === 'kucing') { Sfx.purr(0); Sfx.meow(); suasana(); setTimeout(() => lanjut(true), calm || !pentas ? 300 : 1500); return; }
+    if (mode === 'piknik') { if (calm) setTimeout(() => lanjut(true), 300); else pergiPiknik(lanjut); return; }
     const k = kali, putih = () => {
      if (!hidup || burst || k !== kali) return; lewati = null; lamaB = sapa && !calm ? .92 : BURST; run('win'); anim.k.forEach(x => { x[0] *= lamaB / BURST; }); Sfx.humOff(); Sfx.lumos(1.35); sparks(calm ? 0 : 40, .9); burst = now(); flash.style.opacity = ''; flash.className = 'on';
      setTimeout(() => {
@@ -576,24 +615,28 @@ function mulai(box, opt) {
     if (opt.sapaan === false) { putih(); return; } sapa = buatSapa(r.user && r.user.nama); body.classList.add('sapa'); denyutkan(.24, 1.2); if (!calm) sparks(14, .4); lewati = putih; setTimeout(putih, sapa.total * 1000);
   });
   /* ---------- mulai ---------- */
-  function jalan() { if (!raf && hidup && !jeda && mode !== 'kucing') { last = now(); raf = requestAnimationFrame(frame); } }
+  function jalan() { if (!raf && hidup && !jeda && mode === 'tongkat') { last = now(); raf = requestAnimationFrame(frame); } }
   [U, P].forEach(i => i.addEventListener('input', () => { awal = null; sedihK = -9; }));
-  { let m = 'tongkat'; try { m = localStorage.getItem(opt.kunci || 'skm-login-mode') || m; } catch (e) {} if (opt.mode) m = opt.mode; layout(); setMode(m === 'kucing' ? 'kucing' : 'tongkat'); }
+  // v5.15.0: bawaan = Piknik. Sebelum v5.15.0 'tongkat' tersimpan sendiri tanpa dipilih, jadi hanya dihormati bila ada tanda 'skm-login-pilih'; 'kucing' pasti pilihan pengguna.
+  { let m = null, dipilih = false; try { m = localStorage.getItem(opt.kunci || 'skm-login-mode'); dipilih = localStorage.getItem('skm-login-pilih') === '1'; } catch (e) { /* tanpa simpanan */ }
+    if (m !== 'kucing' && !(m === 'tongkat' && dipilih)) m = 'piknik'; if (opt.mode) m = opt.mode; if (m === 'piknik' && !LoginPiknik.ada) m = 'tongkat'; layout(); setMode(m); }
   awal = opt.pesan || null; if (awal) { tampilAwal(); if (awal.u) U.value = awal.u; }
   let rz;
   const onResize = () => { clearTimeout(rz); rz = setTimeout(() => { if (!hidup) return;
     if (phone && ukuran()[0] === VW && form.contains(document.activeElement)) return;   // keyboard HP terbuka
-    const w = VW, h = VH; layout(); if (pentas) pentas.ukur(); if (Math.abs(w - VW) + Math.abs(h - VH) > 90) pasTongkat(); }, 120); };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (hidup) layout(); });
+    const w = VW, h = VH; layout(); if (pentas) pentas.ukur(); if (mode === 'piknik') ukurPiknik(); if (Math.abs(w - VW) + Math.abs(h - VH) > 90) pasTongkat(); }, 120); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (hidup) { layout(); if (pik) pik.kaca(); } });
   return {
-    ptr: onPtr, gerak: onGerak, resize: onResize,
+    ptr: onPtr, gerak: onGerak, ketuk: onKetuk, resize: onResize,
+    /** tab disembunyikan / ditampilkan lagi */
+    tidur(h) { if (mode === 'piknik' && pik && !masuk) { pik.jeda(h); SuaraPiknik.redam(h ? 0 : 1); } }, get piknik() { return pik; },
     /** hanya mockup: jeda saat tab lain dibuka, tombol keadaan, angka kecepatan */
     jeda(v) { jeda = v; detak(!v && mode === 'kucing'); if (v) { if (raf) cancelAnimationFrame(raf); raf = 0; if (pentas) pentas.jeda(true); Sfx.humOff(); Sfx.purr(0); } else { if (mode === 'kucing') { if (pentas) { pentas.jeda(false); pentas.ukur(); } } else { layout(); jalan(); } purrSync(); } },
     cast, get lit() { return lit; }, get mode() { return mode; }, get sibuk() { return busy; }, setMode, el: { U, P, form, mata: $('#leye') }, suasana, get pentas() { return pentas; },
     info: () => mode === 'kucing' ? (pentas ? { fps: pentas.info().ms ? 1000 / pentas.info().ms : 0 } : null) : { fps: msLayar ? 1000 / msLayar : 0, tajam: Math.round(q * 100), ok },
     ulang() { masuk = busy = false; burst = 0; sedihK = -9; Air.stop(); Air.teks('Masuk'); $('#lbtn').disabled = false; flash.className = ''; if (pentas) pentas.bola('bersih'); setMode(mode); },
     stop() {       // halaman login ditutup (berhasil masuk / pindah halaman): semua gerak & suara berhenti
-      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); Sfx.purr(0); Sfx.humOff(); clearTimeout(rz); clearInterval(jam); tutupPentas(); if (wg) { wg.buang(); wg = null; }
+      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); Sfx.purr(0); Sfx.humOff(); clearTimeout(rz); clearInterval(jam); tutupPentas(); if (roK) roK.disconnect(); (wd ? box : window).removeEventListener('scroll', onGulir); if (pik) { pik.tutup(); pik = null; SuaraPiknik.henti(); } if (wg) { wg.buang(); wg = null; }
     }
   };
 }
@@ -603,7 +646,8 @@ let cur = null;
 addEventListener('pointermove', e => { if (cur) cur.ptr(e); }, { passive: true });
 ['pointerdown', 'keydown'].forEach(n => addEventListener(n, () => { if (cur) cur.gerak(); }, true));
 addEventListener('resize', () => { if (cur) cur.resize(); });
-document.addEventListener('visibilitychange', () => Sfx.tidur(document.hidden));
+['pointerdown', 'pointerup', 'click', 'keydown'].forEach(n => addEventListener(n, () => { if (cur) cur.ketuk(); }, true));   // suara piknik: browser HP baru mengizinkan setelah jari diangkat
+document.addEventListener('visibilitychange', () => { Sfx.tidur(document.hidden); if (cur) cur.tidur(document.hidden); });
 return {
   html, Sfx,
   buka(box, opt) { if (cur) cur.stop(); if (!opt.wadah) document.documentElement.classList.add('lm-on'); return cur = mulai(box, opt); },
