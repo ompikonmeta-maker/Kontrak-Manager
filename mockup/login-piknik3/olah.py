@@ -35,13 +35,30 @@ KOMP = {
   burung=[(858,228,13,13)], alir=(1,.30))}
 import copy; C = copy.deepcopy(KOMP['B']); KOMP['C'] = C
 C.update(
-  daun=[[(0,0),(1095,0),(1062,95),(1000,112),(985,205),(930,215),(850,140),(800,150),(800,215),(790,285),(730,262),(640,245),(560,260),(400,250),(330,120),(210,170),(100,170),(0,200)]],
+  # hanya daun pohon DEPAN; pohon belakang di bawah dan di sela dahan tidak ikut
+  daun=[[(0,0),(285,0),(285,60),(255,118),(205,150),(172,165),(176,200),(145,206),(128,190),(112,220),(48,212),(0,188)],[(285,0),(610,0),(560,52),(490,62),(440,92),(400,96),(300,110),(285,60)],
+   [(560,116),(640,98),(690,108),(700,140),(790,165),(808,215),(800,290),(738,266),(700,244),(655,250),(604,214),(560,170)],[(560,52),(600,0),(1095,0),(1064,60),(1062,120),(1010,156),(990,218),(930,218),(850,170),(790,175),(700,120),(640,98),(590,100)]],
   jauh=[[(1160,340),(1150,230),(1240,130),(1344,130),(1344,350),(1260,360)],[(0,210),(190,210),(180,330),(0,350)],[(380,260),(620,250),(640,300),(560,350),(400,330)],[(560,300),(660,250),(850,265),(1000,240),(1190,215),(1140,300),(950,305),(760,312)]],
-  batang=[[(240,170),(180,130),(40,70),(170,100),(200,60),(300,0),(390,0),(390,90),(520,60),(560,90),(420,190),(350,260),(330,400),(350,470),(270,480),(150,520),(80,490),(190,430),(235,300)],[(480,395),(500,310),(545,310),(520,400)]],
+  batang=[[(240,170),(180,130),(40,70),(170,100),(200,60),(300,0),(390,0),(390,90),(520,60),(560,90),(420,190),(350,260),(330,400),(350,470),(270,480),(150,520),(80,490),(190,430),(235,300)]],
   tikar=[[(168,560),(265,545),(258,478),(328,468),(345,410),(415,410),(430,455),(492,462),(492,515),(500,445),(536,445),(540,512),(600,502),(700,520),(925,592),(860,625),(640,690),(390,736),(320,712),(250,640)]],
   air=[[(712,358),(780,365),(850,378),(915,378),(1000,382),(1010,400),(975,418),(1060,432),(1130,460),(1240,466),(1344,472),(1344,545),(1250,520),(1160,512),(1060,512),(930,500),(852,470),(862,425),(800,398),(745,374)]],
   batu=[(993,487,58,32),(897,440,32,19),(867,452,21,12),(1155,440,45,24),(1203,455,24,12),(1230,446,26,14),(1097,452,18,9),(785,382,16,8),(948,415,20,8),(1290,450,40,10)],
-  burung=[(857,227,12,10),(1040,167,26,17)])
+  burung=[(857,227,12,10),(1040,167,26,17)],
+  hinggap=[(430,163,30,22),(494,147,24,18),(711,81,24,19),(732,134,21,15)])
+KOMP['A']['hinggap'] = [(323,190,16,15),(370,189,16,14)]
+KOMP['S'] = KOMP['A']   # senja: susunannya sama dengan hujan, bunganya berbeda
+# bunga yang tangkainya ikut bergoyang: (x, y, jari-jari, [elips kepala], [tangkai dari kepala ke pangkal], tebal tangkai)
+BUNGA = {'C': [
+  (141,567,28,[(141,567,25,25)],[(136,586),(129,612),(123,640),(119,672),(119,712)],6), (171.8,618,24,[(171.8,618,22,21)],[(166,634),(156,656),(149,676),(142,698)],6),
+  (87.7,606,21,[(87,606,19,15)],[(87,620),(87,645),(82,672),(79,700)],5), (39,606,12,[(38,606,10,9)],[(39,615),(46,642),(57,662)],5),
+  (57,559,25,[(48,554,10,7),(70,566,7,7)],[(49,561),(54,592),(60,620),(64,645)],5), (223.2,653.4,23,[],[(219,667),(211,698),(204,738)],6), (183.6,697,26,[],[(180,717),(178,750)],6),
+  (254,708,11,[(253,708,9,10)],[(251,718),(238,750)],4), (62,677,14,[(63,677,12,10)],[(61,690),(70,712),(78,738)],5), (143,634,15,[(143,633,10,13)],[(134,645),(131,672),(126,702)],5),
+  (1241,584.5,23,[(1241,584.5,20,19)],[(1237,599),(1233,618),(1231,640)],5), (972,621,14,[(972,621,12,8)],[(976,629),(983,660),(990,692)],4), (1009,620,14,[(1009,620,12,8)],[(1005,628),(997,660),(995,694)],4),
+  (875,683,12,[(875,683,10,7)],[(879,689),(887,704),(900,718)],4), (909,675,13,[(909,675,11,7)],[(909,681),(909,704)],4), (943,621,10,[(943,621,8,7)],None,0), (927,646,11,[(927,645,10,8)],None,0),
+  (1043,667,18,[],[(1047,680),(1055,696),(1060,714)],5), (1158,628,34,[(1153,606,7,11),(1165,618,10,11),(1148,636,11,10),(1168,645,10,12),(1160,632,6,24)],[(1161,655),(1163,692)],5), (1077,658,20,[(1066,646,7,8),(1076,658,10,10),(1086,670,9,9)],[(1089,676),(1096,706)],5),
+  (1136.5,696,16,[],[(1141,709),(1149,738)],5), (1080,596,14,[(1079,596,8,10)],[(1080,592),(1090,616),(1102,645),(1113,668),(1116,694),(1112,722)],13), (1256,709,12,[(1256,709,9,6)],None,0), (1287,688,10,[(1287,688,4,8)],None,0), (1178,574,14,[(1177,574,8,11)],[(1177,572),(1194,600),(1206,632),(1220,678),(1229,724)],13)],
+ 'S': [(786,711,17,[(786,711,14,10)],None,0), (805,682,7,[(805,682,4,4)],None,0), (743,707,6,[(743,707,4,4)],None,0)],
+ 'A': [(x,y,r+3,[(x,y,r,r*.85)],None,0) for x,y,r in ((25,598,5),(48,595,7),(104,595,6),(27,660,7),(105,661,8),(118,655,9),(135,652,11),(147,663,5),(165,709,13),(325,720,11))]}
 def peta(k, nama):
     c = KOMP[k]; tb = isi(c['batang']); d = dalam(isi(c['daun']), 0, 46) * luar(tb, 2, 60)
     j = dalam(isi(c['jauh']), 0, 16) * .34 * luar(tb, 4, 30) * luar(isi(c['tikar']), 4, 16)
@@ -77,10 +94,10 @@ def nyata_hujan(im):
 S = dict(k=('kartun', {}), n=('nyata', {}))
 def simpan(n, im): cv2.imwrite(f'{A}/hasil/{n}.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 84])
 n97 = bersih(baca('nyata-cerah'), 'B')
-G = {'kartun-cerah': bersih(baca('kartun-cerah'), 'C'), 'kartun-senja': bersih(baca('kartun-senja'), 'A'), 'kartun-hujan': bersih(baca('kartun-hujan'), 'A'), 'nyata-cerah': n97,
+G = {'kartun-cerah': bersih(baca('kartun-cerah'), 'C'), 'kartun-senja': cv2.inpaint(bersih(baca('kartun-senja'), 'A'), isi([], [(116,650,13,13),(49,602,8,8),(135,585,11,11),(171,581,13,13)]), 5, cv2.INPAINT_TELEA), 'kartun-hujan': bersih(baca('kartun-hujan'), 'A'), 'nyata-cerah': n97,
      'nyata-senja': (nyata_senja(n97) * 255).round().astype(np.uint8), 'nyata-hujan': (nyata_hujan(n97) * 255).round().astype(np.uint8)}
 for n, im in G.items(): simpan(n, im)
-P = {k: peta(k, k) for k in 'ABC'}
+P = {k: peta(k, k) for k in 'ABC'}; P['S'] = P['A']
 json.dump({k: dict(batang=KOMP[k]['batang'], alir=KOMP[k]['alir'], burung=[b[:3] for b in KOMP[k]['burung']]) for k in 'ABC'}, open(f'{A}/hasil/komposisi.json', 'w'))
 if len(sys.argv) > 1:
     o = []
@@ -94,30 +111,43 @@ ZONA = 583
 def topeng(k, im):
     c = KOMP[k]; f = im.astype(np.float32) / 255; b, g, r = cv2.split(cv2.GaussianBlur(f, (0, 0), .6)); v = f.max(2)
     hijau = np.minimum(lembut(-.012, .018, g - r + .055 * lembut(.35, .7, v)), lembut(.004, .035, g - b))
-    d = cv2.GaussianBlur((hijau * dalam(isi(c['daun']), 0, 5)).astype(np.float32), (0, 0), .8)
+    d = cv2.GaussianBlur((hijau * dalam(isi(c['daun']), 0, 5) * luar(isi([], c.get('hinggap', ())), 0, 5)).astype(np.float32), (0, 0), .8)
+    if k == 'S': d = D['A'][0]   # daun senja tidak hijau: pakai peta daun gambar hujan, susunannya sama
     gr = cv2.resize(P[k], (W, H))[..., 1]; rum = (gr > 60) & (yy > ZONA + 6); lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB); lk = cv2.GaussianBlur(lab, (0, 0), 16)
     put = (lab[..., 0] > 66) & (np.abs(lab[..., 2]) < 26) & (lab[..., 0] - lk[..., 0] > 17); kun = (r > .72) & (r - b > .42) & (r - g > .03) & (lab[..., 0] > 58) & (lab[..., 2] - lk[..., 2] > 17); ung = (lab[..., 1] > 6) & (lab[..., 2] < 6) & (v > .35)
-    if k == 'A': kun &= False; ung &= False
+    if k in 'AS': kun &= False; ung &= False
+    if k == 'S': put &= False
     m = ((put | kun | ung) & rum).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); n, lb, st, ce = cv2.connectedComponentsWithStats(m)
     G2 = np.zeros((H, W), np.uint8); L = []
     for i in range(1, n):
         x, y, w, h, a = st[i]
         if a < 34 or w > 90 or h > 90 or a / (w * h) < .28 or not .45 < w / h < 2.1 or y + h > H - 4: continue
-        G2[lb == i] = 255; L.append([round(float(ce[i][0]), 1), round(float(ce[i][1]), 1), int(max(w, h) / 2 + 3), int(y + h)])
-    G2 = cv2.GaussianBlur(cv2.dilate(G2, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))), (0, 0), .8)
+        G2[lb == i] = 255
+        if any(np.hypot(ce[i][0] - z[0], ce[i][1] - z[1]) < z[2] for z in BUNGA.get(k, ())): continue
+        L.append([round(float(ce[i][0]), 1), round(float(ce[i][1]), 1), int(max(w, h) / 2 + 3), int(y + h)])
+    G2 = cv2.GaussianBlur(cv2.dilate(G2, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))), (0, 0), .8); TG = np.zeros((H, W), np.uint8)
+    for x, y, r, el, tk, tb in BUNGA.get(k, ()):
+        m = np.zeros((H, W), np.uint8); p = [round(x, 1), round(y, 1), int(r), int(y + r)]
+        for a in el: cv2.ellipse(m, (int(a[0] * 16), int(a[1] * 16)), (int(a[2] * 16), int(a[3] * 16)), 0, 0, 360, 255, -1, cv2.LINE_AA, 4)
+        if tk:
+            t = np.zeros((H, W), np.uint8); cv2.polylines(t, [np.int32(np.array(tk) * 16)], False, 255, tb, cv2.LINE_AA, 4); TG = np.maximum(TG, cv2.GaussianBlur((t * np.clip((tk[-1][1] - yy) / 16, 0, 1)).astype(np.uint8), (0, 0), .9)); p += [tk[-1][0], tk[-1][1], tb / 2 + 6]
+        G2 = np.maximum(G2, cv2.GaussianBlur(m, (0, 0), .9)); L.append(p)
     jr = dalam((gr > 110).astype(np.uint8) * 255, 3, 48) * lembut(ZONA + 4, ZONA + 72, yy); jr = cv2.GaussianBlur(jr.astype(np.float32), (0, 0), 6)
     q = lambda a: (255 * a).round().clip(0, 255).astype(np.uint8)
-    cv2.imwrite(f'{A}/hasil/topeng-{k}.webp', np.dstack([q(jr), G2, q(d)]), [cv2.IMWRITE_WEBP_QUALITY, 90]); return d, G2, L
+    cv2.imwrite(f'{A}/hasil/topeng-{k}.webp', np.dstack([q(jr), G2, np.where(yy > 400, TG, q(d))]), [cv2.IMWRITE_WEBP_QUALITY, 90]); return d, np.maximum(G2, TG), L
 def bawah(n, k, bunga):
-    im = G[n]; f = im.astype(np.float32); ru = cv2.inpaint(im, cv2.dilate(bunga, np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA).astype(np.float32)
+    # tikar/air di dekat bunga diganti warna rumput dulu, supaya bekas tempat bunga tidak ikut warna merah
+    im = G[n]; lb = cv2.dilate((bunga > 8).astype(np.uint8), np.ones((7, 7), np.uint8)); rm = cv2.erode((cv2.resize(P[k], (W, H))[..., 1] > 150).astype(np.uint8), np.ones((5, 5), np.uint8)) * (1 - lb) * (yy > KOMP[k]['ufuk'] + 40); rm = rm.astype(np.float32); a0, a1 = 0, 0
+    for sg, w in ((5, 1), (16, .02), (60, .0005)): a0 = a0 + w * cv2.GaussianBlur(im.astype(np.float32) * rm[..., None], (0, 0), sg); a1 = a1 + w * cv2.GaussianBlur(rm, (0, 0), sg)
+    im = np.where((rm > 0)[..., None] | (lb > 0)[..., None], im, a0 / (a1[..., None] + 1e-7)).clip(0, 255).astype(np.uint8); ru = cv2.inpaint(im, lb, 5, cv2.INPAINT_TELEA).astype(np.float32)
     ada = (cv2.erode((cv2.resize(P[k], (W, H))[..., 1] > 150).astype(np.uint8), np.ones((7, 7), np.uint8)) * (yy > KOMP[k]['ufuk'] + 40)).astype(np.float32); num, den = 0, 0
     for sg, w in ((7, 1), (24, .02), (90, .0005)): num = num + w * cv2.GaussianBlur(ru * ada[..., None], (0, 0), sg); den = den + w * cv2.GaussianBlur(ada, (0, 0), sg)
-    t = cv2.GaussianBlur(ada, (0, 0), 1.2)[..., None]; fl = cv2.dilate(bunga, np.ones((9, 9), np.uint8))[..., None] > 0; o = np.where(fl, ru, ru * t + num / (den[..., None] + 1e-7) * (1 - t))
+    t = cv2.GaussianBlur(ada, (0, 0), 1.2)[..., None]; fl = cv2.dilate(lb, np.ones((5, 5), np.uint8))[..., None] > 0; o = np.where(fl, ru, ru * t + num / (den[..., None] + 1e-7) * (1 - t))
     cv2.imwrite(f'{A}/hasil/bawah-{n}.webp', cv2.resize(o.clip(0, 255).astype(np.uint8), (W // 2, H // 2), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 78]); return o
-D = {'A': topeng('A', G['kartun-hujan']), 'B': topeng('B', G['nyata-cerah']), 'C': topeng('C', G['kartun-cerah'])}
-KM = {'kartun-cerah': 'C', 'kartun-senja': 'A', 'kartun-hujan': 'A', 'nyata-cerah': 'B', 'nyata-senja': 'B', 'nyata-hujan': 'B'}
+D = {'A': topeng('A', G['kartun-hujan']), 'B': topeng('B', G['nyata-cerah']), 'C': topeng('C', G['kartun-cerah'])}; D['S'] = topeng('S', G['kartun-senja'])
+KM = {'kartun-cerah': 'C', 'kartun-senja': 'S', 'kartun-hujan': 'A', 'nyata-cerah': 'B', 'nyata-senja': 'B', 'nyata-hujan': 'B'}
 BW = {n: bawah(n, k, D[k][1]) for n, k in KM.items()}
-json.dump({k: dict(batang=KOMP[k]['batang'], alir=KOMP[k]['alir'], ufuk=KOMP[k]['ufuk'], bunga=D[k][2]) for k in 'ABC'}, open(f'{A}/hasil/komposisi.json', 'w'))
+json.dump({k: dict(batang=KOMP[k]['batang'], alir=KOMP[k]['alir'], ufuk=KOMP[k]['ufuk'], bunga=D[k][2]) for k in 'ABCS'}, open(f'{A}/hasil/komposisi.json', 'w'))
 if len(sys.argv) > 1:
     v = []
     for n, k in (('kartun-hujan', 'A'), ('kartun-cerah', 'C'), ('nyata-cerah', 'B')):

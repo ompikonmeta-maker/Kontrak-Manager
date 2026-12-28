@@ -788,3 +788,8 @@ bagian simpan yang dikunci dipersingkat.
 - "hilangkan menu pilih warna tongkat" → langsung dikerjakan di SKM: v5.14.1.
 - Dicek di Chromium tanpa GPU: tidak ada garis di tepi tikar & sungai, kontras tulisan ≥ 7,6, HP 400 px tidak melebar, berhasil → Beranda ±4,3 detik, diam lagi ±7 detik setelah disentuh, suara menyala/mati. Belum dicek di laptop/HP sungguhan; BMKG belum dicoba.
 - Tes `laporan.buat` gagal hanya bila dijalankan akhir Desember (skenario maju 5 hari lewat ke tahun depan). Aplikasi benar; jam tes dikunci mulai 15 Juni.
+
+## Mockup Login piknik: jawaban rev 5 → rev 6 (28 Des 2026)
+- "bunga panah merah kenapa ga ikut goyang?" → kepala bunganya di atas batas daerah rumput, jadi tidak terdaftar. Sekarang bunga didaftar satu-satu (cerah 41, hujan 20, senja 3) dan melengkung bersama tangkainya; bunga juga bisa disentuh langsung.
+- "bingung ngebedain pohon depan atau pohon belakang" → peta daun cerah digambar ulang, hanya pohon depan. Pohon belakang tidak bisa disentuh dan tidak bergerak. Daun tidak lagi menutupi burung.
+- Ikut dirapikan: kunang-kunang yang tercetak diam di gambar senja (4 titik) dihapus, tinggal yang terbang.
