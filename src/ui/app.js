@@ -144,11 +144,19 @@ function sesiHabis(pesan) {
   go('login');
 }
 
-function keluar() {
+async function keluar() {
   if (D.antre.length && !confirm(D.antre.length + ' perubahan belum tersimpan akan hilang. Tetap keluar?')) return;
+  if (S.roleDraft && !confirm('Centang di Peran & izin belum disimpan dan akan hilang. Tetap keluar?')) return;
+  if (drafBelum()) {   // v5.16.0: draft dikirim dulu selagi masih masuk
+    const W = S.wz || Object.values(DRAF_LOKAL)[0], me = S.me;
+    const ok = await Promise.race([drafKirim(W), new Promise(r => setTimeout(r, 10000))]);
+    if (S.me !== me) return;
+    if (!ok && drafBelum() && !confirm('Draft sheet unit belum tersimpan dan akan hilang. Tetap keluar?')) return;
+  }
   call('logout').catch(() => {}); resetData(); S.notif = null; S.notifSeq = -1; S.notifBuka = false; renderNotif(); S.su = {}; S.sr = null; S.me = null; S.token = null; store.set('skm-token', null); S.loginErr = null; go('login');
 }
 function resetData() {
+  drafLupakan();
   clearTimeout(tarikT); closeDrawer(true); closeKForm();
   Object.assign(D, { siap: false, memuat: null, awal: null, seq: 0, base: {}, view: {}, antre: [], kirim: false, flash: {} });
   S.sel = new Set(); S.riw = {}; S.lama = null; S.arsQ = ''; S.arsHasil = null; S.dash7 = null; S.scopeUser = null;
@@ -167,7 +175,7 @@ async function boot() {
     if (!b.siap) { if (ld) ld.batal(); renderBelumSetup(); return; }
     S.me = b.user || null;
     if (!S.me && S.token) { S.token = null; store.set('skm-token', null); }
-    if (S.me) pakaiPref(b.pref);
+    if (S.me) { pakaiPref(b.pref); S.draf = b.draf || []; }
     if (ld && S.me) ld.halo(S.me.nama);
     if (ld) ld.langkah(2);
     if (b.data) muatData(false, b.data);
@@ -178,7 +186,7 @@ async function boot() {
     mulaiData();
   } catch (e) { if (ld) ld.batal(); renderFatal(e.pesan || String(e)); }
 }
-function go(page) { S.page = page; closeMenu(); closeDrawer(true); render(); window.scrollTo(0, 0); }
+function go(page) { if (S.page === 'wizard' && page !== 'wizard' && S.wz) drafTinggal(); S.page = page; closeMenu(); closeDrawer(true); render(); window.scrollTo(0, 0); }
 /** Profil terbaru dari jawaban server. Bila izin user.kelola hilang, pindah ke beranda. */
 function pakaiMe(me) {
   if (!me) return;
@@ -277,7 +285,7 @@ async function muatHalaman(page) {
       if (beda && !sibuk) { c.innerHTML = view(); [...c.children].forEach((el, i) => el.style.setProperty('--i', i)); bind(); }
     };
     if (page === 'users') await latar('users', 'users.list', {}, viewUsers, bindUsers);
-    else if (page === 'role') await latar('roles', 'roles.list', {}, viewRole, bindRole, () => { S.roleDraft = null; });
+    else if (page === 'role') await latar('roles', 'roles.list', {}, viewRole, bindRole, () => {});
     else if (page === 'sistem') await latar('sistem', 'sistem.info', {}, viewSistem, bindSistem);
     else if (page === 'log') { c.innerHTML = '<div class="loading"><div class="spinner"></div>Memuat…</div>'; S.log = await call('log.list', S.logF); show(viewLog()); bindLog(); }
   } catch (e) {
@@ -316,7 +324,7 @@ const temaIc = () => ic(S.theme === 'dark' ? 'sun' : 'moon');
 const temaJudul = () => S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
 function shell(title, crumb, info) {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
-  const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" data-full="${l}" aria-label="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span><small class="sl" aria-hidden="true">${MENU_PENDEK[h] || l}</small>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : ''}</a>`;
+  const a = ([h, l, i, cnt]) => `<a href="#" data-go="${h}" data-full="${l}" aria-label="${l}" class="${navOn === h ? 'on' : ''}">${ic(i)}<span class="lbl">${l}</span><small class="sl" aria-hidden="true">${MENU_PENDEK[h] || l}</small>${cnt ? `<span class="cnt" data-cnt="${h}" hidden></span>` : h === 'gsheet' ? '<span class="drdot" data-cnt="draf" role="img" aria-label="ada draft" title="Ada draft yang belum selesai" hidden></span>' : ''}</a>`;
   const bn = [['beranda', 'Beranda', 'dash']].concat(can('kontrak.lihat') ? [['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn']] : [], can('export') ? [['laporan', 'Laporan', 'chart']] : []);
   return `<div class="app"><div class="shell">
    <aside class="side ${S.lock ? 'locked open' : railHov ? 'open' : ''}" id="side"><div class="rail" id="rail">
@@ -414,7 +422,7 @@ function menuLain() {
   const navOn = (PAGES[S.page] || {}).nav || S.page;
   d.innerHTML = `<div class="bk"></div><div class="bd" role="dialog" aria-label="Menu"><span class="grab"></span>
    <div class="brand" style="display:flex;gap:12px;align-items:center;padding:4px 8px 10px">${logo('var(--card)')}<div><b>${esc(S.app.nama)}</b><small>${SUBJUDUL} · v${esc(S.app.versi)}</small></div></div>
-   ${menuList().map(m => typeof m === 'string' ? `<div class="sec" style="padding:0 17px"><span style="opacity:1">${m}</span></div>` : `<button class="nb ${navOn === m[0] ? 'on' : ''}" data-mgo="${m[0]}" style="${navOn === m[0] ? 'background:var(--c2);color:var(--c2ink)' : ''}">${ic(m[2])}<span class="lbl" style="opacity:1">${m[1]}</span></button>`).join('')}
+   ${menuList().map(m => typeof m === 'string' ? `<div class="sec" style="padding:0 17px"><span style="opacity:1">${m}</span></div>` : `<button class="nb ${navOn === m[0] ? 'on' : ''}" data-mgo="${m[0]}" style="${navOn === m[0] ? 'background:var(--c2);color:var(--c2ink)' : ''}">${ic(m[2])}<span class="lbl" style="opacity:1">${m[1]}</span>${m[0] === 'gsheet' && daftarDraf().length ? '<span class="drdot" role="img" aria-label="ada draft"></span>' : ''}</button>`).join('')}
    <div class="rfoot"><button class="nb" data-mtur>${ic('help')}<span class="lbl" style="opacity:1">Tur kenalan SKM</span></button><button class="nb" data-mtema>${temaIc()}<span class="lbl" style="opacity:1">${S.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}</span></button><button class="nb" data-mout>${ic('out')}<span class="lbl" style="opacity:1">Keluar</span></button></div></div>`;
   document.getElementById('overlay-root').appendChild(d);
   const tutup = () => d.remove();
@@ -472,7 +480,7 @@ function siapkanData(r) {
 function selesaiMasuk(r) {
   S.token = r.token; store.set('skm-token', r.token); S.me = r.user; S.app = r.app; S.katalog = r.katalog; S.loginErr = null;
   S.pw1 = S.pw2 = S.pwLama = ''; S.gantiErr = '';
-  pakaiPref(r.pref);   // tema akun DULU, baru layar memuat & halaman
+  S.draf = r.draf || []; pakaiPref(r.pref);   // tema akun DULU, baru layar memuat & halaman
   go(r.user.wajibGanti ? 'ganti' : 'beranda');
   mulaiData();
 }
@@ -777,14 +785,26 @@ async function saveUser() {
 }
 
 /* ---------------- role & izin ---------------- */
+/** v5.16.0 (5A): centang yang belum disimpan tetap ada saat pindah menu. Izin di server berubah selama ditinggal → hanya perubahan milik sendiri yang dibawa. Hasil: jumlah perubahan. */
+function rapikanRole() {
+  if (!S.roleDraft) return 0;
+  const kini = S.roles.roles, dasar = S.roleDasar || {}, baru = {}; let n = 0;
+  kini.forEach(r => {
+    const l = dasar[r.role] || r.izin, m = S.roleDraft[r.role] || l, izin = new Set(r.izin);
+    m.forEach(p => { if (l.indexOf(p) < 0) izin.add(p); }); l.forEach(p => { if (m.indexOf(p) < 0) izin.delete(p); });
+    baru[r.role] = [...izin]; n += baru[r.role].filter(p => r.izin.indexOf(p) < 0).length + r.izin.filter(p => !izin.has(p)).length;
+  });
+  S.roleDraft = n ? baru : null; S.roleDasar = n ? kini.reduce((o, r) => { o[r.role] = r.izin.slice(); return o; }, {}) : null;
+  return n;
+}
 function viewRole() {
-  const base = {}; S.roles.roles.forEach(r => { base[r.role] = r.izin; });
+  const nUbah = rapikanRole(), base = {}; S.roles.roles.forEach(r => { base[r.role] = r.izin; });
   const R = S.roleDraft || base, roles = Object.keys(base), dirty = !!S.roleDraft;
   return `<div class="card" data-fold="izin" data-fsum="${roles.length} role · ${S.roles.katalog.length} izin · centang = boleh"><h2>Siapa boleh melakukan apa<small>${roles.length} role · ${S.roles.katalog.length} izin</small><span class="sp"></span><button class="btn sm" id="addRole">${ic('add', 's')}Role baru</button></h2>
    <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Izin</th>${S.roles.roles.map(r => `<th>${esc(roleLabel(r.role))}<div class="dim" style="font-size:12.5px;text-transform:none;letter-spacing:0">${r.jumlahUser} user aktif</div></th>`).join('')}</tr></thead><tbody>
    ${S.roles.katalog.map(([p, d]) => `<tr><td><b class="izn">${esc(d)}</b> ${tip('Kode izin: <span class="mono">' + esc(p) + '</span>')}</td>${roles.map(r => { const on = R[r].indexOf(p) >= 0, orig = base[r].indexOf(p) >= 0; return `<td style="${dirty && on !== orig ? 'background:var(--accent-bg)' : ''}"><input type="checkbox" class="chk" data-perm="${esc(r)}|${p}" aria-label="${esc(roleLabel(r))}: ${esc(d)}" ${on ? 'checked' : ''}></td>`; }).join('')}</tr>`).join('')}
    </tbody></table></div>
-   ${dirty ? `<div class="bulk" style="margin-top:14px"><b>Ada perubahan belum disimpan</b><span class="sp"></span><button class="btn sm" id="roleCancel">Batal</button><button class="btn sm pri" id="roleSave">Simpan izin</button></div>` : ''}
+   ${dirty ? `<div class="bulk" style="margin-top:14px"><b>${nUbah} perubahan belum disimpan</b><span class="sp"></span><button class="btn sm" id="roleCancel">Batal</button><button class="btn sm pri" id="roleSave">Simpan izin</button></div>` : ''}
   </div>
   <div class="note info">${ic('shield', 's')}<span class="tx">Setiap permintaan dicek izinnya di server, bukan hanya disembunyikan di layar. Permintaan tanpa izin ditolak dan tercatat di Log. Perubahan izin berlaku pada permintaan berikutnya setiap user, tanpa login ulang.</span></div>`;
 }
@@ -792,8 +812,8 @@ function rerenderRole() { const c = document.getElementById('content'); c.innerH
 function bindRole() {
   $$('[data-perm]').forEach(c => c.onchange = () => {
     const [role, p] = c.dataset.perm.split('|');
-    if (!S.roleDraft) { S.roleDraft = {}; S.roles.roles.forEach(r => { S.roleDraft[r.role] = r.izin.slice(); }); }
-    const l = S.roleDraft[role]; if (c.checked) l.push(p); else l.splice(l.indexOf(p), 1);
+    if (!S.roleDraft) { S.roleDraft = {}; S.roleDasar = {}; S.roles.roles.forEach(r => { S.roleDraft[r.role] = r.izin.slice(); S.roleDasar[r.role] = r.izin.slice(); }); }
+    S.roleDraft[role] = S.roleDraft[role].filter(x => x !== p).concat(c.checked ? [p] : []);
     rerenderRole();
   });
   if ($('#roleCancel')) $('#roleCancel').onclick = () => { S.roleDraft = null; rerenderRole(); };
@@ -810,7 +830,7 @@ function bindRole() {
   $('#addRole').onclick = () => modal('Role baru', `<label class="of"><span>Nama role</span><input class="inp mono" id="rn" placeholder="mis. KOORDINATOR"></label><label class="of"><span>Salin izin dari</span><select class="inp" id="rc"><option value="">— tanpa izin —</option>${S.roles.roles.map(r => `<option>${esc(r.role)}</option>`).join('')}</select></label>`,
     [{ l: 'Batal' }, { l: 'Buat', pri: true, fn: d => {
       const nama = d.querySelector('#rn').value, dari = d.querySelector('#rc').value;
-      call('roles.buat', { nama, salinDari: dari }).then(r => { toast(`Role ${r.role} dibuat. Atur izinnya di tabel.`); S.roles = r.daftar; S.roleDraft = null; rerenderRole(); }).catch(modalGagal);
+      call('roles.buat', { nama, salinDari: dari }).then(r => { toast(`Role ${r.role} dibuat. Atur izinnya di tabel.`); S.roles = r.daftar; rerenderRole(); }).catch(modalGagal);
     } }]);
 }
 
@@ -952,7 +972,7 @@ function viewDenied(pesan) {
 /* ---------------- modal & toast ---------------- */
 function modal(title, body, acts) {
   const d = document.createElement('div'); d.className = 'scrim';
-  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3>${body}<div class="acts">${acts.map((a, i) => `<button class="btn ${a.pri ? 'pri' : ''}" data-a="${i}">${a.l}</button>`).join('')}</div></div>`;
+  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3>${body}<div class="acts">${acts.map((a, i) => `<button class="btn ${a.pri ? 'pri' : a.cls || ''}" data-a="${i}">${a.l}</button>`).join('')}</div></div>`;
   document.getElementById('overlay-root').appendChild(d);
   const close = () => { d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
   // jendela berisi isian: klik di luar tidak menutup; Esc/Batal minta konfirmasi bila isian sudah diubah (C12)

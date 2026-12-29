@@ -176,6 +176,12 @@ var KD = (function () {
     return { nilai: tt ? tt.Label : s(tahap), detil: detil, kondisi: 'TAHAP:' + s(tahap), cocok: true };
   }
   var KODE_BAST_DONE = 'BAST_DONE';
+  /** v5.16.0: kontrak dari Upload / Import tanpa UIC → SO-FF, sama seperti form Tambah kontrak. Ada kendala yang punya UIC otomatis → UIC kendala itu. */
+  function uicSumber(data, f, ref) {
+    if (t(data.sumber) !== 'UPLOAD' && t(data.sumber) !== 'IMPORT') return '';
+    var kd = data.kendala ? [].concat(data.kendala)[0] : null, jp = kd && ref && ref.KD ? ref.KD[s(kd.Jenis)] : null;
+    return (jp && uicKendala(jp, { Segment: f.Segment })) || 'SO-FF';
+  }
   /** v5.15.3: kontrak OPEN di BAST Done yang UIC-nya masih kosong → diisi SO-FF. */
   function uicBastDone(k, adaKendala) { return !t(k.UIC) && s(k.TahapKontrak) === KODE_BAST_DONE && s(k.StatusKontrak) !== 'CLOSE' && !bool(k.Arsip) && !t(k.IndukID) && !adaKendala; }
   function bastDoneAktif(ref) { var x = ref && ref.T && ref.T[KODE_BAST_DONE]; return !!(x && x.Aktif && !x.Penutup); }
@@ -431,7 +437,7 @@ var KD = (function () {
       var kid = data.KontrakID || ctx.idKontrak();
       k = b.k = { KontrakID: kid, NoKontrak: f.NoKontrak, NoKontrakNorm: normKey(f.NoKontrak), JenisDok: s(f.JenisDok), TahunProject: s(f.TahunProject), Populasi: s(f.Populasi),
         NamaPelanggan: s(f.NamaPelanggan), EndCustomer: s(f.EndCustomer), JudulKontrak: f.JudulKontrak, Segment: s(f.Segment), NilaiKontrak: s(f.NilaiKontrak), JumlahLokasi: s(f.JumlahLokasi),
-        PIC: s(f.PIC), UIC: s(f.UIC), UpdateDetil: s(f.UpdateDetil), SOBelum: s(f.SOBelum), InfoSumber: t(data.infoSumber), JenisCustomer: '', TahapKontrak: '', StatusKontrak: '', SisaLokasi: '', KendalaUmum: '', KendalaDetil: '', TglStatusBerubah: ctx.now,
+        PIC: s(f.PIC), UIC: s(f.UIC) || uicSumber(data, f, ctx.ref), UpdateDetil: s(f.UpdateDetil), SOBelum: s(f.SOBelum), InfoSumber: t(data.infoSumber), JenisCustomer: '', TahapKontrak: '', StatusKontrak: '', SisaLokasi: '', KendalaUmum: '', KendalaDetil: '', TglStatusBerubah: ctx.now,
         PerluVerifikasi: 'FALSE',   // F4a.2: tanpa verifikasi (import & Antrian dianggap sudah benar)
         Arsip: 'FALSE', AlasanArsip: '', SumberAwal: t(data.sumber) || 'MANUAL', TglClose: '', CustID: '', EndCustID: '', CustMirip: '',
         CreatedAt: ctx.now, CreatedBy: ctx.user, UpdatedAt: ctx.now, UpdatedBy: ctx.user, Version: '0' };

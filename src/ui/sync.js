@@ -105,11 +105,12 @@ async function muatPosisi(kid) {
 /* ---------------- halaman Google Sheet ---------------- */
 /** v5.12.1 (R4 2.2): sebut menu "Sheet unit" sebagai tautan (bila menunya terlihat untuk akun ini). */
 function linkMenuSheet() { return can('sinkron.jalankan') ? '<button type="button" class="golink" data-go2="gsheet">Sheet unit</button>' : '<b>Sheet unit</b>'; }
-async function muatGs() { S.gs = await call('target.list'); }
+async function muatGs() { const u = S.drafUrut, r = await call('target.list'); S.gs = r; if (u === S.drafUrut) aturDraf(r.draf); }   // draft yang disimpan sewaktu menunggu tidak tertimpa jawaban lama
 function viewGsheet() {
   if (!S.gs) return '<div class="loading"><div class="spinner"></div>Memuat target…</div>';
   const G = S.gs, bolehUbah = can('target.kelola');
   return `${bolehUbah ? `<div class="row"><span class="sp"></span><button class="btn pri" id="gsAdd">${ic('add', 's')}Tambah target</button></div>` : ''}
+  <div id="kartuDraf">${kartuDrafHtml()}</div>
   ${otomatisKartu(G)}
   ${G.targets.length ? daftarTarget(G) : `<div class="card" style="text-align:center;padding:36px"><div class="uic big" style="margin:0 auto 12px">${ic('sync')}</div><h3 style="margin:0 0 6px">Belum ada sheet unit</h3><div class="muted">Mulai dengan <b>Tambah target</b>: kirim script penerima ke pemilik sheet, lalu petakan kolomnya. ${tip('Script penerima = kode kecil yang dipasang pemilik sheet unit sekali di sheet-nya, supaya SKM boleh menulis ke kolom milik FF. Kodenya disalin dari wizard Tambah target.')}</div></div>`}
   ${riwayatSinkron(G)}`;
@@ -163,8 +164,8 @@ function massalHtml(G, M) {
 }
 /** Daftar sel yang ditulis: baris, kontrak, kolom, sebelum → ditulis; tombol Salin (teks untuk dikirim ke pemilik sheet). */
 function daftarSelHtml(sel, idSalin) {
-  return `<div class="tbl-wrap"><table class="t" style="font-size:12.5px"><thead><tr><th class="num">Baris</th><th>Kontrak</th><th>Kolom</th><th>Sebelum</th><th>Ditulis</th></tr></thead><tbody>
-   ${sel.map(x => `<tr><td class="num">${esc(x.r)}</td><td><a href="#" class="mono" style="font-size:12px" data-gk="${esc(x.kid)}">${esc(x.no)}</a>${copyNo(x.no)}</td><td>${esc(labelField(x.field))}${x.huruf ? ` <span class="mono dim">· ${esc(x.huruf)}</span>` : ''}</td><td class="mono diff-old" style="font-size:12.5px">${esc(x.now) || 'Kosong'}</td><td class="mono diff-new" style="font-size:12.5px">${esc(x.v) || 'Kosong'}</td></tr>`).join('')}</tbody></table></div>
+  return `<div class="tbl-wrap"><table class="t" style="font-size:12.5px"><thead><tr><th>Kontrak</th><th>Baris sheet</th><th>Kolom</th><th>Sebelum</th><th>Ditulis</th></tr></thead><tbody>
+   ${gabungBaris(sel, x => JSON.stringify([x.no, x.field, x.now, x.v])).map(x => `<tr><td><a href="#" class="mono" style="font-size:12px" data-gk="${esc(x.kid)}">${esc(x.no)}</a>${copyNo(x.no)}</td><td class="bs">${selBaris(x.rs)}</td><td>${esc(labelField(x.field))}${x.huruf ? ` <span class="mono dim">· ${esc(x.huruf)}</span>` : ''}</td><td class="mono diff-old" style="font-size:12.5px">${esc(x.now) || 'Kosong'}</td><td class="mono diff-new" style="font-size:12.5px">${esc(x.v) || 'Kosong'}</td></tr>` + anakBaris(x.rs, 5, 'Semuanya ditulis dengan isi yang sama')).join('')}</tbody></table></div>
    <div class="row" style="gap:8px"><button class="btn sm" data-gsalin="${esc(idSalin)}">${ic('copy', 's')}Salin daftar</button><span class="muted" style="font-size:12px">Klik nomor kontrak untuk membuka detailnya.</span></div>`;
 }
 const teksSel = sel => sel.map(x => `Baris ${x.r} · ${x.no} · ${labelField(x.field)}${x.huruf ? ' (' + x.huruf + ')' : ''}: "${x.now || ''}" → "${x.v || ''}"`).join('\n');
@@ -205,35 +206,38 @@ function hasilCekHtml(t, res, f) {
   const kel = { baru: [], alarm: [], tulis: [], sama: [] }; res.rows.forEach(r => kel[kelGs(r.st)].push(r));
   kel.alarm.sort((a, b) => GS_ALARM.indexOf(a.st) - GS_ALARM.indexOf(b.st) || a.r - b.r);
   const besar = ['KOLOM_BERUBAH', 'TAB_BERGANTI'];
-  const barisGs = r => { const k = r.kid && kontrak(r.kid); return `<tr><td class="num">${r.r}</td><td><span class="no" style="overflow-wrap:anywhere">${esc(r.raw)}${copyNo(r.raw)}</span>${r.kid ? `<span class="sub"><a href="#" data-gk="${esc(r.kid)}">${esc(r.kid)}</a>${k ? ' · ' + esc(custName(k.k)) : ''}</span>` : ''}</td>
-     ${r.sel.length ? r.sel.map(c => `<td class="mono" style="font-size:12.5px">${c.act === 'TULIS' ? `<span class="diff-old">${esc(c.now) || 'Kosong'}</span><br>→ <span class="diff-new">${esc(c.next) || 'Kosong'}</span>${c.asli ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">dari SKM: ${esc(c.asli)}</div>` : ''}${c.why ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">${esc(c.why)}</div>` : ''}`
+  const sempit = f === 'baru', cols = (sempit ? 0 : tulis.length) + 3;   // v5.16.0: kelompok Nomor baru tidak butuh kolom nilai
+  const barisGs = r => { const k = r.kid && kontrak(r.kid); return `<tr><td><span class="no" style="overflow-wrap:anywhere">${esc(r.raw)}${copyNo(r.raw)}</span>${r.kid ? `<span class="sub"><a href="#" data-gk="${esc(r.kid)}">${esc(r.kid)}</a>${k ? ' · ' + esc(custName(k.k)) : ''}</span>` : ''}</td><td class="bs${r.rs.length > 1 ? ' byk' : ''}">${selBaris(r.rs)}</td>
+     ${sempit ? '' : r.sel.length ? r.sel.map((c, i) => `<td class="mono" data-l="${esc(labelField(c.field || tulis[i]).replace(/ \(.*/, ''))}" style="font-size:12.5px">${c.act === 'TULIS' ? `<span class="diff-old">${esc(c.now) || 'Kosong'}</span><br>→ <span class="diff-new">${esc(c.next) || 'Kosong'}</span>${c.asli ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">dari SKM: ${esc(c.asli)}</div>` : ''}${c.why ? `<div class="muted" style="font-family:var(--font);font-size:12.5px">${esc(c.why)}</div>` : ''}`
        : c.act === 'LUAR' ? `<span style="color:var(--warn)">${esc(c.now)}</span><div class="muted" style="font-family:var(--font);font-size:12.5px">SKM: ${esc(c.next)}</div>` : c.act === 'FORMULA' ? `<span style="color:var(--crit)">${esc(c.now) || '(rumus)'}</span><div class="muted" style="font-family:var(--font);font-size:12.5px">rumus · tidak ditimpa</div>` : esc(c.now) || '<span class="dim">Kosong</span>'}</td>`).join('')
-       : `<td colspan="${tulis.length}" class="muted" style="font-size:12px">${r.st === 'BARU' ? 'Masuk Antrian: daftarkan di SKM, atau samakan dengan kontrak lama bila hanya beda penulisan.' : r.st === 'ABAI' ? 'Nomor ini pernah diabaikan di Antrian (lihat Antrian › Sudah diproses). Tidak dihitung sebagai nomor baru.' : r.st === 'VERIF' ? 'Kontrak masih perlu verifikasi PIC; dikirim setelah diverifikasi.' : r.st === 'MULTI' ? (r.multi && r.multi.bebas ? 'Sel berisi beberapa nomor yang belum dikelompokkan: jadikan BAKD / BAST Eksepsi lewat notifikasi atau daftar Kontrak. Tidak ditulis.' : 'Sel berisi beberapa nomor yang belum jelas (ada yang belum dikenal SKM atau beda kelompok). Lihat notifikasi. Tidak ditulis.') : r.st === 'BUKAN' ? 'Bukan nomor kontrak; dilewati.' : 'Tidak ditulis.'}</td>`}
-     <td><span class="pill ${(ACT_GS[r.st] || ['p-dim'])[0]}" style="white-space:normal">${(ACT_GS[r.st] || [0, r.st])[1]}</span></td></tr>`; };
-  const cols = tulis.length + 3;
+       : `<td colspan="${tulis.length}" class="muted" style="font-size:12px">${r.st === 'BARU' ? 'Masuk Antrian.' : r.st === 'ABAI' ? 'Nomor ini pernah diabaikan di Antrian (lihat Antrian › Sudah diproses). Tidak dihitung sebagai nomor baru.' : r.st === 'VERIF' ? 'Kontrak masih perlu verifikasi PIC; dikirim setelah diverifikasi.' : r.st === 'MULTI' ? (r.multi && r.multi.bebas ? 'Sel berisi beberapa nomor yang belum dikelompokkan: jadikan BAKD / BAST Eksepsi lewat notifikasi atau daftar Kontrak. Tidak ditulis.' : 'Sel berisi beberapa nomor yang belum jelas (ada yang belum dikenal SKM atau beda kelompok). Lihat notifikasi. Tidak ditulis.') : r.st === 'BUKAN' ? 'Bukan nomor kontrak; dilewati.' : 'Tidak ditulis.'}</td>`}
+     <td><span class="pill ${(ACT_GS[r.st] || ['p-dim'])[0]}" style="white-space:normal">${(ACT_GS[r.st] || [0, r.st])[1]}</span></td></tr>` + anakBaris(r.rs, cols, r.st === 'TULIS' ? 'Semuanya ditulis dengan isi yang sama' : ''); };
   const tbodyGs = [['baru', 'Nomor baru → Antrian'], ['alarm', 'Tidak ditulis (alarm)'], ['tulis', 'Akan ditulis'], ['sama', 'Tidak perlu · sudah sama / CLOSE / arsip / diabaikan']].filter(([k]) => f === 'semua' || f === k).map(([k, l]) => {
     const rs = kel[k]; if (!rs.length) return '';
     const lipat = k === 'sama' && f === 'semua' ? !S.gsLipat[t.TargetID] : null;
-    const h = judulKelompok(cols, k, l, rs.length, lipat, 'data-gbuka').replace('data-gbuka="sama"', `data-gbuka="${esc(t.TargetID)}"`);
+    const nm = nomorBeda(rs), gb = gabungBaris(rs, kunciBaris);
+    const h = judulKelompok(cols, k, l, nm, lipat, 'data-gbuka', nm === rs.length ? 'baris' : 'nomor · ' + angka(rs.length) + ' baris sheet').replace('data-gbuka="sama"', `data-gbuka="${esc(t.TargetID)}"`);
     if (lipat) return h;
     let prev = '';
-    return h + rs.slice(0, 300).map(r => { let sub = '';
-      if (k === 'alarm' && r.st !== prev) { prev = r.st; sub = `<tr class="ugh2"><td colspan="${cols}"><b style="color:var(--warn)">${esc((ACT_GS[r.st] || [0, r.st])[1])}</b> <span class="muted">${rs.filter(x => x.st === r.st).length} baris</span></td></tr>`; }
-      return sub + barisGs(r); }).join('') + (rs.length > 300 ? `<tr><td colspan="${cols}" class="muted" style="font-size:12px">Menampilkan 300 dari ${rs.length} baris di kelompok ini.</td></tr>` : '');
+    const ket = k === 'baru' ? `<tr class="ugh2"><td colspan="${cols}" class="muted">Daftarkan di Antrian, atau samakan dengan kontrak lama bila hanya beda penulisan.</td></tr>` : '';
+    return h + ket + gb.slice(0, 300).map(r => { let sub = '';
+      if (k === 'alarm' && r.st !== prev) { prev = r.st; sub = `<tr class="ugh2"><td colspan="${cols}"><b style="color:var(--warn)">${esc((ACT_GS[r.st] || [0, r.st])[1])}</b> <span class="muted">${nomorBeda(rs.filter(x => x.st === r.st))} nomor</span></td></tr>`; }
+      return sub + barisGs(r); }).join('') + (gb.length > 300 ? `<tr><td colspan="${cols}" class="muted" style="font-size:12px">Menampilkan 300 dari ${angka(gb.length)} di kelompok ini.</td></tr>` : '');
   }).join('');
+  const kBaris = rs => { const n = nomorBeda(rs); return n === rs.length ? '' : angka(rs.length) + ' baris sheet'; }, nTulis = new Set(res.ditulisSel ? res.ditulisSel.map(x => x.no) : kel.tulis.map(r => r.kid || r.raw)).size;
   return `<div style="display:flex;flex-direction:column;gap:10px;animation:rise .45s var(--ease) both">
    <div class="row"><b>${res.ditulis !== undefined ? 'Hasil Update' : 'Hasil Cek saja'}</b><span class="muted">· tab ${esc(res.tab || '—')}${res.hdrRow ? ' · judul di baris ' + res.hdrRow : ''}${res.ditulis !== undefined ? ' · <b>' + res.ditulis + ' sel ditulis</b>' : ' · tidak ada yang ditulis'}${res.titikAwal && res.ditulis === undefined ? ' · tab pertama kali dipakai: nilai yang ada jadi titik awal' : ''}${res.filter && n.diluarFilter ? ` · <b>${n.diluarFilter} baris bukan milik FF dilewati</b>` : ''}${res.info && res.info.panggilan ? ` · ${res.info.panggilan} panggilan ke sheet` : ''}</span><span class="sp"></span><button class="btn sm ghost" data-gtutup="${t.TargetID}">Tutup</button></div>
    ${res.waktu ? selesaiHtml(res.waktu) : ''}
    ${res.antrianBersih ? `<div class="note">${ic('check', 's')}<span class="tx">${res.antrianBersih} nomor di Antrian ternyata milik unit lain (bukan FF) dan ditutup otomatis.</span></div>` : ''}
    ${res.baru ? `<div class="note info">${ic('inbox', 's')}<span class="tx" style="flex:1"><b>${res.baru} nomor kontrak baru</b> (baris milik FF yang belum ada di SKM)${res.pratinjau || t.TargetID === 'WZ' ? ' · pratinjau, masuk Antrian setelah target disimpan' : res.antrianBaru ? ` · ${res.antrianBaru} baru masuk Antrian` : ' · sudah ada di Antrian'}.</span>${t.TargetID !== 'WZ' ? '<button class="btn sm ton" data-go2="antrian">Buka Antrian</button>' : ''}</div>` : ''}
    ${res.batalTulis ? `<div class="note crit">${ic('warn', 's')}<span class="tx"><b>${esc(kalAlarm(res.batalTulis.kode))}</b> · ${esc(res.batalTulis.pesan)}</span></div>` : ''}
-   ${res.batal ? '' : tabKelompok([['baru', kel.baru.length, 'Nomor baru → Antrian', 'crit'], ['alarm', kel.alarm.length, 'Tidak ditulis (alarm)', 'warn'], ['tulis', res.ditulis !== undefined ? res.ditulis : n.tulis || 0, res.ditulis !== undefined ? 'Sel ditulis' : 'Sel akan ditulis', 'ok'], ['sama', kel.sama.length, 'Tidak perlu · sudah sama / CLOSE / arsip / diabaikan', 'dim'], ['semua', n.baris || res.rows.length, 'Baris dibaca', '']], f, k => `data-gf="${t.TargetID}|${k}"`, false)}
+   ${res.batal ? '' : tabKelompok([['baru', nomorBeda(kel.baru), 'Nomor baru → Antrian', 'crit', kBaris(kel.baru)], ['alarm', nomorBeda(kel.alarm), 'Tidak ditulis (alarm)', 'warn', kBaris(kel.alarm)], ['tulis', res.ditulis !== undefined ? res.ditulis : n.tulis || 0, res.ditulis !== undefined ? 'Sel ditulis' : 'Sel akan ditulis', 'ok', nTulis ? angka(nTulis) + ' kontrak' : ''], ['sama', nomorBeda(kel.sama), 'Tidak perlu · sudah sama / CLOSE / arsip / diabaikan', 'dim', kBaris(kel.sama)], ['semua', n.baris || res.rows.length, 'Baris dibaca', '']], f, k => `data-gf="${t.TargetID}|${k}"`, false)}
    ${res.alarm.filter(a => besar.includes(a.j)).map(a => `<div class="note crit">${ic('warn', 's')}<span class="tx" style="flex:1"><b>${esc(kalAlarm(a.j))}</b> · ${esc(a.txt)}</span>${urlFileSheet(t) ? tombolSheet(t) : ''}</div>`).join('')}
    ${(res.warn || []).length ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Kolom yang dibaca SKM tidak ditemukan: ${res.warn.map(esc).join('; ')}. Tidak mengganggu penulisan.</span></div>` : ''}
-   ${!res.batal && f === 'tulis' && res.ditulisSel ? (res.ditulisSel.length ? daftarSelHtml(res.ditulisSel, 'gsalin-' + t.TargetID) : '<div class="muted" style="font-size:13px">Tidak ada sel yang ditulis.</div>') : res.batal ? '' : `<div class="tbl-wrap"><table class="t"><thead><tr><th class="num">Baris</th><th style="min-width:220px">Kontrak</th>${tulis.map(fl => `<th style="min-width:160px">${esc(labelField(fl))}${res.huruf[fl] ? ` <span class="mono dim" style="font-weight:500">· ${res.huruf[fl]}</span>` : ''}</th>`).join('')}<th style="min-width:150px">Hasil</th></tr></thead><tbody>
-    ${tbodyGs || `<tr><td colspan="${tulis.length + 3}" class="muted" style="text-align:center;padding:20px">Tidak ada baris di kategori ini.</td></tr>`}
+   ${!res.batal && f === 'tulis' && res.ditulisSel ? (res.ditulisSel.length ? daftarSelHtml(res.ditulisSel, 'gsalin-' + t.TargetID) : '<div class="muted" style="font-size:13px">Tidak ada sel yang ditulis.</div>') : res.batal ? '' : `<div class="tbl-wrap ghw"><table class="t ghas"><thead><tr><th class="hc-k">Kontrak</th><th class="hc-b">Baris sheet</th>${(sempit ? [] : tulis).map(fl => `<th class="hc-v">${esc(labelField(fl))}${res.huruf[fl] ? ` <span class="mono dim" style="font-weight:500">· ${res.huruf[fl]}</span>` : ''}</th>`).join('')}<th class="hc-h">Hasil</th></tr></thead><tbody>
+    ${tbodyGs || `<tr><td colspan="${cols}" class="muted" style="text-align:center;padding:20px">Tidak ada baris di kategori ini.</td></tr>`}
     </tbody></table></div>`}
-   ${res.alarm.filter(a => !besar.includes(a.j)).slice(0, 30).map(a => `<div class="note ${a.j === 'DIUBAH_LUAR' || a.j === 'PINDAH_UIC' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx" style="flex:1"><b>${esc(kalAlarm(a.j))}</b>${a.r ? ' · baris ' + a.r : ''} · ${esc(a.txt)}</span>${urlFileSheet(t) ? tombolSheet(t) : ''}</div>`).join('')}
+   ${gabungAlarm(res.alarm.filter(a => !besar.includes(a.j))).slice(0, 30).map(a => `<div class="note ${a.j === 'DIUBAH_LUAR' || a.j === 'PINDAH_UIC' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx" style="flex:1"><b>${esc(kalAlarm(a.j))}</b>${barisAlarm(a)} · ${esc(a.txt)}</span>${urlFileSheet(t) ? tombolSheet(t) : ''}</div>`).join('')}
   </div>`;
 }
 function renderGs() { const c = document.getElementById('content'); if (!c || S.page !== 'gsheet') return; const sc = window.scrollY; c.innerHTML = viewGsheet(); bindGsheet(); window.scrollTo(0, sc); }
@@ -241,7 +245,7 @@ function bindGsheet() {
   const $$g = s => document.querySelectorAll('#content ' + s), cariT = id => S.gs.targets.find(t => t.TargetID === id);
   const jalan = async (id, jenis, fn) => { S.gsSibuk[id] = jenis; S.gsMulai[id] = Date.now(); renderGs(); try { await fn(); durSimpan(id, jenis, Date.now() - S.gsMulai[id]); } catch (e) { modalGagal(e); } finally { delete S.gsSibuk[id]; try { await muatGs(); } catch (e) { /* biarkan */ } renderGs(); muatUlangRefDiam(); } };
   if (document.getElementById('gsAdd')) document.getElementById('gsAdd').onclick = () => bukaWizard(null);
-  bindOtomatis();
+  bindOtomatis(); bindKartuDraf();
   $$g('[data-gtes]').forEach(b => b.onclick = () => jalan(b.dataset.gtes, 'tes', async () => { const i = await call('target.tes', { id: b.dataset.gtes });
     modal('Tes koneksi berhasil', `<dl class="kv"><dt>File</dt><dd>${esc(i.nama)}</dd><dt>Script penerima</dt><dd>v${i.versi}${i.versi < i.versiTerbaru ? ` <span class="pill p-warn">versi terbaru v${i.versiTerbaru}</span>` : ' · terbaru'}</dd><dt>Pencatat edit</dt><dd>${i.pencatat ? 'terpasang' : '<span style="color:var(--warn)">belum dipasang (minta pemilik menjalankan fungsi skmPasang)</span>'}</dd><dt>Tab</dt><dd>${i.tabs.map(x => esc(x.nama)).join(', ')}</dd></dl>`, [{ l: 'Tutup', pri: true }]); }));
   const bukaBaris = id => { S.gsBuka = id; store.set('skm-gs-buka', id); };
@@ -322,17 +326,23 @@ function muatUlangRefDiam() { call('data.ref').then(x => { terimaRef(x.ref, x.cf
 
 /* ---------------- wizard tambah / ubah target ---------------- */
 const FMT_TGL = ['dd/MM/yyyy', 'dd-MMM-yyyy', 'yyyy-MM-dd'];
-function bukaWizard(t) {
-  S.wz = { step: 1, edit: t ? t.TargetID : '', version: t ? t.Version : '', rahasia: '', script: null, tes: null, header: null, hdrRow: Number(t && t.BarisHeader) || 0, cek: null, sibuk: '', jalankanUpdate: !t,
+function buatWz(t) {
+  const W = { step: 1, edit: t ? t.TargetID : '', version: t ? t.Version : '', rahasia: '', script: null, tes: null, header: null, hdrRow: Number(t && t.BarisHeader) || 0, cek: null, sibuk: '', jalankanUpdate: !t,
     t: t ? { Nama: t.Nama, WebAppUrl: t.WebAppUrl, ModeTab: t.ModeTab, TabNama: t.TabNama, CaraTerbaru: t.CaraTerbaru || 'TANGGAL_DI_NAMA', FormatTanggal: t.FormatTanggal || 'dd/MM/yyyy', AliasHeaderKunci: t.AliasHeaderKunci || '' }
       : { Nama: '', WebAppUrl: '', ModeTab: 'FIXED', TabNama: '', CaraTerbaru: 'TANGGAL_DI_NAMA', FormatTanggal: 'dd/MM/yyyy', AliasHeaderKunci: '' },
     map: {}, info: [], terjemah: {}, nilai: {}, pilihan: {} };
-  S.wz.t.FilterJudul = t ? t.FilterJudul || '' : ''; S.wz.t.FilterTeks = t ? t.FilterTeks || 'FF' : 'FF';
-  if (t) t.kolom.forEach(k => { if (k.Field.indexOf('INFO:') === 0) S.wz.info.push([k.Field.slice(5), k.JudulHeader]); else S.wz.map[k.Field] = k.JudulHeader; if (KD.bool(k.Terjemah)) S.wz.terjemah[k.Field] = true; });
-  if (t) (t.nilai || []).forEach(x => { (S.wz.nilai[x.Field] = S.wz.nilai[x.Field] || {})[x.NilaiSKM] = x.NilaiSheet; });
-  go('wizard');
+  W.t.FilterJudul = t ? t.FilterJudul || '' : ''; W.t.FilterTeks = t ? t.FilterTeks || 'FF' : 'FF';
+  if (t) t.kolom.forEach(k => { if (k.Field.indexOf('INFO:') === 0) W.info.push([k.Field.slice(5), k.JudulHeader]); else W.map[k.Field] = k.JudulHeader; if (KD.bool(k.Terjemah)) W.terjemah[k.Field] = true; });
+  if (t) (t.nilai || []).forEach(x => { (W.nilai[x.Field] = W.nilai[x.Field] || {})[x.NilaiSKM] = x.NilaiSheet; });
+  W.sidik = t ? t.Sidik || '' : ''; W.milik = S.me.username; W.isiAwal = intiDraf(W);
+  return W;
 }
-const wzKoneksi = () => S.wz.edit && !S.wz.rahasia && !S.wz.t.WebAppUrlBaru ? { id: S.wz.edit } : { url: S.wz.t.WebAppUrl, rahasia: S.wz.rahasia, id: S.wz.edit || undefined };
+/** v5.16.0: bila masih ada draft untuk target ini, ditanya dulu (dulu langsung tertimpa form kosong). */
+function bukaWizard(t, langsung) {
+  const d = !langsung && cariDraf(t ? t.TargetID : ''); if (d) { tanyaAdaDraf(t, d); return; }
+  S.wz = buatWz(t); go('wizard');
+}
+const wzKoneksi = (W = S.wz) => W.edit && !W.rahasia && !W.t.WebAppUrlBaru ? { id: W.edit } : { url: W.t.WebAppUrl, rahasia: W.rahasia, id: W.edit || undefined };
 function wzTab() { const W = S.wz; if (!W.tes) return ''; const tabs = W.tes.tabs.map(x => x.nama); return W.t.ModeTab === 'FIXED' ? (tabs.indexOf(W.t.TabNama) >= 0 ? W.t.TabNama : '') : SKD.pilihTab(tabs, W.t); }
 /** F4a.2: field lama (tahap, tanggal, PIC, dok tagih, parsial, populasi, segment, jumlah lokasi, kendala umum/detil) tidak ditawarkan lagi. */
 function wzFields() { return SKD.FIELD.filter(f => !f[4]).map(f => [f[0], f[1], f[2]]); }
@@ -343,9 +353,11 @@ function wzKolom() {
 }
 function viewWizard() {
   const W = S.wz; if (!W) return '<div class="muted">Tidak ada wizard yang terbuka.</div>';
-  const L = ['Sheet & koneksi', 'Tab', 'Petakan kolom', 'Cek saja', 'Simpan'], st = W.step, sib = !!W.sibuk;
+  const L = LANGKAH_WZ, st = W.step, sib = !!W.sibuk, tahan = !!(W.baca || W.beda);
   let body = '', bisaLanjut = true;
-  if (st === 1) {
+  if (W.beda) body = bedaHtml(W);
+  else if (W.baca) body = `<div class="row" role="status" style="min-height:90px;justify-content:center"><span class="bspin"></span><span>${esc(W.baca)}…</span></div>`;
+  if (!tahan && st === 1) {
     bisaLanjut = !!W.tes;
     body = `<label class="of"><span>Nama target</span><input class="inp" id="wNama" value="${esc(W.t.Nama)}" placeholder="mis. Billcom Telkomsat 2026" maxlength="80"></label>
     <div class="card" style="background:var(--surface2);box-shadow:none;display:flex;flex-direction:column;gap:16px">
@@ -362,7 +374,7 @@ function viewWizard() {
      ${W.tes ? `<div class="note ok">${ic('check', 's')}<span class="tx">Terhubung ke <b>${esc(W.tes.nama)}</b> · ${W.tes.tabs.length} tab · script v${W.tes.versi}${W.tes.versi < W.tes.versiTerbaru ? ' (versi terbaru v' + W.tes.versiTerbaru + ')' : ''} · pencatat edit ${W.tes.pencatat ? '<b>terpasang</b>' : '<b style="color:var(--warn)">belum dipasang</b>'}.${W.tes.waktu ? selesaiHtml(W.tes.waktu) : ''}</span></div>` : ''}
     </div>`;
   }
-  if (st === 2) {
+  if (!tahan && st === 2) {
     const tabs = W.tes.tabs.map(x => x.nama), cocok = W.t.ModeTab === 'TERBARU' && W.t.TabNama ? SKD.tabCocok(tabs, W.t.TabNama) : [], dipakai = wzTab();
     bisaLanjut = !!dipakai;
     body = `<div class="choice"><label class="${W.t.ModeTab === 'FIXED' ? 'on' : ''}"><input type="radio" name="wm" value="FIXED" ${W.t.ModeTab === 'FIXED' ? 'checked' : ''}><span><b>Tab tetap</b><span class="muted" style="font-size:12.5px">Data selalu di tab yang sama.</span></span></label>
@@ -373,11 +385,12 @@ function viewWizard() {
       <div class="muted" style="font-size:12px;margin-top:8px">Tidak cocok: ${tabs.filter(n => !cocok.some(x => x.nama === n)).map(n => `<span class="mono">${esc(n)}</span>`).join(', ') || '—'}</div></div>`
     : `<label class="of"><span>Pilih tab</span><select class="inp" id="wTab">${opsi(tabs, W.t.TabNama, '— pilih tab —')}</select></label>`}`;
   }
-  if (st === 3) {
+  if (!tahan && st === 3) {
     const H = W.header || [], hdr = W.hdrRow ? H[W.hdrRow - 1] || [] : [], cols = hdr.map((h, i) => [i, String(h || '').trim()]).filter(x => x[1]);
     const sample = j => { const i = hdr.findIndex(h => SKD.normHeader(h) === SKD.normHeader(j)); if (i < 0) return ''; return H.slice(W.hdrRow).map(r => r[i]).filter(Boolean).slice(0, 2).map(esc).join(' · '); };
     const sel = (attr, val) => `<select class="inp" ${attr} style="min-width:190px;width:100%"><option value="">— tidak dipakai —</option>${cols.map(([i, h]) => `<option value="${esc(h)}" ${SKD.normHeader(h) === SKD.normHeader(val) && val ? 'selected' : ''}>${SKD.huruf(i + 1)} · ${esc(h)}</option>`).join('')}</select>`;
     const kol = wzKolom(), err = SKD.validasi(kol);
+    if (W.t.FilterJudul && !cols.some(x => SKD.normHeader(x[1]) === SKD.normHeader(W.t.FilterJudul))) err.push('Kolom filter "' + W.t.FilterJudul + '" tidak ada di baris judul ini. Pilih ulang kolomnya, atau matikan filter.');   // v5.16.0
     bisaLanjut = !err.length;
     body = `<div class="row"><span class="muted" style="font-size:13px;flex:1 1 300px">Judul kolom dibaca dari 15 baris teratas tab <span class="mono">${esc(wzTab())}</span>. Kolom dikenali dari <b>judul</b>, bukan dari hurufnya, jadi tetap benar walau pemilik sheet menyisipkan kolom.</span>
      <label class="of" style="width:170px"><span>Baris judul kolom</span><select class="inp" id="wHdr">${H.map((r, i) => `<option value="${i + 1}" ${W.hdrRow === i + 1 ? 'selected' : ''}>Baris ${i + 1}${(r || []).filter(Boolean).length ? '' : ' (kosong)'}</option>`).join('')}</select></label></div>
@@ -392,38 +405,42 @@ function viewWizard() {
     <div class="grid g2"><label class="of"><span>Judul lain untuk kolom kunci (pisah koma, opsional)</span><input class="inp" id="wAlias" value="${esc(W.t.AliasHeaderKunci)}" placeholder="NO KL, NOMOR KONTRAK"></label>
      <label class="of"><span>Format tanggal yang ditulis</span><select class="inp" id="wFmt">${FMT_TGL.map(x => `<option ${W.t.FormatTanggal === x ? 'selected' : ''}>${x}</option>`).join('')}</select><small>Contoh hari ini: ${esc(SKD.fmtTanggal(D.hariIni || hariIniStr(), W.t.FormatTanggal))}</small></label></div>`;
   }
-  if (st === 4) {
+  if (!tahan && st === 4) {
     const r = W.cek;
     body = !r ? `<div class="loading"><div class="spinner"></div>Menjalankan Cek saja…</div>` : `<div class="note info">${ic('eye', 's')}<span class="tx">Cek saja membaca sheet dan menunjukkan apa yang akan ditulis, <b>tanpa menulis apa pun</b>.</span></div>
-     ${r.batal ? '' : `<div class="row"><span class="pill p-dim">${r.n.baris} baris dibaca</span><span class="pill p-ok">${r.n.cocok} cocok</span><span class="pill p-acc">${r.n.tulis} sel akan ditulis</span><span class="pill p-warn">${r.alarm.length} alarm</span><span class="pill p-info">${r.n.baru} nomor belum terdaftar</span></div>`}
-     ${r.alarm.slice(0, 12).map(a => `<div class="note ${a.j === 'DIUBAH_LUAR' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx"><b>${esc(kalAlarm(a.j))}</b>${a.r ? ' · baris ' + a.r : ''} · ${esc(a.txt)}</span></div>`).join('')}
+     ${r.batal ? '' : `<div class="row"><span class="pill p-dim">${r.n.baris} baris dibaca</span><span class="pill p-ok">${r.n.cocok} cocok</span><span class="pill p-acc">${r.n.tulis} sel akan ditulis</span><span class="pill p-warn">${r.alarm.length} alarm</span><span class="pill p-info">${nomorBeda(r.rows.filter(x => x.st === 'BARU'))} nomor belum terdaftar</span></div>`}
+     ${gabungAlarm(r.alarm).slice(0, 12).map(a => `<div class="note ${a.j === 'DIUBAH_LUAR' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx"><b>${esc(kalAlarm(a.j))}</b>${barisAlarm(a)} · ${esc(a.txt)}</span></div>`).join('')}
      ${r.titikAwal && !r.batal ? `<div class="note ok">${ic('check', 's')}<span class="tx">Tab pertama kali dipakai: nilai yang ada dijadikan titik awal, tidak dianggap "diubah di luar SKM".</span></div>` : ''}
      ${r.batal ? `<div class="muted">Perbaiki pemetaan (Kembali) atau judul di sheet, lalu ulangi.</div>` : hasilCekHtml({ TargetID: 'WZ', kolom: wzKolom() }, r, S.gsF.WZ || 'tulis')}`;
     bisaLanjut = !!r && !r.batal;
   }
-  if (st === 5) body = `<div class="note ok">${ic('check', 's')}<span class="tx">Konfigurasi siap: <b>${esc(W.t.Nama)}</b> · ${W.t.ModeTab === 'TERBARU' ? 'tab terbaru pola ' + esc(W.t.TabNama) : 'tab ' + esc(W.t.TabNama)} · ${wzKolom().filter(k => k.Arah === 'TULIS').length} kolom ditulis SKM.</span></div>
+  if (!tahan && st === 5) body = `<div class="note ok">${ic('check', 's')}<span class="tx">Konfigurasi siap: <b>${esc(W.t.Nama)}</b> · ${W.t.ModeTab === 'TERBARU' ? 'tab terbaru pola ' + esc(W.t.TabNama) : 'tab ' + esc(W.t.TabNama)} · ${wzKolom().filter(k => k.Arah === 'TULIS').length} kolom ditulis SKM.</span></div>
     <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" class="chk" id="wUpd" ${W.jalankanUpdate ? 'checked' : ''}> Jalankan <b>Update ke GSheet</b> sekarang juga</label>
     <div class="muted" style="font-size:12.5px">Setelah ini, sheet ikut sinkron otomatis tiap 15 menit sesuai pengaturannya di halaman Sheet unit.</div>`;
   return `<div class="card" style="display:flex;flex-direction:column;gap:18px;max-width:980px">
    <div class="wiz-hp" role="progressbar" aria-valuemin="1" aria-valuemax="${L.length}" aria-valuenow="${st}" aria-label="Langkah ${st} dari ${L.length}: ${esc(L[st - 1])}"><span>Langkah ${st} dari ${L.length}: <b>${esc(L[st - 1])}</b></span><i><u style="width:${st / L.length * 100}%"></u></i></div>
    <div class="wiz-steps">${L.map((l, i) => `<span class="${i + 1 === st ? 'on' : i + 1 < st ? 'done' : ''}"><i>${i + 1 < st ? '✓' : i + 1}</i>${l}</span>`).join('')}</div>
-   <div style="display:flex;flex-direction:column;gap:18px">${body}</div>
-   <div class="row"><button class="btn" id="wBatal">Batal</button><span class="sp"></span>${st > 1 ? `<button class="btn" id="wPrev" ${sib ? 'disabled' : ''}>Kembali</button>` : ''}<button class="btn pri" id="wNext" ${!bisaLanjut || sib ? 'disabled' : ''}>${W.sibuk && W.sibuk !== 'tes' ? '<span class="bspin"></span>Memproses…' : st === 5 ? (W.edit ? 'Simpan perubahan' : 'Simpan & aktifkan') : 'Lanjut'}</button></div></div>`;
+   <div id="wDraf" class="wdraf">${tandaDraf(W)}</div>
+   <div style="display:flex;flex-direction:column;gap:18px">${W.pulih && !tahan ? `<div class="note ${W.pulih[0]}">${ic(W.pulih[0] === 'ok' ? 'check' : 'warn', 's')}<span class="tx">${W.pulih[1]}</span></div>` : ''}${body}</div>
+   <div class="row"><button class="btn" id="wBatal">Batal</button><span class="sp"></span>${tahan ? '' : st > 1 ? `<button class="btn" id="wPrev" ${sib ? 'disabled' : ''}>Kembali</button>` : ''}<button class="btn pri" id="wNext" ${!bisaLanjut || sib || tahan ? 'disabled' : ''} ${W.beda ? 'hidden' : ''}>${W.sibuk && W.sibuk !== 'tes' ? '<span class="bspin"></span>Memproses…' : st === 5 ? (W.edit ? 'Simpan perubahan' : 'Simpan & aktifkan') : 'Lanjut'}</button></div></div>`;
 }
 function renderWz() { const c = document.getElementById('content'); if (!c || S.page !== 'wizard') return; const sc = window.scrollY, a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; c.innerHTML = viewWizard(); bindWizard(); window.scrollTo(0, sc); if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* select */ } } } }
 function bindWizard() {
   const W = S.wz; if (!W) return;
   const $w = s => document.querySelector('#content ' + s), $$w = s => document.querySelectorAll('#content ' + s);
-  const sibuk = async (jenis, fn) => { W.sibuk = jenis; renderWz(); try { await fn(); } catch (e) { modalGagal(e); } finally { W.sibuk = ''; renderWz(); } };
-  $w('#wBatal').onclick = () => { S.wz = null; go('gsheet'); };
-  if ($w('#wPrev')) $w('#wPrev').onclick = () => { W.step--; renderWz(); };
+  const sibuk = async (jenis, fn) => { W.sibuk = jenis; renderWz(); try { await fn(); } catch (e) { if (S.wz === W || jenis === 'simpan') modalGagal(e); } finally { W.sibuk = ''; renderWz(); } };
+  $w('#wBatal').onclick = batalWizard;
+  if (W.beda) { bindBeda(W); return; }
+  if (W.baca) return;
+  drafCek(500);
+  if ($w('#wPrev')) $w('#wPrev').onclick = () => { W.step--; W.pulih = null; W.tuju = 0; renderWz(); };
   if ($w('#wNama')) $w('#wNama').oninput = e => { W.t.Nama = e.target.value; };
   if ($w('#wUrl')) $w('#wUrl').oninput = e => { W.t.WebAppUrl = e.target.value.trim(); W.t.WebAppUrlBaru = true; W.tes = null; const n = $w('#wNext'); if (n) n.disabled = true; };
   if ($w('#wRahasia')) $w('#wRahasia').oninput = e => { W.rahasia = e.target.value.trim(); W.tes = null; const n = $w('#wNext'); if (n) n.disabled = true; };
   if ($w('#wScript')) $w('#wScript').onclick = () => sibuk('script', async () => { W.script = W.script || await call('target.script'); copyText(W.script.kode, 'Script penerima disalin. Tempel di Apps Script sheet unit.', null); });
   if ($w('#wGen')) $w('#wGen').onclick = () => sibuk('gen', async () => { W.rahasia = (await call('target.rahasiaBaru')).rahasia; W.tes = null; toast('Kode rahasia dibuat. Kirim ke pemilik sheet bersama script.'); });
   if ($w('#wCopyKode')) $w('#wCopyKode').onclick = () => copyText(W.rahasia, 'Kode rahasia disalin.', $w('#wRahasia'));
-  if ($w('#wTes')) $w('#wTes').onclick = () => sibuk('tes', async () => { if (!W.t.Nama.trim()) throw { pesan: 'Isi nama target dulu.' }; W.tes = await call('target.tes', wzKoneksi()); toast('Koneksi berhasil.'); });
+  if ($w('#wTes')) $w('#wTes').onclick = () => sibuk('tes', async () => { if (!W.t.Nama.trim()) throw { pesan: 'Isi nama target dulu.' }; W.tes = await call('target.tes', wzKoneksi(W)); if (S.wz !== W) return; toast('Koneksi berhasil.'); if (W.tuju > 1) { W.sibuk = ''; await pulihkanDraf(W, true); } else W.pulih = null; });
   $$w('input[name=wm]').forEach(x => x.onchange = () => { W.t.ModeTab = x.value; W.t.TabNama = x.value === 'TERBARU' ? (W.t.TabNama && /M/.test(W.t.TabNama) ? W.t.TabNama : 'MMM YYYY') : ''; W.header = null; renderWz(); });
   if ($w('#wPola')) $w('#wPola').oninput = e => { W.t.TabNama = e.target.value; W.header = null; clearTimeout(W.tm); W.tm = setTimeout(renderWz, 300); };
   if ($w('#wCara')) $w('#wCara').onchange = e => { W.t.CaraTerbaru = e.target.value; W.header = null; renderWz(); };
@@ -451,6 +468,7 @@ function bindWizard() {
   $$w('[data-gbuka]').forEach(b => b.onclick = () => { S.gsLipat.WZ = !S.gsLipat.WZ; renderWz(); });
   $$w('[data-gk]').forEach(a => a.onclick = e => { e.preventDefault(); if (kontrak(a.dataset.gk)) openDrawer(a.dataset.gk); });
   $w('#wNext').onclick = () => {
+    W.pulih = null;
     if (W.step === 1) { W.step = 2; renderWz(); return; }
     if (W.step === 2) return sibuk('header', async () => {
       const r = await call('target.header', Object.assign(wzKoneksi(), { tab: wzTab() }));
@@ -460,18 +478,28 @@ function bindWizard() {
       if (!Object.keys(W.map).length) { const sg = SKD.sarankan(r.header[W.hdrRow - 1]); Object.keys(sg).forEach(f => { W.map[f] = String(r.header[W.hdrRow - 1][sg[f] - 1]).trim(); }); }
       W.step = 3;
     });
-    if (W.step === 3) { W.step = 4; W.cek = null; S.gsF.WZ = 'tulis'; renderWz(); return sibuk('cek', async () => {
-      const konfig = { target: Object.assign({}, W.t, { TargetID: W.edit, BarisHeader: String(W.hdrRow), TabTerakhirDipakai: '', VersiScript: W.tes && String(W.tes.versi) }), kolom: wzKolom(), nilai: wzNilai(), rahasia: W.rahasia };
-      W.cek = await call('target.cek', W.edit ? { konfig: Object.assign(konfig, { rahasia: W.rahasia || undefined }) } : { konfig }); }); }
+    if (W.step === 3) { W.step = 4; return wzCek(W); }
     if (W.step === 4) { W.step = 5; renderWz(); return; }
     if (W.step === 5) return sibuk('simpan', async () => {
-      const r = await call('target.simpan', { target: Object.assign({}, W.t, { TargetID: W.edit, BarisHeader: String(W.hdrRow), VersiScript: W.tes && String(W.tes.versi), SpreadsheetID: W.tes && W.tes.id, NamaFile: W.tes && W.tes.nama }), kolom: wzKolom(), nilai: wzNilai(), rahasia: W.rahasia || undefined, version: W.version });
-      const jalan = W.jalankanUpdate; S.wz = null; S.gs = null; muatUlangRefDiam();
+      clearTimeout(W.tmDraf); W.henti = true; if (W.kirimP) await W.kirimP;   // v5.16.0: draft tidak boleh menyusul sesudah target tersimpan
+      let r; try { r = await call('target.simpan', { target: Object.assign({}, W.t, { TargetID: W.edit, BarisHeader: String(W.hdrRow), VersiScript: W.tes && String(W.tes.versi), SpreadsheetID: W.tes && W.tes.id, NamaFile: W.tes && W.tes.nama }), kolom: wzKolom(), nilai: wzNilai(), rahasia: W.rahasia || undefined, sidik: W.sidik || undefined }); }
+      catch (e) {
+        W.henti = false; if (S.wz !== W) drafKirim(W); else if (e && e.kode === 'KONFLIK' && W.edit) { await muatGs(); if (S.wz === W) { drafBeda(W); return; } }
+        throw e;
+      }
+      const jalan = W.jalankanUpdate, diSini = S.page === 'wizard' && S.wz === W; drafLepas(W); if (S.wz === W) S.wz = null; aturDraf(S.draf.filter(x => x.id !== W.edit)); S.gs = null; muatUlangRefDiam();
       toast(W.edit ? 'Perubahan target disimpan.' : 'Target disimpan.');
-      go('gsheet');
+      if (diSini) go('gsheet');
       if (jalan) { S.gsSibuk[r.id] = 'update'; S.gsMulai[r.id] = Date.now(); try { await muatGs(); renderGs(); S.gsCek[r.id] = await call('target.update', { id: r.id }); S.gsF[r.id] = fAwalGs(S.gsCek[r.id]); toast(S.gsCek[r.id].ditulis !== undefined ? S.gsCek[r.id].ditulis + ' sel ditulis ke sheet unit.' : 'Update ditahan, lihat alarm.'); } catch (e) { modalGagal(e); } finally { delete S.gsSibuk[r.id]; try { await muatGs(); } catch (e2) { /* biarkan */ } renderGs(); muatUlangRefDiam(); } }
     });
   };
+}
+
+/** Langkah 4: Cek saja tanpa menyimpan. */
+async function wzCek(W) {
+  W.cek = null; S.gsF.WZ = 'tulis'; W.sibuk = 'cek'; renderWz();
+  const konfig = { target: Object.assign({}, W.t, { TargetID: W.edit, BarisHeader: String(W.hdrRow), TabTerakhirDipakai: '', VersiScript: W.tes && String(W.tes.versi) }), kolom: wzKolom(), nilai: wzNilai(), rahasia: W.edit ? W.rahasia || undefined : W.rahasia };
+  try { const r = await call('target.cek', { konfig }); W.cek = r; } catch (e) { if (S.wz === W) { W.step = 3; modalGagal(e); } } finally { W.sibuk = ''; renderWz(); }
 }
 
 /* ---------------- F4a.1 · wizard: filter baris milik FF & terjemahan nilai ---------------- */
@@ -479,7 +507,7 @@ function wzFilterHtml(cols) {
   const W = S.wz, on = !!W.t.FilterJudul;
   return `<div class="card" style="background:var(--surface2);box-shadow:none;display:flex;flex-direction:column;gap:12px">
    <div class="row"><div style="flex:1"><div class="eyebrow">Filter baris milik FF (opsional)</div><div class="muted" style="font-size:12.5px">Hanya baris yang kolom tertentu berisi teks tertentu (mis. UIC berisi "FF") yang dibaca, ditulis, dan masuk Antrian. Baris unit lain tidak disentuh; kontrak SKM yang di sheet ini milik unit lain ditandai PINDAH_UIC.</div></div><button type="button" class="toggle ${on ? 'on' : ''}" id="wzFOn" aria-label="Pakai filter baris"></button></div>
-   ${on ? `<div class="grid g2"><label class="of"><span>Kolom yang dicek</span><select class="inp" id="wzFKol">${cols.map(([i, h]) => `<option value="${esc(h)}" ${SKD.normHeader(h) === SKD.normHeader(W.t.FilterJudul) ? 'selected' : ''}>${SKD.huruf(i + 1)} · ${esc(h)}</option>`).join('')}</select><small>Mis. kolom UIC minggu lalu.</small></label>
+   ${on ? `<div class="grid g2"><label class="of"><span>Kolom yang dicek</span><select class="inp" id="wzFKol">${cols.some(([i, h]) => SKD.normHeader(h) === SKD.normHeader(W.t.FilterJudul)) ? '' : `<option value="${esc(W.t.FilterJudul)}" selected>Pilih ulang kolom</option>`}${cols.map(([i, h]) => `<option value="${esc(h)}" ${SKD.normHeader(h) === SKD.normHeader(W.t.FilterJudul) ? 'selected' : ''}>${SKD.huruf(i + 1)} · ${esc(h)}</option>`).join('')}</select><small>Mis. kolom UIC minggu lalu.</small></label>
     <label class="of"><span>Berisi teks (pisah koma)</span><input class="inp" id="wzFTeks" value="${esc(W.t.FilterTeks)}" placeholder="FF"><small>Huruf besar/kecil tidak dibedakan. "FF" cocok dengan SO-FF.</small></label></div>` : ''}</div>`;
 }
 const PILIHAN_SKM = f => f === 'KENDALA_UMUM' || f === 'UPDATE_SI' ? [] : f === 'TAHAP' ? D.ref.tahap.filter(x => x.Aktif).map(x => x.Label)

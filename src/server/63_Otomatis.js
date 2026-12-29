@@ -86,6 +86,7 @@ var WAJIB_KE_SHEET_ = { Customer: 'PELANGGAN', EndCustomer: 'END_CUSTOMER', Tahu
 function scanHarian_(paksa) {
   var props = PropertiesService.getScriptProperties(), now = Repo.sekarang(), hari = now.slice(0, 10);
   if (!paksa && (props.getProperty('SCAN_HARIAN') === hari || jamWib_().hm < '07:00')) return null;
+  try { bersihkanDraf_(); } catch (e) { console.error('Bersihkan draft: ' + e.message); }   // v5.16.0
   Repo.label('scan pagi Perlu Perhatian');
   return Repo.kunci(function () {
     var m = bundleSemua_(), ref = KD.siapkanRef(refRaw_()), cfg = Repo.semuaConfig(), kendBatas = Domain.num(cfg.KENDALA_BATAS_HARI, 14);

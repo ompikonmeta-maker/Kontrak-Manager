@@ -357,6 +357,7 @@ function aturPicUndo(kid, baru) {
 function perbaruiBadge() {
   const cs = document.querySelectorAll('[data-cnt="perhatian"]'); if (cs.length) { const n = jumlahPerhatian(); cs.forEach(c => { c.hidden = !n; c.textContent = n > 999 ? '999+' : n > 99 && c.classList.contains('bbadge') ? '99+' : n; }); }
   const a = document.querySelector('[data-cnt="antrian"]'); if (a) { const n = D.antrianBaru || 0; a.hidden = !n; a.textContent = n > 999 ? '999+' : n; }
+  document.querySelectorAll('[data-cnt="draf"]').forEach(x => { x.hidden = !can('target.kelola') || !daftarDraf().length; });   // v5.16.0
 }
 
 /** v5.14.0 (5D): cocok di mana? null bila sudah terlihat di nama pelanggan / nomor. */

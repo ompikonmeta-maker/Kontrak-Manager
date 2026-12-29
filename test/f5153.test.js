@@ -40,11 +40,11 @@ test('BAST Done tanpa UIC → SO-FF (tercatat); UIC lain dan kendala aktif tidak
   assert.equal(KD.uicBastDone(Object.assign({}, k, { StatusKontrak: 'CLOSE' }), false), false);
 });
 
-test('Upload Excel: baris bertanggal BAST tanpa UIC → langsung SO-FF; baris tanpa tanggal tetap kosong', () => {
+test('Upload Excel: baris bertanggal BAST tanpa UIC → langsung SO-FF; baris tanpa tanggal juga SO-FF (v5.16.0)', () => {
   const { g, t } = siapkan();
   const r = ok(g.api(t, 'upload.simpan', { mode: 'lewati', file: 'x.xlsx', so: [], rows: [{ baris: 2, no: 'PO100813', judul: 'A', pel: 'TSGN', ec: 'TSGN', thn: '2026', tglBast: '2026-04-09' }, { baris: 3, no: 'PO100814', judul: 'B', pel: 'TSGN', ec: 'TSGN', thn: '2026' }] }));
   assert.equal(r.gagal.length, 0, JSON.stringify(r.gagal));
-  const k = g.tab('Kontrak'); assert.deepEqual(k.map(x => x.TahapKontrak === 'BAST_DONE'), [true, false]); assert.deepEqual(k.map(x => x.UIC), ['SO-FF', '']);
+  const k = g.tab('Kontrak'); assert.deepEqual(k.map(x => x.TahapKontrak === 'BAST_DONE'), [true, false]); assert.deepEqual(k.map(x => x.UIC), ['SO-FF', 'SO-FF'], 'v5.16.0: Upload tahap mana pun tanpa UIC = SO-FF');
 });
 
 test('sinkron: UIC kosong di SKM tidak mengosongkan "SO-FF" di sheet; BAST Done menulis SO-FF di sel kosong; sel yang telanjur dikosongkan terisi lagi', () => {

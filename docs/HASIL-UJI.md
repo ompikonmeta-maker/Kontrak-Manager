@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.16.0 · draft sheet unit & hasil Cek per nomor (29 Des 2026)
+- Laporan pengguna: isian Tambah target hilang saat tidak sengaja klik menu lain di langkah 4; nomor kontrak yang sama tampil berulang di hasil Cek dan 3.079 ternyata jumlah baris. Keduanya dibangun setelah mockup rev 2 disetujui.
+- Ditemukan saat mengerjakan: Ubah target selalu ditolak "baru saja diubah orang lain" bila Tes koneksi atau sinkron otomatis berjalan sejak form dibuka (diulang di tiruan: versi 1 → 2 hanya karena Tes koneksi). Diperbaiki.
+- Diuji di tiruan saja, belum di akun Google asli. Menunggu uji H117–H121 di akun FF.
+
 ## v5.15.3 · UIC BAST Done (29 Des 2026)
 
 - Laporan pengguna (gambar hasil Cek sheet unit): baris BAST DONE mendapat UIC "Kosong", dan K-000202, K-000186 "SO-FF → Kosong". Penyebab ditemukan di kode dan diulang di tiruan: UIC kosong dari Upload/Import ikut ditulis ke sheet. Diperbaiki di v5.15.3. Menunggu uji H116 di akun FF.

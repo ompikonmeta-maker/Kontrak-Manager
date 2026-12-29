@@ -151,6 +151,7 @@ var AKSI = {
     if (!hasil.siap || !ctx.token) return hasil;
     try { hasil.user = Auth.profil(userSesi_(ctx.token), petaKini_()); } catch (e) { if (e.kode !== 'SESI_HABIS') throw e; }
     if (hasil.user) hasil.pref = prefUi_(hasil.user.username);
+    if (hasil.user && !hasil.user.wajibGanti && hasil.user.izin.indexOf('target.kelola') >= 0) hasil.draf = drafSaya_(hasil.user.username);   // v5.16.0: titik di menu Sheet unit
     if (hasil.user && !hasil.user.wajibGanti) hasil.notif = notifSaya_(hasil.user.username);   // F4b: lonceng ikut di panggilan pertama
     // sekalian data aktif (F2), supaya membuka halaman cukup satu panggilan
     if (hasil.user && ctx.payload && ctx.payload.data && !hasil.user.wajibGanti && hasil.user.izin.indexOf('kontrak.lihat') >= 0) {
@@ -178,7 +179,7 @@ var AKSI = {
       catch (e) {
         if (e.kode !== 'SIBUK') throw e;
         console.warn('Login ' + uname + ' tanpa catatan (kunci dipegang: ' + Repo.pemegangKunci() + ')');
-        return { token: Auth.buatSesi(u0), user: Auth.profil(u0, Domain.petaRole(Repo.semua('Ref_Role'))), app: infoApp_(), katalog: IZIN, pref: prefUi_(u0.Username) };
+        return { token: Auth.buatSesi(u0), user: Auth.profil(u0, Domain.petaRole(Repo.semua('Ref_Role'))), app: infoApp_(), katalog: IZIN, pref: prefUi_(u0.Username), draf: Domain.izinUser(u0, Domain.petaRole(Repo.semua('Ref_Role'))).indexOf('target.kelola') >= 0 ? drafSaya_(u0.Username) : [] };
       }
     }
     return masukLogin_(uname, pw);
@@ -310,6 +311,7 @@ var AKSI = {
       throw Repo.galat('ADMIN_TERAKHIR', 'Ditolak: harus ada minimal satu admin aktif dengan izin user.kelola.');
     }
     Repo.hapus('Users', u.Username);
+    drafSaya_(u.Username).forEach(function (x) { hapusDraf_(u.Username, x.id); });
     catat_(ctx, 'HAPUS_USER', 'Users', u.Username, 'tanpa aktivitas');
     return setelahUbahUser_(ctx, {});
   } },
@@ -463,6 +465,6 @@ function masukLogin_(uname, pw, tunggu) {
       var u2 = Repo.ubah('Users', u.Username, { GagalLogin: '0', TerkunciSampai: '', LoginTerakhir: Repo.sekarang(), PunyaAktivitas: 'TRUE' });
       log('', 'BERHASIL');
       var peta = Domain.petaRole(Repo.semua('Ref_Role'));
-      return { token: Auth.buatSesi(u2), user: Auth.profil(u2, peta), app: infoApp_(), katalog: IZIN, pref: prefUi_(u2.Username) };
+      return { token: Auth.buatSesi(u2), user: Auth.profil(u2, peta), app: infoApp_(), katalog: IZIN, pref: prefUi_(u2.Username), draf: Domain.izinUser(u2, peta).indexOf('target.kelola') >= 0 ? drafSaya_(u2.Username) : [] };
   }, tunggu);
 }

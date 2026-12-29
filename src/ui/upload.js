@@ -25,9 +25,9 @@ function tabKelompok(list, cur, attr, sib) {
 }
 const WARNA_KEL = { error: 'var(--crit)', peringatan: 'var(--warn)', siap: 'var(--ok)', ada: 'var(--mute)', baru: 'var(--crit)', alarm: 'var(--warn)', tulis: 'var(--ok)', sama: 'var(--mute)' };
 /** Baris judul kelompok di dalam tabel. lipat: null = tidak bisa dilipat; true/false = tertutup/terbuka (klik attr). */
-function judulKelompok(cols, kel, label, n, lipat, attr) {
+function judulKelompok(cols, kel, label, n, lipat, attr, satuan) {
   const bisa = lipat !== null && lipat !== undefined;
-  return `<tr class="ugh${bisa ? ' lipat' : ''}" ${bisa ? `${attr}="${kel}" tabindex="0" role="button" aria-expanded="${!lipat}"` : ''}><td colspan="${cols}"><span class="udot" style="background:${WARNA_KEL[kel]}"></span><b>${label}</b> <span class="muted">${Number(n).toLocaleString('id-ID')} baris</span>${bisa ? `<span class="utog">${lipat ? 'Tampilkan ▾' : 'Sembunyikan ▴'}</span>` : ''}</td></tr>`;
+  return `<tr class="ugh${bisa ? ' lipat' : ''}" ${bisa ? `${attr}="${kel}" tabindex="0" role="button" aria-expanded="${!lipat}"` : ''}><td colspan="${cols}"><span class="udot" style="background:${WARNA_KEL[kel]}"></span><b>${label}</b> <span class="muted">${Number(n).toLocaleString('id-ID')} ${satuan || 'baris'}</span>${bisa ? `<span class="utog">${lipat ? 'Tampilkan ▾' : 'Sembunyikan ▴'}</span>` : ''}</td></tr>`;
 }
 /** Tombol alasan error (klik = saring). */
 function chipAlasan(cols, rows, cur, attr) {
