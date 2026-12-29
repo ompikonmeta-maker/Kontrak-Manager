@@ -60,9 +60,10 @@ async function buka(browser, g, opt = {}) {
   // jam perangkat diatur; localStorage awal; tanpa WebGL bila diminta
   await page.addInitScript(o => { if (o.jam != null) { const h = o.jam; Date.prototype.getHours = function () { return h; }; } if (o.ls && !sessionStorage.x) { sessionStorage.x = 1; for (const k in o.ls) localStorage.setItem(k, o.ls[k]); }
     if (o.tanpaGL) { const a = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...r) { return t === 'webgl2' ? null : a.call(this, t, ...r); }; } }, { jam: opt.jam == null ? 9 : opt.jam, ls: opt.ls, tanpaGL: opt.tanpaGL });
-  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + BRIDGE + g.ctx.UI_HTML;
-  await page.route('http://skm.test/**', r => r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
-  await page.goto('http://skm.test/'); await page.waitForSelector('#login'); return { c, page, errors, luar, panggil };
+  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + (opt.awal ? BRIDGE.replace('window.__gas(k,JSON.stringify(a))', "fetch('/gas',{method:'POST',body:JSON.stringify(a)}).then(r=>r.text())") : BRIDGE) + g.ctx.UI_HTML;   // opt.awal: tanpa exposeFunction, yang jawabannya dihitung browser sebagai gerakan pengguna
+  await page.route('http://skm.test/**', r => r.request().url().endsWith('/gas') ? r.fulfill({ body: JSON.stringify(g.api(...JSON.parse(r.request().postData()))), contentType: 'application/json' }) : r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
+  if (opt.awal) await page.addInitScript(opt.awal);
+  await page.goto('http://skm.test/'); if (!opt.awal) await page.waitForSelector('#login'); return { c, page, errors, luar, panggil };
 }
 const siapGambar = (page, c) => page.waitForFunction(c => Lumos.kendali && Lumos.kendali.piknik && Lumos.kendali.piknik.gambar === c, c, { timeout: 30000 });
 const bagian = p => p.filter(x => x[0] === 'login.piknik').flatMap(x => x[1].bagian);
@@ -143,5 +144,33 @@ test('UI: tanpa file → tongkat & menu dua pilihan; gambar gagal diambil / tanp
     const a = await buka(browser, siapkan({}).g); assert.equal(await a.page.isVisible('#wand'), true); assert.deepEqual(await a.page.$$eval('#ltema button', l => l.map(b => b.dataset.mode)), ['tongkat', 'kucing']); await a.c.close();
     const { g } = siapkan(); const b = await buka(browser, g, { gagalAset: true }); await b.page.waitForTimeout(600); assert.ok(await b.page.$('#login.mode-piknik.pk-css')); await masuk(b.page); assert.deepEqual(b.errors, []); await b.c.close();
     const d = await buka(browser, g, { tanpaGL: true }); await siapGambar(d.page, 'cerah'); assert.ok(await d.page.$('#login.pk-css')); await masuk(d.page); assert.deepEqual(d.errors, []); await d.c.close();
+  } finally { await browser.close(); }
+});
+
+test('UI v5.15.2: suara mulai dari klik atau ketikan pertama; klik pertama di speaker menyalakan, bukan mematikan; sesudah Keluar langsung bunyi; HP', { skip: !chromium, timeout: 150000 }, async () => {
+  const { g } = siapkan(), browser = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required'] });   // aturan Chrome pengguna; bawaan chromium tes lebih longgar
+  // keras suara yang benar-benar menuju speaker (puncak ±0,7 detik terakhir), bukan hanya status mesinnya
+  const UKUR = () => { const o = AudioNode.prototype.connect, an = []; AudioNode.prototype.connect = function (d, ...r) { if (d === this.context.destination) { const a = this.context.createAnalyser(); a.fftSize = 32768; o.call(this, a); an.push(a); } return o.call(this, d, ...r); };
+    window.__keras = () => Math.max(0, ...an.map(a => { const x = new Float32Array(a.fftSize); a.getFloatTimeDomainData(x); return x.reduce((s, v) => Math.max(s, Math.abs(v)), 0); })); window.__puncak = 0; setInterval(() => { window.__puncak = Math.max(window.__puncak, window.__keras()); }, 80); };
+  // Playwright menghitung page.evaluate / waitForSelector sebagai gerakan pengguna; jadi sebelum klik, halaman dibaca lewat CDP tanpa itu
+  const baca = async (h, x) => { h.cdp = h.cdp || await h.c.newCDPSession(h.page); return (await h.cdp.send('Runtime.evaluate', { expression: x, returnByValue: true, userGesture: false })).result.value; };
+  const bunyi = async (h, ket) => { const t = Date.now(); while (Date.now() - t < 12000) { if (await baca(h, 'window.__keras() > .01')) return; await new Promise(r => setTimeout(r, 60)); } assert.fail('tidak berbunyi: ' + ket + ' ' + await baca(h, "JSON.stringify([Lumos.Sfx.on, Lumos.Sfx.siap, SuaraPiknik.siap, document.querySelector('#snd').className, document.querySelector('#snd').title, window.__puncak])")); };
+  const siap = async (mode, ctx) => { const h = await buka(browser, g, { ctx, awal: UKUR, ls: { 'skm-login-mode': mode, 'skm-login-pilih': '1' } }); const t = Date.now(); while (!(await baca(h, "!!document.querySelector('#snd')")) && Date.now() - t < 8000) await new Promise(r => setTimeout(r, 60)); return h; };
+  const klik = async (h, sel, jari) => { const [x, y] = JSON.parse(await baca(h, `(r => JSON.stringify([r.left + r.width / 2, r.top + r.height / 2]))(document.querySelector('${sel}').getBoundingClientRect())`)); if (jari) await h.page.touchscreen.tap(x, y); else await h.page.mouse.click(x, y); };   // page.click ikut membaca halaman dulu
+  const diam = async h => { await new Promise(r => setTimeout(r, 900)); assert.ok(await baca(h, 'window.__keras()') < 1e-4); assert.equal(await baca(h, "document.querySelector('#snd').className + document.querySelector('#snd').getAttribute('aria-pressed')"), 'lm-snd tunggutrue'); };
+  try {
+    for (const m of ['piknik', 'kucing', 'tongkat']) {
+      const a = await siap(m); await diam(a);
+      await klik(a, m === 'tongkat' ? '#wand' : '#lu');
+      await bunyi(a, m + ' klik'); await a.page.waitForFunction(() => !document.querySelector('#snd.tunggu')); assert.deepEqual(a.errors, [], m); await a.c.close();
+      const b = await siap(m); await diam(b); await klik(b, '#snd'); await bunyi(b, m + ' speaker'); assert.equal(await b.page.evaluate(() => Lumos.Sfx.on), true, m + ': klik pertama menyalakan');
+      await b.page.click('#snd'); assert.equal(await b.page.evaluate(() => Lumos.Sfx.on + localStorage.getItem('lumos-suara')), 'false0', m + ': klik kedua mematikan'); assert.equal(await b.page.getAttribute('#snd', 'aria-pressed'), 'false'); await b.c.close();
+    }
+    // HP: jari diangkat → bunyi. Suara dimatikan → tidak menunggu, tidak bunyi
+    const h = await siap('kucing', { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); await diam(h); await klik(h, '#lu', true); await bunyi(h, 'HP'); await h.c.close();
+    const k = await siap('piknik'); await diam(k); await klik(k, '#snd'); await bunyi(k, 'sebelum dimatikan'); await klik(k, '#snd'); await k.page.reload(); await k.page.waitForTimeout(500); assert.equal(await k.page.$('#snd.tunggu'), null); await k.page.click('#lu'); await k.page.waitForTimeout(400); assert.ok(await k.page.evaluate(() => window.__keras()) < 1e-4); await k.c.close();
+    // sudah pernah klik di halaman → login berikutnya (sesudah Keluar / sesi berakhir) bunyi tanpa klik lagi
+    const l = await siap('piknik'); await l.page.fill('#lu', 'admin'); await l.page.fill('#lp', 'Rahasia2026'); await l.page.press('#lp', 'Enter'); await l.page.waitForSelector('.kpis', { timeout: 20000 }); await l.page.waitForFunction(() => !SuaraPiknik.siap, null, { timeout: 6000 });
+    await l.page.evaluate(() => sesiHabis()); await bunyi(l, 'sesudah keluar'); assert.deepEqual(l.errors, []); await l.c.close();
   } finally { await browser.close(); }
 });

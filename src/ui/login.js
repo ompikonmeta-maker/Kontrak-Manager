@@ -26,8 +26,8 @@ const Sfx = (() => {
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R(-1, 1);
     ctx.onstatechange = flush; siapKucing();
   }
-  function flush() { if (!ctx || ctx.state !== 'running') return; const n = performance.now(); queue.filter(q => n - q.t < 700).forEach(q => q.f()); queue = []; }
-  function unlock() { boot(); if (ctx && ctx.state !== 'running') ctx.resume().then(flush, () => {}); }      // harus di dalam gerakan user
+  function flush() { if (!ctx || ctx.state !== 'running') return; const n = performance.now(); queue.filter(q => n - q.t < 700).forEach(q => q.f()); queue = []; if (dk) setelDengkur(); }   // v5.15.2: dengkur yang diminta sebelum suara diizinkan dimulai sekarang
+  function unlock() { boot(); return ctx && ctx.state !== 'running' ? ctx.resume().then(flush, () => {}) : Promise.resolve(); }      // harus di dalam gerakan user
   const play = f => (...a) => { if (!ctx || !on) return; if (ctx.state === 'running') f(...a); else queue.push({ t: performance.now(), f: () => f(...a) }); };
   function env(peak, a, d, t0, send, pan) {
     const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d);
@@ -56,14 +56,14 @@ const Sfx = (() => {
   }
   const CORE = [[726, .3], [737, 1], [741.5, .7], [752, .26], [1478, .085], [1112, .04], [2104, .02]], PAD = [[246.5, .8], [329, 1], [493, .75], [563, .3]];
   const snap = (t0, p) => hiss(t0, p, .0015, R(.012, .05), R(2200, 7000), R(900, 2600), R(1, 2.4), .22, 'bandpass', R(-.5, .5));
-  let lastSwish = 0, lastTick = 0, K = null, mauK = false, dk = 0, dkPan = -.35;
+  let lastSwish = -9, lastTick = -9, K = null, mauK = false, dk = 0, dkPan = -.35;
   // ---------- kucing: semua dari rekaman asli (SuaraKucing) ----------
   const ambilRek = n => { const e = document.querySelector('[data-rek="' + n + '"]'); return e ? Uint8Array.from(atob(e.textContent.replace(/\s+/g, '')), c => c.charCodeAt(0)).buffer : null; };
   const siapKucing = () => { if (!K && ctx && mauK) K = SuaraKucing.buat(ctx, out, ambilRek); return K; };
   const kucing = f => play((...a) => { const k = siapKucing(); if (k) k.siap.then(() => f(k, ...a)); });
   const setelDengkur = kucing(k => { if (dk) k.dengkur(dk, dkPan); });
   return {
-    get on() { return on; }, unlock, siapkan() { mauK = true; siapKucing(); },
+    get on() { return on; }, get siap() { return !!ctx && ctx.state === 'running'; }, unlock, siapkan() { mauK = true; siapKucing(); },
     set(v) { on = v; try { localStorage.setItem('lumos-suara', v ? '1' : '0'); } catch (e) {} if (v) unlock(); if (out) out.gain.setTargetAtTime(v ? VOL : 0, ctx.currentTime, .04); },
     swish: play((v, pan) => { const t = ctx.currentTime; if (t - lastSwish < .16) return; lastSwish = t; hiss(t, .04 + .12 * v, .07, .2, 380 + 420 * v, 1300 + 1900 * v, 1.1, .25, 'bandpass', pan); }),
     tick: play(() => { const t = ctx.currentTime; if (t - lastTick < .05) return; lastTick = t; snap(t, .02); }),
@@ -498,8 +498,14 @@ function mulai(box, opt) {
   /* =====================================================================
      FORM
      ===================================================================== */
-  const snd = $('#snd'), paintSnd = () => { snd.setAttribute('aria-pressed', Sfx.on); snd.title = Sfx.on ? 'Matikan suara' : 'Nyalakan suara'; };
-  snd.onclick = () => { Sfx.set(!Sfx.on); SuaraPiknik.set(Sfx.on); if (pik) pik.suara(); paintSnd(); if (!Sfx.on) Sfx.humOff(); else if (lit) Sfx.humOn(); purrSync(); }; paintSnd();
+  const snd = $('#snd'), paintSnd = () => { snd.setAttribute('aria-pressed', Sfx.on); const t = tertahan(); snd.classList.toggle('tunggu', t); snd.title = t ? 'Klik di mana saja untuk memulai suara' : Sfx.on ? 'Matikan suara' : 'Nyalakan suara'; };
+  /* v5.15.2 · browser menahan suara sampai pengguna mengklik atau mengetik di halaman. Selama tertahan ikon speaker berdenyut,
+     dan klik pertama di speaker MEMULAI suara (dulu: malah mematikan, harus diklik dua kali). */
+  function tertahan() { return Sfx.on && !(mode === 'piknik' ? SuaraPiknik.siap : Sfx.siap); }
+  let tadiDiam = null, sudahMulai = false; const jamSuara = setInterval(() => { if (snd.classList.contains('tunggu') !== tertahan()) paintSnd(); }, 300);
+  const mulaiSuara = () => { if (!hidup || jeda || document.hidden || !Sfx.on) return; if (mode === 'piknik') SuaraPiknik.unlock(); else Sfx.unlock(); };
+  snd.onclick = () => { const d = tadiDiam; tadiDiam = null; if (Sfx.on && d && !sudahMulai) { sudahMulai = true; mulaiSuara(); if (mode === 'tongkat') Sfx.unlock().then(() => { if (hidup) Sfx.swish(1, 0); }); purrSync(); return; }
+    Sfx.set(!Sfx.on); SuaraPiknik.set(Sfx.on); if (pik) pik.suara(); paintSnd(); if (!Sfx.on) Sfx.humOff(); else if (lit) Sfx.humOn(); purrSync(); }; paintSnd();
   form.addEventListener('focusin', e => { if (e.target.matches('input')) aim = e.target; purrSync(); suasana(); });
   form.addEventListener('focusout', () => { aim = null; setTimeout(() => { if (hidup) { purrSync(); suasana(); caps(false); } }, 60); });
   // Caps Lock: penyebab umum "password salah"
@@ -509,8 +515,8 @@ function mulai(box, opt) {
   /* ---------- mode tongkat / kucing ---------- */
   // dengkur: terus ada sebelum login, lebih keras saat dielus, diam saat kotak password dipakai dan setelah berhasil
   function purrSync() { const main = mode === 'kucing' && Sfx.on && !masuk && !busy && !jeda && document.activeElement !== P, e = now() - elusT < 1.6 || (pentas && pentas.dielus); Sfx.purr(main ? (e ? 1 : .4) : 0, main && e ? elusPan : null); }
-  const onGerak = () => { if (lewati && sapa && now() - sapa.t0 > .3) lewati(); if (mode === 'kucing') { Sfx.unlock(); purrSync(); if (pentas) pentas.aktif(); } };
-  const onKetuk = () => { if (mode === 'piknik' && hidup && !jeda) SuaraPiknik.unlock(); };   // browser baru mengizinkan suara setelah gerakan user
+  const onGerak = e => { if (e && e.target && e.target.closest && e.target.closest('#snd')) tadiDiam = tertahan() || (mode === 'piknik' && !SuaraPiknik.latarKini.length); if (lewati && sapa && now() - sapa.t0 > .3) lewati(); if (mode === 'kucing') { Sfx.unlock(); purrSync(); if (pentas) pentas.aktif(); } };
+  const onKetuk = () => { if (tertahan()) mulaiSuara(); };   // browser baru mengizinkan suara setelah gerakan user (HP: setelah jari diangkat)
   function pasTongkat() { const p = lit ? pose.on : pose.off; S.L = p.L; S.a = p.a; S.x = p.tx - Math.cos(p.a) * p.L * .75; S.y = p.ty - Math.sin(p.a) * p.L * .75; S.vx = S.vy = S.va = S.vr = 0; jejak = []; pTip = null; }
   const detak = v => { clearInterval(jam); jam = v && !jeda ? setInterval(() => { suasana(); purrSync(); }, 260) : 0; };
   function setMode(m) {
@@ -524,7 +530,7 @@ function mulai(box, opt) {
     if (pikn) { if (pentas) pentas.jeda(true); detak(false); bukaPiknik(); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); }
     else if (cat) { Sfx.siapkan(); bukaPentas(); detak(true); if (!phone && !opt.tanpaFokus) U.focus({ preventScroll: true }); suasana(); }
     else { if (pentas) pentas.jeda(true); detak(false); jalan(); }
-    purrSync();
+    purrSync(); if (!opt.wadah) mulaiSuara(); paintSnd();       // langsung bunyi bila browser sudah mengizinkan (mis. sesudah Keluar)
   }
   /* v5.15.1 · tiga ikon tema (dulu menu). Hanya pilihan pengguna yang disimpan ('skm-login-mode' + tanda 'skm-login-pilih') */
   const tema = $('#ltema');
@@ -624,14 +630,14 @@ function mulai(box, opt) {
   return {
     ptr: onPtr, gerak: onGerak, ketuk: onKetuk, resize: onResize,
     /** tab disembunyikan / ditampilkan lagi */
-    tidur(h) { if (mode === 'piknik' && pik && !masuk) { pik.jeda(h); SuaraPiknik.redam(h ? 0 : 1); } }, get piknik() { return pik; },
+    tidur(h) { if (mode === 'piknik' && pik && !masuk) { pik.jeda(h); SuaraPiknik.redam(h ? 0 : 1); } if (!h) onKetuk(); }, get piknik() { return pik; },
     /** hanya mockup: jeda saat tab lain dibuka, tombol keadaan, angka kecepatan */
     jeda(v) { jeda = v; detak(!v && mode === 'kucing'); if (v) { if (raf) cancelAnimationFrame(raf); raf = 0; if (pentas) pentas.jeda(true); Sfx.humOff(); Sfx.purr(0); } else { if (mode === 'kucing') { if (pentas) { pentas.jeda(false); pentas.ukur(); } } else { layout(); jalan(); } purrSync(); } },
     cast, get lit() { return lit; }, get mode() { return mode; }, get sibuk() { return busy; }, setMode, el: { U, P, form, mata: $('#leye') }, suasana, get pentas() { return pentas; },
     info: () => mode === 'kucing' ? (pentas ? { fps: pentas.info().ms ? 1000 / pentas.info().ms : 0 } : null) : { fps: msLayar ? 1000 / msLayar : 0, tajam: Math.round(q * 100), ok },
     ulang() { masuk = busy = false; burst = 0; sedihK = -9; Air.stop(); Air.teks('Masuk'); $('#lbtn').disabled = false; flash.className = ''; if (pentas) pentas.bola('bersih'); setMode(mode); },
     stop() {       // halaman login ditutup (berhasil masuk / pindah halaman): semua gerak & suara berhenti
-      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); Sfx.purr(0); Sfx.humOff(); clearTimeout(rz); clearInterval(jam); tutupPentas(); if (roK) roK.disconnect(); (wd ? box : window).removeEventListener('scroll', onGulir); if (pik) { pik.tutup(); pik = null; SuaraPiknik.henti(); } if (wg) { wg.buang(); wg = null; }
+      hidup = false; if (raf) cancelAnimationFrame(raf); raf = 0; Air.stop(); Sfx.purr(0); Sfx.humOff(); clearTimeout(rz); clearInterval(jam); clearInterval(jamSuara); tutupPentas(); if (roK) roK.disconnect(); (wd ? box : window).removeEventListener('scroll', onGulir); if (pik) { pik.tutup(); pik = null; SuaraPiknik.henti(); } if (wg) { wg.buang(); wg = null; }
     }
   };
 }
@@ -639,7 +645,7 @@ function mulai(box, opt) {
 let cur = null;
 // pendengar global dipasang sekali; hanya bekerja saat halaman login hidup
 addEventListener('pointermove', e => { if (cur) cur.ptr(e); }, { passive: true });
-['pointerdown', 'keydown'].forEach(n => addEventListener(n, () => { if (cur) cur.gerak(); }, true));
+['pointerdown', 'keydown'].forEach(n => addEventListener(n, e => { if (cur) cur.gerak(e); }, true));
 addEventListener('resize', () => { if (cur) cur.resize(); });
 ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(n => addEventListener(n, () => { if (cur) cur.ketuk(); }, true));   // suara piknik: browser HP baru mengizinkan setelah jari diangkat
 document.addEventListener('visibilitychange', () => { Sfx.tidur(document.hidden); if (cur) cur.tidur(document.hidden); });

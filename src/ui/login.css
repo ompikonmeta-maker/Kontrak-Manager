@@ -29,6 +29,8 @@ html.lm-on,html.lm-on body{background:#05080d;color-scheme:dark}
 #login .lm-tema{display:flex;gap:2px}
 #login .lm-tema .lm-snd[aria-pressed=true]{color:var(--teal);background:rgba(34,195,181,.16)}
 #login .lm-batas{flex:none;align-self:center;width:1px;height:22px;margin:0 7px;background:currentColor;color:var(--mute);opacity:.55}
+#login .lm-snd.tunggu .on{animation:lmtunggu 1.5s ease-in-out infinite}
+@keyframes lmtunggu{50%{opacity:.12}}
 #login .lm-snd .off{display:none}
 #login .lm-snd[aria-pressed=false] .on{display:none}
 #login .lm-snd[aria-pressed=false] .off{display:inline}
@@ -226,4 +228,5 @@ html.lm-on,html.lm-on body{background:#05080d;color-scheme:dark}
 }
 @media (prefers-reduced-motion:reduce){
   #login .pk-lapis{transition:none}
+  #login .lm-snd.tunggu .on{animation:none;opacity:.35}
 }

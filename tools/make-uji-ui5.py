@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.15.1'
+VERSI = '5.15.2'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -156,6 +156,7 @@ langkah = r"""var F4=[
  ['Masuk dari halaman piknik (v5.15.0)','(1) Klik Masuk tanpa isi apa pun. (2) Password salah sekali. (3) Password benar.','(1) dan (2) Satu kalimat pendek di atas kotak isian, angin kecil lewat, tombol kembali <b>Masuk</b>. (3) Tombol terisi, angin sepoi ±2,5 detik, layar jadi terang, lalu Beranda. Tidak ada suara yang tertinggal.'],
  ['Ikon tema login (v5.15.1)','(1) Lihat kanan atas halaman login. (2) Klik <b>tongkat</b>, muat ulang. (3) Klik <b>kucing</b>, muat ulang. (4) Klik <b>bunga</b>. (5) Isi username dulu, lalu ganti tema. (6) HP.','(1) Tiga ikon: tongkat, kucing, bunga; lalu <b>garis tipis</b>; lalu speaker. Tema yang dipakai ditandai warna. (2) dan (3) Pilihan terakhir tetap dipakai setelah muat ulang. (4) Piknik tampil. (5) Yang sudah diketik tidak hilang. (6) Semua ikon muat, tidak menutup nama aplikasi.'],
  ['Password tersimpan di Chrome (v5.15.1)','(1) Login di tema tongkat, klik <b>Simpan</b> di tawaran Chrome. (2) Keluar, ganti ke tema kucing, muat ulang. <b>Klik kotak Username.</b> (3) Pilih akun yang muncul, klik Masuk. (4) Buka <span class="mono">chrome://password-manager/passwords</span>, cari <b>googleusercontent</b>. (5) Ulangi (2) setelah memasang versi SKM berikutnya.','(2) Muncul daftar kecil berisi username Anda. Kotak memang <b>tidak terisi sendiri</b>: itu aturan Chrome untuk halaman di dalam bingkai Google. (3) Masuk, tidak ditawari simpan lagi. (4) Tulis di laporan ada berapa baris dan apakah alamatnya (n-…) sama. (5) Tulis apakah daftarnya masih muncul.'],
+ ['Suara login (v5.15.2)','Suara laptop nyala. Untuk tiap tema: (1) Buka SKM di <b>tab baru</b>, jangan klik apa pun, lihat ikon speaker. (2) Klik kotak Username (tongkat: klik tongkatnya). (3) Tab baru lagi, langsung klik <b>speaker satu kali</b>. (4) Klik speaker sekali lagi. (5) Masuk, lalu Keluar. (6) HP: sentuh kotak Username. (7) Pilihan: beri izin Sound untuk <span class="mono">https://script.google.com</span> di <span class="mono">chrome://settings/content/sound</span>, buka SKM di tab baru.','(1) Masih diam, ikon speaker <b>berdenyut</b>: Chrome menahan suara sampai ada klik. (2) Suara mulai: burung/jangkrik, dengkur kucing, atau mantra tongkat. (3) Suara <b>menyala</b>, tidak mati. Tongkat hanya berdesir sekali; tongkat memang tidak punya suara latar sebelum dinyalakan. (4) Mati. (5) Halaman login langsung berbunyi. (6) Sama. (7) Bunyi tanpa klik.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

@@ -814,3 +814,9 @@ bagian simpan yang dikunci dipersingkat.
   - Chrome menyimpan password per alamat bingkai (`n-….googleusercontent.com`), bukan per alamat script.google.com. Alamat lain → di pembukaan halaman tidak terisi dan tersimpan sebagai baris kedua.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
+
+## v5.15.2 · suara login (29 Des 2026)
+- Laporan: "suara kucing, tongkat, dan kicau burung tidak otomatis bunyi saat sampai ke login page. harus dimute unmute dulu".
+- Diukur di Chromium 158 (jendela biasa, app di iframe seperti Google; keras suara yang menuju speaker). v5.15.1: tiba = diam di semua tema; speaker klik ke-1 = malah mati, klik ke-2 = bunyi (persis laporan); kucing: klik Username = tetap diam. v5.15.2: klik/ketik pertama = bunyi, speaker klik ke-1 = bunyi, ke-2 = mati; sesudah Keluar = langsung bunyi.
+- Diam saat baru tiba = aturan browser, tidak bisa dilewati kode. Izin Sound Chrome untuk alamat halaman luar → bunyi tanpa klik (terbukti di tiruan iframe; belum dicoba di script.google.com asli).
+- Uji pengguna H115 — belum.

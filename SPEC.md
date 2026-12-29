@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.56 · 28 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.57 · 29 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.15.2** (patch, 29 Des; laporan pengguna "suara … tidak otomatis bunyi … harus dimute unmute dulu") · **suara halaman login**. Browser menahan suara sampai ada klik/ketikan di halaman (aturan browser). Sekarang: (1) saat halaman dibuka suara langsung dicoba (`mulaiSuara`) → bunyi tanpa klik bila sudah diizinkan (sesudah Keluar/sesi berakhir, atau izin Sound di Chrome); (2) klik, ketikan, atau sentuhan pertama di mana saja memulainya, di semua tema (`onKetuk`); (3) selama tertahan ikon speaker berdenyut (`.tunggu`); klik pertama di speaker = memulai, bukan mematikan (`tadiDiam`); (4) bug: dengkur yang diminta sebelum suara diizinkan tidak pernah diulang → `flush` memanggil `setelDengkur`; (5) desiran pertama tongkat tidak lagi terlewat (`lastSwish` −9). Tongkat tidak punya suara latar sebelum menyala. Suara yang dimatikan tetap mati.
 
 **v5.15.1** (patch, 28 Des; permintaan pengguna) · **tema login = tiga ikon** di kanan atas: tongkat, kucing, bunga (Piknik), lalu garis tipis (`.lm-batas`), lalu speaker. Menggantikan tombol + menu Halaman login (`#modeBtn`, `#modeMenu` dihapus); tombolnya `#ltema [data-mode]` dengan `aria-pressed`. Piknik tidak terpasang → dua ikon. Penyimpanan pilihan tidak berubah. HP: nama aplikasi dua baris, subjudul disembunyikan. **Logo SKM di login** memakai warna tetap (`--logo` di `#login`), tidak ikut tema terang/gelap akun, karena latar login selalu gelap/bergambar. **Password tersimpan di browser**: ketiga tema memakai form yang sama; lihat HASIL-UJI v5.15.1.
 
