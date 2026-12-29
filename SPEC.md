@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.57 · 29 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.58 · 29 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.15.3** (patch, 29 Des; permintaan pengguna "BAST DONE kayak gini mending lgsg default SO-FF aja. dan yg udah SO-FF jangan malah dikosongin") · **UIC BAST Done**. Penyebab: kontrak dari Upload/Import dibuat tanpa UIC, lalu sinkron menulis nilai kosong itu ke kolom UIC sheet unit. Sekarang: (1) kontrak OPEN di BAST Done dengan UIC kosong → SO-FF otomatis di setiap operasi (`KD.uicBastDone`; tercatat ATUR_UIC; tidak berlaku bila ada kendala aktif atau kontrak pengikut, yang mengikuti induk); (2) UIC kosong di SKM **tidak pernah mengosongkan** sel UIC sheet, di semua tahap (`uicKosong` di `SKD.rencana`; pindah unit tidak berubah); bila unit lain mengisi sel yang dulu ditulis kosong, alarm LUAR tetap ada; (3) data lama dirapikan sekali saat setup() (`migrasiUicBastDone_`, _Meta `UIC_BASTDONE`). Tahap lain tanpa UIC tidak diisi otomatis. Skema 13, script penerima v4 tidak berubah.
 
 **v5.15.2** (patch, 29 Des; laporan pengguna "suara … tidak otomatis bunyi … harus dimute unmute dulu") · **suara halaman login**. Browser menahan suara sampai ada klik/ketikan di halaman (aturan browser). Sekarang: (1) saat halaman dibuka suara langsung dicoba (`mulaiSuara`) → bunyi tanpa klik bila sudah diizinkan (sesudah Keluar/sesi berakhir, atau izin Sound di Chrome); (2) klik, ketikan, atau sentuhan pertama di mana saja memulainya, di semua tema (`onKetuk`); (3) selama tertahan ikon speaker berdenyut (`.tunggu`); klik pertama di speaker = memulai, bukan mematikan (`tadiDiam`); (4) bug: dengkur yang diminta sebelum suara diizinkan tidak pernah diulang → `flush` memanggil `setelDengkur`; (5) desiran pertama tongkat tidak lagi terlewat (`lastSwish` −9). Tongkat tidak punya suara latar sebelum menyala. Suara yang dimatikan tetap mati.
 

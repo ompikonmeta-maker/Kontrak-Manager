@@ -245,3 +245,22 @@ function migrasiSOAngka_(catatan, oleh) {
   log.forEach(function (x) { try { Repo.tulisLog(x); } catch (e) {} });
   catatan.push(n + ' nomor SO ditulis angkanya saja (awalan "SO" dibuang; MI tidak diubah)');
 }
+
+/** v5.15.3 (sekali): kontrak BAST Done yang UIC-nya kosong → SO-FF (pengikut mengikuti induknya). Tiap perubahan tercatat di Log. */
+function migrasiUicBastDone_(catatan, oleh) {
+  var rows = Repo.semua('Kontrak'); if (!rows.length) return;
+  var kend = {}, per = {}, maks = 1, blok = [], log = [];
+  Repo.semua('Kendala').forEach(function (x) { if (x.Status === 'AKTIF') kend[x.KontrakID] = 1; });
+  rows.forEach(function (r) { maks = Math.max(maks, r._row); per[r._row] = r; });
+  var kena = {}; rows.forEach(function (r) { if (KD.uicBastDone(r, kend[r.KontrakID])) kena[r.KontrakID] = 1; });
+  for (var i = 2; i <= maks; i++) {
+    var r = per[i]; if (!r) { blok.push(['']); continue; }
+    var ganti = kena[r.KontrakID] || (KD.t(r.IndukID) && kena[r.IndukID] && !KD.t(r.UIC));
+    if (ganti) log.push({ user: oleh || 'sistem', aksi: 'ATUR_UIC', entitas: 'Kontrak', id: r.KontrakID, field: 'UIC', lama: '', baru: 'SO-FF', catatan: 'otomatis: BAST Done (v5.15.3)' });
+    blok.push([ganti ? 'SO-FF' : r.UIC]);
+  }
+  if (!log.length) return;
+  Repo.besarTulisKolom('Kontrak', 'UIC', blok); Repo.lupakan('Kontrak');
+  log.forEach(function (x) { try { Repo.tulisLog(x); } catch (e) {} });
+  catatan.push(log.length + ' kontrak BAST Done: UIC kosong diisi SO-FF');
+}

@@ -255,8 +255,11 @@ var SKD = (function () {
         var tidakAda = !!(asli !== null && tj && tj[asli] === TIDAK_ADA);
         if (asli !== null && tj && !tidakAda) next = Object.prototype.hasOwnProperty.call(tj, asli) && t(tj[asli]) ? t(tj[asli]) : undefined;
         var jj = (o.jejak || {})[nkK + '|' + f], c = { field: f, now: now, next: next === undefined ? asli : next };
-        if (tj && asli !== null && asli !== next) c.asli = asli;
-        if (tidakAda) { c.act = 'TIDAK_ADA'; c.next = now; c.asli = asli; out.n.tidakAda++; }   // nilai SKM memang tidak ada di daftar sheet: sel dibiarkan, bukan alarm
+        // v5.15.3: UIC di SKM belum diisi → isi sheet dibiarkan, tidak pernah dikosongkan (kecuali unit lain mengisinya sesudah ditulis SKM: tetap alarm LUAR)
+        var uicKosong = f === 'UIC' && !pindah && asli === '' && !(jj === '' && now && !/^(SO-)?FF$/i.test(now));
+        if (tj && asli !== null && asli !== next && !uicKosong) c.asli = asli;
+        if (uicKosong) { c.act = 'SAMA'; c.next = now; }
+        else if (tidakAda) { c.act = 'TIDAK_ADA'; c.next = now; c.asli = asli; out.n.tidakAda++; }   // nilai SKM memang tidak ada di daftar sheet: sel dibiarkan, bukan alarm
         else if (next === undefined) { c.act = 'TANPA_TERJEMAH'; out.n.terjemah++; out.alarm.push({ j: 'TANPA_TERJEMAH', r: b.r, kid: row.kid, txt: 'Nilai SKM "' + asli + '" belum punya terjemahan untuk ' + infoField(f)[1] + ' di sheet ini. Tidak ditulis; tambahkan di Pemetaan › Terjemahan nilai.' }); }
         else if (next === null) { c.act = 'TANPA_ATURAN'; out.alarm.push({ j: 'TANPA_ATURAN', r: b.r, kid: row.kid, txt: k.NoKontrak + ': tidak ada aturan Nilai Push yang cocok; ' + infoField(f)[1] + ' tidak ditulis.' }); }
         else if (cur.formula) { c.act = 'FORMULA'; out.n.formula++; out.alarm.push({ j: 'FORMULA', r: b.r, kid: row.kid, txt: 'Sel ' + infoField(f)[1] + ' baris ' + b.r + ' berisi rumus. Tidak ditimpa.' }); }

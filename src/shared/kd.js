@@ -176,6 +176,8 @@ var KD = (function () {
     return { nilai: tt ? tt.Label : s(tahap), detil: detil, kondisi: 'TAHAP:' + s(tahap), cocok: true };
   }
   var KODE_BAST_DONE = 'BAST_DONE';
+  /** v5.15.3: kontrak OPEN di BAST Done yang UIC-nya masih kosong → diisi SO-FF. */
+  function uicBastDone(k, adaKendala) { return !t(k.UIC) && s(k.TahapKontrak) === KODE_BAST_DONE && s(k.StatusKontrak) !== 'CLOSE' && !bool(k.Arsip) && !t(k.IndukID) && !adaKendala; }
   function bastDoneAktif(ref) { var x = ref && ref.T && ref.T[KODE_BAST_DONE]; return !!(x && x.Aktif && !x.Penutup); }
   /** v5.9.0: BAST yang Sertim AR-nya menunggu tanggal BAST (dari import/upload/Antrian). */
   function sertimTunda(x, ref) { return !!x && !bool(x.Dihapus) && x.KodeTahap === KODE_BAST_DONE && !t(x.TglBastDone) && (bool(x.SertimTunda) || !!t(x.TglSertimAR)) && !bastClose(x, ref); }
@@ -720,6 +722,8 @@ var KD = (function () {
     var stBaru = s(b.k.StatusKontrak);
     if (stBaru === 'CLOSE' && stLama !== 'CLOSE' && t(b.k.UIC) !== 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', b.k.UIC, 'AR', 'otomatis: kontrak CLOSE'); b.k.UIC = 'AR'; out.kosong = false; }
     else if (stLama === 'CLOSE' && stBaru === 'OPEN' && t(b.k.UIC) === 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', 'AR', 'SO-FF', 'otomatis: kontrak dibuka lagi'); b.k.UIC = 'SO-FF'; out.kosong = false; }
+    // v5.15.3: BAST Done tanpa UIC (mis. dari Upload/Import) → SO-FF. Kendala aktif & kontrak pengikut tidak disentuh.
+    if (uicBastDone(b.k, b.kend.some(function (x) { return x.Status === 'AKTIF'; }))) { if (op !== 'kontrak.buat') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', '', 'SO-FF', 'otomatis: BAST Done'); out.kosong = false; } b.k.UIC = 'SO-FF'; }
     if (!out.kosong) { b.k.UpdatedAt = ctx.now; b.k.UpdatedBy = ctx.user; b.k.Version = s(num(b.k.Version) + 1); }
     return out;
   }
@@ -1012,7 +1016,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicBastDone: uicBastDone, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
     LABEL_GRUP: LABEL_GRUP, LABEL_IKUT: LABEL_IKUT, KENDALA_PRECEDING: KENDALA_PRECEDING, awalanSI: awalanSI, turunanIkut: turunanIkut, adendumKe: adendumKe, peranHitung: peranHitung,
