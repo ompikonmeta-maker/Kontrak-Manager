@@ -1311,3 +1311,25 @@ mark.cr{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
 }
 
 .kksg .note{text-align:left}
+
+/* v5.17.2 · progres bertahap (panelMaju di sync.js): logo terisi + batang + perkiraan sisa waktu */
+.scrim.jalan .acts{display:none}
+.mj{display:flex;align-items:center;gap:20px;padding:4px 0 6px}
+.mjl{width:92px;height:84px;flex:none;overflow:visible}
+.mjl .mjg{fill:none;stroke:var(--logo);stroke-width:8;stroke-linejoin:round}
+.mjl .mjw{fill:#FF6A4D;animation:mjOmbak 1.5s linear infinite}
+[data-theme=dark] .mjl .mjw{fill:#FF3D8B}
+.mjl .mja{transition:transform .35s linear}
+@keyframes mjOmbak{to{transform:translateX(30px)}}
+.mjx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mjn{font-size:15px;color:var(--fg)}
+.mjn b{font-size:34px;line-height:1.1;font-weight:600;color:var(--ink);margin-right:2px}
+.mjb{height:12px;border-radius:12px;background:var(--line);overflow:hidden;margin:2px 0 4px}
+.mjb i{display:block;position:relative;height:100%;min-width:12px;border-radius:12px;background:var(--c2);overflow:hidden;transition:width .35s linear}
+.mjb i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:mjKilau 1.6s ease-in-out infinite}
+@keyframes mjKilau{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.mjt{font-size:14px;font-weight:600;color:var(--ink)}
+.mjk{font-size:13px}
+.mj.ok .mjb i::after{display:none}
+.mj.ok .mjk{visibility:hidden}
+@media (max-width:480px){.mj{gap:14px}.mjl{width:68px;height:62px}.mjn b{font-size:28px}}

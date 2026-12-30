@@ -18,7 +18,7 @@ async function buka(n, opt) {
   const c = g.api(t, 'target.cek', { id }); assert.ok(c.ok, c.pesan);
   const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 1366, height: 800 }, ...opt })).newPage(), x = { g, unit, id, t, browser, page, errors: [], n: {} }; page.on('pageerror', e => x.errors.push(e.message));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  await page.exposeFunction('__gas', async (k, a) => { const p = JSON.parse(a); x.n[p[1]] = (x.n[p[1]] || 0) + 1; return JSON.stringify(g.api(...p)); });
+  await page.exposeFunction('__gas', async (k, a) => { const p = JSON.parse(a); x.n[p[1]] = (x.n[p[1]] || 0) + 1; if (p[1] === 'antrian.daftar') { x.kirim = (x.kirim || []).concat(p[2].items.length); if (x.lambat) await new Promise(r => setTimeout(r, x.lambat(x.kirim.length))); } return JSON.stringify(g.api(...p)); });
   await page.route('http://skm.test/**', r => r.fulfill({ body: '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + BRIDGE + g.ctx.UI_HTML, contentType: 'text/html; charset=utf-8' }));
   await page.goto('http://skm.test/'); await page.waitForSelector('#lform'); await page.fill('#lu', 'admin'); await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');
   await page.waitForFunction(() => S.me && D.siap && document.querySelector('[data-go="gsheet"]'), null, { timeout: 30000 });
@@ -50,6 +50,7 @@ test('cari, filter UIC bukan FF + BELUM ADA BAST, pilih hasil saringan, centang 
     await page.click('.modal .btn.pri'); assert.match(await page.textContent('.toast'), /Pilih UIC untuk “SLAM JKT” dulu/); assert.equal(x.n['antrian.daftar'] || 0, 0);
     await page.selectOption('[data-anpad]', 'SO-SLAM'); await page.click('.modal .btn.pri'); await page.waitForFunction(() => /90 kontrak didaftarkan\./.test((document.querySelector('.toast') || {}).textContent || ''), null, { timeout: 60000 });
     const per = {}; x.g.tab('Kontrak').forEach(k => { per[k.UIC] = (per[k.UIC] || 0) + 1; }); assert.equal(per['SO-SLAM'], 60); assert.equal(per['COMM-ENS'], 30); assert.equal(await page.$('.bulk'), null); assert.match(await kep(page), /210 nomor/);
+    assert.equal(await page.$('.scrim.jalan'), null);
     // satu nomor SO-FF: tidak ditanya
     await page.click('[data-andaf]'); assert.equal(await page.$('.modal .anuic'), null); assert.match(await page.textContent('.modal'), /UIC SO-FF/); assert.deepEqual(x.errors, []);
   } finally { await x.browser.close(); }
@@ -70,6 +71,30 @@ test('tempel banyak nomor, nomor yang sudah terdaftar, dan saringan tanpa hasil'
     await page.click('.kksg [data-ank]'); await page.waitForSelector('.drawer'); await page.evaluate(() => closeDrawer && closeDrawer());
     await page.evaluate(() => { S.antrF = { ...antrKosong(), q: 'bank jateng', uic: ['SO-SLAM'], th: ['2025'] }; S.antrH = null; renderAntrian(); }); assert.match(await page.textContent('.kksg'), /Tidak ada nomor dengan saringan ini[\s\S]*yang cocok bila/);
     await page.click('.kksg [data-anx]'); await page.waitForSelector('[data-ansel]'); assert.deepEqual(x.errors, []);
+  } finally { await x.browser.close(); }
+});
+
+test('v5.17.2 progres mendaftarkan: kiriman kecil dulu, angka naik, batang tidak mundur, jendela tidak tertutup klik di luar', { skip: !chromium, timeout: 180000 }, async () => {
+  const x = await buka(400), { page } = x;
+  try {
+    x.lambat = () => 1200; await page.click('#anAll'); await page.click('#anDaftar'); await page.click('.modal [value="FF"]'); await page.click('.modal .btn.pri'); await page.waitForSelector('.mj');
+    const L = []; for (let i = 0; i < 200; i++) { const s = await page.evaluate(() => { const m = document.querySelector('.mj'); return m && [+m.querySelector('[data-mj=n]').textContent.replace(/\D/g, ''), parseFloat(m.querySelector('.mjb i').style.width), m.querySelector('[data-mj=t]').textContent]; }); if (!s) break; L.push(s);
+      if (i === 4) { await page.mouse.click(20, 400); await page.keyboard.press('Escape'); } if (i === 8) await foto(page, 'progres-awal'); if (L.length > 1 && s[0] > 60 && !x.f) { x.f = 1; await foto(page, 'progres-tengah'); await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await foto(page, 'progres-gelap'); await page.setViewportSize({ width: 390, height: 800 }); await foto(page, 'progres-hp'); await page.setViewportSize({ width: 1366, height: 800 }); }
+      await page.waitForTimeout(60); }
+    if (FOTO) console.log(JSON.stringify(L.filter((s, i) => i < 14 || i % 8 === 0)), x.kirim);
+    assert.equal(L[0][0], 0); assert.ok(L.some(s => s[0] === 0 && s[1] > 0.1), 'batang bergerak sebelum jawaban pertama'); assert.ok(L.filter(s => s[0] === 0).every(s => s[1] <= 10 / 400 * 100), 'tidak melewati kiriman yang sedang jalan');
+    assert.ok(L.every((s, i) => !i || (s[0] >= L[i - 1][0] && s[1] >= L[i - 1][1])), 'tidak pernah mundur'); assert.ok(L.some(s => /Kira-kira \d+ detik lagi|Sebentar lagi/.test(s[2]))); assert.deepEqual(L[L.length - 1].slice(1), [100, 'Selesai']); assert.equal(L[L.length - 1][0], 400);
+    assert.equal(x.kirim[0], 10); assert.equal(x.kirim[1], 25); assert.ok(Math.max(...x.kirim) <= 130); assert.equal(x.kirim.reduce((a, b) => a + b), 400); await page.waitForFunction(() => /400 kontrak didaftarkan/.test((document.querySelector('.toast') || {}).textContent || '')); assert.equal(x.g.tab('Kontrak').length, 401);
+    await page.waitForFunction(() => !document.querySelector('.scrim')); assert.deepEqual(x.errors, []);
+  } finally { await x.browser.close(); }
+});
+
+test('v5.17.2 gagal di tengah: yang sudah masuk disebut, jendela progres hilang, sisanya tetap di Antrian', { skip: !chromium, timeout: 120000 }, async () => {
+  const x = await buka(100), { page } = x;
+  try {
+    await page.evaluate(() => { const asli = call; let n = 0; call = (a, p) => a === 'antrian.daftar' && ++n === 3 ? Promise.reject({ kode: 'UJI', pesan: 'Server menolak.' }) : asli(a, p); });
+    await page.click('#anAll'); await page.click('#anDaftar'); await page.click('.modal [value="FF"]'); await page.click('.modal .btn.pri');
+    await page.waitForFunction(() => /35 kontrak sudah terdaftar sebelum gagal/.test(document.querySelector('#overlay-root').textContent)); await page.waitForFunction(() => !document.querySelector('.mj')); await tungguKep(page, /65 nomor/); assert.equal(x.g.tab('Kontrak').length, 36); assert.deepEqual(x.errors, []);
   } finally { await x.browser.close(); }
 });
 

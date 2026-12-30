@@ -815,6 +815,13 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.17.2 · progres mendaftarkan (30 Des 2026)
+- Masukan pengguna (gambar: "0 dari 313 sudah diproses" diam, akun FF): progres tidak terlihat. Penyebab: 100 nomor per kiriman, angkanya baru berubah sesudah 100 pertama selesai.
+- Ditemukan sekalian: klik di luar jendela saat proses berjalan menutup jendelanya (prosesnya tetap jalan tanpa terlihat). Diperbaiki.
+- Lama satu kiriman di Google belum diukur. Kiriman lebih kecil bisa membuat total waktunya sedikit lebih lama.
+- Tes otomatis: 296 lulus, 0 gagal.
+- Uji pengguna H128 — belum.
+
 ## v5.17.1 · pilih semua di kepala tabel Antrian (30 Des 2026)
 - Masukan pengguna (gambar: 8 dari 710 nomor, filter UIC COMM-ENS + COMM-LBCS, akun FF): butuh "pilih semua" saat filter aktif. Tombolnya sudah ada di kanan atas tapi tidak terlihat sebagai tombol dan jauh dari centang. Ditambah kotak centang di kepala tabel.
 - Tes otomatis: 294 lulus, 0 gagal.
