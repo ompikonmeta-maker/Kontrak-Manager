@@ -30,7 +30,7 @@ test('UI F4b.2: salin nomor, arsip massal, UIC otomatis dari kendala, Kontrak Pe
     assert.equal(await page.evaluate(() => window.__salin), 'KL.2/2026'); assert.equal(await page.$('#sheet-root .drawer'), null);
     // v4.7.0: arsip massal hanya untuk CLOSE (Selesai); yang belum CLOSE dilewati + petunjuk CANCEL
     await page.click('.rowchk[data-id="K-000002"]'); await page.click('.rowchk[data-id="K-000003"]');
-    await page.click('#bulkArsip'); await page.waitForSelector('.modal:has-text("2 kontrak belum CLOSE dilewati")');
+    await page.click('#bulkArsip'); await page.waitForSelector('.modal:has-text("2 kontrak belum Closed dilewati")');
     assert.match(await page.textContent('.modal'), /CANCEL/); assert.equal(await page.$('.modal .btn.pri'), null, 'tidak ada tombol Arsipkan');
     await page.click('.modal .btn:has-text("Batal")'); await page.waitForSelector('.modal', { state: 'detached' });
     await page.click('.rowchk[data-id="K-000002"]'); await page.click('.rowchk[data-id="K-000003"]');

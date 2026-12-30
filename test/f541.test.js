@@ -136,13 +136,11 @@ test('UI v5.4.1: menu samping (v5.6.1: buka dengan klik logo), panel Filter di a
     assert.ok(!/Belum ditemukan di sheet unit mana pun/.test(tx));
     await page.keyboard.press('Escape');
 
-    // wizard: keluar di tengah → "Dihentikan"
+    // wizard: keluar sebelum mengisi
     await page.evaluate(() => bukaBeres()); await page.waitForSelector('#bbMulai');
     await page.click('#bbMulai'); await page.waitForSelector('#bbKeluar'); await page.click('#bbKeluar');
-    await page.waitForSelector('.bbdone');
-    assert.match(await page.textContent('.bbdone'), /Dihentikan.*0 dilengkapi · 0 dilewati · sisa \d+ kontrak/s);
-    assert.ok(!/Selesai/.test(await page.textContent('.bbdone h3')));
-    await page.click('#bbTutup');
+    // v5.21.0 (B6): belum mengisi apa pun → langsung tutup tanpa jendela
+    await page.waitForFunction(() => !document.querySelector('.bbm')); assert.equal(await page.$('.bbdone'), null);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

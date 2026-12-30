@@ -1145,6 +1145,7 @@ details.more[open] summary{display:none}
   .bulk:has(>#upSave)>*,.bulk:has(>#impSimpan)>*{flex-shrink:0}.bulk:has(>#upSave)>.muted,.bulk:has(>#impSimpan)>.muted{flex-shrink:1}
   .ldet{overflow-wrap:anywhere;min-width:180px}                  /* Log: detail turun baris, kolom Hasil terlihat */
 }
+@container tgw (max-width:1330px){.tg tr.grow>td.gakt{white-space:normal!important;min-width:226px;line-height:2.9}}   /* v5.21.0: nama tombol lebih panjang → dua baris */
 @container tgw (max-width:1150px){
   .tg tr.grow .bsheet .bsl{display:none}.tg tr.grow .bsheet .bss{display:inline}
   .tg .gakt .btn{padding-left:12px;padding-right:12px}.tg .gakt .btn>svg{display:none}

@@ -224,7 +224,7 @@ test('pemeriksaan pagi (v5.4.0): satu "Ringkasan pagi" per orang per hari, hanya
   let n = notif(g, 'edo');
   assert.deepEqual(n.map(x => x.Jenis), ['RINGKASAN']); assert.equal(n[0].Judul, 'Ringkasan pagi'); assert.match(n[0].Pesan, /3 kontrak perlu dilengkapi/);
   const adm = notif(g, 'admin').filter(x => x.Jenis === 'RINGKASAN');
-  assert.equal(adm.length, 1, 'admin: kontrak tanpa PIC'); assert.match(adm[0].Pesan, /1 kontrak OPEN tanpa PIC/);
+  assert.equal(adm.length, 1, 'admin: kontrak tanpa PIC'); assert.match(adm[0].Pesan, /1 kontrak Open tanpa PIC/);
   // hari berikutnya: hal yang sama tidak memicu ringkasan baru
   keJam(g, 7, 5);
   g.ctx.sinkronOtomatis(); g.baru();

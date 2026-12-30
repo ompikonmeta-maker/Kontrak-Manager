@@ -90,7 +90,7 @@ test('UI v4.7.0: CANCEL, Ikuti sheet → pindah unit, cari nomor diabaikan di An
     assert.match(await page.textContent('#arsipSlot'), /baris total/);
     if (OUT) { await page.waitForTimeout(300); await page.screenshot({ path: OUT + 'f4b3-cari-antrian.png' }); }
     await page.click('[data-arsantr]'); await page.waitForSelector('.modal #abKet'); await page.fill('.modal #abKet', 'UIC kembali FF'); await page.click('.modal .btn.pri');
-    await page.waitForSelector('.toast:has-text("kembali ke Antrian")');
+    await page.waitForSelector('.toast:has-text("kembali ke Antrean")');
     assert.equal(g.tab('Antrian').find(a => a.AntrianID === a99.AntrianID).Status, 'BARU');
     // 4 · estimasi durasi saat Cek berjalan + indikator di halaman lain
     lambat = 4000;

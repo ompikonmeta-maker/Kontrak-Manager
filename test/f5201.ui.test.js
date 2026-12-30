@@ -52,7 +52,7 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     assert.equal(await p.evaluate(b => kontrakAktif().filter(x => bulanTakeout(x) === b).length, X.lalu), 3, 'kontrak BAST Eksepsi masuk bulan Sertim kelompoknya, bukan bulan input');
     // Kontrak › CLOSE: 5 (termasuk nomor kelompok), Laporan 4 → bedanya tertulis dan bisa dibuka
     await p.evaluate(() => goKontrak({ st: 'CLOSE' })); await p.waitForSelector('.ktnote [data-klap]');
-    assert.match(await p.textContent('.ktnote'), /Laporan menghitung 4 dari 5 kontrak CLOSE\. Tidak dihitung: 1 nomor kelompok/);
+    assert.match(await p.textContent('.ktnote'), /Laporan menghitung 4 dari 5 kontrak Closed\. Tidak dihitung: 1 nomor kelompok/);
     await p.click('[data-klap="dobel"]'); assert.equal(await p.evaluate(() => terfilter().length + '|' + terfilter()[0].k.Grup), '1|EKSEPSI');
     // Aturan › Tahap: kontrak yang diarsipkan disebut terpisah
     await p.evaluate(() => { S.set.tab = 'tahap'; S.set.draft = null; go('pengaturan'); }); await p.waitForSelector('.ttot');
@@ -61,7 +61,7 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     assert.match(await p.textContent('.ttot'), new RegExp(a.open + ' kontrak\\s*\\+1 diarsipkan\\s*\\+2 ikut kelompok'), 'jumlah kontrak = Kontrak OPEN di Beranda');
     // mematikan tahap yang masih dipakai: pesan menyebut yang diarsipkan
     const r = X.g.api(X.t, 'pengaturan.tahap', { list: X.g.tab('Ref_Tahap').map(x => Object.assign({}, x, x.Kode === 'BAST_DONE' ? { Aktif: 'FALSE' } : {})) });
-    assert.equal(r.kode, 'MASIH_DIPAKAI'); assert.match(r.pesan, /3 BAST OPEN \(1 di kontrak yang diarsipkan atau ikut kelompok\)/);
+    assert.equal(r.kode, 'MASIH_DIPAKAI'); assert.match(r.pesan, /3 BAST Open \(1 di kontrak yang diarsipkan atau ikut kelompok\)/);
   });
 
   await t.test('A5: jumlah alarm sama di semua tempat, tidak ada yang hilang', async () => {
@@ -87,7 +87,7 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
   await t.test('A2: kelima kartu angka bisa diklik & dibuka dengan keyboard, isi daftarnya cocok', async () => {
     const beranda = async () => { await p.evaluate(() => { S.dMine = false; S.ksort = null; go('beranda'); }); await p.waitForSelector('.kgo[data-dkpi="open"]'); };
     const angka = k => p.evaluate(k => +document.querySelector(`.kgo[data-dkpi="${k}"]`).closest('.kpi').querySelector('.v').dataset.n, k), kaki = () => p.textContent('#kcount');
-    for (const [k, st, cek] of [['open', 'OPEN'], ['bast', '', n => n + ' BAST OPEN'], ['kend', '', n => n + ' kendala aktif'], ['close', 'CLOSE'], ['nilai', 'OPEN', n => 'total Rp ' + n.toLocaleString('id-ID')]]) {
+    for (const [k, st, cek] of [['open', 'OPEN'], ['bast', '', n => n + ' BAST Open'], ['kend', '', n => n + ' kendala aktif'], ['close', 'CLOSE'], ['nilai', 'OPEN', n => 'total Rp ' + n.toLocaleString('id-ID')]]) {
       await beranda(); const n = await angka(k); assert.ok(n > 0, k + ' berisi');
       const c = await p.evaluate(k => { const r = document.querySelector(`.kgo[data-dkpi="${k}"]`).closest('.kpi').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; }, k); await p.mouse.click(c[0], c[1]);   // tengah kartu, bukan hanya tombolnya
       await p.waitForSelector('#kcount'); assert.equal(await p.evaluate(() => S.page + S.kf.st), 'kontrak' + st, k); const teks = (await kaki()).replace(/\u00a0/g, ' ');
@@ -145,7 +145,7 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     await p.waitForFunction(() => !document.querySelector('.sorot'), null, { timeout: 6000 });
     await p.click('[data-gcek]'); await p.waitForFunction(() => Object.keys(S.gsCek).length > 0, null, { timeout: 15000 }); const c = await pilih(3); assert.ok(c.t && c.teks.includes(c.no), JSON.stringify(c)); await p.evaluate(() => { S.gsCek = {}; });
     // Beranda › Milik saya tanpa kontrak: kalimat, bukan bar penuh
-    await p.evaluate(() => { S.meAlias = S.me.alias; S.me.alias = 'Kosong'; S.dMine = true; go('beranda'); }); await p.waitForSelector('.tindak'); assert.equal(await p.$('.tindak .lbar'), null); assert.match(await p.textContent('.tindak'), /Belum ada kontrak OPEN dengan PIC Kosong/); await p.evaluate(() => { S.me.alias = S.meAlias; S.dMine = false; });
+    await p.evaluate(() => { S.meAlias = S.me.alias; S.me.alias = 'Kosong'; S.dMine = true; go('beranda'); }); await p.waitForSelector('.tindak'); assert.equal(await p.$('.tindak .lbar'), null); assert.match(await p.textContent('.tindak'), /Belum ada kontrak Open dengan PIC Kosong/); await p.evaluate(() => { S.me.alias = S.meAlias; S.dMine = false; });
     // Gabungkan: aktif hanya bila tujuannya ketemu
     await p.evaluate(() => { const o = semuaKontrak().filter(b => b.k.StatusKontrak === 'OPEN' && !b.k.IndukID && !b.k.Grup); S.uji = o[1].k.NoKontrak; arsipModal([o[0].k.KontrakID]); }); await p.waitForSelector('#mGb'); const mati = () => p.$eval('.modal [data-a="1"]', b => b.disabled);
     assert.equal(await mati(), true); await p.fill('#mGb', 'salah'); assert.equal(await mati(), true); await p.fill('#mGb', await p.evaluate(() => S.uji)); assert.equal(await mati(), false); assert.match(await p.textContent('#mGbKet'), /Tujuan: KL\./); await foto(p, 'a7-gabung'); await p.fill('#mGb', ''); await p.click('.modal [data-a="0"]'); await p.waitForFunction(() => !document.querySelector('.modal'));

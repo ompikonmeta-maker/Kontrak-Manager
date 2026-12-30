@@ -59,7 +59,7 @@ test('draft Tambah target: pindah menu di langkah 4 → kartu & titik menu → m
     assert.equal(await page.$eval('[data-cnt="draf"]', e => e.hidden), false); assert.equal(await page.evaluate(() => S.wz), null);
     await page.reload(); await page.evaluate(() => { window.__jedaAntre = 0.05; }); await tunggu(page, () => S.me && document.querySelector('[data-go="gsheet"]'), null, 20000); await tunggu(page, () => !document.querySelector('[data-cnt="draf"]').hidden);
     await ke(page, 'gsheet'); await kartu(page); await foto(page, 'b-kartu');
-    const k = await page.textContent('#kartuDraf'); assert.match(k, /Revass 2026/); assert.match(k, /Draft Tambah target/); assert.match(k, /Berhenti di langkah 4 dari 5: Cek saja/); assert.match(k, /Disimpan hari ini/); assert.doesNotMatch(k, /Terhapus sendiri/);
+    const k = await page.textContent('#kartuDraf'); assert.match(k, /Revass 2026/); assert.match(k, /Draft Tambah target/); assert.match(k, /Berhenti di langkah 4 dari 5: Cek dulu/); assert.match(k, /Disimpan hari ini/); assert.doesNotMatch(k, /Terhapus sendiri/);
     assert.ok(!(await page.content()).includes(RAHASIA), 'kode rahasia tidak ada di halaman daftar');
     // Tambah target saat ada draft → ditanya
     await page.click('#gsAdd'); await page.waitForSelector('.scrim'); assert.match(await page.textContent('.modal'), /Masih ada draft yang belum selesai/); await foto(page, 'c-tanya');
@@ -160,7 +160,7 @@ for (const [w, h, tema] of [[1366, 768, 'light'], [1280, 720, 'dark'], [390, 844
   try {
     await masuk(page, 'admin', 'Rahasia2026'); if (tema === 'dark') await page.evaluate(() => { S.theme = 'dark'; applyTheme(); });
     await ke(page, 'gsheet'); await page.waitForSelector('[data-gcek]'); await page.click('[data-gcek]'); await page.waitForSelector('.ghas'); await page.waitForTimeout(600);
-    const kartu = await page.$$eval('.utiles > *', e => e.map(y => y.textContent.replace(/\s+/g, ' ').trim())); assert.ok(kartu.some(k => /^2 ?Nomor baru → Antrian ?41 baris sheet/.test(k)), JSON.stringify(kartu)); assert.ok(kartu.some(k => /1 kontrak/.test(k)), JSON.stringify(kartu));
+    const kartu = await page.$$eval('.utiles > *', e => e.map(y => y.textContent.replace(/\s+/g, ' ').trim())); assert.ok(kartu.some(k => /^2 ?Nomor baru → Antrean ?41 baris sheet/.test(k)), JSON.stringify(kartu)); assert.ok(kartu.some(k => /1 kontrak/.test(k)), JSON.stringify(kartu));
     const muat = async n => { const r = await page.evaluate(() => { const b = document.querySelector('.ghw'), bk = b.getBoundingClientRect(); return { lebar: b.scrollWidth - b.clientWidth, luar: [...b.querySelectorAll('td:not([hidden]) .pill,td .brsb')].filter(e => e.offsetParent && (e.getBoundingClientRect().right > bk.right + 1 || e.getBoundingClientRect().right > innerWidth)).length }; }); assert.ok(r.lebar <= 1 && r.luar === 0, n + ' ' + JSON.stringify(r)); };
     await muat('tulis'); await foto(page, `k-tulis-${w}`);
     await page.evaluate(() => [...document.querySelectorAll('.utiles > *')].find(e => /Nomor baru/.test(e.textContent)).click()); await tunggu(page, () => !document.querySelector('.ghas .hc-v')); await page.waitForTimeout(300); await muat('baru');

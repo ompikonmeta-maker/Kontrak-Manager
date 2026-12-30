@@ -63,7 +63,7 @@ test('UI v5.12.0: kelompok Update SI, nama BAST, catatan log, tanggal, migrasi, 
     assert.deepEqual(r.pendek, ['Beranda', 'Sheet unit', 'Pengguna', 'Peran']);
     // Dashboard: kartu BAST OPEN menjelaskan bedanya; subjudul penjelasan sistem hilang; ⓘ FF/UIC ada
     const kpi = await page.$$eval('.kpi', e => e.map(x => x.textContent));
-    assert.ok(kpi.some(x => /BAST OPEN/.test(x) && /tiap kontrak punya 1 BAST|lebih dari 1 BAST/.test(x)), kpi.join(' | '));
+    assert.ok(kpi.some(x => /BAST Open/.test(x) && /tiap kontrak punya 1 BAST|lebih dari 1 BAST/.test(x)), kpi.join(' | '));
     assert.equal(await page.$$eval('#content small.muted', e => e.filter(x => /ber-BAST|dihitung per kontrak/.test(x.textContent)).length), 0);
     assert.match(await page.innerHTML('#content'), /Unit Fulfillment/);
     // Sistem: nama tab database hanya di Detail teknis
@@ -78,6 +78,6 @@ test('v5.12.1 (Review UX 4): tidak ada sisa "aging", "menu Google Sheet", "di-up
   const { g } = siapkan(), h = g.ctx.UI_HTML;
   for (const t of ['batas aging', 'Aging terus', 'menu <b>Google Sheet</b>', 'menu Google Sheet', "'di-update'", 'sebelum di-update', "['config', 'Config']", '<h2>Config</h2>', 'Antrian kosong.', 'BAST ${pd(l.id)}'])
     assert.ok(!h.includes(t), 'masih ada: ' + t);
-  for (const t of ['linkMenuSheet', 'Akan ditulis ke sheet seperti ini', 'Nomor muncul di sini bila', "['config', 'Pengaturan']", 'membantu ${t.u.bantu}</div>'])
+  for (const t of ['linkMenuSheet', 'Akan ditulis ke sheet seperti ini', 'Kontrak baru dari sheet unit akan muncul di sini', "['config', 'Pengaturan']", 'membantu ${t.u.bantu}</div>'])
     assert.ok(h.includes(t), 'belum ada: ' + t);
 });

@@ -45,9 +45,9 @@ test('Cek & Update: sambungan putus sesudah server selesai → hasil tetap tampi
   const x = await siapkan(nomor(6, 2)), { page } = x;
   try {
     x.putus = 'SESUDAH'; await page.click('[data-gcek]'); await page.waitForSelector('.ghas');
-    assert.equal(await page.$('.scrim'), null, 'tidak ada pesan gagal'); assert.match(await isi(page), /Hasil Cek saja/); assert.equal(x.n['target.cek'], 1);
+    assert.equal(await page.$('.scrim'), null, 'tidak ada pesan gagal'); assert.match(await isi(page), /Hasil cek/); assert.equal(x.n['target.cek'], 1);
     await page.click('[data-gupd]'); await page.click('.modal .btn.pri');
-    await page.waitForFunction(() => /Hasil Update/.test(document.querySelector('#content').textContent)); assert.equal(x.n['target.update'], 1);
+    await page.waitForFunction(() => /Hasil menulis ke sheet/.test(document.querySelector('#content').textContent)); assert.equal(x.n['target.update'], 1);
     assert.notEqual(x.unit.tab('A').sel(2, 4), 'LAMA'); assert.deepEqual(x.errors, []);
   } finally { await x.browser.close(); }
 });
@@ -56,9 +56,9 @@ test('permintaan tidak sampai ke server: Cek diulang sekali lalu diberi tahu; Up
   const x = await siapkan(nomor(6, 2)), { page } = x;
   try {
     x.putus = 'SEBELUM'; await page.click('[data-gcek]'); await page.waitForSelector('.modal .note.crit'); assert.equal(x.n['target.cek'], 2);
-    const m = await page.textContent('.modal'); assert.match(m, /Sambungan putus[\s\S]*sebelum Cek dimulai \(sudah dicoba 2 kali\)[\s\S]*Tidak ada yang ditulis\. Klik Cek lagi\./); assert.doesNotMatch(m, /HTTP -1|NetworkError/); await foto(page, 'putus');
+    const m = await page.textContent('.modal'); assert.match(m, /Sambungan putus[\s\S]*sebelum cek dimulai \(sudah dicoba 2 kali\)[\s\S]*Tidak ada yang ditulis\. Klik Cek dulu sekali lagi\./); assert.doesNotMatch(m, /HTTP -1|NetworkError/); await foto(page, 'putus');
     await page.click('.modal .btn.pri'); await modalTutup(page); await page.click('[data-gupd]'); await page.click('.modal .btn.pri');
-    await page.waitForFunction(() => /sebelum Update dimulai/.test((document.querySelector('.modal') || {}).textContent || '')); assert.equal(x.n['target.update'], 1); assert.equal(x.unit.tab('A').sel(2, 4), 'LAMA');
+    await page.waitForFunction(() => /sebelum menulis ke sheet dimulai/.test((document.querySelector('.modal') || {}).textContent || '')); assert.equal(x.n['target.update'], 1); assert.equal(x.unit.tab('A').sel(2, 4), 'LAMA');
     x.putus = ''; await page.click('.modal .btn.pri'); await modalTutup(page); await page.click('[data-gcek]'); await page.waitForSelector('.ghas'); assert.deepEqual(x.errors, []);
   } finally { await x.browser.close(); }
 });

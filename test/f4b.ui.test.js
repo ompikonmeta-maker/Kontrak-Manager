@@ -96,7 +96,7 @@ test('UI F4b: lonceng → aksi; tab Sheet unit; Perlu Perhatian dari sheet; sink
     assert.match(await page.$eval('#content', e => e.textContent), /Sinkron otomatis/);
     assert.equal(await page.$eval('[data-gmode="T01"]', e => e.value), 'CEK');
     if (OUT) { await page.waitForTimeout(900); await page.screenshot({ path: OUT + 'f4b-gsheet.png' }); }
-    await page.selectOption('[data-gmode="T01"]', 'UPDATE'); await page.waitForSelector('.toast:has-text("Otomatis: Update")');
+    await page.selectOption('[data-gmode="T01"]', 'UPDATE'); await page.waitForSelector('.toast:has-text("Otomatis: menulis ke sheet")');
     assert.equal(g.tab('Target')[0].Otomatis, 'UPDATE');
     await page.selectOption('[data-gfilter="T01"]', 'UIC TSAT 30/11');
     await page.waitForSelector('.modal:has-text("Simpan kolom filter FF?")');

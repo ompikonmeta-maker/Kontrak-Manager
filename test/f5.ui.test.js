@@ -41,7 +41,7 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     // 1 · menu Laporan → Buat laporan tahunan
     await page.click('[data-go="laporan"]'); await page.waitForSelector('.lp-kpis', { timeout: 20000 });   // v5.4.0: langsung dibuat saat dibuka
     const kpi = await page.$$eval('.lp-kpis .kpi', els => els.map(e => e.querySelector('.l').textContent + '=' + e.querySelector('.v').textContent));
-    assert.ok(kpi.includes('Masuk=3'), kpi.join(' | ')); assert.ok(kpi.includes('Selesai (CLOSE)=1'), kpi.join(' | '));
+    assert.ok(kpi.includes('Masuk=3'), kpi.join(' | ')); assert.ok(kpi.includes('Selesai (Closed)=1'), kpi.join(' | '));
     assert.ok(kpi.some(x => /^Keluar dari FF .*=1$/.test(x)), kpi.join(' | '));  assert.ok(kpi.includes('BAST Done=1'), kpi.join(' | '));   // v5.12.1: label Keluar dari FF punya ⓘ
     // v5.5.0 (2D): rincian terdaftar menjumlah pas
     const tdf = await page.$eval('.lp-kpis .kpi', e => [e.querySelector('.v').textContent, e.querySelector('.s').textContent]);

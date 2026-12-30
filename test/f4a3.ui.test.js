@@ -52,7 +52,7 @@ test('UI F4a.3: daftar ringkas, buka satu per satu, Update semua dengan progres 
     // Update semua
     await page.click('#gsUpdSemua'); await page.click('#overlay-root .acts .btn.pri');
     await page.waitForFunction(() => S.gsMassal && !S.gsMassal.jalan, null, { timeout: 20000 });
-    assert.match(await page.textContent('#content'), /Update semua · 2 dari 2[\s\S]*selesai dalam/);
+    assert.match(await page.textContent('#content'), /Menulis ke semua sheet · 2 dari 2[\s\S]*selesai dalam/);
     assert.equal(u1.tab('Data').sel(3, 3), 'Kompulir Eviden; eviden 18/24'); assert.equal(u2.tab('Data').sel(2, 2), 'SO-FF');
     await page.click('[data-gmlihat="T01"] td:nth-child(2)');
     assert.match(await page.textContent('#content'), /Sebelum[\s\S]*lama[\s\S]*Kompulir Eviden; eviden 18\/24/);

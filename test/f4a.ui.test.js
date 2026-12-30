@@ -81,7 +81,7 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     assert.equal(await page.$eval('#wUpd', c => c.checked), true);
     await page.click('#wNext');
     await page.waitForSelector('[data-gcek]');
-    await tunggu(page, () => /Hasil Update/.test(document.querySelector('#content').textContent), null, 20000);
+    await tunggu(page, () => /Hasil menulis ke sheet/.test(document.querySelector('#content').textContent), null, 20000);
     assert.equal(unit.tab('NOV 2026').sel(4, 4), 'Draft Review Customer');
     assert.equal(unit.tab('NOV 2026').sel(6, 4), 'Draft Review Customer');
     assert.equal(unit.tab('NOV 2026').sel(5, 4), 'Kompulir Eviden');
@@ -90,19 +90,19 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     // --- diubah di luar SKM → Cek saja menandai, tidak ditimpa
     unit.edit('NOV 2026', 5, 4, 'BAST DONE', 'rina@contoh.id');
     await page.click('[data-gcek="T01"]');
-    await tunggu(page, () => /Hasil Cek saja/.test(document.querySelector('#content').textContent));
+    await tunggu(page, () => /Hasil cek/.test(document.querySelector('#content').textContent));
     assert.match(await page.textContent('#content'), /Sel diubah di luar SKM/);
     // --- judul kolom diganti → tab dilewati; Update ditahan
     unit.tab('NOV 2026').set(3, 4, 'STATUS BAST');
     await page.click('[data-gcek="T01"]');
     await tunggu(page, () => /Judul kolom di sheet berubah/.test(document.querySelector('#content').textContent));
     await page.click('[data-gupd="T01"]'); await page.click('#overlay-root .acts .btn.pri');
-    await tunggu(page, () => /Update ditahan/.test((document.querySelector('.toast') || {}).textContent || ''));
+    await tunggu(page, () => /Belum ditulis/.test((document.querySelector('.toast') || {}).textContent || ''));
     assert.equal(unit.tab('NOV 2026').sel(5, 4), 'BAST DONE');
     // --- status di Dashboard & Perlu Perhatian
     await page.click('[data-go="beranda"]'); await page.waitForSelector('.kpis');
     await tunggu(page, () => /Billcom Telkomsat 2026/.test(document.querySelector('#content').textContent));
-    assert.match(await page.textContent('#content'), /Update ditahan: judul kolom di sheet berubah/);
+    assert.match(await page.textContent('#content'), /Belum ditulis: judul kolom di sheet berubah/);
     await page.click('[data-go="perhatian"]'); await page.waitForSelector('.attn');
     assert.match(await page.textContent('#content'), /Sheet unit: perlu dicek[\s\S]*Judul kolom di sheet berubah/);
     // --- detail kontrak: posisi di sheet unit

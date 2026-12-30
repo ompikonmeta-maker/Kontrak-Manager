@@ -136,7 +136,7 @@ function viewDash() {
    ${kpi('BAST Open' + tip('Jumlah dokumen BAST/BAA yang belum selesai. Satu kontrak bisa punya lebih dari satu BAST (parsial, mis. per lokasi), jadi angka ini bisa lebih besar dari Kontrak Open.'), bastOpen.toLocaleString('id-ID'), nLebih ? nLebih.toLocaleString('id-ID') + ' kontrak punya lebih dari 1 BAST' : 'tiap kontrak punya 1 BAST', 'flag', '', bastOpen, 0, 'bast', 'BAST Open')}
    ${kpi('Nilai kontrak Open', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart', '', nilai, 0, 'nilai', 'Nilai kontrak Open')}
    ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'alert', kend ? 'var(--crit)' : '', kend, 0, 'kend', 'Kendala aktif')}
-   ${kpi('Close bulan ini' + tipClose, closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '', closeN, 1, 'close', 'Close bulan ini')}
+   ${kpi('Closed bulan ini' + tipClose, closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '', closeN, 1, 'close', 'Close bulan ini')}
   </div>
   <div class="g2v">
    <div class="card"><div class="ch"><div><h3>Kontrak Open per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST Open paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas umur di tahap itu. Takeout = kontrak yang tanggal Sertim AR-nya di bulan ini (bukan tanggal input).')}</h3></div>

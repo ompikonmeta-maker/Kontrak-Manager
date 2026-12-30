@@ -86,7 +86,7 @@ test('Laptop v5.13.1: menu kiri muat, bar pilih tidak menutup saringan, angka le
       si: ['BAST diproses dengan BAKD BAKD/12 (nomor perikatan menyusul) tahap BAST DONE tanggal 01/03/2026', 'BAST diproses dengan BAKD 12 / 2026 tahap Drafting Dokumen'].map(kelompokSI),
       grup: [namaGrup({ Grup: 'BAKD', KodeGrup: 'BAKD-0001' }), namaGrup({ Grup: 'EKSEPSI', KodeGrup: 'EKS-0002' })],
       huruf: ['MENUNGGU TTD', 'AO_SID NOK', 'DOKUMEN DI AR', 'REVISI BAST'].map(kalimat), tanpaUbah: bisaKecil('SID NOK'),
-      gs: [pesanGs('Update ditahan: KOLOM_BERUBAH'), pesanGs('Update ditahan: PINDAH_UIC'), pesanGs('KOLOM_BERUBAH: tab dilewati'), pesanGs('3 baris cocok · 2 sel ditulis')],
+      gs: [pesanGs('Update ditahan: KOLOM_BERUBAH'), pesanGs('Update ditahan: PINDAH_UIC'), pesanGs('KOLOM_BERUBAH: tab dilewati'), pesanGs('3 baris cocok · 2 sel ditulis'), pesanGs('957 baris cocok · 0 sel akan ditulis · 51 alarm'), pesanGs('480 baris cocok · 3 sel akan ditulis · 12 alarm'), pesanGs('66 baris cocok · 0 sel akan ditulis')],
       gagal: gagalPerAlasan([{ baris: 9, no: '', err: ['No. kontrak kosong'] }]).replace(/<[^>]+>/g, ''),
       menu: menuList()[0][1], cari: (openPalette(), document.querySelector('#palq').value = 'dashboard', document.querySelector('#palq').dispatchEvent(new Event('input')), document.querySelector('#palr').textContent)
     }));
@@ -94,7 +94,7 @@ test('Laptop v5.13.1: menu kiri muat, bar pilih tidak menutup saringan, angka le
     assert.deepEqual(r.grup, ['BAKD-0001', 'BAST Eksepsi EKS-0002']);
     assert.deepEqual(r.huruf, ['Menunggu TTD', 'AO SID NOK', 'Dokumen di AR', 'Revisi BAST']);
     assert.equal(r.tanpaUbah, false, 'tidak menyarankan apa pun bila isinya singkatan semua');
-    assert.deepEqual(r.gs, ['Update ditahan: judul kolom di sheet berubah', 'Update ditahan: UIC di sheet bukan FF', 'Judul kolom di sheet berubah: tab dilewati', '3 baris cocok · 2 sel ditulis']);
+    assert.deepEqual(r.gs, ['Belum ditulis: judul kolom di sheet berubah', 'Belum ditulis: UIC di sheet bukan FF', 'Judul kolom di sheet berubah: tab dilewati', '3 baris cocok dengan SKM. 2 sel ditulis.', '957 baris cocok dengan SKM. 51 perlu dicek.', '480 baris cocok dengan SKM. 3 sel akan ditulis. 12 perlu dicek.', '66 baris cocok dengan SKM. Tidak ada yang perlu ditulis.']);
     assert.match(r.gagal, /baris 9 · No\. kontrak kosong/);
     assert.equal(r.menu, 'Beranda'); assert.match(r.cari, /Beranda/, 'tetap ketemu dengan kata "dashboard"');
     // induk BAKD: tidak disuruh "aliaskan"
