@@ -238,7 +238,7 @@ function bukaLaporanTahun(th) { S.lp = Object.assign(S.lp || lpAwal(), { jenis: 
 /* ---------- Kontrak › Export xlsx ---------- */
 function bukaExportModal() {
   const ids = D.siap ? terfilter().map(b => b.k.KontrakID) : [], semuaAktif = D.siap ? semuaKontrak().length : 0, f = S.kf;
-  const ket = [f.st ? (f.st === 'ARSIP' ? 'Diarsipkan' : f.st) : 'status semua', f.tahap && labelTahap(f.tahap), f.pic && ('PIC ' + (f.pic === '__none' ? '(tanpa)' : f.pic)), f.uic && ('UIC ' + f.uic), f.seg && ('Segment ' + f.seg), f.sheet && ('Sheet ' + kfNilaiLabel('sheet', f.sheet)), f.cust, f.kend && 'kendala', f.quick, f.q && ('"' + f.q + '"')].filter(Boolean).join(' · ');
+  const ket = [f.st ? (f.st === 'ARSIP' ? 'Diarsipkan' : f.st) : 'status semua', f.tahap && labelTahap(f.tahap), f.pic && ('PIC ' + (f.pic === '__none' ? '(tanpa)' : f.pic)), f.uic && ('UIC ' + f.uic), f.seg && ('Segment ' + f.seg), f.sheet && ('Sheet ' + kfNilaiLabel('sheet', f.sheet)), f.cust, f.bln && ('Sertim AR ' + kfNilaiLabel('bln', f.bln)), f.kend && 'kendala', (QUICK.find(x => x[0] === f.quick) || [])[1], f.q && ('"' + f.q + '"')].filter(Boolean).join(' · ');
   const opt = (v, on, isi) => `<label class="opt ${on ? 'on' : ''}"><input type="radio" name="excak" value="${v}" ${on ? 'checked' : ''} ${v === 'filter' && !ids.length ? 'disabled' : ''}><span>${isi}</span></label>`;
   modal('Export kontrak ke Excel', `<div style="display:flex;flex-direction:column;gap:10px">
     <div class="eyebrow">Kontrak yang diambil</div>

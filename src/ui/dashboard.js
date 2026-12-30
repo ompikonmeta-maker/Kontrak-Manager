@@ -15,12 +15,13 @@ const kendBatas = () => Number(D.cfg.KENDALA_BATAS_HARI) || 14;
 const bastLewat = b => KD.bastOpen(b, D.ref).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
 const PARSIAL_IMPORT = 'BAST parsial (dari data lama)';
 const parsialImport = b => KD.hidup(b.bast).some(x => String(x.Keterangan).indexOf(PARSIAL_IMPORT) === 0);
-function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
+function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '', bln: '' }, patch); S.kpg = 1; go('kontrak'); }
 
 /* ---------------- Dashboard (§10) ---------------- */
 /** v5.20.1: aturan sama dengan Laporan (lap.js). Kontrak BAST Eksepsi memakai BAST kelompoknya; nomor kelompok Eksepsi & kontrak yang ikut BAKD/preceding tidak dihitung dua kali. */
 const dihitungLap = b => KD.peranHitung([b.k])[b.k.KontrakID].dihitung;
 const sertimAkhir = b => { const i = b.k.Ikut === 'EKSEPSI' ? kontrak(b.k.IndukID) : null; return KD.hidup((i || b).bast).map(x => String(x.TglSertimAR || '').slice(0, 10)).filter(Boolean).sort().pop() || ''; };
+const blnIni = () => (D.hariIni || hariIniStr()).slice(0, 7);
 /** Bulan Takeout kontrak CLOSE = bulan tanggal Sertim AR terakhir. '' bila belum CLOSE, tidak dihitung Laporan, atau tanggal Sertim kosong / belum tiba. */
 function bulanTakeout(b) {
   if (b.k.StatusKontrak !== 'CLOSE' || !dihitungLap(b)) return '';
@@ -191,12 +192,12 @@ function gulirDash(dulu) {
 }
 function bindDash() {
   const $$c = s => document.querySelectorAll('#content ' + s);
-  const pic = () => (S.dMine ? S.me.alias || '' : '');
+  const pic = () => (S.dMine ? S.me.alias || '(akun ini)' : '');   // v5.20.1: akun tanpa alias → 0 kontrak, sama dengan angkanya
   $$c('[data-dmine]').forEach(b => b.onclick = () => { S.dMine = b.dataset.dmine === 'true'; segarkanTampilan(); });
   $$c('[data-dq]').forEach(b => b.onclick = () => goKontrak({ quick: b.dataset.dq, pic: pic(), st: b.dataset.dq === 'verif' ? '' : 'OPEN' }));
   $$c('[data-dku]').forEach(b => { const fn = () => goKontrak({ ku: b.dataset.dku, pic: pic() }); b.onclick = fn; b.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
   $$c('[data-dpic]').forEach(tr => tr.onclick = () => goKontrak({ pic: tr.dataset.dpic }));
-  $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; g.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
+  $$c('.pnode').forEach(g => { const fn = () => { const t = T(g.dataset.tahap); goKontrak(t && t.Penutup ? { st: 'CLOSE', bln: blnIni(), pic: pic() } : { tahap: g.dataset.tahap, pic: pic() }); }; g.onclick = fn; g.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
   $$c('.ql li').forEach(li => li.onkeydown = e => { if (e.key === 'Enter') li.click(); });
   $$c('[data-pgrp]').forEach(li => li.onclick = () => bukaPerhatianGrup(li.dataset.pgrp));
   $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());

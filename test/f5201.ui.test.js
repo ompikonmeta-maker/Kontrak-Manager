@@ -76,5 +76,12 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     await p.click('[data-more="sync"]'); assert.match(await p.textContent('[data-grp="sync"]'), /Masih ada 500 alarm lain/); await p.evaluate(n => { D.targets[0].nAlarm = n; S.ppLebih = {}; }, asli);
   });
 
+  await t.test('A3: batang Takeout membuka kontrak yang sama, dengan chip yang bisa dihapus', async () => {
+    await p.evaluate(() => { S.dMine = false; go('beranda'); }); await p.waitForSelector('.vbar.closer'); const n = +await p.textContent('.vbar.closer .vn'); assert.equal(n, 1);
+    await p.click('.vbar.closer'); await p.waitForSelector('[data-krm="bln"]'); assert.equal(await p.evaluate(() => terfilter().length), n); assert.equal(await p.evaluate(() => S.kf.st), 'CLOSE');
+    assert.match(await p.textContent('[data-krm="bln"]'), /^Sertim AR: \S+ \d{4}/); await p.click('[data-krm="bln"]'); assert.equal(await p.$('[data-krm="bln"]'), null); assert.equal(await p.evaluate(() => terfilter().length), 5);
+    await p.evaluate(b => goKontrak({ st: 'CLOSE', bln: b }), X.lalu); await p.click('#kreset'); assert.equal(await p.evaluate(() => S.kf.bln), '');
+  });
+
   await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat, []));
 });

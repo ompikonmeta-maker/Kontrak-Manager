@@ -1,5 +1,5 @@
 /* ================= F2 · Kontrak: daftar, kontrak lama (arsip), panel detail, form ================= */
-Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, batas: 200, kpg: 1, kfOpen: false, drawer: null, dtab: 'detail', dlist: [],
+Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '', bln: '' }, batas: 200, kpg: 1, kfOpen: false, drawer: null, dtab: 'detail', dlist: [],
                    lama: null, arsQ: '', arsHasil: null, arsMemuat: false, riw: {}, prog: {}, updDraft: {}, updT: null, abaikanBlur: false });
 
 /* ---------- penyaji kecil ---------- */
@@ -154,6 +154,7 @@ function terfilter() {
     if (f.seg && k.Segment !== f.seg) return false;
     if (f.sheet && !cocokSheet(k.KontrakID, f.sheet)) return false;
     if (f.cust && jc(k) !== f.cust) return false;
+    if (f.bln && bulanTakeout(b) !== f.bln) return false;
     if (f.quick) { const x = QUICK.find(z => z[0] === f.quick); if (x && !x[2](b)) return false; }
     if (q && !cocokCari(b, q)) return false;
     return true;
@@ -179,7 +180,7 @@ function aliasHit(b) {
 
 /* ---------- halaman Kontrak (v5: tab status, panel Filter, 40 baris per halaman, kartu di HP) ---------- */
 const PER_HAL = 40;
-const KF_LABEL = { tahap: 'Tahap', kend: 'Kendala aktif', ku: 'UPDATE SI', pic: 'PIC', uic: 'UIC', cust: 'Jenis customer', seg: 'Segment', sheet: 'Sheet unit', pop: 'Populasi' };
+const KF_LABEL = { tahap: 'Tahap', kend: 'Kendala aktif', ku: 'UPDATE SI', pic: 'PIC', uic: 'UIC', cust: 'Jenis customer', seg: 'Segment', sheet: 'Sheet unit', pop: 'Populasi', bln: 'Sertim AR' };   // bln (v5.20.1): dari batang Takeout / kartu Close bulan ini di Beranda
 /* v5.17.3 · filter Sheet unit. S.ada = { TargetID: Set(angka ID kontrak) } dari sheet.ringkas (Cek terakhir tiap sheet); null = belum dimuat. */
 const nomorKid = kid => Number(String(kid).replace(/^K-0*/, ''));
 const sheetDari = kid => { const n = nomorKid(kid); return (D.targets || []).filter(t => S.ada && S.ada[t.TargetID] && S.ada[t.TargetID].has(n)).length; };
@@ -196,6 +197,7 @@ function kfNilaiLabel(k, v) {
   if (k === 'kend') return labelKendala(v);
   if (k === 'pic') return v === '__none' ? '(Tanpa PIC)' : v;
   if (k === 'uic') return v === '__none' ? '(UIC kosong)' : v;
+  if (k === 'bln') return new Date(v + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   if (k === 'cust') return v === 'BELUM' ? 'BELUM TERDEFINISI' : v;
   return v;
 }
@@ -322,10 +324,10 @@ function bindKontrak() {
     S.kfOpen = !S.kfOpen; const p = $c('#kfPanel'); p.hidden = !S.kfOpen; $c('#kfBtn').setAttribute('aria-expanded', S.kfOpen); if (S.kfOpen && (D.targets || []).length) { if (S.adaGagal) { S.adaGagal = false; segarFilterSheet(); } muatSheetRingkas(false, 10000); } };
   $c('#kfTutup').onclick = () => { S.kfOpen = false; $c('#kfPanel').hidden = true; };
   $c('#kfPanel').onclick = e => e.stopPropagation();
-  if ($c('#kfClr')) $c('#kfClr').onclick = () => { Object.assign(S.kf, { quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); ulang(); };
+  if ($c('#kfClr')) $c('#kfClr').onclick = () => { Object.assign(S.kf, { quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '', bln: '' }); ulang(); };
   $$c('[data-krm]').forEach(b => b.onclick = () => { S.kf[b.dataset.krm] = ''; ulang(); });
   if ($c('#addK')) $c('#addK').onclick = () => openKontrakForm(null);
-  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); S.arsQ = ''; ulang(); };
+  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '', bln: '' }); S.arsQ = ''; ulang(); };
   $$c('[data-kpg]').forEach(b => b.onclick = () => { S.kpg = Number(b.dataset.kpg); rerenderKontrak(); const c = document.getElementById('content'); if (c) c.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); });
   if ($c('#kjump')) $c('#kjump').onchange = e => { S.kpg = Math.round(Number(e.target.value)) || 1; rerenderKontrak(); };
   const daftarId = () => terfilter().map(b => b.k.KontrakID);
