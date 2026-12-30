@@ -119,5 +119,17 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     await hp.evaluate(() => { S.sel.clear(); rerenderKontrak(); });
   });
 
+  await t.test('A4: Sheet unit di 768–1024 px: tidak ada isi yang tertutup atau terpotong; laptop tetap tabel', async () => {
+    const pt = await buka(X, br, { width: 774, height: 1000 });
+    const ukur = () => pt.evaluate(() => { const w = document.querySelector('.tgw'), tr = w.querySelector('tr.grow'), sel = [...tr.children].filter(e => getComputedStyle(e).display !== 'none').map(e => ({ n: e.className || 'x', r: e.getBoundingClientRect(), p: e.scrollWidth - e.clientWidth }));
+      const tindih = []; sel.forEach((a, i) => sel.slice(i + 1).forEach(b => { if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) tindih.push(a.n + ' × ' + b.n); }));
+      return { kartu: getComputedStyle(tr).display === 'grid', tindih, potong: sel.filter(x => x.p > 1).map(x => x.n), geser: w.scrollWidth - w.clientWidth, luar: document.documentElement.scrollWidth - innerWidth, n: sel.length }; });
+    for (const w of [768, 774, 834, 900, 1024, 1100, 1140, 1180, 1220, 1280, 1366]) for (const kunci of [false, true]) {
+      if (kunci && w < 1200) continue; await pt.setViewportSize({ width: w, height: 1000 }); await pt.evaluate(k => { document.querySelector('.side').classList.toggle('open', k); go('gsheet'); }, kunci); await pt.waitForSelector('.tgw tr.grow'); await pt.waitForTimeout(450); const u = await ukur();
+      assert.deepEqual([u.tindih, u.potong, u.geser, u.luar], [[], [], 0, 0], w + 'px' + (kunci ? ' menu terbuka' : '')); if (w <= 1220) { assert.ok(u.kartu && u.n === 9, w + ' = kartu lengkap'); } if (w >= 1280) assert.equal(u.kartu, false); if (w === 774 || w === 1024) await foto(pt, 'a4-' + w);
+    }
+    assert.deepEqual(pt.galat, []); await pt.context().close();
+  });
+
   await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat.concat(hp.galat), []));
 });

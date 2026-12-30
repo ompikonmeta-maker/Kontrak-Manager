@@ -1136,6 +1136,31 @@ details.more[open] summary{display:none}
 }
 @container tgw (max-width:1040px){.tg .ktab{display:none}.tg select.inp{max-width:128px!important}}         /* tab & waktu tetap ada di rincian baris */
 @container tgw (max-width:940px){.tg .ktul{display:none}.tg tr.grow>td,.tg thead th{padding-left:6px;padding-right:6px}}
+/* v5.20.1: kotak ≤ 1060 px (layar 768–1260): tiap sheet unit jadi kartu, tidak ada isi yang tertutup tombol */
+@container tgw (max-width:1060px){
+  .tg,.tg>tbody{display:block;width:100%}
+  .tg>thead{display:none}
+  .tg>tbody>tr.grow{display:grid;grid-template-columns:20px repeat(4,minmax(0,1fr));grid-template-areas:"tg nm nm nm st" ". hs hs hs hs" ". tb fl ot wk" ". ak ak ak ak";gap:10px 14px;align-items:start;padding:14px 6px;border-top:1px solid var(--line)}
+  .tg>tbody>tr.grow:first-child{border-top:0}
+  .tg>tbody>tr.grow>td{background:none!important}
+  .tg>tbody>tr.grow:hover{background:var(--surface2);border-radius:14px}
+  .tg>tbody>tr.grow.open{background:var(--tealbg);border-radius:14px}
+  .tg>tbody>tr.grow>td{display:block;padding:0;border:0;min-width:0;max-width:none!important;overflow-wrap:anywhere;background:none}
+  .tg>tbody>tr.grow>td:first-child{grid-area:tg}
+  .tg>tbody>tr.grow>td:nth-child(2){grid-area:nm}
+  .tg>tbody>tr.grow>td.kst{grid-area:st;text-align:right}
+  .tg>tbody>tr.grow>td.khas{grid-area:hs}
+  .tg>tbody>tr.grow>td.ktab{grid-area:tb}
+  .tg>tbody>tr.grow>td.kfil{grid-area:fl}
+  .tg>tbody>tr.grow>td.koto{grid-area:ot}
+  .tg>tbody>tr.grow>td.ktul{grid-area:wk}
+  .tg>tbody>tr.grow>td.gakt{grid-area:ak;position:static;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:none}
+  .tg>tbody>tr.grow>td:is(.khas,.ktab,.kfil,.koto,.ktul)::before{content:attr(data-l);display:block;margin-bottom:3px;color:var(--mute);font:500 12px/1.35 var(--font)}
+  .tg>tbody>tr.grow select.inp{width:100%!important;max-width:100%!important}
+  .tg>tbody>tr.gdet{display:block}
+  .tg>tbody>tr.gdet>td{display:block;border:0;padding:0 6px 8px 40px}
+  .tg>tbody>tr.gdet>td:empty{display:none}
+}
 @container timw (max-width:600px){
   .timw th,.timw td{padding-left:6px;padding-right:6px}
   .timw .agebar{min-width:76px}
