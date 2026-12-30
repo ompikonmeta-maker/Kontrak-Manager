@@ -62,7 +62,7 @@ kbd{font-family:var(--font);border-bottom-width:1px}
 .iconbtn:hover{background:var(--soft);color:var(--ink)}
 .top .iconbtn{width:46px;height:46px;background:var(--card)}
 .top .iconbtn:hover{box-shadow:0 0 0 1px var(--line2)}
-.bellbtn .bcnt{top:6px;right:6px;box-shadow:0 0 0 2px var(--card);background:var(--acc);color:var(--accink)}
+.bellbtn .bcnt{top:-3px;right:auto;left:calc(50% + 7px);box-shadow:0 0 0 2px var(--card);background:var(--acc);color:var(--accink)}
 .syncchip{height:46px;padding:0 16px;background:var(--card);border:0;color:var(--ink);font-weight:500}
 .syncchip.busy,.syncchip.ok,.syncchip.warn{border:0}
 .syncchip.busy{color:var(--tealink)}.syncchip.ok{color:var(--ink)}.syncchip.ok .pulse{background:var(--teal)}.syncchip.warn{color:var(--warn)}
@@ -832,7 +832,7 @@ details.more[open] summary{display:none}
 .chipf.c0{opacity:.5}
 /* v5.5.0 bagian 11: tampilan HP — blok terakhir supaya menang atas aturan di atasnya */
 .bnav button small{display:none}
-.bbadge{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--acc);color:var(--accink);font:700 10.5px/18px var(--font);text-align:center;border:2px solid var(--rail)}
+.bbadge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--acc);color:var(--accink);font:700 10.5px/18px var(--font);text-align:center;border:2px solid var(--rail)}
 .bclose{display:none}
 .lpkl{display:none}
 @media screen and (max-width:760px){
