@@ -100,7 +100,7 @@ test('UI v4.7.0: CANCEL, Ikuti sheet → pindah unit, cari nomor diabaikan di An
     assert.match(await page.textContent(`[data-gest="${id}"]`), /±\d+ dtk lagi · selesai ±\d\d:\d\d/);
     if (OUT) await page.screenshot({ path: OUT + 'f4b3-estimasi.png' });
     await page.evaluate(() => go('kontrak')); await page.waitForSelector('#bgJob', { timeout: 3000 });
-    assert.match(await page.textContent('#bgJob'), /Cek Mansol · ±\d+ dtk lagi/);
+    assert.match(await page.textContent('#bgJob'), /Mengecek Mansol · ±\d+ dtk lagi/);
     if (OUT) await page.screenshot({ path: OUT + 'f4b3-latar.png' });
     await page.waitForSelector('#bgJob', { state: 'detached', timeout: 15000 });
     const dur = await page.evaluate(() => JSON.parse(localStorage.getItem('skm-dur')));

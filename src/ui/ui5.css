@@ -1126,6 +1126,7 @@ details.more[open] summary{display:none}
   table.t.stk.tg>tbody>tr>td.gakt:has([data-gest]){flex-wrap:wrap}
   table.t.stk.tg>tbody>tr>td.gakt .btn{min-height:44px;padding:0 7px;gap:4px;flex:1 1 auto;justify-content:center;min-width:0}
   table.t.stk.tg>tbody>tr>td.gakt .iconbtn{flex:none}
+  table.t.stk.tg>tbody>tr>td.gakt :is([data-gcek],[data-gupd])>svg{display:none}   /* v5.21.0: teks tombol tidak mepet */
 }
 /* ================= v5.13.2 · tabel lain yang keluar kotaknya di laptop (menu terkunci / layar 1280–1366 px) =================
    Ukurannya ikut kotak masing-masing, bukan lebar layar. */
@@ -1145,7 +1146,7 @@ details.more[open] summary{display:none}
   .bulk:has(>#upSave)>*,.bulk:has(>#impSimpan)>*{flex-shrink:0}.bulk:has(>#upSave)>.muted,.bulk:has(>#impSimpan)>.muted{flex-shrink:1}
   .ldet{overflow-wrap:anywhere;min-width:180px}                  /* Log: detail turun baris, kolom Hasil terlihat */
 }
-@container tgw (max-width:1330px){.tg tr.grow>td.gakt{white-space:normal!important;min-width:226px;line-height:2.9}}   /* v5.21.0: nama tombol lebih panjang → dua baris */
+@container tgw (max-width:1330px){.tg tr.grow>td.gakt{white-space:normal!important;min-width:226px;line-height:2.9}.tg .gakt .btn{line-height:1.3}}   /* v5.21.0: nama tombol lebih panjang → dua baris */
 @container tgw (max-width:1150px){
   .tg tr.grow .bsheet .bsl{display:none}.tg tr.grow .bsheet .bss{display:inline}
   .tg .gakt .btn{padding-left:12px;padding-right:12px}.tg .gakt .btn>svg{display:none}

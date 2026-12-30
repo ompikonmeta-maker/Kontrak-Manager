@@ -815,6 +815,13 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.21.0 · Bagian B: backup harian, warna tombol, kata (30 Des 2026)
+- Jawaban pengguna atas mockup rev 1: "semua setuju kecuali Q5. build".
+- Ditemukan saat menguji: nama tombol yang lebih panjang membuat tabel Sheet unit tergeser di 1280 px dan mepet di HP (diperbaiki sebelum rilis). Kalimat ⓘ PIC yang disetujui tidak benar untuk ADMIN, jadi disesuaikan per akun.
+- Belum diukur: lama backup di data asli. Data asli tidak pernah dibuka.
+- Tes otomatis: 348 lulus, 0 gagal.
+- Uji pengguna H148–H153 — belum.
+
 ## v5.20.2 · kotak cari menimpa judul Kontrak (30 Des 2026)
 - Laporan pengguna (gambar: Kontrak dengan saringan Sheet unit, digulir sedikit). Terbukti di tiruan; 9 halaman lain dan HP diperiksa, bersih.
 - Tes otomatis: 337 lulus, 0 gagal.

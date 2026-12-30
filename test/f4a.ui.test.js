@@ -86,7 +86,7 @@ test('UI F4a: wizard → simpan & Update → Cek saja, diubah luar, judul beruba
     assert.equal(unit.tab('NOV 2026').sel(6, 4), 'Draft Review Customer');
     assert.equal(unit.tab('NOV 2026').sel(5, 4), 'Kompulir Eviden');
     assert.equal(g.tab('Target').length, 1);
-    assert.match(await page.textContent('#content'), /Riwayat sinkron[\s\S]*UPDATE/);
+    assert.match(await page.textContent('#content'), /Riwayat sinkron[\s\S]*Tulis/);
     // --- diubah di luar SKM → Cek saja menandai, tidak ditimpa
     unit.edit('NOV 2026', 5, 4, 'BAST DONE', 'rina@contoh.id');
     await page.click('[data-gcek="T01"]');
