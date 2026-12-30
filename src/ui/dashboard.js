@@ -247,8 +247,8 @@ function perhatianGrup(milikSaya) {
     { id: 'aging', l: 'BAST lewat batas umur di tahap', c: 'crit', rows: pp('aging').map(baris) },
     { id: 'kend', l: `Kendala aktif lebih dari ${kendBatas()} hari`, c: 'crit', rows: pp('kend').map(baris) },
     // v5.5.0 (3F): judul baris = kontrak (nomor + pelanggan); kode alarm jadi kalimat
-    { id: 'sync', l: 'Sheet unit: perlu dicek', c: 'crit', n: milikSaya ? 0 : (D.targets || []).filter(t => t.Aktif).reduce((a, t) => a + nAlarm(t.TargetID), 0), rows: milikSaya ? [] : syncPerhatianItems().map(y => { if (y.sisa) return { kid: '', gs: 1, sisa: 1, no: y.t.Nama, cust: '', pic: '', txt: esc(y.a.txt), a: y.a }; const b = y.a.kid && kontrak(y.a.kid), rinci = rinciAlarm(y.a), lok = esc(y.t.Nama) + (y.a.r ? ' baris ' + esc(y.a.r) : '') + (rinci ? ': ' + esc(rinci) : '');
-      return b ? { kid: y.a.kid, no: b.k.NoKontrak, cust: custName(b.k), pic: b.k.PIC, txt: `${esc(kalAlarm(y.a.j))} (${lok})`, a: y.a } : { kid: '', gs: 1, no: y.t.Nama, cust: kalAlarm(y.a.j), pic: '', txt: esc(y.a.txt), a: y.a }; }) },
+    { id: 'sync', l: 'Sheet unit: perlu dicek', c: 'crit', n: milikSaya ? 0 : (D.targets || []).filter(t => t.Aktif).reduce((a, t) => a + nAlarm(t.TargetID), 0), rows: milikSaya ? [] : syncPerhatianItems().map(y => { const ti = y.t.TargetID + '|' + (y.i ?? ''); if (y.sisa) return { kid: '', gs: 1, ti, sisa: 1, no: y.t.Nama, cust: '', pic: '', txt: esc(y.a.txt), a: y.a }; const b = y.a.kid && kontrak(y.a.kid), rinci = rinciAlarm(y.a), lok = esc(y.t.Nama) + (y.a.r ? ' baris ' + esc(y.a.r) : '') + (rinci ? ': ' + esc(rinci) : '');
+      return b ? { kid: y.a.kid, ti, no: b.k.NoKontrak, cust: custName(b.k), pic: b.k.PIC, txt: `${esc(kalAlarm(y.a.j))} (${lok})`, a: y.a } : { kid: '', gs: 1, ti, no: y.t.Nama, cust: kalAlarm(y.a.j), pic: '', txt: esc(y.a.txt), a: y.a }; }) },
     { id: 'pic', l: 'Kontrak tanpa PIC', c: 'warn', rows: can('pic.atur') ? pp('pic').map(x => Object.assign(baris(x), { txt: esc(x.b.k.JudulKontrak || '') || '<span class="bd">Judul belum diisi</span>' })) : null },
     { id: 'sertim', l: 'Sertim ada, tanggal BAST kosong', c: 'warn', rows: pp('sertim').map(baris) },
     { id: 'perikatan', l: 'BAKD belum ada nomor perikatan', c: 'warn', rows: pp('perikatan').map(baris) },
@@ -275,7 +275,7 @@ function aksiPerhatian(g, r) {
   if (g === 'perikatan' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-pperikatan="${kid}">Isi nomor</button>`;
   if (g === 'ar' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-par="${kid}|${esc(x.bid)}">Isi nama</button>`;
   if (g === 'berubah' && can('kontrak.update')) return `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-pnact="${r.n.NotifID}|SALIN">Salin ke SKM</button><button class="btn sm" data-pnact="${r.n.NotifID}|TIDAK">Tidak perlu</button></span>`;
-  if (g === 'sync') return can('sinkron.jalankan') ? `<button type="button" class="btn sm pab" data-ptinjau="1">${r.a && r.a.j === 'TANPA_TERJEMAH' ? 'Terjemahkan' : 'Tinjau'}</button>` : '';
+  if (g === 'sync') return can('sinkron.jalankan') ? `<button type="button" class="btn sm pab" data-ptinjau="${esc(r.ti)}">${r.a && r.a.j === 'TANPA_TERJEMAH' ? 'Terjemahkan' : 'Tinjau'}</button>` : '';
   return '';
 }
 /* v5.14.0 (4C): baris yang sudah beres keluar satu-satu, angkanya ikut turun. Baris yang hanya tersembunyi (batas 5 baris) tidak dianggap beres. */
@@ -318,7 +318,7 @@ function viewPerhatian() {
     const atas = g.id === 'lengkap' && can('kontrak.update') ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : g.id === 'pic' && can('pic.atur') && g.rows.length > 1 ? `<button class="btn sm ton" data-psekaligus="1">${ic('users', 's')}Atur PIC sekaligus</button>` : '';
     return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${nGrup(g)}</span>${g.id === 'mirip' ? `<span class="muted mrn">nama · ${new Set(g.rows.flatMap(r => r.kids)).size} kontrak</span>` : ''}</button><span class="sp"></span>${atas}${lnk}</div>
      <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll">Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin" disabled>Salin ke SKM (0 dicentang)</button></div>` : ''}
-      ${rows.map(r => g.id === 'mirip' ? barisMirip(r.m, kunciPP(g, r)) : `<div class="attn pr" data-key="${esc(kunciPP(g, r))}" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" aria-label="Pilih">` : ''}
+      ${rows.map(r => g.id === 'mirip' ? barisMirip(r.m, kunciPP(g, r)) : `<div class="attn pr" data-key="${esc(kunciPP(g, r))}" ${r.kid ? `data-pk="${esc(r.kid)}"` : `data-gs="${esc(r.ti || '')}"`} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" aria-label="Pilih">` : ''}
         <div class="pm"><span class="nol"><span class="mono">${esc(r.no)}</span></span><b title="${esc(r.cust)}">${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>
         <div class="pp">${r.kid && g.id !== 'sync' ? (r.pic ? `${avatarPic(r.pic, 1)}${esc(r.pic)}` : '<span class="bd">Belum ada PIC</span>') : ''}</div><div class="pa">${aksiPerhatian(g.id, r)}</div></div>`).join('')}
       ${g.rows.length > PP_LIMA ? `<button class="btn sm ghost pmore" data-more="${g.id}">${semua ? 'Tampilkan ' + PP_LIMA + ' saja' : 'Lihat ' + (g.rows.length - PP_LIMA) + ' lagi'}</button>` : ''}</div></section>`;
@@ -338,11 +338,11 @@ function bindPerhatian() {
   $$c('[data-more]').forEach(b => b.onclick = () => { S.ppLebih[b.dataset.more] = !S.ppLebih[b.dataset.more]; segarkanTampilan(); });
   $$c('[data-pk]').forEach(el => { const fn = e => { if (e && e.target.closest('select,button,input,a')) return; openDrawer(el.dataset.pk, ids()); }; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter') fn(e); }; });
   $$c('[data-ppic]').forEach(b => b.onclick = e => { e.stopPropagation(); const kid = b.dataset.ppic; menuAksi(b, picList().map(p => ({ i: 'person', l: p, fn: () => aturPicUndo(kid, p) }))); });
-  $$c('[data-ptinjau]').forEach(b => b.onclick = e => { e.stopPropagation(); go('gsheet'); });
+  $$c('[data-ptinjau]').forEach(b => b.onclick = e => { e.stopPropagation(); bukaAlarmGs(...b.dataset.ptinjau.split('|')); });
   $$c('[data-pverif]').forEach(b => b.onclick = e => { e.stopPropagation(); openDrawer(b.dataset.pverif, ids()); S.dtab = 'data'; renderDrawer(false); toast('Periksa datanya, lengkapi bila perlu, lalu klik "Tandai terverifikasi".'); });
   $$c('[data-plengkap]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = kontrak(b.dataset.plengkap); if (k) openKontrakForm(k, true); });
   $$c('[data-par]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, bid] = b.dataset.par.split('|'), k = kontrak(kid); if (k) { openDrawer(kid, ids()); bastModal(k, bid, true); } });
-  $$c('[data-gs]').forEach(el => el.onclick = () => go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'));
+  $$c('[data-gs]').forEach(el => el.onclick = () => bukaAlarmGs(...el.dataset.gs.split('|')));
   $$c('[data-psertim]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, bid] = b.dataset.psertim.split('|'), k = kontrak(kid); if (k) isiTanggalBastModal(k, bid); });
   bindMirip($$c, ids);
   $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());

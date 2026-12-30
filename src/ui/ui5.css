@@ -1464,3 +1464,7 @@ mark.cr{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
   .utl div{display:flex;gap:10px;align-items:baseline}
 }
 @media screen and (max-width:760px){.ukaki{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+/* v5.20.1: alarm yang dibuka dari Perlu Perhatian › Tinjau */
+.sorot{outline:3px solid var(--teal);outline-offset:2px;border-radius:12px;animation:sorot 1.1s ease-in-out 2}
+@keyframes sorot{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.sorot{animation:none}}
