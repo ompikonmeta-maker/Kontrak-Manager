@@ -35,6 +35,10 @@ test('cari, filter UIC bukan FF + BELUM ADA BAST, pilih hasil saringan, centang 
     await page.click('[data-anb="uic"]'); assert.equal(await page.isVisible('.anp'), true); await page.click('#anBukan'); await tungguKep(page, /180 dari 300/);
     assert.equal(await page.isVisible('.anp'), true, 'daftar pilihan tetap terbuka'); await foto(page, 'saring-uic');
     await page.click('[data-anb="fv"]'); await page.click('.anp label:has-text("BELUM ADA BAST")'); await tungguKep(page, /90 dari 300/); await page.keyboard.press('Escape'); assert.equal(await page.$('.anp'), null);
+    // v5.17.1: kotak centang di kepala tabel: kosong → sebagian → semua hasil saringan → kosong lagi
+    const kotak = () => page.evaluate(() => { const c = document.querySelector('#anSemua'); return [c.checked, c.indeterminate, S.antrSel.size, document.activeElement === c]; }); assert.deepEqual(await kotak(), [false, false, 0, false]);
+    await page.click('tbody [data-ansel]'); assert.deepEqual(await kotak(), [false, true, 1, false]); await foto(page, 'kepala-sebagian'); await page.click('#anSemua'); assert.deepEqual(await kotak(), [true, false, 90, true]); assert.match(await page.textContent('#anAll'), /Batal pilih/); await foto(page, 'kepala-semua');
+    await page.keyboard.press('Space'); assert.deepEqual(await kotak(), [false, false, 0, true]); assert.equal(await page.$('.bulk'), null);
     assert.match(await page.textContent('.af'), /UIC di sheet: semua yang bukan FF[\s\S]*kendala Update: 2\. BELUM ADA BAST/); await page.click('#anAll');
     assert.match(await page.textContent('.bulk'), /90 nomor dipilih/); await foto(page, 'saring-pilih');
     // kursor tetap di kotak cari; centang di luar saringan disebut

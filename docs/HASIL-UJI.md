@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.17.1 · pilih semua di kepala tabel Antrian (30 Des 2026)
+- Masukan pengguna (gambar: 8 dari 710 nomor, filter UIC COMM-ENS + COMM-LBCS, akun FF): butuh "pilih semua" saat filter aktif. Tombolnya sudah ada di kanan atas tapi tidak terlihat sebagai tombol dan jauh dari centang. Ditambah kotak centang di kepala tabel.
+- Tes otomatis: 294 lulus, 0 gagal.
+- Dari gambar itu: filter UIC dan angkanya jalan di akun asli. H125–H127 belum dilaporkan lengkap.
+
 ## v5.17.0 · cari & saring Antrian, UIC ditanya (30 Des 2026)
 - Permintaan pengguna (gambar Antrian 710 nomor): "butuh filter disini … cari kontrak tertentu yg memang diprogres, atau UIC yg mungkin skrg pindah ke yg lain tapi BASTnya memang belum jadi". Jawaban mockup: Q1 ditanya dulu, Q2 cukup dulu, "BUILD".
 - UIC bukan FF yang tertimpa SO-FF (ditemukan di v5.16.1) selesai: di tiruan, nomor SO-SLAM yang didaftarkan dengan "Ikut UIC di sheet" tetap SO-SLAM sesudah Update, tanpa notif palsu.

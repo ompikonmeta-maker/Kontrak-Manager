@@ -635,7 +635,7 @@ function sorotAntr(t) {
 }
 function kepalaAntr() {
   const A = S.antr, H = hasilAntr(), total = A.nBaru ?? A.baru.length, sar = aktifSaring().length || SKD.daftarCari(S.antrF.q).length, semua = H.n && H.ids.every(id => S.antrSel.has(id));
-  return `Menunggu diproses <small>${sar ? angka(H.n) + ' dari ' : ''}${angka(total)} nomor</small>${S.antrCari ? '<small class="cari"><span class="bspin" aria-hidden="true"></span>Mencari…</small>' : ''}<span class="sp"></span>${can('kontrak.daftar') && H.n ? `<button class="btn sm ghost" id="anAll" ${S.antrCari ? 'disabled' : ''}>${semua ? 'Batal pilih' : sar ? 'Pilih ' + angka(H.n) + ' hasil saringan' : 'Pilih semua'}</button>` : ''}`;
+  return `Menunggu diproses <small>${sar ? angka(H.n) + ' dari ' : ''}${angka(total)} nomor</small>${S.antrCari ? '<small class="cari"><span class="bspin" aria-hidden="true"></span>Mencari…</small>' : ''}<span class="sp"></span>${can('kontrak.daftar') && H.n ? `<button class="btn sm" id="anAll" ${S.antrCari ? 'disabled' : ''}>${semua ? 'Batal pilih' : sar ? 'Pilih ' + angka(H.n) + ' hasil saringan' : 'Pilih semua'}</button>` : ''}`;
 }
 function filterAntr() {
   const H = hasilAntr(), F = S.antrF, ak = aktifSaring(), ada = k => F[k].length || H.opsi[k].some(o => o.v);
@@ -675,7 +675,7 @@ function isiAntr() {
   const luar = [...S.antrSel].filter(id => !H.set.has(id)).length;
   return `${ak.length || q.length ? `<div class="af">${q.length ? `<button type="button" class="afc" data-anx="q" title="Hapus pencarian">${q.length > 1 ? angka(q.length) + ' nomor dicari' : 'Cari: ' + esc(potongTengah(q[0], 40))} ${ic('x', 's')}</button>` : ''}${ak.map(k => `<button type="button" class="afc" data-anx="${k}" title="Hapus filter ini">${esc(namaSaring(k))}: ${esc(ringkasSaring(k))} ${ic('x', 's')}</button>`).join('')}<button type="button" class="btn sm ghost" data-anx="semua">Reset</button></div>` : ''}
    ${q.length > 1 && H.tidak.length && H.tidak.length <= q.length && (H.n || H.tidak.length < q.length) ? tidakAdaHtml(H.tidak) : ''}
-   ${R.length ? `<div class="tbl-wrap"><table class="t"><thead><tr>${bisa ? '<th style="width:30px"></th>' : ''}<th style="min-width:200px">No. kontrak di sheet</th><th style="min-width:120px">Sumber</th><th style="min-width:130px">UIC di sheet</th><th style="min-width:170px">Data dari sheet</th><th style="min-width:130px">Keterangan update${R.some(a => !dt(a).KET_UPDATE) ? ' ' + tip('Keterangan update terakhir di sheet unit. Tanda — berarti selnya kosong, atau kolomnya belum dipilih di pengaturan target (menu Sheet unit).', 1) : ''}</th><th class="aklk"></th></tr></thead><tbody>
+   ${R.length ? `<div class="tbl-wrap"><table class="t"><thead><tr>${bisa ? `<th style="width:30px"><input type="checkbox" class="chk" id="anSemua" ${H.ids.every(id => S.antrSel.has(id)) ? 'checked' : ''} ${S.antrCari ? 'disabled' : ''} title="${ak.length || q.length ? 'Pilih ' + angka(H.n) + ' hasil saringan' : 'Pilih semua ' + angka(H.n) + ' nomor'}" aria-label="${ak.length || q.length ? 'Pilih semua hasil saringan' : 'Pilih semua nomor'}"></th>` : ''}<th style="min-width:200px">No. kontrak di sheet</th><th style="min-width:120px">Sumber</th><th style="min-width:130px">UIC di sheet</th><th style="min-width:170px">Data dari sheet</th><th style="min-width:130px">Keterangan update${R.some(a => !dt(a).KET_UPDATE) ? ' ' + tip('Keterangan update terakhir di sheet unit. Tanda — berarti selnya kosong, atau kolomnya belum dipilih di pengaturan target (menu Sheet unit).', 1) : ''}</th><th class="aklk"></th></tr></thead><tbody>
     ${R.slice(0, S.antrN).map(a => `<tr>${bisa ? `<td><input type="checkbox" class="chk" data-ansel="${esc(a.AntrianID)}" ${S.antrSel.has(a.AntrianID) ? 'checked' : ''} aria-label="Pilih ${esc(a.NoKontrak)}"></td>` : ''}
      <td><span class="no" style="overflow-wrap:anywhere">${sorotAntr(a.NoKontrak)}${copyNo(a.NoKontrak)}</span><span class="sub mono" style="font-size:12.5px">${esc(a.AntrianID)} · pertama ${esc(waktuPendek(a.PertamaDilihat))}</span></td>
      <td style="font-size:12.5px">${esc(a.NamaTarget)}<div class="muted">tab ${esc(a.Tab)} · baris ${esc(a.Baris)}</div></td>
@@ -701,9 +701,10 @@ function renderAntrian() { const c = document.getElementById('content'); if (!c 
 /** Yang digambar ulang hanya hasilnya; kotak cari tidak disentuh supaya ketikan (dan papan ketik HP) tidak terganggu. */
 function segarAntr() {
   const k = document.getElementById('anKep'), f = document.getElementById('anFil'), h = document.getElementById('anIsi'); if (S.page !== 'antrian' || !k || !f || !h) { renderAntrian(); return; }
-  const gulir = [...f.querySelectorAll('.anp,.anfw')].map(x => x.scrollTop), a = document.activeElement, fok = f.contains(a) ? a.dataset.anf ? `[data-anf="${a.dataset.anf}"][value="${CSS.escape(a.value)}"]` : a.dataset.anb ? `[data-anb="${a.dataset.anb}"]` : a.id ? '#' + a.id : '' : '';
+  const gulir = [...f.querySelectorAll('.anp,.anfw')].map(x => x.scrollTop), a = document.activeElement, fok = f.contains(a) ? a.dataset.anf ? `[data-anf="${a.dataset.anf}"][value="${CSS.escape(a.value)}"]` : a.dataset.anb ? `[data-anb="${a.dataset.anb}"]` : a.id ? '#' + a.id : '' : '', fokH = h.contains(a) ? a.id === 'anSemua' ? '#anSemua' : a.dataset.ansel ? `[data-ansel="${a.dataset.ansel}"]` : '' : '';
   k.innerHTML = kepalaAntr(); f.innerHTML = filterAntr(); h.innerHTML = isiAntr(); bindAntrian();
   [...f.querySelectorAll('.anp,.anfw')].forEach((x, i) => { x.scrollTop = gulir[i] || 0; }); if (fok) { const e = f.querySelector(fok); if (e) e.focus({ preventScroll: true }); }
+  if (fokH) { const e = h.querySelector(fokH); if (e) e.focus({ preventScroll: true }); }
 }
 /** Saringan berubah: ≤ 2.000 nomor langsung dihitung di sini; lebih dari itu ditanyakan ke server setelah berhenti mengetik. */
 function saringUlang(jeda) {
@@ -736,7 +737,10 @@ function bindAntrian() {
   const $$a = s => document.querySelectorAll('#content ' + s), $a = s => document.querySelector('#content ' + s);
   $$a('[data-ansel]').forEach(c => c.onchange = () => { c.checked ? S.antrSel.add(c.dataset.ansel) : S.antrSel.delete(c.dataset.ansel); segarAntr(); });
   if ($a('#anLagi')) $a('#anLagi').onclick = () => { S.antrN += 200; segarAntr(); };
-  if ($a('#anAll')) $a('#anAll').onclick = () => { const ids = hasilAntr().ids, lepas = ids.every(id => S.antrSel.has(id)); ids.forEach(id => lepas ? S.antrSel.delete(id) : S.antrSel.add(id)); segarAntr(); };
+  // v5.17.1: kotak centang di kepala tabel = tombol "Pilih …": semua yang cocok dengan saringan, termasuk yang belum digambar
+  const pilihSemua = () => { const ids = hasilAntr().ids, lepas = ids.every(id => S.antrSel.has(id)); ids.forEach(id => lepas ? S.antrSel.delete(id) : S.antrSel.add(id)); segarAntr(); };
+  if ($a('#anAll')) $a('#anAll').onclick = pilihSemua;
+  if ($a('#anSemua')) { const c = $a('#anSemua'); c.indeterminate = !c.checked && hasilAntr().ids.some(id => S.antrSel.has(id)); c.onchange = pilihSemua; }
   if ($a('#anBatal')) $a('#anBatal').onclick = () => { S.antrSel.clear(); segarAntr(); };
   if ($a('#anQ')) $a('#anQ').oninput = e => { S.antrF.q = e.target.value; Object.keys(S.antrCek).forEach(no => { if (S.antrCek[no].st === 'GAGAL') delete S.antrCek[no]; }); e.target.classList.toggle('byk', SKD.daftarCari(e.target.value).length > 1); saringUlang(true); };
   $$a('[data-anx]').forEach(b => b.onclick = e => { e.stopPropagation(); hapusSaring(b.dataset.anx); });
