@@ -108,7 +108,7 @@ function viewUpload() {
   const U = S.up;
   if (U.step === 1) return `<div class="card" style="display:flex;flex-direction:column;gap:16px">${stepperUpload(1)}
    <div class="grid g2">
-    <div class="ucard"><div class="uic">${ic('doc')}</div><div><h3>1. Unduh template</h3><div class="muted">Satu baris = satu kontrak, termasuk kolom <b>No. SO</b> dan <b>No. MI</b> (banyak nomor dipisah koma). Tahap BAST-1 dibaca dari tanggal: <b>Tanggal BAST</b> → BAST Done; ditambah <b>Tanggal Sertim BAST</b> &amp; <b>Penerima Sertim</b> → Sertim AR (CLOSE); kosong → tahap pertama. Kolom merah wajib.</div>
+    <div class="ucard"><div class="uic">${ic('doc')}</div><div><h3>1. Unduh template</h3><div class="muted">Satu baris = satu kontrak, termasuk kolom <b>No. SO</b> dan <b>No. MI</b> (banyak nomor dipisah koma). Tahap BAST-1 dibaca dari tanggal: <b>Tanggal BAST</b> → BAST Done; ditambah <b>Tanggal Sertim BAST</b> &amp; <b>Penerima Sertim</b> → Sertim AR (Closed); kosong → tahap pertama. Kolom merah wajib.</div>
       <div class="row" style="margin-top:12px"><button class="btn pri" id="upTpl">${ic('dl', 's')}Unduh template</button></div></div></div>
     <label class="drop" id="upDrop" tabindex="0"><input type="file" id="upFile" accept=".xlsx" hidden>
       <div class="uic big">${ic('up2')}</div><h3>2. Upload file yang sudah diisi</h3><div class="muted">Tarik file .xlsx ke sini, atau <b style="color:var(--accent)">klik untuk memilih</b>.</div>

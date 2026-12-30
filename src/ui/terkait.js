@@ -31,8 +31,8 @@ function dIkut(b, ro) {
   return `<div class="grid g64">
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
     <div class="card"><h2>Kontrak terkait</h2>
-     <div class="note info">${ic('link', 's')}<span class="tx">BAST kontrak ini diproses lewat <b>${esc(nama)}</b>. Tahap dan status${pre ? '' : ', UPDATE SI, nilai total dan PIC'} ikut dari sana.${pre ? ' Saat preceding CLOSE, kontrak ini ikut CLOSE dengan tanggal yang sama.' : ''} Tahap diubah di ${pre ? 'kontrak preceding' : esc(k.KodeGrup)}.</span></div>
-     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${basts.map(x => `<div class="row" style="gap:8px"><b title="${esc(x.BASTID)}">${esc(namaBast(x.BASTID))}</b>${tahapPill(x.KodeTahap)}${KD.bastClose(x, D.ref) ? '<span class="pill p-ok">CLOSE</span>' : ''}${x.TglBastDone ? `<span class="muted" style="font-size:12.5px">BAST ${esc(tglId(x.TglBastDone))}</span>` : ''}${x.TglSertimAR ? `<span class="muted" style="font-size:12.5px">Sertim ${esc(tglId(x.TglSertimAR))}</span>` : ''}</div>`).join('') || '<div class="muted">Belum ada BAST.</div>'}</div>
+     <div class="note info">${ic('link', 's')}<span class="tx">BAST kontrak ini diproses lewat <b>${esc(nama)}</b>. Tahap dan status${pre ? '' : ', UPDATE SI, nilai total dan PIC'} ikut dari sana.${pre ? ' Saat preceding Closed, kontrak ini ikut Closed dengan tanggal yang sama.' : ''} Tahap diubah di ${pre ? 'kontrak preceding' : esc(k.KodeGrup)}.</span></div>
+     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${basts.map(x => `<div class="row" style="gap:8px"><b title="${esc(x.BASTID)}">${esc(namaBast(x.BASTID))}</b>${tahapPill(x.KodeTahap)}${KD.bastClose(x, D.ref) ? '<span class="pill p-ok">Closed</span>' : ''}${x.TglBastDone ? `<span class="muted" style="font-size:12.5px">BAST ${esc(tglId(x.TglBastDone))}</span>` : ''}${x.TglSertimAR ? `<span class="muted" style="font-size:12.5px">Sertim ${esc(tglId(x.TglSertimAR))}</span>` : ''}</div>`).join('') || '<div class="muted">Belum ada BAST.</div>'}</div>
      ${ib && bakdTanpaNomor(ib.k) ? `<div class="kunciNote" style="margin-top:10px">${ic('lock', 's')}<span>${esc(KD.PESAN_PERIKATAN)}</span></div>` : ''}
      <div class="row" style="margin-top:12px">${ib ? `<button class="btn sm pri" data-bukak="${esc(ib.k.KontrakID)}">Buka ${esc(pre ? ib.k.NoKontrak : k.KodeGrup)}</button>` : ''}${ro ? '' : `<button class="btn sm" id="dKeluar">${pre ? 'Lepas preceding' : 'Keluarkan dari ' + esc(KD.LABEL_GRUP[k.Ikut])}</button>`}</div>
     </div>
@@ -93,7 +93,7 @@ function grupMenu(btn, ids, selesai) {
   if (bebas.length) it.push({ i: 'add', l: 'Buat BAKD / BAST Eksepsi baru…', s: bebas.length + ' kontrak', fn: () => grupBuatModal(bebas.map(b => b.k.KontrakID), selesai) });
   if (bebas.length && daftarGrup().length) it.push({ i: 'link', l: 'Masukkan ke yang sudah ada…', s: bebas.length + ' kontrak', fn: () => grupGabungModal(bebas.map(b => b.k.KontrakID), selesai) });
   if (ikut.length) it.push({ i: 'x', l: 'Keluarkan dari BAKD / Eksepsi / preceding…', s: ikut.length + ' kontrak', fn: () => keluarModal(ikut.map(b => b.k.KontrakID), selesai) });
-  if (!it.length) it.push({ i: 'info', l: 'Tidak ada yang bisa diatur', s: 'kontrak CLOSE, diarsipkan, atau nomor BAKD sendiri', fn: () => {} });
+  if (!it.length) it.push({ i: 'info', l: 'Tidak ada yang bisa diatur', s: 'kontrak Closed, diarsipkan, atau nomor BAKD sendiri', fn: () => {} });
   menuAksi(btn, it);
 }
 function grupBuatModal(kids, selesai) {
@@ -119,7 +119,7 @@ function precedingModal(b, batal) {
     <label class="of"><span>No. kontrak preceding *</span><input class="inp mono" id="pNo" maxlength="120" autocomplete="off"><small id="pAda"></small></label>
     <label class="of" data-pbaru><span>Judul *</span><input class="inp" id="pJudul" maxlength="200" value="${esc(k.JudulKontrak)}"></label>
     <div class="grid g2" style="gap:12px" data-pbaru><label class="of"><span>Tahun</span><input class="inp tnum" id="pTahun" maxlength="4" inputmode="numeric"></label><label class="of"><span>Nilai</span><input class="inp tnum" id="pNilai" inputmode="numeric"></label></div>
-    <div class="note info" style="font-size:12.5px">${ic('info', 's')}<span class="tx">Kontrak preceding yang mengatur tahap. Kontrak ini ikut; saat preceding CLOSE, kontrak ini ikut CLOSE. Di Laporan preceding dihitung sebagai kontrak sendiri; kontrak ini tidak (selesai lewat preceding).</span></div>`,
+    <div class="note info" style="font-size:12.5px">${ic('info', 's')}<span class="tx">Kontrak preceding yang mengatur tahap. Kontrak ini ikut; saat preceding Closed, kontrak ini ikut Closed. Di Laporan preceding dihitung sebagai kontrak sendiri; kontrak ini tidak (selesai lewat preceding).</span></div>`,
     [{ l: 'Batal', fn: () => { if (batal) batal(); } }, { l: 'Simpan', pri: true, fn: d => {
       const no = d.querySelector('#pNo').value.trim(), judul = d.querySelector('#pJudul').value.trim();
       if (!no) { toast('No. kontrak preceding wajib diisi.', true); return false; }

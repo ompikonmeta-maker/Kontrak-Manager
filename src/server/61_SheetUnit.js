@@ -53,10 +53,10 @@ function notifSinkron_(id, r, galat) {
   Notif.selesai(function (n) { return n.Jenis === 'SINKRON_ERROR' && n.TargetID === id; });
   if (r.tabBaru && r.tab !== r.tabBaru) Notif.kirim({ jenis: 'TAB_BERGANTI', kunci: 'TAB|' + id + '|' + r.tabBaru, untuk: admin, tid: id, judul: 'Tab baru di ' + t.Nama,
     pesan: 'Tab "' + r.tabBaru + '" terdeteksi. Klik "Pakai tab baru" di menu Sheet unit supaya SKM menulis ke tab itu.' });
-  if (r.antrianBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'ANTRIAN|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.antrianBaru + ' nomor baru masuk Antrian',
-    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, samakan dengan kontrak lama, atau abaikan di menu Antrian.', data: nkNotif_(r.baru, id) });
+  if (r.antrianBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'ANTRIAN|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.antrianBaru + ' nomor baru masuk Antrean',
+    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, samakan dengan kontrak lama, atau abaikan di menu Antrean.', data: nkNotif_(r.baru, id) });
   if (r.miripBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'MIRIP|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.miripBaru + ' nomor mirip perlu dikonfirmasi',
-    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Nomor ini mirip nomor kontrak yang sudah ada (beda titik/garis miring/strip/spasi). Samakan atau Beda di menu Antrian.', data: nkNotif_((r.baru || []).filter(function (x) { return x.mirip; }), id) });
+    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Nomor ini mirip nomor kontrak yang sudah ada (beda titik/garis miring/strip/spasi). Samakan atau Beda di menu Antrean.', data: nkNotif_((r.baru || []).filter(function (x) { return x.mirip; }), id) });
   tutupAntrian_();
 
   var c = targetLengkap_(id), tj = terjemahTarget_(c), filter = r.filter, teks = (filter ? filter.teks : ['FF']).map(function (x) { return String(x).toUpperCase(); });
@@ -103,7 +103,7 @@ function notifSinkron_(id, r, galat) {
             kirim({ jenis: 'DIUBAH_LUAR', kunci: 'LUAR|' + id + '|' + kid + '|' + s.field + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: labelFieldSrv_(s.field) + ' diubah di luar SKM',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Sel tidak ditimpa sampai status kontrak di SKM berubah.', data: { tab: r.tab, r: row.r, field: s.field, now: s.now } });
           else if (s.field === 'UIC' && ffIsh(s.now))
-            kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: KD.bool(k.Arsip) && k.StatusKontrak !== 'CLOSE' ? 'Kontrak diarsipkan ditandai FF lagi di sheet' : 'Kontrak CLOSE ditandai FF lagi di sheet',
+            kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: KD.bool(k.Arsip) && k.StatusKontrak !== 'CLOSE' ? 'Kontrak diarsipkan ditandai FF lagi di sheet' : 'Kontrak Closed ditandai FF lagi di sheet',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi.', data: { tab: r.tab, r: row.r, now: s.now, lokasi: 'AKTIF' } });
         });
       });
@@ -123,8 +123,8 @@ function notifSinkron_(id, r, galat) {
         var pj = (r.jejakMap || {})[SKD.normKey(x0.raw) + '|UIC'], pd = prev[kid] && prev[kid].t && prev[kid].t.UIC ? prev[kid].t.UIC[0] : undefined, dulu = pj !== undefined ? pj : pd;
         var ix = Repo.besarBaca('Indeks', kid) || {};
         kirim({ buat: dulu !== undefined && !ffIsh(dulu), jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + vU, untuk: Notif.gabung(Notif.pic(ix.PIC), admin), kid: kid, tid: id,
-          judul: 'Kontrak CLOSE (arsip) ditandai FF lagi di sheet',
-          pesan: (ix.NoKontrak || x0.raw) + ' · ' + t.Nama + ' · tab ' + r.tab + ' baris ' + x0.r + ' · UIC "' + (dulu || '') + '" → "' + vU + '" · ' + pelaku(x0.r, 'UIC') + '. Kontrak ini CLOSE di arsip ' + String(ix.Lokasi || '').replace('ARSIP_', '') + '. Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi.',
+          judul: 'Kontrak Closed (arsip) ditandai FF lagi di sheet',
+          pesan: (ix.NoKontrak || x0.raw) + ' · ' + t.Nama + ' · tab ' + r.tab + ' baris ' + x0.r + ' · UIC "' + (dulu || '') + '" → "' + vU + '" · ' + pelaku(x0.r, 'UIC') + '. Kontrak ini Closed di arsip ' + String(ix.Lokasi || '').replace('ARSIP_', '') + '. Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi.',
           data: { tab: r.tab, r: x0.r, now: vU, lokasi: ix.Lokasi || '' } });
       }
     }

@@ -328,7 +328,7 @@ function laporanTahunanOtomatis_(th, paksa) {
   Repo.setMeta(kunci, JSON.stringify({ waktu: Repo.sekarang(), id: f.getId(), nama: f.getName() }));
   Repo.tulisLog({ user: 'sistem', aksi: 'LAPORAN', entitas: 'Laporan', id: th + '_Tahunan', catatan: 'laporan tahunan otomatis disimpan ke Drive (si_SKM › Laporan)' });
   Notif.kirim({ jenis: 'LAPORAN_SIAP', kunci: 'LAPORAN|' + th, untuk: Notif.izin('user.kelola'), judul: 'Laporan tahunan ' + th + ' siap',
-    pesan: L.ringkas.masuk + ' kontrak masuk, ' + L.ringkas.selesai + ' selesai (Sertim AR), ' + L.ringkas.open + ' masih OPEN. File tersimpan di Drive akun FF: folder si_SKM › Laporan › ' + f.getName() + '. Bisa juga dibuka & diunduh di menu Laporan.',
+    pesan: L.ringkas.masuk + ' kontrak masuk, ' + L.ringkas.selesai + ' selesai (Sertim AR), ' + L.ringkas.open + ' masih Open. File tersimpan di Drive akun FF: folder si_SKM › Laporan › ' + f.getName() + '. Bisa juga dibuka & diunduh di menu Laporan.',
     data: { tahun: th, url: 'https://docs.google.com/spreadsheets/d/' + f.getId() } });
   Notif.simpan();
   return f.getName();

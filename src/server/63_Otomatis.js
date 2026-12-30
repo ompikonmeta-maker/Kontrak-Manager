@@ -111,7 +111,7 @@ function scanHarian_(paksa) {
         if (h > kendBatas && pic.length) tambah({ jenis: 'PERLU_PERHATIAN', kunci: 'PP|' + kid + '|KEND|' + x.KendalaID, untuk: pic, kid: kid, judul: 'Kontrak Anda masuk Perlu Perhatian',
           pesan: k.NoKontrak + ' · ' + cust + ' · kendala ' + (kj ? kj.Label : x.Jenis) + ' aktif ' + h + ' hari (batas ' + kendBatas + ').' });
       });
-      if (!k.PIC && pengatur.length) tambah({ jenis: 'PERLU_PERHATIAN', kunci: 'PP|' + kid + '|PIC', untuk: pengatur, kid: kid, judul: 'Kontrak OPEN tanpa PIC', pesan: k.NoKontrak + ' · ' + cust + '. Atur PIC di Perlu Perhatian.' });
+      if (!k.PIC && pengatur.length) tambah({ jenis: 'PERLU_PERHATIAN', kunci: 'PP|' + kid + '|PIC', untuk: pengatur, kid: kid, judul: 'Kontrak Open tanpa PIC', pesan: k.NoKontrak + ' · ' + cust + '. Atur PIC di Perlu Perhatian.' });
       var kurang = KD.fieldKurang(b, cfg);
       if (kurang.length && pic.length) {
         var dari = kurang.map(function (f) { var h = (hint[kid] || {})[WAJIB_KE_SHEET_[f]]; return h ? (LABEL_WAJIB_[f] || f) + ' "' + h[0] + '" (' + h[1] + ')' : ''; }).filter(Boolean);
@@ -125,7 +125,7 @@ function scanHarian_(paksa) {
     Object.keys(per).forEach(function (u) {
       var p = per[u], bagian = [];
       if (jml(p.pp)) bagian.push(jml(p.pp) + ' kontrak Anda masuk Perlu Perhatian');
-      if (jml(p.np)) bagian.push(jml(p.np) + ' kontrak OPEN tanpa PIC');
+      if (jml(p.np)) bagian.push(jml(p.np) + ' kontrak Open tanpa PIC');
       if (jml(p.lk)) bagian.push(jml(p.lk) + ' kontrak perlu dilengkapi');
       if (!bagian.length) return;
       kirim += Notif.kirim({ jenis: 'RINGKASAN', kunci: 'RINGKAS|' + u + '|' + hari, untuk: [u], judul: 'Ringkasan pagi',

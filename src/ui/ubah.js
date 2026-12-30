@@ -185,7 +185,7 @@ function viewUbah(W) {
 const pendekUrl = s => { s = String(s); return s.length > 60 ? s.slice(0, 34) + '…' + s.slice(-16) : s; };
 function viewCekUbah(W) {
   const r = W.cek, n = r.n || {}, X = r.ubah || {}, U = ubahan(W), timpa = W.isi === 'TIMPA', nB = (X.bersih || []).reduce((s, x) => s + x.n, 0), alarm = Math.max(0, (r.nAlarm ?? r.alarm.length) - (n.biar || 0)), perbarui = (n.tulis || 0) - (n.tulisKosong || 0), aktif = W.awal.aktif, ada = n.tulis || n.biar || nB;
-  const til = [[n.tulisKosong, 'sel kosong akan diisi', ''], [perbarui, 'tulisan lama akan diperbarui', ''], [n.biar, 'sel sudah berisi teks lain', 'w'], [r.baru, 'nomor baru masuk Antrian', ''], [n.diluarFilter, 'baris unit lain tidak disentuh', '']].filter(x => x[0] > 0), c = (X.contoh || [])[0];
+  const til = [[n.tulisKosong, 'sel kosong akan diisi', ''], [perbarui, 'tulisan lama akan diperbarui', ''], [n.biar, 'sel sudah berisi teks lain', 'w'], [r.baru, 'nomor baru masuk Antrean', ''], [n.diluarFilter, 'baris unit lain tidak disentuh', '']].filter(x => x[0] > 0), c = (X.contoh || [])[0];
   return `<div class="ubt"><div class="ukep"><h2>Cek sebelum simpan</h2><span class="sp"></span><span class="pill p-dim">Belum ada yang ditulis</span></div>
    <section class="ubg"><b class="uj">Yang berubah</b>${U.map(x => `<div class="ubr"><span>${esc(x.l)}</span><s>${esc(pendekUrl(x.a))}</s><span aria-hidden="true">→</span><b>${esc(pendekUrl(x.b))}</b></div>`).join('')}</section>
    ${r.batal ? gabungAlarm(r.alarm).slice(0, 6).map(a => `<div class="note crit">${ic('warn', 's')}<span class="tx"><b>${esc(kalAlarm(a.j))}</b> · ${esc(a.txt)}</span></div>`).join('') + '<div class="muted">Belum bisa disimpan. Klik Kembali, lalu perbaiki.</div>' : `

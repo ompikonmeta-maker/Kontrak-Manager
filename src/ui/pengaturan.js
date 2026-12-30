@@ -68,13 +68,13 @@ function jumlahOpenPerTahap(yg) {
 function setTahap() {
   const L = S.set.draft, open = jumlahOpenPerTahap(), arsip = jumlahOpenPerTahap('arsip'), ikut = jumlahOpenPerTahap('ikut'), nK = kontrakAktif().filter(b => bastJalan(b).length).length, tot = o => Object.keys(o).reduce((a, k) => a + o[k], 0), totB = tot(open);
   const plusA = (a, i) => (a ? `<div class="muted arsn" title="BAST berjalan di kontrak yang diarsipkan. Tidak dihitung di Beranda dan menu Kontrak.">+${a.toLocaleString('id-ID')} diarsipkan</div>` : '') + (i ? `<div class="muted arsn" title="Sisa BAST milik kontrak yang ikut BAKD, BAST Eksepsi, atau preceding. Prosesnya sudah diwakili BAST kelompoknya.">+${i.toLocaleString('id-ID')} ikut kelompok</div>` : '');
-  return `<div class="card"><h2>Tahapan BAST/BAA ${tip('Urutan menentukan maju/mundur. Kode tidak bisa diubah setelah dibuat. Tahap tidak dihapus, hanya dinonaktifkan (ditolak selama masih ada BAST OPEN di tahap itu). Harus ada tepat satu tahap penutup aktif. Mengubah urutan atau penutup menghitung ulang semua kontrak.')} <small>${L.length} tahap</small><span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="tAdd">${ic('add', 's')}Tahap baru</button></h2>
+  return `<div class="card"><h2>Tahapan BAST/BAA ${tip('Urutan menentukan maju/mundur. Kode tidak bisa diubah setelah dibuat. Tahap tidak dihapus, hanya dinonaktifkan (ditolak selama masih ada BAST Open di tahap itu). Harus ada tepat satu tahap penutup aktif. Mengubah urutan atau penutup menghitung ulang semua kontrak.')} <small>${L.length} tahap</small><span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="tAdd">${ic('add', 's')}Tahap baru</button></h2>
    ${saranHuruf(L)}
    <div class="tbl-wrap"><table class="t" data-hpk="tahap" data-rk="2,6"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th style="width:40%">Label</th><th>Batas umur (hari)</th><th>Penutup</th><th>Aktif</th><th class="num">BAST berjalan ${tip('Satu kontrak bisa punya beberapa BAST. Grafik Beranda dihitung per kontrak, jadi angkanya bisa lebih kecil.', 1)}</th></tr></thead><tbody>
    ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" aria-label="Kode baris ${i + 1}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim kdm" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
      <td><input class="inp setlbl" data-tf="Label" data-i="${i}" aria-label="Label baris ${i + 1}" value="${esc(x.Label)}" maxlength="60">${x._baru ? '' : `<span class="kdi">${tip('Kode sistem: <span class="mono">' + esc(x.Kode) + '</span>')}</span>`}</td><td><input class="inp tnum" data-tf="BatasAgingHari" data-i="${i}" aria-label="Batas umur (hari) baris ${i + 1}" value="${esc(x.BatasAgingHari)}" style="max-width:90px" inputmode="numeric"></td>
      <td><input type="radio" name="penutup" data-pen="${i}" ${KD.bool(x.Penutup) ? 'checked' : ''} aria-label="Penutup"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td>
-     <td class="num">${KD.bool(x.Penutup) ? '<span class="pill p-dim">penutup</span> <span class="muted">—</span>' : open[x.Kode] || arsip[x.Kode] || ikut[x.Kode] ? `<button class="btn sm ghost" data-pindah="${esc(x.Kode)}" title="Pindahkan BAST OPEN ke tahap lain">${open[x.Kode] || 0} · pindahkan</button>${plusA(arsip[x.Kode], ikut[x.Kode])}` : '<span class="muted">0</span>'}</td></tr>`).join('')}
+     <td class="num">${KD.bool(x.Penutup) ? '<span class="pill p-dim">penutup</span> <span class="muted">—</span>' : open[x.Kode] || arsip[x.Kode] || ikut[x.Kode] ? `<button class="btn sm ghost" data-pindah="${esc(x.Kode)}" title="Pindahkan BAST Open ke tahap lain">${open[x.Kode] || 0} · pindahkan</button>${plusA(arsip[x.Kode], ikut[x.Kode])}` : '<span class="muted">0</span>'}</td></tr>`).join('')}
    <tr class="ttot"><td colspan="6"><b>Total</b></td><td class="num"><b class="tnum">${totB.toLocaleString('id-ID')} BAST · ${nK.toLocaleString('id-ID')} kontrak</b>${plusA(tot(arsip), tot(ikut))}</td></tr>
    </tbody></table></div></div>`;
 }
@@ -91,7 +91,7 @@ function setKendala() {
    </tbody></table></div></div>`;
 }
 function opsiKondisi() {
-  const o = [['CLOSE', 'CLOSE · kontrak close'], ['SISA_LOKASI', 'SISA_LOKASI · menunggu BAST lanjutan'], ['BELUM_ADA_BAST', 'BELUM_ADA_BAST · belum punya BAST'], ['KENDALA:*', 'KENDALA:* · kendala apa pun']];
+  const o = [['CLOSE', 'CLOSE · kontrak Closed'], ['SISA_LOKASI', 'SISA_LOKASI · menunggu BAST lanjutan'], ['BELUM_ADA_BAST', 'BELUM_ADA_BAST · belum punya BAST'], ['KENDALA:*', 'KENDALA:* · kendala apa pun']];
   D.ref.kendala.forEach(k => o.push(['KENDALA:' + k.Kode, 'KENDALA:' + k.Kode + ' · ' + k.Label]));
   D.ref.tahap.forEach(t => o.push(['TAHAP:' + t.Kode, 'TAHAP:' + t.Kode + ' · ' + t.Label]));
   return o;
@@ -139,12 +139,12 @@ const CFG_GRUP = [
     ['KENDALA_BATAS_HARI', 'Batas kendala', 'hari sebelum kendala aktif masuk Perlu Perhatian', 'num', 1, 365, 'hari'],
     ['TAHAP_REOPEN', 'Tahap tujuan saat reopen', 'tahap bawaan saat BAST dibuka lagi', 'tahap'],
     ['AGING_BATAS', 'Batas Fresh/Warm/Stale', 'dulu untuk warna donut', 'lama']]],
-  ['dok', 'Dokumen tagih', [['FIELD_WAJIB', 'Kolom wajib "data lengkap"', 'harus terisi pada kontrak OPEN', 'multi', FIELD_WAJIB_OPS],
+  ['dok', 'Dokumen tagih', [['FIELD_WAJIB', 'Kolom wajib "data lengkap"', 'harus terisi pada kontrak Open', 'multi', FIELD_WAJIB_OPS],
     ['DOKTAGIH_DEFAULT_DIRECT', 'Usulan untuk DIRECT', '', 'dok'], ['DOKTAGIH_DEFAULT_INDIRECT', 'Usulan untuk INDIRECT', '', 'dok'], ['DOKTAGIH_DEFAULT_BELUM', 'Usulan bila jenis customer belum jelas', '', 'dok']]],
   ['sinkron', 'Sinkron', [['SINKRON_OTOMATIS', 'Sinkron otomatis', 'tiap 15 menit ke sheet unit', 'bool'], ['SINKRON_JAM', 'Jam aktif', 'WIB, mis. 07:00-20:00', 'text'],
     ['SINKRON_HARI', 'Hari sinkron', '', 'sel', [['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']]], ['KONFIRMASI_TAB_BARU', 'Tab bulan baru dikonfirmasi admin', 'sebelum ditulis ke sheet', 'bool'],
     ['CEK_SAJA_HARI', 'Sheet baru mulai "Cek saja"', 'lalu admin diingatkan ganti ke Update', 'num', 0, 60, 'hari'], ['SINKRON_KLIEN_DETIK', 'Tarik perubahan tim', 'browser mengambil perubahan anggota lain', 'num', 15, 300, 'detik']]],
-  ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak CLOSE', 'num', 30, 3650, 'hari'], 
+  ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak Closed', 'num', 30, 3650, 'hari'], 
     ['BACKUP_JAM', 'Jam backup harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan']]],
   ['aman', 'Keamanan', [['SESI_JAM', 'Sesi berakhir setelah', 'tanpa aktivitas', 'num', 1, 6, 'jam'], ['LOGIN_GAGAL_MAKS', 'Batas salah password', 'sebelum akun dikunci', 'num', 3, 20, 'kali'],
     ['KUNCI_MENIT', 'Lama akun terkunci', '', 'num', 1, 1440, 'menit'], ['PASSWORD_MIN', 'Panjang minimal password', '', 'num', 6, 64, 'huruf']]],
@@ -292,7 +292,7 @@ async function simpanPengaturan() {
 }
 function pindahTahapMassal(dari) {
   const nA = (jumlahOpenPerTahap('arsip')[dari] || 0) + (jumlahOpenPerTahap('ikut')[dari] || 0), n = (jumlahOpenPerTahap()[dari] || 0) + nA, tujuan = D.ref.tahap.filter(t => t.Aktif && !t.Penutup && t.Kode !== dari);
-  modal('Pindahkan BAST dari ' + esc(labelTahap(dari)), `<div class="muted">${n} BAST OPEN di tahap ini${nA ? ` (termasuk ${nA} di kontrak yang diarsipkan atau ikut kelompok)` : ''} dipindahkan sekaligus. Setiap perpindahan tercatat di riwayat & Log.</div>
+  modal('Pindahkan BAST dari ' + esc(labelTahap(dari)), `<div class="muted">${n} BAST Open di tahap ini${nA ? ` (termasuk ${nA} di kontrak yang diarsipkan atau ikut kelompok)` : ''} dipindahkan sekaligus. Setiap perpindahan tercatat di riwayat & Log.</div>
    <label class="of"><span>Ke tahap</span><select class="inp" id="ptKe">${opsi(tujuan.map(t => [t.Kode, t.Label]))}</select></label>
    <label class="of"><span>Keterangan</span><input class="inp" id="ptKet" maxlength="200" placeholder="mis. tahap digabung"></label>`,
    [{ l: 'Batal' }, { l: 'Pindahkan', pri: true, fn: d => {

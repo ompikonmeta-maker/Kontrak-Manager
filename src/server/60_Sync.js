@@ -760,7 +760,7 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
         EndCustomer: f.EndCustomer !== undefined ? f.EndCustomer : (data.END_CUSTOMER || ''), NilaiKontrak: KD.bacaRupiah(f.NilaiKontrak !== undefined ? f.NilaiKontrak : (data.NILAI || '')).v || '', TahunProject: /^(19|20)\d\d$/.test(String(f.TahunProject || data.TAHUN || '').trim()) ? String(f.TahunProject || data.TAHUN).trim() : '',
         PIC: f.PIC || '', UIC: f.UIC !== undefined ? f.UIC : uicS ? uicS : (Repo.semua('Ref_UIC').some(function (u) { return u.Kode === 'SO-FF'; }) ? 'SO-FF' : ''),
         UpdateDetil: f.UpdateDetil !== undefined ? f.UpdateDetil : String(data.KET_UPDATE || '').slice(0, 500) },
-        buatBast: true, tahapAwal: f.KodeTahap || '', sumber: 'SHEET', infoSumber: info, catatan: 'dari Antrian ' + a.AntrianID + (uicS ? ' · UIC ikut sheet: ' + uicS : '') + ' · ' + info }, c);   // F4a.2: langsung 1 BAST di tahap pertama, tanpa verifikasi
+        buatBast: true, tahapAwal: f.KodeTahap || '', sumber: 'SHEET', infoSumber: info, catatan: 'dari Antrean ' + a.AntrianID + (uicS ? ' · UIC ikut sheet: ' + uicS : '') + ' · ' + info }, c);   // F4a.2: langsung 1 BAST di tahap pertama, tanpa verifikasi
       var b = r.bundle;
       tambah.Kontrak.push(b.k); tambah.Indeks.push(barisIndeks_(b.k));
       b.bast.forEach(function (x) { tambah.BAST.push(x); }); r.riwayat.forEach(function (x) { tambah.RiwayatTahap.push(x); }); b.kend.forEach(function (x) { tambah.Kendala.push(x); });
@@ -772,7 +772,7 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
   });
   Object.keys(tambah).forEach(function (tab) { if (tambah[tab].length) Repo.besarTambah(tab, tambah[tab]); });
   Repo.ubahBanyak('Antrian', selesai);
-  if (out.dibuat.length) catat_(ctx, 'DAFTAR_ANTRIAN', 'Antrian', '—', out.dibuat.length + ' kontrak didaftarkan dari Antrian');
+  if (out.dibuat.length) catat_(ctx, 'DAFTAR_ANTRIAN', 'Antrian', '—', out.dibuat.length + ' kontrak didaftarkan dari Antrean');
   // F4b.2: kontrak dari Antrian yang langsung diberi PIC → notif ke PIC itu; Antrian yang sudah habis → notif Antrian selesai
   try { bundles.forEach(function (b) { notifSetelahOp_(null, b.k, ctx); }); tutupAntrian_(); Notif.simpan(); } catch (e) { Notif.lupakan(); }
   out.seq = bundles.length ? Repo.feedTambah({ bundles: bundles }) : Repo.seq();
@@ -786,7 +786,7 @@ AKSI['antrian.alias'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx)
   var row = Repo.besarBaca('Kontrak', kid); wajib_(row, 'Kontrak tidak ditemukan.', 'TIDAK_ADA'); cekTerlihat_(ctx, row);
   var semuaB = bundleSemua_(), lama = semuaB[kid];
   lama.alias = Repo.semua('KontrakAlias').filter(function (x) { return x.KontrakID === kid; }).map(bersih_);
-  var hasil = KD.jalankan('alias.tambah', lama, { NoAsli: a.NoKontrak, sumber: 'ANTRIAN', catatan: 'dari Antrian ' + a.AntrianID }, ctxKD_(ctx));
+  var hasil = KD.jalankan('alias.tambah', lama, { NoAsli: a.NoKontrak, sumber: 'ANTRIAN', catatan: 'dari Antrean ' + a.AntrianID }, ctxKD_(ctx));
   var seq = terapkanHasil_(lama, hasil, ctx);
   Repo.ubah('Antrian', a.AntrianID, { Status: 'DIALIASKAN', KontrakID: kid, DiprosesOleh: ctx.user.Username, DiprosesPada: Repo.sekarang() });
   return { bundle: hasil.bundle, seq: seq, antrian: daftarAntrian_(ctx.payload.saring) };
@@ -819,7 +819,7 @@ function cariAntrian_(ql, qn) {
 AKSI['antrian.buka'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx) {
   var a = Repo.cari('Antrian', String(ctx.payload.id || '')), ket = String(ctx.payload.catatan || '').trim();
   wajib_(a && (a.Status === 'DIABAIKAN' || a.Status === 'BUKAN_FF'), 'Nomor ini tidak sedang diabaikan.');
-  Repo.ubah('Antrian', a.AntrianID, { Status: 'BARU', Catatan: 'dikembalikan ke Antrian' + (ket ? ': ' + ket : '') + ' (sebelumnya ' + a.Status + (a.Catatan ? ': ' + a.Catatan : '') + ')', DiprosesOleh: '', DiprosesPada: '' });
+  Repo.ubah('Antrian', a.AntrianID, { Status: 'BARU', Catatan: 'dikembalikan ke Antrean' + (ket ? ': ' + ket : '') + ' (sebelumnya ' + a.Status + (a.Catatan ? ': ' + a.Catatan : '') + ')', DiprosesOleh: '', DiprosesPada: '' });
   catat_(ctx, 'BUKA_ANTRIAN', 'Antrian', a.AntrianID, a.NoKontrak + (ket ? ' · ' + ket : ''));
   return { antrian: daftarAntrian_(ctx.payload.saring) };
 } };
@@ -859,7 +859,7 @@ function migrasiF4a2_(catatan, oleh) {
     if (nVerif || nAR) Repo.lupakan('Kontrak');
   }
   if (nVerif) catatan.push(nVerif + ' kontrak "perlu verifikasi" ditandai terverifikasi');
-  if (nAR) catatan.push(nAR + ' kontrak CLOSE: UIC diganti AR');
+  if (nAR) catatan.push(nAR + ' kontrak Closed: UIC diganti AR');
   // pemetaan target
   var kol = Repo.semua('TargetKolom').map(bersih_), baru = [], ubahT = [];
   var perT = {}; kol.forEach(function (k) { (perT[k.TargetID] = perT[k.TargetID] || []).push(k); });

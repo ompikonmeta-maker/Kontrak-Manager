@@ -62,7 +62,7 @@ function wajibAktif_(b, kid) {
 function wajibBebas_(b) {
   wajib_(!KD.t(b.k.IndukID), b.k.NoKontrak + ' sudah ikut ' + (b.k.Ikut === 'PRECEDING' ? 'kontrak preceding' : KD.LABEL_IKUT[b.k.Ikut] + ' ' + b.k.KodeGrup) + '.', 'SUDAH_IKUT');
   wajib_(!KD.t(b.k.Grup), b.k.NoKontrak + ' adalah nomor ' + KD.LABEL_GRUP[b.k.Grup] + ' sendiri.', 'SUDAH_IKUT');
-  wajib_(b.k.StatusKontrak !== 'CLOSE', b.k.NoKontrak + ' sudah CLOSE; tidak bisa digabung.', 'SUDAH_CLOSE');
+  wajib_(b.k.StatusKontrak !== 'CLOSE', b.k.NoKontrak + ' sudah Closed; tidak bisa digabung.', 'SUDAH_CLOSE');
 }
 /** Tahap awal induk = tahap paling awal di antara anggota (yang belum punya BAST: tahap pertama). */
 function tahapAwalGrup_(list, ref) {

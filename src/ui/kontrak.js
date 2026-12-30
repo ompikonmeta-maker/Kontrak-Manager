@@ -40,11 +40,11 @@ function kuChip(b) {
 function statusPill(b) {
   const s = KD.statusKontrak(b, D.ref);
   if (KD.bool(b.k.Arsip)) return '<span class="pill p-dim">Diarsipkan</span>';
-  if (s.status === 'CLOSE') return '<span class="pill p-ok"><span class="dot"></span>CLOSE</span>';
+  if (s.status === 'CLOSE') return '<span class="pill p-ok"><span class="dot"></span>Closed</span>';
   if (s.menunggu) return '<span class="pill p-warn"><span class="dot"></span>Menunggu BAST lanjutan</span>';
   const h = hitungBast(b);
-  if (h.close > 0) return `<span class="pill p-info" title="${h.close} dari ${h.n} BAST sudah close"><span class="dot"></span>Parsial ${h.close}/${h.n} close</span>`;
-  return '<span class="pill p-dim">OPEN</span>';
+  if (h.close > 0) return `<span class="pill p-info" title="${h.close} dari ${h.n} BAST sudah Closed"><span class="dot"></span>Parsial ${h.close}/${h.n} Closed</span>`;
+  return '<span class="pill p-dim">Open</span>';
 }
 function custPill(k) { const j = jc(k); return `<span class="pill ${j === 'DIRECT' ? 'p-dim' : j === 'INDIRECT' ? 'p-vio' : 'p-warn'}">${KD.LABEL_JC[j]}</span>`; }
 function avatarPic(n, sm) { return n ? `<span class="av ${sm ? 'sm' : ''}">${esc(String(n)[0].toUpperCase())}</span>` : `<span class="av none ${sm ? 'sm' : ''}">?</span>`; }
@@ -71,7 +71,7 @@ function ribuan(x) { const s = String(x == null ? '' : x).trim(); return /^\d+$/
 function opsi(list, val, kosong) { return (kosong !== undefined ? `<option value="">${esc(kosong)}</option>` : '') + list.map(o => { const v = typeof o === 'string' ? o : o[0], l = typeof o === 'string' ? o : o[1]; return `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`; }).join(''); }
 const aktifRef = list => (list || []).filter(x => x.Aktif);
 const tandai = (t, q) => { const i = String(t).toLowerCase().indexOf(q.toLowerCase()); return i < 0 || !q ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-const SUMBER_ALIAS = { KOREKSI: 'koreksi nomor', ANTRIAN: 'disamakan dari Antrian', UPLOAD: 'dari upload Excel', GABUNG: 'digabung dari kontrak dobel', ADENDUM: 'nomor sebelum adendum', KODE: 'kode BAKD / BAST Eksepsi' };
+const SUMBER_ALIAS = { KOREKSI: 'koreksi nomor', ANTRIAN: 'disamakan dari Antrean', UPLOAD: 'dari upload Excel', GABUNG: 'digabung dari kontrak dobel', ADENDUM: 'nomor sebelum adendum', KODE: 'kode BAKD / BAST Eksepsi' };
 
 /* ---------- filter & pencarian (di browser, §4.4) ---------- */
 function aliasCocok(b, q) {
@@ -113,7 +113,7 @@ const QUICK = [
   ['perikatan', 'BAKD belum ada nomor perikatan', b => bakdTanpaNomor(b.k)],
   // v5.20.1: kenapa angka CLOSE beda dengan Laporan
   ['dobel', 'Tidak dihitung di Laporan', b => !dihitungLap(b)],
-  ['tanpasertim', 'CLOSE tanpa tanggal Sertim AR', b => b.k.StatusKontrak === 'CLOSE' && dihitungLap(b) && !sertimAkhir(b)]
+  ['tanpasertim', 'Closed tanpa tanggal Sertim AR', b => b.k.StatusKontrak === 'CLOSE' && dihitungLap(b) && !sertimAkhir(b)]
 ];
 /** Jumlah BAST close & total (BAST yang dihapus tidak dihitung). */
 function hitungBast(b) { const l = KD.hidup(b.bast); return { n: l.length, close: l.filter(x => KD.bastClose(x, D.ref)).length }; }
@@ -128,7 +128,7 @@ function lolosStatus(b, st) {
 /** v5.20.1: kartu Beranda menghitung BAST / kendala / rupiah, daftar ini menghitung kontrak → jumlah yang sama ditulis di kaki daftar. */
 function jumlahIsi(rows) {
   const f = S.kf, jm = fn => rows.reduce((a, b) => a + fn(b), 0).toLocaleString('id-ID');
-  const x = !rows.length ? '' : f.quick === 'bastjalan' ? jm(b => bastJalan(b).length) + ' BAST OPEN' : f.quick === 'kend' ? jm(b => KD.kendalaAktif(b).length) + ' kendala aktif' : S.ksort && S.ksort.k === 'nilai' ? 'total ' + rp(rows.reduce((a, b) => a + nilaiSekali(b), 0)) : '';
+  const x = !rows.length ? '' : f.quick === 'bastjalan' ? jm(b => bastJalan(b).length) + ' BAST Open' : f.quick === 'kend' ? jm(b => KD.kendalaAktif(b).length) + ' kendala aktif' : S.ksort && S.ksort.k === 'nilai' ? 'total ' + rp(rows.reduce((a, b) => a + nilaiSekali(b), 0)) : '';
   return x ? ` · <b>${x}</b>` : '';
 }
 /** v5.20.1: Kontrak › CLOSE bisa lebih besar dari Laporan. Bedanya ditulis, dan kontraknya bisa dibuka. */
@@ -136,7 +136,7 @@ function catatanLaporan() {
   const c = kontrakAktif().filter(b => b.k.StatusKontrak === 'CLOSE'), dobel = c.filter(b => !dihitungLap(b)).length, tanpa = c.filter(b => dihitungLap(b) && !sertimAkhir(b)).length;
   if (!dobel && !tanpa) return '';
   const nf = n => n.toLocaleString('id-ID'), sebab = [dobel ? `<button type="button" class="lnkb" data-klap="dobel">${nf(dobel)} nomor kelompok atau preceding</button> supaya tidak dobel` : '', tanpa ? `<button type="button" class="lnkb" data-klap="tanpasertim">${nf(tanpa)} kontrak</button> belum punya tanggal Sertim AR` : ''].filter(Boolean);
-  return `<div class="muted ktnote">Laporan menghitung ${nf(c.length - dobel - tanpa)} dari ${nf(c.length)} kontrak CLOSE. Tidak dihitung: ${sebab.join(', dan ')}.</div>`;
+  return `<div class="muted ktnote">Laporan menghitung ${nf(c.length - dobel - tanpa)} dari ${nf(c.length)} kontrak Closed. Tidak dihitung: ${sebab.join(', dan ')}.</div>`;
 }
 /** Kolom Tahap: satu kontrak banyak BAST → status setiap BAST terlihat tanpa diklik (C10). */
 function tahapSel(b) {
@@ -225,7 +225,7 @@ function pagerHtml(np) {
 function kosongHtml(aktifF) {
   if (!semuaKontrak().length) return `<div class="muted" style="text-align:center;padding:32px">Belum ada kontrak. ${can('kontrak.import') ? 'Klik <b>Tambah kontrak</b>, <b>Upload Excel</b>, atau Import data lama dari halaman Upload.' : can('kontrak.daftar') ? 'Klik <b>Tambah kontrak</b>.' : ''}</div>`;
   const f = S.kf, q = f.q.trim(), qk = QUICK.find(x => x[0] === f.quick), fl = aktifF.map(k => `${KF_LABEL[k]}: ${kfNilaiLabel(k, f[k])}`).concat(qk ? [qk[1]] : []);
-  const st = { OPEN: ' OPEN', CLOSE: ' CLOSE', ARSIP: ' yang diarsipkan' }[f.st] || '', arsip = q && f.st !== 'ARSIP' && semuaKontrak().some(b => KD.bool(b.k.Arsip) && cocokCari(b, q));
+  const st = { OPEN: ' Open', CLOSE: ' Closed', ARSIP: ' yang diarsipkan' }[f.st] || '', arsip = q && f.st !== 'ARSIP' && semuaKontrak().some(b => KD.bool(b.k.Arsip) && cocokCari(b, q));
   const lain = f.st === 'OPEN' || f.st === 'CLOSE' ? (() => { const s = f.st; f.st = ''; const n = terfilter().length; f.st = s; return n; })() : 0;
   const judul = q ? (/\d/.test(q) && !/\s/.test(q) ? `Tidak ada kontrak${st} bernomor ${esc(q)}` : `Tidak ada kontrak${st} yang cocok dengan “${esc(q)}”`) : `Tidak ada kontrak${st}${fl.length ? ' dengan pilihan ini' : ''}`;
   const ket = lain ? `Ada ${lain.toLocaleString('id-ID')} yang cocok di status lain.` : q ? (fl.length ? 'Mungkin tertahan pilihan filter, salah ketik, atau sudah masuk arsip.' : 'Mungkin salah ketik, atau sudah masuk arsip.') : fl.length ? '' : 'Belum ada isinya.';
@@ -239,12 +239,12 @@ function viewKontrak() {
   const sel = (id, lbl, list, v) => `<label class="fd"><span>${lbl}</span><select class="inp" id="${id}" aria-label="${lbl}">${opsi(list, v, 'Semua')}</select></label>`;
   const bolehPilih = can('pic.atur') || can('kontrak.update'), kolSt = f.st === '' || f.st === 'ARSIP';   // v5.4.0 (6B): kolom Status hanya di Semua & Diarsipkan
   const nTab = st => semuaKontrak().filter(b => lolosStatus(b, st)).length;
-  const nPar = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && parsialJalan(b)).length, ketTab = v => nPar && (v === 'OPEN' || v === 'CLOSE' || v === '') ? ` title="${nPar} kontrak sebagian BAST-nya sudah selesai: dihitung di OPEN dan di CLOSE, sekali di Semua. Diarsipkan tidak masuk Semua."` : '';
+  const nPar = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && parsialJalan(b)).length, ketTab = v => nPar && (v === 'OPEN' || v === 'CLOSE' || v === '') ? ` title="${nPar} kontrak sebagian BAST-nya sudah selesai: dihitung di Open dan di Closed, sekali di Semua. Diarsipkan tidak masuk Semua."` : '';
   const aktifF = Object.keys(KF_LABEL).filter(k => f[k]), adaFilter = Object.keys(S.kf).some(x => x !== 'st' && S.kf[x]);
   const kosong = kosongHtml(aktifF);
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px;padding-top:10px">
-   <div class="ktabs" role="group" aria-label="Status">${[['OPEN', 'OPEN'], ['CLOSE', 'CLOSE'], ['', 'Semua'], ['ARSIP', 'Diarsipkan']].map(([v, l]) => `<button data-kst="${v}" class="${f.st === v ? 'on' : ''}" aria-pressed="${f.st === v}"${ketTab(v)}>${l}<small>${nTab(v).toLocaleString('id-ID')}</small></button>`).join('')}</div>
-   ${nPar && f.st !== 'ARSIP' ? (() => { const o = nTab('OPEN'), c = nTab('CLOSE'), a = nTab(''); return `<div class="muted ktnote">${nPar.toLocaleString('id-ID')} kontrak sebagian BAST-nya selesai: dihitung di OPEN dan CLOSE, sekali di Semua${o + c - nPar === a ? ` (${o.toLocaleString('id-ID')} + ${c.toLocaleString('id-ID')} − ${nPar.toLocaleString('id-ID')} = ${a.toLocaleString('id-ID')})` : ''}. Diarsipkan tidak masuk Semua.</div>`; })() : ''}
+   <div class="ktabs" role="group" aria-label="Status">${[['OPEN', 'Open'], ['CLOSE', 'Closed'], ['', 'Semua'], ['ARSIP', 'Diarsipkan']].map(([v, l]) => `<button data-kst="${v}" class="${f.st === v ? 'on' : ''}" aria-pressed="${f.st === v}"${ketTab(v)}>${l}<small>${nTab(v).toLocaleString('id-ID')}</small></button>`).join('')}</div>
+   ${nPar && f.st !== 'ARSIP' ? (() => { const o = nTab('OPEN'), c = nTab('CLOSE'), a = nTab(''); return `<div class="muted ktnote">${nPar.toLocaleString('id-ID')} kontrak sebagian BAST-nya selesai: dihitung di Open dan Closed, sekali di Semua${o + c - nPar === a ? ` (${o.toLocaleString('id-ID')} + ${c.toLocaleString('id-ID')} − ${nPar.toLocaleString('id-ID')} = ${a.toLocaleString('id-ID')})` : ''}. Diarsipkan tidak masuk Semua.</div>`; })() : ''}
    ${f.st === 'CLOSE' ? catatanLaporan() : ''}
    <div class="ktools">
     <div class="search">${ic('search', 's')}<input id="kq" placeholder="Cari nomor, SO/MI, pelanggan" value="${esc(f.q)}" autocomplete="off"></div>
@@ -384,10 +384,10 @@ function bulkPicHtml() {
     const ids = selAktif(), peta = bagiRata(ids) || {}, nanti = { ...beban }, ps = picList(), ikut = ps.filter(p => !tanpa.has(p)).length;
     ids.forEach(id => { const k = kontrak(id).k, p = peta[id]; if (!p || k.StatusKontrak === 'CLOSE') return; if (nanti[k.PIC] !== undefined) nanti[k.PIC]--; nanti[p]++; });
     isi = `<div class="bbagi" role="group" aria-label="Dibagi rata ke siapa saja"><div class="bbk"><b>Dibagi ke ${ikut === ps.length ? 'semua PIC (' + ikut + ')' : ikut + ' dari ' + ps.length + ' PIC'}</b><span>Klik nama untuk ikut atau tidak ikut.</span><button type="button" class="bbl" data-bsemua="1" ${ikut === ps.length ? 'disabled' : ''}>Pilih semua</button><button type="button" class="bbl" data-bsemua="0" ${ikut ? '' : 'disabled'}>Kosongkan</button></div>
-     <div class="brata">${ps.map(p => { const on = !tanpa.has(p), ubah = ikut && nanti[p] !== beban[p]; return `<button type="button" class="bpic ${on ? 'on' : ''}" data-brata="${esc(p)}" role="checkbox" aria-checked="${on}" aria-label="${esc(p)}, sekarang ${beban[p]} kontrak OPEN${ubah ? ', sesudah dibagi ' + nanti[p] : ''}"><i>${on ? ic('check', 's') : ''}</i>${esc(p)} <span class="tnum">${beban[p]}${ubah ? ` → <b>${nanti[p]}</b>` : ''}</span></button>`; }).join('')}</div>
-     <div class="bbn">${ikut ? 'Angka = kontrak OPEN sekarang → sesudah dibagi. Yang paling sedikit dapat lebih dulu.' : 'Belum ada yang dipilih. Klik minimal satu nama.'}</div></div>`;
+     <div class="brata">${ps.map(p => { const on = !tanpa.has(p), ubah = ikut && nanti[p] !== beban[p]; return `<button type="button" class="bpic ${on ? 'on' : ''}" data-brata="${esc(p)}" role="checkbox" aria-checked="${on}" aria-label="${esc(p)}, sekarang ${beban[p]} kontrak Open${ubah ? ', sesudah dibagi ' + nanti[p] : ''}"><i>${on ? ic('check', 's') : ''}</i>${esc(p)} <span class="tnum">${beban[p]}${ubah ? ` → <b>${nanti[p]}</b>` : ''}</span></button>`; }).join('')}</div>
+     <div class="bbn">${ikut ? 'Angka = kontrak Open sekarang → sesudah dibagi. Yang paling sedikit dapat lebih dulu.' : 'Belum ada yang dipilih. Klik minimal satu nama.'}</div></div>`;
   } else isi = `<select class="inp" id="bulkPic" aria-label="PIC untuk kontrak terpilih">${opsi(picList().concat([['__none', '(Tanpa PIC)']]), '', 'Pilih PIC…')}</select>`;
-  return `<span class="seg bmode" role="group" aria-label="Cara atur PIC"><button type="button" data-bmode="satu" class="${rata ? '' : 'on'}">Satu PIC</button><button type="button" data-bmode="rata" class="${rata ? 'on' : ''}" title="PIC dengan kontrak OPEN paling sedikit dapat lebih dulu">Bagi rata</button></span>${isi}<button class="btn pri sm" id="bulkGo">Terapkan PIC</button>`;
+  return `<span class="seg bmode" role="group" aria-label="Cara atur PIC"><button type="button" data-bmode="satu" class="${rata ? '' : 'on'}">Satu PIC</button><button type="button" data-bmode="rata" class="${rata ? 'on' : ''}" title="PIC dengan kontrak Open paling sedikit dapat lebih dulu">Bagi rata</button></span>${isi}<button class="btn pri sm" id="bulkGo">Terapkan PIC</button>`;
 }
 /** peta { KontrakID: PIC baru }. Satu toast + Batalkan (8 detik) mengembalikan PIC lama semua kontrak. */
 function terapkanPicMassal(peta) {
@@ -415,7 +415,7 @@ function arsipSection() {
   if (q.length < 3 || S.kf.st === 'ARSIP') return '';
   if (S.arsMemuat || S.arsQ !== q) return `<div class="card arsres"><div class="row"><span class="bspin" style="color:var(--accent)"></span><b>Mencari juga di kontrak lama…</b><span class="muted" style="font-size:12.5px">indeks semua kontrak · ±1–3 dtk</span></div></div>`;
   const h = S.arsHasil || [];
-  return `<div class="card arsres"><h2>${ic('log', 's')} Kontrak lama <small>${h.length} cocok · CLOSE lebih dari ${esc(D.cfg.ARSIP_SETELAH_HARI || '90')} hari, disimpan di arsip per tahun · tetap bisa dibuka &amp; dibuka kembali</small></h2>
+  return `<div class="card arsres"><h2>${ic('log', 's')} Kontrak lama <small>${h.length} cocok · Closed lebih dari ${esc(D.cfg.ARSIP_SETELAH_HARI || '90')} hari, disimpan di arsip per tahun · tetap bisa dibuka &amp; dibuka kembali</small></h2>
    ${h.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Kontrak</th><th>Status</th><th>Arsip</th><th>Close</th><th>PIC</th></tr></thead><tbody>
    ${h.map(r => `<tr class="click" data-lama="${esc(r.KontrakID)}"><td><span class="no">${esc(r.NoKontrak)}</span><span class="sub"><b style="color:var(--fg);font-weight:600">${esc(r.EndCustomer || r.NamaPelanggan || '')}</b> · ${esc(r.JudulKontrak)}</span>
      ${r.aliasCocok ? `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(r.aliasCocok.NoAsli, q)}</span> · ${SUMBER_ALIAS[r.aliasCocok.Sumber] || r.aliasCocok.Sumber} ${esc(wkt(r.aliasCocok.CreatedAt))} oleh ${esc(namaUser(r.aliasCocok.CreatedBy))}</span></span>` : ''}</td>
@@ -443,11 +443,11 @@ function bindArsip() {
 /** v4.7.0: nomor di Antrian yang diabaikan / bukan FF ikut tampil saat mencari. */
 function antrianCariHtml(q) {
   const xs = S.arsAntrian || []; if (!xs.length) return '';
-  return `<div class="card arsres"><h2>${ic('inbox', 's')} Di Antrian · diabaikan / bukan FF <small>${xs.length} cocok · belum jadi kontrak SKM · bisa dikembalikan ke Antrian bila UIC di sheet kembali ke FF</small></h2>
+  return `<div class="card arsres"><h2>${ic('inbox', 's')} Di Antrean · diabaikan / bukan FF <small>${xs.length} cocok · belum jadi kontrak SKM · bisa dikembalikan ke Antrean bila UIC di sheet kembali ke FF</small></h2>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Nomor di sheet</th><th>Status</th><th>Alasan</th><th>Sumber</th><th></th></tr></thead><tbody>
    ${xs.map(a => `<tr><td><span class="no">${tandai(a.NoKontrak, q)}</span>${copyNo(a.NoKontrak)}${a.Cust ? `<span class="sub">${esc(a.Cust)}</span>` : ''}</td><td><span class="pill p-dim">${a.Status === 'BUKAN_FF' ? 'BUKAN FF' : 'DIABAIKAN'}</span></td>
      <td class="muted" style="font-size:12.5px">${esc(a.Catatan || '—')}<br><span style="font-size:12.5px">${esc(namaUser(a.DiprosesOleh))} · ${esc(wkt(a.DiprosesPada))}</span></td><td class="muted" style="font-size:12.5px">${esc(a.NamaTarget)} · tab ${esc(a.Tab)} baris ${esc(a.Baris)}${a.Uic ? ' · UIC ' + esc(a.Uic) : ''}</td>
-     <td>${can('kontrak.daftar') ? `<button class="btn sm" data-arsantr="${esc(a.AntrianID)}">Kembalikan ke Antrian</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+     <td>${can('kontrak.daftar') ? `<button class="btn sm" data-arsantr="${esc(a.AntrianID)}">Kembalikan ke Antrean</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 async function bukaLama(kid) {
   S.drawer = kid; S.dlist = [kid]; S.dtab = 'proses'; S.lama = { kid, memuat: true };
@@ -475,7 +475,7 @@ function rayakanClose(b, bid) {
   const h = KD.hariSejak(String(b.k.CreatedAt || '').slice(0, 10), D.hariIni || hariIniStr());
   GD.cap = { kid: b.k.KontrakID, bid: bid || '', hari: h > 0 ? h : 0, t0: performance.now(), kertas: false };
   if (S.drawer !== b.k.KontrakID) setTimeout(() => {       // detailnya tidak terbuka → cap melayang sebentar di tengah layar
-    const e = document.createElement('div'); e.className = 'gcapw'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<span class="gcap">CLOSE</span><b>${esc(b.k.NoKontrak)}</b>${teksSelesai(GD.cap)}`; document.body.appendChild(e);
+    const e = document.createElement('div'); e.className = 'gcapw'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<span class="gcap">Closed</span><b>${esc(b.k.NoKontrak)}</b>${teksSelesai(GD.cap)}`; document.body.appendChild(e);
     capJatuh(e.firstElementChild, GD.cap); setTimeout(() => { Gerak.g(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' }).finished.then(() => e.remove(), () => e.remove()); }, 2300);
   }, 60);
 }
@@ -502,7 +502,7 @@ function gerakDetail(root, kid) {
   if (C && C.kid === kid && now - C.t0 < 6000) {             // 4B
     const ks = [...root.querySelectorAll('.bast')], kt = ks.find(x => C.bid && x.querySelector(`[data-b="${C.bid}"]`)) || ks[ks.length - 1];
     if (kt) {
-      kt.insertAdjacentHTML('beforeend', `<div class="gcapb" aria-hidden="true">${teksSelesai(C)}<span class="gcap">CLOSE</span></div>`); const w = kt.lastElementChild;
+      kt.insertAdjacentHTML('beforeend', `<div class="gcapb" aria-hidden="true">${teksSelesai(C)}<span class="gcap">Closed</span></div>`); const w = kt.lastElementChild;
       Gerak.g(kt, [{ transform: 'none' }, { transform: 'translateY(4px) rotate(.25deg)' }, { transform: 'translateY(-1px)' }, { transform: 'none' }], { duration: 210, delay: 240, easing: 'ease-out', sejak: C.t0 });
       capJatuh(w.querySelector('.gcap'), C); Gerak.g(w.querySelector('.ghs'), [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 380, sejak: C.t0 });
       setTimeout(() => { if (w.isConnected) Gerak.g(w, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished.then(() => w.remove(), () => w.remove()); }, 6000 - (now - C.t0));
@@ -610,7 +610,7 @@ function dProses(b, ro) {
     const w = `calc((100% - 100% / ${n}) * ${(Math.max(ci, 0) / Math.max(n - 1, 1)).toFixed(4)})`, from = S.prog[key] || '0px', h = KD.hariSejak(x.TglTahapMulai, D.hariIni);
     const dk = (D.ref.dokTagih.find(d => d.Kode === x.DokTagih) || {}).Label || '';
     return `<div class="bast${S.ostBuka === x.BASTID ? ' full' : ''}">
-     <div class="bast-h"><b title="${esc(x.BASTID)}">${esc(namaBast(x.BASTID))}</b><span class="pill ${x.DokTagih === 'BAA' ? 'p-vio' : 'p-dim'}" title="${esc(dk)}">${esc(x.DokTagih)}</span>${close ? '<span class="pill p-ok"><span class="dot"></span>CLOSE</span>' : '<span class="pill p-dim">OPEN</span>'}${Number(x.Siklus) > 1 ? `<span class="pill p-warn">Siklus ${esc(x.Siklus)} · reopen</span>` : ''}${par ? `<span class="pill p-info">${x.CakupanLokasi !== '' ? esc(x.CakupanLokasi) + ' lokasi' : basts.length === 1 ? 'semua lokasi' : 'lokasi belum diisi'}</span>` : ''}<span class="sp"></span>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="muted" style="font-size:12px">${close ? 'close ' + esc(tglId(x.TglTahapMulai)) : 'di tahap ini · batas ' + (cur.BatasAgingHari || 14) + ' hari'}</span>${ro ? '' : `<button class="btn sm" data-editb="${esc(x.BASTID)}">${ic('edit', 's')}Ubah</button>`}</div>
+     <div class="bast-h"><b title="${esc(x.BASTID)}">${esc(namaBast(x.BASTID))}</b><span class="pill ${x.DokTagih === 'BAA' ? 'p-vio' : 'p-dim'}" title="${esc(dk)}">${esc(x.DokTagih)}</span>${close ? '<span class="pill p-ok"><span class="dot"></span>Closed</span>' : '<span class="pill p-dim">Open</span>'}${Number(x.Siklus) > 1 ? `<span class="pill p-warn">Siklus ${esc(x.Siklus)} · reopen</span>` : ''}${par ? `<span class="pill p-info">${x.CakupanLokasi !== '' ? esc(x.CakupanLokasi) + ' lokasi' : basts.length === 1 ? 'semua lokasi' : 'lokasi belum diisi'}</span>` : ''}<span class="sp"></span>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="muted" style="font-size:12px">${close ? 'close ' + esc(tglId(x.TglTahapMulai)) : 'di tahap ini · batas ' + (cur.BatasAgingHari || 14) + ' hari'}</span>${ro ? '' : `<button class="btn sm" data-editb="${esc(x.BASTID)}">${ic('edit', 's')}Ubah</button>`}</div>
      <div class="otrack" style="--half:calc(100% / ${n} / 2)"><div class="rail"></div><div class="prog" data-key="${esc(key)}" data-w="${w}" style="width:${from}"></div>
       ${tl.map((t, i) => { const kunci = !close && ((kunciP && i !== ci) || sertimTerkunci(x, t));   // v5.9.0: Sertim AR terkunci sampai BAST Done bertanggal
         return `<button class="ost ${t.Penutup ? 'closer' : ''} ${kunci ? 'kunci' : ''} ${i < ci ? 'done' : ''} ${i === ci ? 'cur' : ''}" data-b="${esc(x.BASTID)}" data-t="${esc(t.Kode)}" ${ro || close || kunci ? 'disabled' : ''} title="${kunci ? esc(kunciP ? KD.PESAN_PERIKATAN : KD.PESAN_BAST_DULU) : esc(t.Label) + ' · ' + (i === ci ? 'tahap sekarang' : close ? 'BAST sudah close' : 'klik untuk pindah ke tahap ini')}"><span class="d">${kunci ? ic('lock', 's') : i < ci ? '✓' : i + 1}</span><span class="l">${esc(labelStep(t))}</span></button>`; }).join('')}</div>
@@ -627,12 +627,12 @@ function dProses(b, ro) {
   return `<div class="grid g64">
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
     <div class="row"><div><div class="eyebrow">Dokumen tagih</div><div style="font-weight:700;font-size:15px">${basts.length} BAST/BAA${par && lok !== '' ? ` · cakupan ${cak}/${esc(lok)} lokasi` : ''}</div></div><span class="sp"></span>${ro || kunciP ? '' : `<button class="btn sm ton" id="addBast">${ic('add', 's')}Tambah BAST/BAA${basts.length ? ' parsial' : ''}</button>`}</div>
-    ${s.menunggu ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Semua dokumen sudah close, tapi masih ada <b>${esc(s.sisa)} lokasi</b> tersisa. Kontrak tetap OPEN sampai BAST lanjutan dibuat.</span></div>` : ''}
+    ${s.menunggu ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Semua dokumen sudah close, tapi masih ada <b>${esc(s.sisa)} lokasi</b> tersisa. Kontrak tetap Open sampai BAST lanjutan dibuat.</span></div>` : ''}
     ${bastHtml}
     <div class="card upd" style="border-color:var(--accent)"><h2>Update detil ${tip('Ikut ditulis di kolom UPDATE SI sheet unit. Tersimpan otomatis 3 detik setelah berhenti mengetik, saat kotak ditinggalkan, atau Ctrl+Enter. Setiap perubahan masuk Riwayat.')}</h2>
      ${KD.bool(k.Arsip) ? `<div class="row" style="gap:8px"><span class="pill p-dim">Kendala: ${esc(ku ? labelKendala(ku.Jenis) : '—')}</span><span class="pill p-dim">UIC: ${esc(k.UIC || '—')}</span><span class="muted" style="font-size:12px">Diarsipkan: kendala, UIC dan Update detil terkunci. Kembalikan ke aktif dulu untuk mengubah.</span></div>` : `<div class="grid g2" style="gap:12px">
-      <label class="of"><span>1 · Kendala ${tip(semuaClose ? 'Kontrak CLOSE. Untuk membuka lagi pakai tombol Buka kembali.' : !basts.length ? 'Tambahkan BAST dulu.' : 'Satu kendala prioritas. Selesai → pilih kendala berikutnya bila masih ada.')}</span><select class="inp" id="dkend" ${ro || semuaClose || !basts.length ? 'disabled' : ''}>${opsi(jenisK.map(j => [j.Kode, j.Label]), ku ? ku.Jenis : '', 'Tidak ada kendala')}</select>${tandaSv(k.KontrakID, 'Kendala')}</label>
-      <label class="of"><span>2 · UIC ${tip(artiIstilah('UIC') + '<br>Terisi otomatis dari kendala (Tahap & aturan › Kendala); AR saat CLOSE. Bisa diganti.', 1)}</span><select class="inp" id="duic" ${ro ? 'disabled' : ''}>${opsi(uicList, k.UIC, 'Belum diisi')}</select>${tandaSv(k.KontrakID, 'UIC')}</label>
+      <label class="of"><span>1 · Kendala ${tip(semuaClose ? 'Kontrak Closed. Untuk membuka lagi pakai tombol Buka kembali.' : !basts.length ? 'Tambahkan BAST dulu.' : 'Satu kendala prioritas. Selesai → pilih kendala berikutnya bila masih ada.')}</span><select class="inp" id="dkend" ${ro || semuaClose || !basts.length ? 'disabled' : ''}>${opsi(jenisK.map(j => [j.Kode, j.Label]), ku ? ku.Jenis : '', 'Tidak ada kendala')}</select>${tandaSv(k.KontrakID, 'Kendala')}</label>
+      <label class="of"><span>2 · UIC ${tip(artiIstilah('UIC') + '<br>Terisi otomatis dari kendala (Tahap & aturan › Kendala); AR saat Closed. Bisa diganti.', 1)}</span><select class="inp" id="duic" ${ro ? 'disabled' : ''}>${opsi(uicList, k.UIC, 'Belum diisi')}</select>${tandaSv(k.KontrakID, 'UIC')}</label>
      </div>`}
      <label class="of"><textarea class="inp" id="dupd" aria-label="3 · Update detil" rows="3" maxlength="500" placeholder="Update terkini kontrak ini, mis. eviden 18/24 lokasi, sisa menunggu foto instalasi" ${ro ? 'disabled' : ''}>${esc(S.updDraft[k.KontrakID] !== undefined ? S.updDraft[k.KontrakID] : k.UpdateDetil || '')}</textarea></label>
      ${ro ? '' : `<div class="svst" id="dupdSt" aria-live="polite">${statusUpd(k)}</div>`}
@@ -736,7 +736,7 @@ function kalimatLog(l, kid) {
 }
 /* v5.5.0 (5E): keputusan dari notif sheet unit sebagai kalimat; catatan panjang dilipat "selengkapnya" */
 const PUTUS_KAL = { 'PINDAH_UIC|IKUTI': 'memilih <b>ikuti sheet</b>: kontrak dipindah ke unit lain', 'PINDAH_UIC|TETAP_FF': 'memilih <b>tetap FF</b> (UIC di sheet ditulis ulang)',
-  'DATA_BERUBAH|SALIN': 'menyalin data dari sheet ke SKM', 'DATA_BERUBAH|TIDAK': 'memutuskan data dari sheet <b>tidak perlu</b> disalin', 'KEMBALI_FF|TETAP_CLOSE': 'memilih kontrak <b>tetap CLOSE</b>', 'KEMBALI_FF|BUKA': 'membuka lagi kontrak' };
+  'DATA_BERUBAH|SALIN': 'menyalin data dari sheet ke SKM', 'DATA_BERUBAH|TIDAK': 'memutuskan data dari sheet <b>tidak perlu</b> disalin', 'KEMBALI_FF|TETAP_CLOSE': 'memilih kontrak <b>tetap Closed</b>', 'KEMBALI_FF|BUKA': 'membuka lagi kontrak' };
 function kalimatPutus(c) {
   const m = /^([A-Z_]+) → ([A-Z_]+)(?: · ([\s\S]*))?$/.exec(String(c || ''));
   if (!m) return 'memutuskan notifikasi sheet unit' + (c ? ': ' + esc(c) : '');
@@ -842,7 +842,7 @@ function pindahTahap(b, bastId, ke) {
   if (sertimTerkunci(x, t)) { toast(KD.PESAN_BAST_DULU, true); return; }
   const mundur = dari && t.Urutan < dari.Urutan;
   const hari = hariIniStr(), done = t.Kode === KD.KODE_BAST_DONE, adaDetil = !!String(b.k.UpdateDetil || '').trim();
-  modal(`${mundur ? 'Mundur' : 'Pindah'} ke ${esc(t.Label)}?`, `<div class="muted">${esc(namaBast(x.BASTID))}: ${esc(dari ? dari.Label : x.KodeTahap)} → <b>${esc(t.Label)}</b>${t.Penutup ? '. Ini tahap penutup: BAST menjadi <b>CLOSE</b>, UIC otomatis <b>AR</b>.' : ''}</div>
+  modal(`${mundur ? 'Mundur' : 'Pindah'} ke ${esc(t.Label)}?`, `<div class="muted">${esc(namaBast(x.BASTID))}: ${esc(dari ? dari.Label : x.KodeTahap)} → <b>${esc(t.Label)}</b>${t.Penutup ? '. Ini tahap penutup: BAST menjadi <b>Closed</b>, UIC otomatis <b>AR</b>.' : ''}</div>
     ${done ? `<label class="of"><span>Tanggal BAST Done (wajib)</span><input class="inp" type="date" id="mTglD" value="${esc(x.TglBastDone || hari)}" max="${hari}"><small>Tanggal yang tertulis di dokumen BAST. Ditulis ke UPDATE SI: BAST DONE tanggal dd/mm/yyyy.</small></label>` : ''}
     ${t.Penutup ? `<label class="of"><span>Tanggal serah terima ke AR (wajib)</span><input class="inp" type="date" id="mTglS" value="${esc(x.TglSertimAR || hari)}" max="${hari}"></label>
       <label class="of"><span>Nama penerima di AR (wajib)</span><input class="inp" id="mPen" maxlength="80" list="mPenList" value="${esc(x.PenerimaAR || '')}" placeholder="ketik nama"><datalist id="mPenList">${namaPenerimaAR().map(n => `<option value="${esc(n)}">`).join('')}</datalist><small>Ketik bebas; nama yang pernah dipakai muncul sebagai saran.</small></label>` : ''}
@@ -868,7 +868,7 @@ const sertimTerkunci = (x, t) => !!(t && t.Penutup && !String(x.TglBastDone || '
 function isiTanggalBastModal(b, bid) {
   const x = b.bast.find(z => z.BASTID === bid), tp = KD.penutup(D.ref), hari = hariIniStr();
   if (!x || !tp) return;
-  modal('Isi tanggal BAST', `<div class="muted">${esc(namaBast(x.BASTID))} · ${esc(b.k.NoKontrak)}. Setelah disimpan, BAST langsung pindah ke <b>${esc(tp.Label)}</b> (CLOSE) dengan tanggal Sertim di bawah.</div>
+  modal('Isi tanggal BAST', `<div class="muted">${esc(namaBast(x.BASTID))} · ${esc(b.k.NoKontrak)}. Setelah disimpan, BAST langsung pindah ke <b>${esc(tp.Label)}</b> (Closed) dengan tanggal Sertim di bawah.</div>
     <label class="of"><span>Tanggal BAST Done (wajib)</span><input class="inp" type="date" id="mTglD" value="" max="${hari}"><small>Tanggal yang tertulis di dokumen BAST.</small></label>
     <div class="grid g2"><label class="of"><span>Tanggal Sertim AR (wajib) ${tip(artiIstilah('Sertim', 'AR'))}</span><input class="inp" type="date" id="mTglS" value="${esc(x.TglSertimAR || '')}" max="${hari}"></label>
     <label class="of"><span>Penerima di AR (wajib)</span><input class="inp" id="mPen" maxlength="80" list="mPenList" value="${esc(x.PenerimaAR || '')}"><datalist id="mPenList">${namaPenerimaAR().map(n => `<option value="${esc(n)}">`).join('')}</datalist></label></div>`,
@@ -950,7 +950,7 @@ function arsipModal(ids, selesai) {
   const saranBatal = '<div class="note info" style="font-size:12.5px">' + ic('info', 's') + '<span class="tx"><b>Kontrak batal?</b> Pilih kendala <b>CANCEL</b> di detail kontrak (1 · Kendala): UIC jadi COMM-[segment], nilainya ditulis sekali ke sheet unit, lalu kontrak diarsipkan otomatis dan tetap bisa dicari.</span></div>';
   if (satu && !close.length) {
     // kontrak belum CLOSE: dobel → gabungkan; batal → kendala CANCEL
-    modal('Arsipkan ' + esc(ids[0]) + '?', `<div class="muted" style="font-size:13px">Arsip manual hanya untuk kontrak <b>CLOSE</b> (Selesai). Kontrak ini belum CLOSE.</div>
+    modal('Arsipkan ' + esc(ids[0]) + '?', `<div class="muted" style="font-size:13px">Arsip manual hanya untuk kontrak <b>Closed</b> (Selesai). Kontrak ini belum Closed.</div>
       ${saranBatal}
       <div class="of"><span><b>Kontrak dobel?</b> Gabungkan ke kontrak lain</span><input class="inp mono" id="mGb" list="mGbList" placeholder="ketik nomor kontrak atau ID tujuan (mis. K-000044)" maxlength="120">
         <datalist id="mGbList">${semuaKontrak().filter(b => b.k.KontrakID !== ids[0] && !KD.bool(b.k.Arsip)).slice(0, 400).map(b => `<option value="${esc(b.k.KontrakID)}">${esc(b.k.NoKontrak)} · ${esc(custName(b.k))}</option>`).join('')}</datalist>
@@ -963,13 +963,13 @@ function arsipModal(ids, selesai) {
     q.addEventListener('input', cek); q.addEventListener('change', cek); cek();
     return;
   }
-  modal(close.length === 1 ? 'Arsipkan ' + esc(close[0]) + '?' : 'Arsipkan ' + close.length + ' kontrak?', `<div class="muted" style="font-size:13px">Alasan: <b>Selesai</b>. Kontrak CLOSE yang diarsipkan tidak tampil di daftar aktif dan Perlu Perhatian; nilai akhirnya tetap ditulis sekali ke sheet unit. Data tetap tersimpan dan bisa dikembalikan dari filter <b>Diarsipkan</b>.</div>
-    ${lain ? `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">${lain} kontrak belum CLOSE dilewati (arsip manual hanya untuk CLOSE). Dobel: buka kontraknya › Arsipkan › Gabungkan.</span></div>${saranBatal}` : ''}
+  modal(close.length === 1 ? 'Arsipkan ' + esc(close[0]) + '?' : 'Arsipkan ' + close.length + ' kontrak?', `<div class="muted" style="font-size:13px">Alasan: <b>Selesai</b>. Kontrak Closed yang diarsipkan tidak tampil di daftar aktif dan Perlu Perhatian; nilai akhirnya tetap ditulis sekali ke sheet unit. Data tetap tersimpan dan bisa dikembalikan dari filter <b>Diarsipkan</b>.</div>
+    ${lain ? `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">${lain} kontrak belum Closed dilewati (arsip manual hanya untuk Closed). Dobel: buka kontraknya › Arsipkan › Gabungkan.</span></div>${saranBatal}` : ''}
     <label class="of"><span>Catatan (boleh kosong)</span><input class="inp" id="mAr" placeholder="mis. BAST takeout lengkap" maxlength="200"></label>`,
     [{ l: 'Batal' }, ...(close.length ? [{ l: 'Arsipkan', pri: true, bhy: 1, fn: d => {
       const cat = d.querySelector('#mAr').value.trim();
       const ok = close.filter(id => jalankanOp('kontrak.arsip', id, { jenis: 'SELESAI', catatan: cat })).length;
-      toast(ok + ' kontrak diarsipkan' + (close.length - ok ? ' · ' + (close.length - ok) + ' gagal' : '') + (lain ? ' · ' + lain + ' belum CLOSE dilewati' : '') + '.'); if (selesai) selesai();
+      toast(ok + ' kontrak diarsipkan' + (close.length - ok ? ' · ' + (close.length - ok) + ' gagal' : '') + (lain ? ' · ' + lain + ' belum Closed dilewati' : '') + '.'); if (selesai) selesai();
     } }] : [])]);
 }
 /** v4.7.2: kontrak terpilih yang aktif / yang diarsipkan (yang diarsipkan tidak diberi PIC/UIC, hanya bisa dikembalikan). */
@@ -1038,11 +1038,11 @@ function kendalaModal(b, luar) {   // luar = dari tombol notif (PIC tidak pindah
   const isi = bid => {
     const x = basts.find(z => z.BASTID === bid), close = KD.bastClose(x, D.ref), jenis = aktifRef(D.ref.kendala).filter(j => (!close || j.MemicuReopen) && j.Kode !== KD.KENDALA_PRECEDING);
     return `<label class="of"><span>Jenis kendala</span><select class="inp" id="kJ">${opsi(jenis.map(j => [j.Kode, j.Label + (j.MemicuReopen ? ' · memicu reopen' : '')]))}</select></label>
-     ${close ? `<div class="note warn">${ic('warn', 's')}<span class="tx">${esc(namaBast(bid))} sudah <b>CLOSE</b>. Kendala ini akan <b>membuka kembali (reopen)</b> BAST: siklus bertambah dan kontrak kembali OPEN.</span></div>
+     ${close ? `<div class="note warn">${ic('warn', 's')}<span class="tx">${esc(namaBast(bid))} sudah <b>Closed</b>. Kendala ini akan <b>membuka kembali (reopen)</b> BAST: siklus bertambah dan kontrak kembali Open.</span></div>
        <label class="of"><span>Kembali ke tahap</span><select class="inp" id="kT">${opsi(D.ref.tahap.filter(t => t.Aktif && !t.Penutup).map(t => [t.Kode, t.Label]), D.cfg.TAHAP_REOPEN || 'DRAFTING')}</select></label>` : ''}
      <label class="of"><span>Keterangan</span><input class="inp" id="kKet" maxlength="300" placeholder="mis. PIC customer cuti s.d. 25 Nov"><small>Masuk ke kolom KENDALA DETIL di sheet unit.</small></label>`;
   };
-  modal('Buka kendala', `<label class="of"><span>BAST</span><select class="inp" id="kB">${opsi(basts.map(x => [x.BASTID, namaBast(x.BASTID) + ' · ' + labelTahap(x.KodeTahap) + (KD.bastClose(x, D.ref) ? ' (CLOSE)' : '')]), def)}</select></label><div id="kIsi">${isi(def)}</div>`,
+  modal('Buka kendala', `<label class="of"><span>BAST</span><select class="inp" id="kB">${opsi(basts.map(x => [x.BASTID, namaBast(x.BASTID) + ' · ' + labelTahap(x.KodeTahap) + (KD.bastClose(x, D.ref) ? ' (Closed)' : '')]), def)}</select></label><div id="kIsi">${isi(def)}</div>`,
     [{ l: 'Batal' }, { l: 'Buka kendala', pri: true, fn: d => {
       const data = { bastId: d.querySelector('#kB').value, Jenis: d.querySelector('#kJ').value, Keterangan: d.querySelector('#kKet').value.trim() };
       const kt = d.querySelector('#kT'); if (kt) data.tahapReopen = kt.value;

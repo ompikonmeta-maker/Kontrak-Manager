@@ -249,7 +249,7 @@ const PAGES = {
   role: { title: () => 'Peran & izin', crumb: 'Siapa boleh melakukan apa', izin: 'user.kelola' },
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
   laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
-  antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit', izin: 'kontrak.lihat', info: 'antrian' },
+  antrian: { title: () => 'Antrean', crumb: 'Kontrak baru dari sheet unit', izin: 'kontrak.lihat', info: 'antrian' },
   gsheet: { title: () => 'Sheet unit', crumb: 'Google Sheet milik unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
   wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Sheet unit', izin: 'target.kelola', nav: 'gsheet' },
   log: { title: () => 'Log audit', crumb: 'Siapa melakukan apa, dan kapan', izin: 'log.semua', nav: 'sistem' }
@@ -257,7 +257,7 @@ const PAGES = {
 const SOON = [];
 /** v5.5.0 (11E/11F): label pendek bottom nav HP; salam pendek di HP (nama disembunyikan). */
 // v5.6.1: label pendek di bawah ikon menu kiri saat tertutup (nama lengkap muncul saat kursor di ikon)
-const MENU_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', antrian: 'Antrian', laporan: 'Laporan', gsheet: 'Sheet unit', pengaturan: 'Aturan', users: 'Pengguna', role: 'Peran', sistem: 'Sistem' };   // v5.12.0 (3.3)
+const MENU_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', antrian: 'Antrean', laporan: 'Laporan', gsheet: 'Sheet unit', pengaturan: 'Aturan', users: 'Pengguna', role: 'Peran', sistem: 'Sistem' };   // v5.12.0 (3.3)
 const BNAV_PENDEK = { beranda: 'Beranda', kontrak: 'Kontrak', perhatian: 'Perhatian', laporan: 'Laporan' };
 function judulHp(title) { const sl = salam() + ', '; return String(title).indexOf(sl) === 0 ? esc(salam()) + `<span class="hpx">, ${esc(String(title).slice(sl.length))}</span>` : esc(title); }
 /** v5.7.2: sapaan Beranda: Admin/MASTER + Alias PIC (tanpa alias → nama); Viewer → Senior */
@@ -300,7 +300,7 @@ async function muatHalaman(page) {
     if (P.izin && !can(P.izin) && ['kontrak', 'perhatian', 'upload', 'import', 'pengaturan', 'wizard', 'laporan'].indexOf(page) >= 0) { show(viewDenied('Halaman ini butuh izin: ' + labelIzin(P.izin) + '.').replace(' Kejadian ini tercatat di Log.', '')); return; }
     if (page === 'beranda') { show(viewDash()); bindDash(); hitungNaik(); return; }
     if (page === 'perhatian') { show(viewPerhatian()); bindPerhatian(); return; }
-    if (page === 'antrian') { if (S.antr) { show(viewAntrian()); bindAntrian(); } else c.innerHTML = '<div class="loading"><div class="spinner"></div>Memuat Antrian…</div>'; await muatAntrian(); if (S.page === 'antrian') { show(viewAntrian()); bindAntrian(); } return; }
+    if (page === 'antrian') { if (S.antr) { show(viewAntrian()); bindAntrian(); } else c.innerHTML = '<div class="loading"><div class="spinner"></div>Memuat Antrean…</div>'; await muatAntrian(); if (S.page === 'antrian') { show(viewAntrian()); bindAntrian(); } return; }
     if (page === 'wizard') { if (!S.wz) { go('gsheet'); return; } show(viewWizard()); bindWizard(); return; }
     if (page === 'gsheet') { if (S.gs) { show(viewGsheet()); bindGsheet(); } else c.innerHTML = '<div class="loading"><div class="spinner"></div>Memuat target…</div>'; await muatGs(); if (S.page === 'gsheet') { show(viewGsheet()); bindGsheet(); } return; }
     if (page === 'import') { if (S.imp.step === 4) resetImport(); show(viewImport()); bindImport(); return; }
@@ -345,7 +345,7 @@ const SUBJUDUL = 'Fulfillment-Service Integration';
 const avatarOf = u => `<span class="av">${esc(String(u.nama || u.username || '?')[0].toUpperCase())}</span>`;
 function menuList() {
   const L = [['beranda', 'Beranda', 'dash']];
-  if (can('kontrak.lihat')) L.push(['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn', 1], ['antrian', 'Antrian', 'inbox', 1]);
+  if (can('kontrak.lihat')) L.push(['kontrak', 'Kontrak', 'doc'], ['perhatian', 'Perlu Perhatian', 'warn', 1], ['antrian', 'Antrean', 'inbox', 1]);
   if (can('export')) L.push(['laporan', 'Laporan', 'chart']);
   if (can('sinkron.jalankan')) L.push(['gsheet', 'Sheet unit', 'sync']);
   if (can('user.kelola') || can('pengaturan.kelola')) {
@@ -867,7 +867,7 @@ const LABEL_AKSI = { BUAT_KONTRAK: 'Membuat kontrak', BUAT_BAST: 'Membuat BAST',
   BUKA_KENDALA: 'Membuka kendala', TUTUP_KENDALA: 'Menutup kendala', TAMBAH_ORDER: 'Menambah SO/MI', UBAH_ORDER: 'Mengubah SO/MI', HAPUS_ORDER: 'Menghapus SO/MI', ARSIP_KONTRAK: 'Arsip kontrak', TAMBAH_ALIAS: 'Mencatat nomor lain', VERIFIKASI: 'Verifikasi kontrak', REOPEN_DARI_ARSIP: 'Membuka kontrak dari arsip', PUTUS_NOTIF: 'Memutuskan notifikasi',
   BAKU_CUSTOMER: 'Nama baku customer', UBAH_NAMA_BAKU: 'Mengubah nama baku', ADENDUM: 'Mencatat adendum', GABUNG_GRUP: 'Masuk kelompok BAKD / Eksepsi', TAUT_PRECEDING: 'Menautkan preceding', KELUAR_GRUP: 'Keluar dari kelompok', IKUT_INDUK: 'Ikut kontrak induk', LOGIN: 'Masuk ke SKM', LOGOUT: 'Keluar dari SKM', AKUN_TERKUNCI: 'Akun terkunci', IZIN_DITOLAK: 'Izin ditolak',
   GANTI_PASSWORD: 'Mengganti password', RESET_PASSWORD: 'Mereset password', BUKA_KUNCI: 'Membuka kunci akun', BUAT_USER: 'Membuat akun', UBAH_USER: 'Mengubah akun', HAPUS_USER: 'Menghapus akun', AKTIFKAN_USER: 'Mengaktifkan akun', NONAKTIFKAN_USER: 'Menonaktifkan akun', BUAT_ROLE: 'Membuat peran', UBAH_IZIN: 'Mengubah izin',
-  DAFTAR_ANTRIAN: 'Mendaftarkan dari Antrian', ABAIKAN_ANTRIAN: 'Mengabaikan nomor Antrian', ANTRIAN_BEDA: 'Menandai nomor beda', BUKA_ANTRIAN: 'Mengembalikan ke Antrian', UPLOAD_EXCEL: 'Upload Excel', IMPORT_DATA_LAMA: 'Import data lama', EXPORT: 'Mengunduh data', LAPORAN: 'Membuat laporan', BACKUP: 'Backup database', PULIHKAN_BACKUP: 'Memulihkan backup',
+  DAFTAR_ANTRIAN: 'Mendaftarkan dari Antrean', ABAIKAN_ANTRIAN: 'Mengabaikan nomor Antrean', ANTRIAN_BEDA: 'Menandai nomor beda', BUKA_ANTRIAN: 'Mengembalikan ke Antrean', UPLOAD_EXCEL: 'Upload Excel', IMPORT_DATA_LAMA: 'Import data lama', EXPORT: 'Mengunduh data', LAPORAN: 'Membuat laporan', BACKUP: 'Backup database', PULIHKAN_BACKUP: 'Memulihkan backup',
   SINKRON_UPDATE: 'Memperbarui sheet unit', JALANKAN_OTOMATIS: 'Menjalankan sinkron otomatis', ATUR_OTOMATIS: 'Mengatur sinkron otomatis', BUAT_TARGET: 'Menambah sheet unit', UBAH_TARGET: 'Mengubah sheet unit', TAB_BARU: 'Memakai tab baru', LIHAT_RAHASIA: 'Melihat kode rahasia', UBAH_PENGATURAN: 'Mengubah aturan', UBAH_CONFIG: 'Mengubah pengaturan', UBAH_NILAI_PUSH: 'Mengubah nilai push',
   PINDAH_TAHAP_MASSAL: 'Memindah tahap sekaligus', PINDAH_ARSIP: 'Memindah kontrak lama ke arsip', SCAN_PERHATIAN: 'Memeriksa Perlu Perhatian', CEK_SISTEM: 'Cek sistem', PASANG_PEMICU: 'Memasang tugas terjadwal', MIGRASI_SKEMA: 'Memperbarui struktur database', SETUP: 'Menyiapkan database', PULIHKAN_ADMIN: 'Memulihkan akun admin' };
 const labelAksi = a => LABEL_AKSI[a] || String(a || '').toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
@@ -896,7 +896,7 @@ function kalimatAudit(l) {
       case 'UBAH_IZIN': isi = l.field ? `${l.baru === 'ya' ? 'memberi' : 'mencabut'} izin ${tbl(labelIzin(l.field))} ${l.baru === 'ya' ? 'ke' : 'dari'} peran ${tbl(roleLabel(id))}` : 'mengubah izin'; break;
       case 'UBAH_CONFIG': isi = `mengubah pengaturan ${tbl(id)}: ${KD.t(l.lama) ? esc(l.lama) : 'kosong'} → ${KD.t(l.baru) ? esc(l.baru) : 'kosong'}`; break;
       case 'UBAH_NAMA_BAKU': isi = `mengubah nama baku ${tbl(l.lama)} → ${tbl(l.baru)}`; break;
-      case 'DAFTAR_ANTRIAN': { const d = /^(\d+) kontrak/.exec(cat); isi = `mendaftarkan ${d ? d[1] + ' ' : ''}kontrak dari Antrian`; if (d) cat = ''; } break;
+      case 'DAFTAR_ANTRIAN': { const d = /^(\d+) kontrak/.exec(cat); isi = `mendaftarkan ${d ? d[1] + ' ' : ''}kontrak dari Antrean`; if (d) cat = ''; } break;
       case 'EXPORT': isi = 'mengunduh ' + tbl(id); break;
       case 'UPLOAD_EXCEL': isi = 'mengupload Excel ' + tbl(id); break;
       case 'IMPORT_DATA_LAMA': isi = 'mengimport data lama ' + tbl(id); break;
@@ -943,7 +943,7 @@ function ringkasMigrasi(l) {
 const TAB_LABEL = { _Meta: 'Info versi', Users: 'Akun pengguna', Ref_Role: 'Role & izin', Config: 'Pengaturan', Kontrak: 'Kontrak', KontrakAlias: 'Nomor lama kontrak', Indeks: 'Indeks semua kontrak',
   BAST: 'BAST', RiwayatTahap: 'Riwayat tahap', Kendala: 'Kendala', Ref_Tahap: 'Daftar tahap', Ref_Kendala: 'Daftar kendala', Ref_NilaiPush: 'Nilai Push', Ref_JenisDok: 'Jenis dokumen',
   Ref_UIC: 'Daftar UIC', Ref_Segment: 'Daftar segment', Ref_Populasi: 'Daftar populasi', Ref_DokTagih: 'Dokumen tagih', OrderInternal: 'SO/MI', Target: 'Sheet unit (target)', TargetKolom: 'Kolom sheet unit',
-  TargetNilai: 'Terjemahan nilai', Antrian: 'Antrian', JejakSel: 'Jejak sel', Notifikasi: 'Notifikasi', DataUnit: 'Data unit' };
+  TargetNilai: 'Terjemahan nilai', Antrian: 'Antrean', JejakSel: 'Jejak sel', Notifikasi: 'Notifikasi', DataUnit: 'Data unit' };
 const SIS_TAB = [['ringkas', 'Ringkasan'], ['backup', 'Backup'], ['arsip', 'Arsip & log'], ['db', 'Tab & migrasi'], ['config', 'Pengaturan']];
 function viewSistem() {
   const I = S.sistem, daftar = I.db.akses || [], akses = daftar.length;
@@ -958,8 +958,8 @@ function viewSistem() {
    <div id="bkSlot">${viewBackup()}</div>
   </section>
   <section class="grid ${can('log.semua') ? 'g2' : ''} sysg" data-sys="arsip" ${h('arsip')}>
-   <div class="card" data-fold="s-arsip" data-fsum="Pemicu ${I.arsip.pemicu ? 'terpasang' : 'belum terpasang'} · terakhir ${esc(I.arsip.terakhir ? wkt(I.arsip.terakhir) : 'belum pernah')}"><h2>${ic('log', 's')} Arsip tahunan ${tip('Kontrak CLOSE lebih dari ' + esc(I.arsip.setelahHari) + ' hari dipindah ke file SKM_ARSIP_&lt;tahun&gt; tiap bulan. Tetap bisa dicari dan dibuka kembali dari menu Kontrak.')}</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
-     <dt>Pindah setelah</dt><dd>${esc(I.arsip.setelahHari)} hari sejak CLOSE</dd><dt>Terakhir jalan</dt><dd>${esc(I.arsip.terakhir) || '<span class="muted">belum pernah</span>'}</dd>
+   <div class="card" data-fold="s-arsip" data-fsum="Pemicu ${I.arsip.pemicu ? 'terpasang' : 'belum terpasang'} · terakhir ${esc(I.arsip.terakhir ? wkt(I.arsip.terakhir) : 'belum pernah')}"><h2>${ic('log', 's')} Arsip tahunan ${tip('Kontrak Closed lebih dari ' + esc(I.arsip.setelahHari) + ' hari dipindah ke file SKM_ARSIP_&lt;tahun&gt; tiap bulan. Tetap bisa dicari dan dibuka kembali dari menu Kontrak.')}</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
+     <dt>Pindah setelah</dt><dd>${esc(I.arsip.setelahHari)} hari sejak Closed</dd><dt>Terakhir jalan</dt><dd>${esc(I.arsip.terakhir) || '<span class="muted">belum pernah</span>'}</dd>
      <dt>File arsip & log</dt><dd>${(I.db.files || []).map(f => `<div class="mono" style="font-size:12.5px">${esc(f.nama)} ${f.hilang ? '<span class="pill p-crit">tidak bisa dibuka</span>' : f.akses.length > 2 ? '<span class="pill p-crit">' + f.akses.length + ' akun</span>' : ''}</div>`).join('') || '<span class="muted">belum ada</span>'}</dd></dl>
     ${can('pengaturan.kelola') ? `<div class="row" style="margin-top:12px">${I.arsip.pemicu ? '' : '<button class="btn sm pri" id="arsPemicu">Pasang pemicu arsip</button>'}<button class="btn sm danger" id="arsJalan">Jalankan pindah arsip sekarang</button></div>` : ''}</div>
    ${can('log.semua') ? `<div class="card" data-fold="s-log" data-fsum="Catatan teknis semua aksi, per tahun"><h2>${ic('log', 's')} Log audit ${tip('Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file SKM_LOG_&lt;tahun&gt; sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab Riwayat setiap kontrak.')}<span class="sp"></span><button class="btn sm" data-go2="log">Buka log audit</button></h2></div>` : ''}

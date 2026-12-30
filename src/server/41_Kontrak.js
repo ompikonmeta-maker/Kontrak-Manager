@@ -238,7 +238,7 @@ var KOLOM_TEMPLATE_ = [
   ['No. MI', 0, 22, 'Nomor MI. Lebih dari satu: pisahkan dengan koma.'],
   ['PIC BAST', 0, 12, 'Alias PIC sesuai menu Pengguna. Kosong = tanpa PIC.', 'pic'],
   ['Tanggal BAST', 0, 15, 'Tanggal BAST Done (tanggal dokumen). Diisi → BAST-1 di tahap BAST Done, umur di tahap dihitung dari tanggal ini. Kosong → tahap pertama.', 'tanggal'],
-  ['Tanggal Sertim BAST', 0, 17, 'Tanggal serah terima BAST ke AR. Diisi bersama Tanggal BAST & Penerima → BAST-1 langsung Sertim AR (CLOSE).', 'tanggal'],
+  ['Tanggal Sertim BAST', 0, 17, 'Tanggal serah terima BAST ke AR. Diisi bersama Tanggal BAST & Penerima → BAST-1 langsung Sertim AR (Closed).', 'tanggal'],
   ['Penerima Sertim', 0, 24, 'Nama penerima di AR. Wajib bila Tanggal Sertim BAST diisi.']
 ];
 var KOLOM_SO_ = [['No. Kontrak', 1, 40, 'Sama dengan No. Kontrak di tab Kontrak, atau kontrak yang sudah ada di SKM.'], ['Jenis', 1, 8, 'SO atau MI.', 'order'],
@@ -281,7 +281,7 @@ function isiTemplate_(f) {
     ['SO / MI', 'Tulis di kolom No. SO dan No. MI pada baris kontraknya. Satu kontrak banyak SO/MI: pisahkan dengan koma. Detail layanan per SO/MI bisa dilengkapi di SKM.'],
     ['4. Periksa pratinjau', 'Baris Error tidak disimpan. Baris Peringatan tetap disimpan (mis. Customer kosong → BELUM TERDEFINISI).'],
     ['5. Simpan', 'Kontrak dibuat dengan BAST-1 otomatis dan tercatat di Log atas nama Anda.'], ['', ''],
-    ['Tahap BAST-1', 'Dibaca dari tanggal: kosong → tahap pertama · Tanggal BAST → BAST Done · Tanggal BAST + Tanggal Sertim BAST + Penerima → Sertim AR (CLOSE). Tanggal Sertim tanpa Tanggal BAST → BAST Done tanpa tanggal, masuk Perlu Perhatian.'],
+    ['Tahap BAST-1', 'Dibaca dari tanggal: kosong → tahap pertama · Tanggal BAST → BAST Done · Tanggal BAST + Tanggal Sertim BAST + Penerima → Sertim AR (Closed). Tanggal Sertim tanpa Tanggal BAST → BAST Done tanpa tanggal, masuk Perlu Perhatian.'],
     ['Template lama', 'File dengan kolom lama (Jenis Dok, Populasi, Dok Tagih, Tahap Awal, Tgl Masuk Tahap, Kendala, Catatan) tetap dibaca; kolom lama itu diabaikan.'],
     ['Nomor sudah ada', 'Default dilewati. Pilihan "Perbarui": hanya kolom yang DIISI yang menimpa data SKM.'],
     ['Nomor lama', 'Nomor lama yang sudah dikoreksi dikenali sebagai kontrak yang sudah ada.'],
@@ -646,10 +646,10 @@ AKSI['pengaturan.tahap'] = { izin: 'pengaturan.kelola', ubah: true, fn: function
   list.forEach(function (r) { if (r.Aktif !== 'TRUE' && open[r.Kode]) {   // v5.20.1: sebut yang ada di kontrak diarsipkan / ikut kelompok, karena angka di layar tidak menghitungnya
     var ars = {}, nA = 0; Repo.semua('Kontrak').forEach(function (k) { if (KD.bool(k.Arsip) || KD.t(k.IndukID)) ars[k.KontrakID] = 1; });
     Repo.semua('BAST').forEach(function (b) { if (b.KodeTahap === r.Kode && ars[b.KontrakID] && !KD.bool(b.Dihapus) && !KD.bastClose(b, refT)) nA++; });
-    throw Repo.galat('MASIH_DIPAKAI', 'Tahap ' + r.Label + ' masih dipakai ' + open[r.Kode] + ' BAST OPEN' + (nA ? ' (' + nA + ' di kontrak yang diarsipkan atau ikut kelompok)' : '') + '. Pindahkan dulu ke tahap lain.');
+    throw Repo.galat('MASIH_DIPAKAI', 'Tahap ' + r.Label + ' masih dipakai ' + open[r.Kode] + ' BAST Open' + (nA ? ' (' + nA + ' di kontrak yang diarsipkan atau ikut kelompok)' : '') + '. Pindahkan dulu ke tahap lain.');
   } });
   var lamaPenutup = Repo.semua('Ref_Tahap').filter(function (r) { return KD.bool(r.Penutup); }).map(function (r) { return r.Kode; }).join();
-  list.forEach(function (r) { if (r.Penutup === 'TRUE' && lamaPenutup.split(',').indexOf(r.Kode) < 0 && open[r.Kode]) throw Repo.galat('VALIDASI', 'Tahap ' + r.Label + ' masih berisi BAST OPEN; tidak bisa dijadikan penutup.'); });
+  list.forEach(function (r) { if (r.Penutup === 'TRUE' && lamaPenutup.split(',').indexOf(r.Kode) < 0 && open[r.Kode]) throw Repo.galat('VALIDASI', 'Tahap ' + r.Label + ' masih berisi BAST Open; tidak bisa dijadikan penutup.'); });
   var berubah = simpanDaftar_(ctx, 'Ref_Tahap', list, 'Kode', 'Tahap');
   var n = berubah ? hitungUlang_() : 0;
   if (berubah) Repo.feedTambah({ muatUlang: true, alasan: 'tahap diubah' });

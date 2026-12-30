@@ -57,7 +57,7 @@ function aksiNotifHtml(n) {
 function aksiNotifHtml0(n) {
   const d = n.Data || {}, id = n.NotifID, boleh = can('kontrak.update'), b = (a, l, pri) => `<button class="btn sm ${pri ? 'pri' : ''}" data-nact="${id}|${a}">${l}</button>`;
   if (n.Jenis === 'DATA_BERUBAH' && boleh) return b('SALIN', 'Salin ke SKM', 1) + b('TIDAK', 'Tidak perlu');
-  if (n.Jenis === 'KEMBALI_FF' && boleh) return b('BUKA', 'Buka kembali…', 1) + b('TETAP_CLOSE', 'Tetap CLOSE…');
+  if (n.Jenis === 'KEMBALI_FF' && boleh) return b('BUKA', 'Buka kembali…', 1) + b('TETAP_CLOSE', 'Tetap Closed…');
   if (n.Jenis === 'PINDAH_UIC' && boleh) return b('IKUTI', 'Ikuti sheet' + (d.saran ? ' (UIC ' + esc(d.saran) + ')' : '') + '…', 1) + b('TETAP_FF', 'Tetap FF');
   if (n.Jenis === 'NOMOR_SHEET' && boleh) {   // v5.10.0: satu sel banyak nomor
     const ada = (d.nomor || []).filter(x => x.kid && kontrak(x.kid)), belum = d.belum || [];
@@ -110,9 +110,9 @@ function aksiNotif(n, a) {
   if (a === 'TETAP_FF') return putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada Update berikutnya.'));
   if (a === 'MODE_UPDATE') { return call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini Update (menulis).'); muatNotif(); }).catch(modalGagal); return; }
   if (a === 'TETAP_CLOSE') {
-    modal('Kontrak tetap CLOSE?', `<div class="muted">${esc(n.Pesan)}</div><label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="ntKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol: salah ketik di sheet"></label>
+    modal('Kontrak tetap Closed?', `<div class="muted">${esc(n.Pesan)}</div><label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="ntKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol: salah ketik di sheet"></label>
       <div class="muted" style="font-size:12.5px">Notif ditutup. Muncul lagi hanya bila sel itu berubah lagi.</div>`,
-      [{ l: 'Batal' }, { l: 'Tetap CLOSE', pri: true, fn: dd => putusNotif(n, 'TETAP_CLOSE', dd.querySelector('#ntKet').value.trim()) }]);
+      [{ l: 'Batal' }, { l: 'Tetap Closed', pri: true, fn: dd => putusNotif(n, 'TETAP_CLOSE', dd.querySelector('#ntKet').value.trim()) }]);
     return;
   }
   if (a === 'IKUTI') {
@@ -152,7 +152,7 @@ async function muatSheetKontrak(kid, paksa) {
   segarkanSheet(kid);
 }
 function segarkanSheet(kid) { if (S.drawer === kid && S.dtab === 'sheet') { const body = document.getElementById('dbody'), b = bundleDrawer(); if (body && b) { body.innerHTML = dSheet(b); bindSheetTab(b); } } }
-const ST_SHEET = { TULIS: ['p-acc', 'akan ditulis'], SAMA: ['p-ok', 'sama'], LUAR: ['p-warn', 'diubah di luar'], SELESAI: ['p-ok', 'CLOSE · tidak ditulis lagi'], ARSIP_DITULIS: ['p-dim', 'diarsipkan · tidak ditulis lagi'], FORMULA: ['p-crit', 'berisi rumus'], TIDAK_ADA: ['p-dim', 'tidak tersedia di sheet'], TANPA_TERJEMAH: ['p-crit', 'belum ada terjemahan'], ARSIP: ['p-dim', 'kontrak lama (arsip)'] };
+const ST_SHEET = { TULIS: ['p-acc', 'akan ditulis'], SAMA: ['p-ok', 'sama'], LUAR: ['p-warn', 'diubah di luar'], SELESAI: ['p-ok', 'Closed · tidak ditulis lagi'], ARSIP_DITULIS: ['p-dim', 'diarsipkan · tidak ditulis lagi'], FORMULA: ['p-crit', 'berisi rumus'], TIDAK_ADA: ['p-dim', 'tidak tersedia di sheet'], TANPA_TERJEMAH: ['p-crit', 'belum ada terjemahan'], ARSIP: ['p-dim', 'kontrak lama (arsip)'] };
 function dSheet(b) {
   const k = b.k, kid = k.KontrakID, x = S.su[kid];
   if (!x) return '<div class="loading"><div class="spinner"></div>Memuat data sheet unit…</div>';
@@ -172,7 +172,7 @@ function dSheet(b) {
     ${tidakAda.map(t => { const z = luarFFdi(x, t.TargetID); return `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">${z ? ketLuarFF(z) : 'belum ditemukan di sheet ini' + (t.TerakhirCek ? '' : ' (belum pernah dicek)')}</td></tr>`; }).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
     : (x.luarFF || []).length ? (x.luarFF || []).map(z => `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
     : indukSaja(kid) ? catatanInduk(kid)
-    : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya karena penulisan nomornya berbeda (samakan dari Antrian), atau sheet belum dicek.</span></div>`;
+    : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya karena penulisan nomornya berbeda (samakan dari Antrean), atau sheet belum dicek.</span></div>`;
   const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
   // data kontrak dari sheet
   const fields = Object.keys(FIELD_SKM).filter(f => x.posisi.some(p => p.d.b && p.d.b[f] !== undefined));
@@ -332,6 +332,6 @@ async function pratinjauFilter(id, judul) {
   lp.selesai();
   const n = r.n || {};
   modal('Simpan kolom filter FF?', `<div>Dengan kolom <b>${esc(judul || '— tanpa filter —')}</b>${judul ? ` berisi "${esc(t.FilterTeks || 'FF')}"` : ''}: <b>${(n.cocok || 0) + (n.baru || 0)}</b> baris milik FF${judul ? `, <b>${n.diluarFilter || 0}</b> baris unit lain dilewati` : ''}, ${n.baru || 0} nomor belum terdaftar.</div>
-    <div class="muted" style="font-size:12.5px">Ini pratinjau (Cek saja): tidak ada yang ditulis dan Antrian tidak diisi. Teks yang dicari diatur di wizard.</div>`,
+    <div class="muted" style="font-size:12.5px">Ini pratinjau (Cek saja): tidak ada yang ditulis dan Antrean tidak diisi. Teks yang dicari diatur di wizard.</div>`,
     [{ l: 'Batal', fn: () => { renderGs(); } }, { l: 'Simpan filter', pri: true, fn: () => { return call('target.filter', { id, judul }).then(x => { S.gs.targets = x.targets; renderGs(); toast('Kolom filter FF: ' + (judul || 'tanpa filter') + '.'); }).catch(e => { modalGagal(e); renderGs(); }); } }]);
 }

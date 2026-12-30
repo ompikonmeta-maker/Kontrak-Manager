@@ -68,24 +68,24 @@ function lpHasil() {
    <div class="kpis lp-kpis">
     ${kpi('Kontrak terdaftar', nf(R.totalKontrak || 0), lpTerdaftar(R.terdaftar))}
     ${kpi('Masuk', nf(R.masuk), di)}
-    ${kpi('BAST Done', nf(R.bastDone), 'BAST selesai ' + di + ', termasuk yang sudah CLOSE')}
-    ${kpi('Selesai (CLOSE)', nf(R.selesai), 'kontrak' + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari masuk' : ''))}
-    ${kpi('Nilai selesai', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', 'kontrak CLOSE ' + di)}
+    ${kpi('BAST Done', nf(R.bastDone), 'BAST selesai ' + di + ', termasuk yang sudah Closed')}
+    ${kpi('Selesai (Closed)', nf(R.selesai), 'kontrak' + (R.persenSelesai !== null ? ' · ' + R.persenSelesai + '% dari masuk' : ''))}
+    ${kpi('Nilai selesai', R.selesai ? rpShort(R.nilaiSelesai) : 'Rp 0', 'kontrak Closed ' + di)}
     ${kpi('Keluar dari FF ' + tip(artiIstilah('FF')), nf(R.keluar), 'CANCEL / pindah unit' + (R.batal ? ' · ' + nf(R.batal) + ' CANCEL' : ''))}
    </div>
    ${adaRata && (Number(R.nRata) || 0) < RATA_MIN ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST: <b>belum cukup data</b> (baru ${nf(R.nRata)} kontrak, minimal ${RATA_MIN}).${lpSusulan(R)}</p>`
      : adaRata ? `<p class="muted lp-cat lp-rata">Rata-rata pengurusan BAST <b>${hr(R.rataLama)}</b> (median ${hr(R.medianLama)}), dari ${nf(R.nRata)} kontrak.${lpSusulan(R)}</p>`
      : `<p class="muted lp-cat"><b>${R.selesai ? 'Kontrak selesai ' + esc(di) + ' semuanya input susulan (tidak mulai dari tahap pertama).' : 'Belum ada kontrak selesai ' + esc(di) + '.'}</b> Rata-rata lama muncul setelah ada.</p>`}
-   ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak CLOSE belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
+   ${R.closeTanpaSertim ? `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${nf(R.closeTanpaSertim)} kontrak Closed belum punya tanggal Sertim AR</b>, jadi <b>tidak</b> dihitung selesai. Lengkapi tanggal serah terima AR di BAST-nya (Kontrak › detail).</span></div>` : ''}
    ${lpKartu(L, p)}
    ${lpDaftar(L)}
    <div class="card"><details class="arti"><summary>Arti angka</summary><dl class="kv" style="font-size:13px;margin-top:10px">
     <dt>Kontrak terdaftar</dt><dd>Kontrak masuk / didaftarkan di SKM pada periode itu (tanggal paling awal dari: dibuat, mulai tahap BAST, atau riwayat tahap; untuk data import lama dipakai tanggal dari file bila ada).</dd>
-    <dt>Kontrak CLOSE</dt><dd>Kontrak CLOSE <b>dan</b> punya tanggal Sertim AR (serah terima AR) di periode itu (= selesai). Tanggal = tanggal Sertim AR terakhir. CLOSE tanpa tanggal Sertim AR tidak dihitung. Nomor kelompok BAST Eksepsi, serta kontrak yang ikut BAKD atau preceding, juga tidak dihitung supaya tidak dobel. Karena itu angkanya bisa lebih kecil dari Kontrak › CLOSE.</dd>
-    <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung CLOSE.</dd>
+    <dt>Kontrak Closed</dt><dd>Kontrak Closed <b>dan</b> punya tanggal Sertim AR (serah terima AR) di periode itu (= selesai). Tanggal = tanggal Sertim AR terakhir. Closed tanpa tanggal Sertim AR tidak dihitung. Nomor kelompok BAST Eksepsi, serta kontrak yang ikut BAKD atau preceding, juga tidak dihitung supaya tidak dobel. Karena itu angkanya bisa lebih kecil dari Kontrak › Closed.</dd>
+    <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung Closed.</dd>
     <dt>BAST Done</dt><dd>Jumlah BAST dengan tanggal BAST Done di periode itu.</dd>
-    <dt>Kontrak OPEN</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
-    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari tanggal kontrak masuk <b>tahap pertama</b> di SKM sampai <b>tanggal Sertim AR</b> (tanggal dokumen, bukan tanggal klik), hanya kontrak yang selesai di periode itu. Kontrak input susulan (masuk SKM langsung di tahap lanjut, mis. BAST Done / Sertim AR) tidak ikut rata-rata, tetap dihitung CLOSE di bulan Sertim-nya. Rata-rata per tahap dari perubahan tahap yang tercatat: Sirkulir berakhir di tanggal BAST Done, BAST Done berakhir di tanggal Sertim AR.</dd>
+    <dt>Kontrak Open</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>
+    <dt>Rata-rata pengurusan BAST</dt><dd>Hari dari tanggal kontrak masuk <b>tahap pertama</b> di SKM sampai <b>tanggal Sertim AR</b> (tanggal dokumen, bukan tanggal klik), hanya kontrak yang selesai di periode itu. Kontrak input susulan (masuk SKM langsung di tahap lanjut, mis. BAST Done / Sertim AR) tidak ikut rata-rata, tetap dihitung Closed di bulan Sertim-nya. Rata-rata per tahap dari perubahan tahap yang tercatat: Sirkulir berakhir di tanggal BAST Done, BAST Done berakhir di tanggal Sertim AR.</dd>
     <dt>Keluar dari FF</dt><dd>Diarsipkan bukan karena selesai: CANCEL, pindah unit, dobel (digabung), kontrak perpanjangan. Tidak dihitung selesai.</dd></dl></details></div>
   </div>`;
 }
@@ -123,13 +123,13 @@ function lpDi(L) {
 /** v5.5.0 (2D): rincian kontrak terdaftar yang jumlahnya pas. */
 function lpTerdaftar(t) {
   if (!t) return '';
-  return [[t.open, 'OPEN'], [t.close, 'CLOSE'], [t.cancel, 'CANCEL'], [t.arsip, 'diarsipkan lain']].filter(([n]) => n).map(([n, l]) => nf(n) + ' ' + l).join(' · ') || 'belum ada';
+  return [[t.open, 'Open'], [t.close, 'Closed'], [t.cancel, 'CANCEL'], [t.arsip, 'diarsipkan lain']].filter(([n]) => n).map(([n, l]) => nf(n) + ' ' + l).join(' · ') || 'belum ada';
 }
 function lpTabelKel(list, judul, denganKendala) {
   const tot = list.reduce((a, x) => ({ masuk: a.masuk + x.masuk, selesai: a.selesai + x.selesai, nilai: a.nilai + x.nilai, kendala: a.kendala + x.kendala, open: a.open + x.open }), { masuk: 0, selesai: 0, nilai: 0, kendala: 0, open: 0 });
   // v5.4.0 (5B) / v5.5.0 (7A): kolom yang semuanya kosong disembunyikan, tanpa catatan
   const kN = list.some(x => x.nilai), kR = list.some(x => x.rata !== null && x.rata !== undefined && x.rata !== ''), kK = denganKendala && list.some(x => x.kendala);
-  return `<div class="tbl-wrap lpw"><table class="t"><thead><tr><th>${esc(judul)}</th><th class="num">Masuk</th><th class="num">Selesai</th>${kN ? '<th class="num">Nilai selesai</th>' : ''}${kR ? '<th class="num">Rata lama</th>' : ''}${kK ? '<th class="num">Kendala</th>' : ''}<th class="num">OPEN akhir</th></tr></thead><tbody>
+  return `<div class="tbl-wrap lpw"><table class="t"><thead><tr><th>${esc(judul)}</th><th class="num">Masuk</th><th class="num">Selesai</th>${kN ? '<th class="num">Nilai selesai</th>' : ''}${kR ? '<th class="num">Rata lama</th>' : ''}${kK ? '<th class="num">Kendala</th>' : ''}<th class="num">Open akhir</th></tr></thead><tbody>
    ${list.map(x => `<tr><td>${/^\(/.test(x.nama) ? `<span class="bd">${esc(lpNama(x.nama))}</span>` : esc(x.nama)}</td><td class="num">${nf(x.masuk)}</td><td class="num">${nf(x.selesai)}</td>${kN ? `<td class="num">${x.nilai ? rpShort(x.nilai) : '—'}</td>` : ''}${kR ? `<td class="num">${hr(x.rata)}</td>` : ''}${kK ? `<td class="num">${nf(x.kendala)}</td>` : ''}<td class="num">${nf(x.open)}</td></tr>`).join('') || `<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Tidak ada data.</td></tr>`}
    ${list.length > 1 && judul !== 'Customer' ? `<tr style="font-weight:700"><td>Total</td><td class="num">${nf(tot.masuk)}</td><td class="num">${nf(tot.selesai)}</td>${kN ? `<td class="num">${tot.nilai ? rpShort(tot.nilai) : '—'}</td>` : ''}${kR ? '<td class="num"></td>' : ''}${kK ? `<td class="num">${nf(tot.kendala)}</td>` : ''}<td class="num">${nf(tot.open)}</td></tr>` : ''}</tbody></table></div>
 `;
@@ -139,7 +139,7 @@ function lpTahap(L) {
   if (!ada.length) return '<div class="muted" style="font-size:13px">' + (L.ringkas.mulaiRata && L.dari < L.ringkas.mulaiRata ? 'Rata-rata hari dihitung untuk kontrak yang masuk SKM mulai ' + esc(tglId(L.ringkas.mulaiRata)) + '.' : 'Belum ada perpindahan tahap di periode ini.') + '</div>';
   return `<div class="hb">${ada.map(x => `<span title="${esc(x.label)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.label)}</span><div><div class="bar" style="width:${Math.max(2, (x.rata || 0) / max * 100)}%"></div></div><span class="val">${hr(x.rata)}${x.lewat ? ` <span class="muted" style="font-weight:500;font-size:12.5px" title="lewat batas ${x.batas} hari">· ${x.lewat} lewat</span>` : ''}</span>`).join('')}</div>`;
 }
-const LP_DAFTAR = [['selesai', 'Selesai'], ['masuk', 'Masuk'], ['open', 'OPEN akhir periode'], ['keluar', 'Keluar dari FF']];
+const LP_DAFTAR = [['selesai', 'Selesai'], ['masuk', 'Masuk'], ['open', 'Open akhir periode'], ['keluar', 'Keluar dari FF']];
 function lpDaftar(L) {
   const p = S.lp, list = L.daftar[p.daftar] || [], tampil = p.semua ? list : list.slice(0, 50), klik = can('kontrak.lihat');
   const kol = { selesai: ['Sertim AR', r => esc(tglId(r.tgl)), 'Lama', r => hr(r.lama)], masuk: ['Masuk', r => esc(tglId(r.masuk)), 'Status', r => esc(r.status)],
@@ -289,7 +289,7 @@ function viewBackup() {
    </tbody></table></div>
    ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(tglId(x.waktu))}</a>`).join('')}</div>` : ''}
    ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder si_SKM › Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
-   <p class="muted" style="font-size:12px;margin:12px 0 0">Backup = salinan file <span class="mono">SKM_DB</span> (kontrak aktif, indeks, akun pengguna, pengaturan, sheet unit, antrian, notifikasi). File arsip tahunan &amp; Log tidak termasuk (dibackup tahunan). Kode rahasia target tidak ikut (tetap di Script Properties). Tercatat di Log.</p></div>`;
+   <p class="muted" style="font-size:12px;margin:12px 0 0">Backup = salinan file <span class="mono">SKM_DB</span> (kontrak aktif, indeks, akun pengguna, pengaturan, sheet unit, Antrean, notifikasi). File arsip tahunan &amp; Log tidak termasuk (dibackup tahunan). Kode rahasia target tidak ikut (tetap di Script Properties). Tercatat di Log.</p></div>`;
 }
 async function muatBackup() {
   try { S.backup = await call('backup.info'); } catch (e) { if (e.kode !== 'SESI_HABIS') S.backup = null; return; }

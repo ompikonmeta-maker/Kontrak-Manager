@@ -635,7 +635,7 @@ var KD = (function () {
           var bo = bastOpen(b, ctx.ref).sort(function (x, y) { return num((ctx.ref.T[x.KodeTahap] || {}).Urutan, 999) - num((ctx.ref.T[y.KodeTahap] || {}).Urutan, 999); });
           var bp = bo[0] || hidup(b.bast).slice(-1)[0];
           wajib(bp, 'Kontrak ini belum punya BAST. Tambahkan BAST dulu.');
-          wajib(!bastClose(bp, ctx.ref), 'Kontrak sudah CLOSE. Untuk membuka lagi, pakai kendala pemicu reopen di kartu BAST.', 'SUDAH_CLOSE');
+          wajib(!bastClose(bp, ctx.ref), 'Kontrak sudah Closed. Untuk membuka lagi, pakai kendala pemicu reopen di kartu BAST.', 'SUDAH_CLOSE');
           var nk2 = b.kend.filter(function (x) { return x.BASTID === bp.BASTID; }).length + 1;
           var kp = { KendalaID: bp.BASTID + '-K' + nk2, BASTID: bp.BASTID, KontrakID: k.KontrakID, Jenis: jp.Kode, Keterangan: ketP, Status: 'AKTIF', Mulai: ctx.now,
                      DibuatOleh: ctx.user, Selesai: '', DiselesaikanOleh: '', CatatanSelesai: '', Version: '1' };
@@ -684,7 +684,7 @@ var KD = (function () {
       cekIzin(ctx, 'kontrak.update');
       var bt = cariBaris(b.bast, 'BASTID', data.id, 'BAST'), ke = ctx.ref.T[data.ke], dari = ctx.ref.T[bt.KodeTahap];
       wajib(ke && ke.Aktif, 'Tahap tujuan tidak dikenal atau nonaktif.');
-      wajib(!bastClose(bt, ctx.ref), 'BAST ini sudah close. Untuk membukanya lagi, buka kendala pemicu reopen (mis. Revisi Dokumen).', 'SUDAH_CLOSE');
+      wajib(!bastClose(bt, ctx.ref), 'BAST ini sudah Closed. Untuk membukanya lagi, buka kendala pemicu reopen (mis. Revisi Dokumen).', 'SUDAH_CLOSE');
       if (bt.KodeTahap === ke.Kode) { out.kosong = true; }
       else {
         var mundur = dari && ke.Urutan < dari.Urutan;
@@ -716,7 +716,7 @@ var KD = (function () {
       wajib(!sudah, 'Masih ada kendala aktif (' + ((ctx.ref.KD[sudah && sudah.Jenis] || {}).Label || (sudah && sudah.Jenis)) + '). Selesaikan dulu, baru buka kendala berikutnya.', 'KENDALA_AKTIF');
       if (jk.WajibKeterangan) wajib(ket, 'Keterangan kendala wajib diisi.');
       if (bastClose(bk, ctx.ref)) {
-        wajib(jk.MemicuReopen, 'BAST ini sudah close. Hanya kendala pemicu reopen (mis. Revisi Dokumen, Return Customer) yang bisa dibuka.', 'SUDAH_CLOSE');
+        wajib(jk.MemicuReopen, 'BAST ini sudah Closed. Hanya kendala pemicu reopen (mis. Revisi Dokumen, Return Customer) yang bisa dibuka.', 'SUDAH_CLOSE');
         var tr = ctx.ref.T[t(data.tahapReopen) || s(ctx.cfg.TAHAP_REOPEN) || 'DRAFTING'];
         wajib(tr && tr.Aktif && !tr.Penutup, 'Tahap reopen tidak dikenal, nonaktif, atau tahap penutup.');
         bk.Siklus = s(num(bk.Siklus, 1) + 1); bk.KodeTahap = tr.Kode; bk.TglTahapMulai = ctx.now; bk.Status = 'OPEN';
@@ -749,7 +749,7 @@ var KD = (function () {
     terapkanTurunan(b, ctx.ref, ctx.now);
     // F4a.2: kontrak CLOSE → UIC AR; dibuka lagi (reopen) → kembali SO-FF
     var stBaru = s(b.k.StatusKontrak);
-    if (stBaru === 'CLOSE' && stLama !== 'CLOSE' && t(b.k.UIC) !== 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', b.k.UIC, 'AR', 'otomatis: kontrak CLOSE'); b.k.UIC = 'AR'; out.kosong = false; }
+    if (stBaru === 'CLOSE' && stLama !== 'CLOSE' && t(b.k.UIC) !== 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', b.k.UIC, 'AR', 'otomatis: kontrak Closed'); b.k.UIC = 'AR'; out.kosong = false; }
     else if (stLama === 'CLOSE' && stBaru === 'OPEN' && t(b.k.UIC) === 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', 'AR', 'SO-FF', 'otomatis: kontrak dibuka lagi'); b.k.UIC = 'SO-FF'; out.kosong = false; }
     // v5.15.3: BAST Done tanpa UIC (mis. dari Upload/Import) → SO-FF. Kendala aktif & kontrak pengikut tidak disentuh.
     if (uicBastDone(b.k, b.kend.some(function (x) { return x.Status === 'AKTIF'; }))) { if (op !== 'kontrak.buat') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', '', 'SO-FF', 'otomatis: BAST Done'); out.kosong = false; } b.k.UIC = 'SO-FF'; }
@@ -841,7 +841,7 @@ var KD = (function () {
         ada = ctx.cariNomor(nk);
       }
       o.ada = ada || null;
-      if (ada && ada.lokasi && ada.lokasi !== 'AKTIF') o.info.push('Kontrak ini sudah CLOSE dan tersimpan di arsip ' + ada.lokasi.replace('ARSIP_', '') + '; tidak diubah lewat upload');
+      if (ada && ada.lokasi && ada.lokasi !== 'AKTIF') o.info.push('Kontrak ini sudah Closed dan tersimpan di arsip ' + ada.lokasi.replace('ARSIP_', '') + '; tidak diubah lewat upload');
       if (!ada && !o.judul) o.err.push('Judul kontrak wajib diisi');
       if (!ada) { o.jenis = tebakJenisDok(o.no); o.pop = ''; }   // v5.9.0: Jenis Dok & Populasi tidak ada di template
       o.tahun = v('tahun'); if (/^\d{4}\.0+$/.test(o.tahun)) o.tahun = o.tahun.slice(0, 4);
@@ -1021,7 +1021,7 @@ var KD = (function () {
       var dk = {}; x.kend = x.kend.filter(function (k) { if (dk[k.Jenis]) return false; dk[k.Jenis] = 1; return true; });
       if (ref.T[x.tahap] && ref.T[x.tahap].Penutup) {
         if (bastDoneAktif(ref)) x.info.push('Status Sertim AR tanpa tanggal BAST → BAST-1 berhenti di BAST Done; lengkapi tanggal BAST & Sertim di Perlu Perhatian');
-        else x.info.push('Langsung CLOSE saat diimport · tanggal close = tanggal import');
+        else x.info.push('Langsung Closed saat diimport · tanggal close = tanggal import');
         if (x.kend.length) { x.warn.push('Kendala tidak dibuka karena kontrak sudah di tahap Sertim AR: ' + x.kend.map(function (k) { return ref.KD[k.Jenis].Label; }).join(', ')); x.kend = []; }
       }
       x.ketBast = x.parsial ? 'BAST parsial (dari data lama): lengkapi cakupan lokasi & BAST berikutnya saat verifikasi' + (x.kend.length || !x.detil ? '' : ' · ' + x.detil) : (x.kend.length ? '' : x.detil);

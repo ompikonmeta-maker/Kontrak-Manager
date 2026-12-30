@@ -145,7 +145,7 @@ function turOtomatis() {
 }
 
 /* v5.14.0 (5E): halaman lain dikenalkan lewat satu kartu kecil, sekali saja, waktu pertama kali dibuka.
-   Akun yang dulu sudah melihat tur panjang (tur = 1) tidak diganggu lagi. Antrian memakai banner "Mengerti" yang sudah ada. */
+   Akun yang dulu sudah melihat tur panjang (tur = 1) tidak diganggu lagi. Antrean memakai banner "Mengerti" yang sudah ada. */
 const KENAL = {
   upload: ['Upload Excel', 'Tambah banyak kontrak sekaligus. Unduh template, isi, lalu upload. Tidak ada yang tersimpan sebelum kamu menyetujui hasil ceknya.'],
   laporan: ['Laporan', 'Rekap per tahun, triwulan, atau bulan. Bisa dicetak dan diunduh ke Excel.'],
