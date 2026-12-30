@@ -1124,7 +1124,7 @@ details.more[open] summary{display:none}
   .galm{min-height:36px;padding-left:12px;padding-right:12px}
   table.t.stk.tg>tbody>tr>td.gakt{flex-wrap:nowrap}
   table.t.stk.tg>tbody>tr>td.gakt:has([data-gest]){flex-wrap:wrap}
-  table.t.stk.tg>tbody>tr>td.gakt .btn{min-height:44px;padding:0 10px;gap:5px;flex:1 1 auto;justify-content:center;min-width:0}
+  table.t.stk.tg>tbody>tr>td.gakt .btn{min-height:44px;padding:0 7px;gap:4px;flex:1 1 auto;justify-content:center;min-width:0}
   table.t.stk.tg>tbody>tr>td.gakt .iconbtn{flex:none}
 }
 /* ================= v5.13.2 · tabel lain yang keluar kotaknya di laptop (menu terkunci / layar 1280–1366 px) =================
