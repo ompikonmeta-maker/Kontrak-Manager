@@ -37,6 +37,7 @@ async function buka(X, br, viewport, hp) {
   await page.waitForFunction(() => typeof S !== 'undefined' && S.me && D.siap && document.querySelector('#content .bkpis'), null, { timeout: 8000 }).catch(async e => { throw new Error('beranda tidak muncul: ' + JSON.stringify(await page.evaluate(() => [typeof S, (document.getElementById('content')||{}).innerText, document.body.innerText.slice(0,300)])) + page.galat.join()); });
   await page.waitForFunction(() => !document.querySelector('#login:not([hidden]) #lform')); await page.evaluate(() => document.querySelectorAll('#tur').forEach(x => x.remove())); await page.waitForTimeout(1200); return page;
 }
+const foto = async (p, n) => { if (process.env.FOTO) { await p.waitForTimeout(500); await p.screenshot({ path: process.env.FOTO + '/' + n + '.png' }); } };
 const kotak = (p, s) => p.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; }, s);
 
 test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
@@ -100,5 +101,23 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     await p.evaluate(() => { S.dMine = true; go('beranda'); }); await p.waitForSelector('.kgo'); const m = await angka('open'); await p.click('.kgo[data-dkpi="open"]', { position: { x: 60, y: 60 } }); await p.waitForSelector('#kcount'); assert.equal(await p.evaluate(() => terfilter().length), m); await p.evaluate(() => { S.dMine = false; });
   });
 
-  await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat, []));
+  await t.test('A1: baris tidak bergeser saat bar pilih muncul / hilang; bar di bawah layar, tidak menutup baris terakhir', async () => {
+    await p.evaluate(() => { S.sel.clear(); goKontrak({}); }); await p.waitForSelector('.rowchk'); await p.waitForTimeout(500); const a = await kotak(p, '.rowchk');
+    await p.mouse.click(a.l + 7, a.t + 7); await p.waitForSelector('.bulk.kbk'); assert.deepEqual(await kotak(p, '.rowchk'), a, 'bar muncul → baris tetap');
+    const b = await kotak(p, '.bulk.kbk'); assert.ok(b.b <= 900 && b.b >= 860, 'bar menempel di bawah layar: ' + b.b); assert.ok(b.h <= 62, 'bar satu baris di 1366 px: ' + b.h); await foto(p, 'a1-bar');
+    await p.mouse.click(a.l + 7, a.t + 7); await p.waitForFunction(() => !document.querySelector('.bulk.kbk')); assert.deepEqual(await kotak(p, '.rowchk'), a, 'klik kedua di titik yang sama = batal centang');
+    assert.equal(await p.$('.modal'), null);
+    await p.click('.rowchk'); await p.click('[data-bmode="rata"]'); await foto(p, 'a1-rata'); await p.evaluate(() => window.scrollTo(0, 1e6)); await p.waitForTimeout(200);
+    const akhir = await p.evaluate(() => [[...document.querySelectorAll('tr[data-k]')].pop().getBoundingClientRect().bottom, document.querySelector('.pf').getBoundingClientRect().bottom, document.querySelector('.bulk.kbk').getBoundingClientRect().top]); assert.ok(akhir[1] <= akhir[2] + 1 && akhir[0] < akhir[2], 'digulir habis: baris terakhir & nomor halaman terlihat ' + akhir);
+    await p.evaluate(() => { S.bulkMode = 'satu'; S.sel.clear(); rerenderKontrak(); window.scrollTo(0, 0); });
+  });
+
+  const hp = await buka(X, br, { width: 390, height: 844 }, true);
+  await t.test('A1 di HP: bar di atas menu bawah, daftar masih terlihat', async () => {
+    await hp.evaluate(() => goKontrak({ quick: 'nopic' })); await hp.click('#kPilihNopic'); await hp.waitForSelector('.bulk.kbk'); await hp.evaluate(() => window.scrollTo(0, 300)); await hp.waitForTimeout(300); await foto(hp, 'a1-hp');
+    const b = await kotak(hp, '.bulk.kbk'), n = await kotak(hp, '.bnav'); assert.ok(b.b <= n.t, `bar ${b.b} di atas menu bawah ${n.t}`); assert.ok(b.h <= 390, 'tinggi bar ' + b.h); assert.equal(await hp.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await hp.evaluate(() => { S.sel.clear(); rerenderKontrak(); });
+  });
+
+  await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat.concat(hp.galat), []));
 });

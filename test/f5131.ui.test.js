@@ -75,8 +75,8 @@ test('Laptop v5.13.1: menu kiri muat, bar pilih tidak menutup saringan, angka le
     assert.equal(await page.evaluate(() => { const v = document.querySelector('#rail .nav'), r = v.getBoundingClientRect(), a = v.querySelector('a.on').getBoundingClientRect(); return a.bottom <= r.bottom + 1 && a.top >= r.top - 1 && v.classList.contains('adaatas'); }), true);
     await page.setViewportSize({ width: 1366, height: 768 });
     // bar pilih di bawah saringan; rupiah satu baris
-    await page.evaluate(() => go('kontrak')); await page.waitForSelector('.rowchk'); await page.click('.rowchk'); await page.waitForSelector('.bulk.top');
-    assert.ok((await kotak(page, '.bulk.top')).t >= (await kotak(page, '.qk')).b, 'bar tidak menutup saringan');
+    await page.evaluate(() => go('kontrak')); await page.waitForSelector('.rowchk'); await page.click('.rowchk'); await page.waitForSelector('.bulk.kbk');
+    assert.ok((await kotak(page, '.bulk.kbk')).t >= (await kotak(page, '.qk')).b, 'bar tidak menutup saringan');
     assert.equal(await page.evaluate(() => [...document.querySelectorAll('td.num')].filter(e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(z => Math.round(z.top))).size > 1; }).length), 0, 'rupiah tidak patah dua baris');
     // validasi = merah, bukan centang hijau
     await page.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); }); await page.click('#bulkGo');
