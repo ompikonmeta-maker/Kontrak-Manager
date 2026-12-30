@@ -196,9 +196,8 @@ function backupJalankan_(jenis, oleh) {
   var folder = folderBackup_('BACKUP_FOLDER', 'Backup'), w = Repo.sekarang();
   var nama = 'SKM_DB_' + stamp_() + (jenis === 'MANUAL' ? '_manual' : '');
   var file = DriveApp.getFileById(Repo.idDb()).makeCopy(nama, folder);
-  var ukuran = 0; try { ukuran = file.getSize(); } catch (e) { ukuran = 0; }
   var daftar = daftarBackup_();
-  daftar.unshift({ id: file.getId(), nama: nama, waktu: w, jenis: jenis, oleh: oleh, ukuran: ukuran, kontrak: Repo.semua('Indeks').length });
+  daftar.unshift({ id: file.getId(), nama: nama, waktu: w, jenis: jenis, oleh: oleh, kontrak: Repo.semua('Indeks').length });
   var simpan = aturBackup_().simpan, buang = daftar.slice(simpan);
   buang.forEach(function (b) { try { DriveApp.getFileById(b.id).setTrashed(true); } catch (e) { /* sudah hilang */ } });
   daftar = daftar.slice(0, simpan);
@@ -285,7 +284,7 @@ AKSI['backup.pulihkan'] = { izin: 'user.kelola', ubah: true, fn: function (ctx) 
   var baru = DriveApp.getFileById(id).makeCopy(APP.NAMA_DB, Repo.folderSkm());   // v5.6.0: DB hasil pulih langsung di si_SKM
   var namaLama = 'SKM_DB_' + stamp_() + '_sebelum_pulih';
   try { var fl = DriveApp.getFileById(lamaId); fl.setName(namaLama); fl.moveTo(folder); } catch (e) { console.error('DB lama tidak dipindah: ' + e.message); }
-  daftar.unshift({ id: lamaId, nama: namaLama, waktu: w, jenis: 'SEBELUM_PULIH', oleh: oleh, ukuran: 0 });
+  daftar.unshift({ id: lamaId, nama: namaLama, waktu: w, jenis: 'SEBELUM_PULIH', oleh: oleh });
   Repo.gantiDatabase(baru.getId());
   simpanMeta.forEach(function (m) { if (m[0] !== 'BACKUP_DAFTAR') Repo.setMeta(m[0], m[1]); });
   Repo.setMeta('BACKUP_DAFTAR', JSON.stringify(daftar.slice(0, aturBackup_().simpan + 1)));

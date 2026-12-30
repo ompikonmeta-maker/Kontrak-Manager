@@ -259,7 +259,6 @@ function bukaExportModal() {
 
 /* ---------- Sistem › Backup ---------- */
 const JENIS_BACKUP = { OTOMATIS: ['p-dim', 'Otomatis'], MANUAL: ['p-acc', 'Manual'], SEBELUM_PULIH: ['p-warn', 'Sebelum pulih'] };
-const ukuranFile = b => b > 0 ? (b >= 1048576 ? (b / 1048576).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB') : '—';
 const urlSheet = id => 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(id);
 function viewBackup() {
   const B = S.backup;
@@ -284,9 +283,9 @@ function viewBackup() {
      <div class="muted" style="font-size:12px">File arsip &amp; log tahun lalu dibackup <b>sekali</b> ke <span class="mono">si_SKM › Backup › Tahunan</span> (log: awal Januari; arsip: setelah arsip tahun itu lengkap). Tidak ikut dihapus.</div></div>
    </div>
    <div class="eyebrow" style="margin:18px 0 8px">Daftar salinan <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">· ${B.daftar.length} dari maks. ${a.simpan}</span></div>
-   <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>File</th><th class="num">Kontrak</th><th class="num">Ukuran</th><th></th></tr></thead><tbody>
-    ${B.daftar.map(b => { const j = JENIS_BACKUP[b.jenis] || ['p-dim', b.jenis]; return `<tr><td class="tnum" style="white-space:nowrap">${esc(wkt(b.waktu))}</td><td><span class="pill ${j[0]}">${j[1]}</span></td><td>${esc(b.oleh === 'otomatis' || b.oleh === 'sistem' ? 'pemicu' : b.oleh)}</td><td class="mono" style="font-size:12.5px">${esc(b.nama)}</td><td class="num">${b.kontrak !== undefined ? nf(b.kontrak) : '—'}</td><td class="num">${ukuranFile(b.ukuran)}</td>
-      <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
+   <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>File</th><th class="num">Kontrak</th><th></th></tr></thead><tbody>
+    ${B.daftar.map(b => { const j = JENIS_BACKUP[b.jenis] || ['p-dim', b.jenis]; return `<tr><td class="tnum" style="white-space:nowrap">${esc(wkt(b.waktu))}</td><td><span class="pill ${j[0]}">${j[1]}</span></td><td>${esc(b.oleh === 'otomatis' || b.oleh === 'sistem' ? 'pemicu' : b.oleh)}</td><td class="mono" style="font-size:12.5px">${esc(b.nama)}</td><td class="num">${b.kontrak !== undefined ? nf(b.kontrak) : '—'}</td>
+      <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
    </tbody></table></div>
    ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(tglId(x.waktu))}</a>`).join('')}</div>` : ''}
    ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder si_SKM › Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
