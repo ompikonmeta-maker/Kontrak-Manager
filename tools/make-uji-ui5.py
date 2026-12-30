@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.18.1'
+VERSI = '5.19.0'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -173,6 +173,9 @@ langkah = r"""var F4=[
  ['Filter Sheet unit di Kontrak (v5.17.3)','Kontrak → <b>Filter</b> → <b>Sheet unit</b>. (1) Pilih satu sheet, mis. DATA 368M. (2) Buka satu kontrak dari hasilnya → tab <b>Sheet unit</b>. (3) Pilih <b>(Tidak ada di sheet mana pun)</b>, cari satu nomornya di Google Sheet asli.','(1) Daftar tinggal kontrak yang ada di sheet itu; chip menyebut nama sheetnya. (2) Sheet itu tertulis di sana. (3) Nomornya memang tidak ada di sheet yang terhubung. Tulis jumlah di (1) dan (3).'],
  ['Progres Upload dan Import (v5.18.0)','Pakai file yang memang mau disimpan, sebaiknya lebih dari 30 baris. (1) Upload Excel → <b>Simpan</b>. (2) Selama jalan, klik di luar jendela. (3) Bila ada data lama yang mau dimasukkan: Import data lama → <b>Import</b>.','(1) Logo terisi, angka baris naik bertahap, ada perkiraan sisa waktu, lalu hasilnya tampil. (2) Jendela tidak tertutup. (3) Tampilannya sama. Tulis jumlah baris dan lamanya.'],
  ['Bagi rata: pilih orangnya (v5.18.1)','Kontrak → centang beberapa kontrak yang memang mau dibagi → <b>Bagi rata</b>. (1) Klik satu nama. (2) Klik <b>Kosongkan</b>, lalu centang 3 nama saja. (3) <b>Terapkan PIC</b>. Salah? Klik <b>Batalkan</b> di pesan.','(1) Centang nama itu hilang dan angkanya tidak bertambah. (2) Hanya 3 nama yang angkanya berubah (sekarang → sesudah). (3) Kontraknya terbagi hanya ke 3 orang itu.'],
+ ['Nama customer mirip: satu kali per nama (v5.19.0)','Perlu Perhatian → <b>Nama customer mirip</b>. (1) Lihat angkanya. (2) Klik <b>Lihat N kontrak</b> di satu nama. (3) Pilih satu nama yang kamu yakin, klik <b>Sama</b> atau <b>Customer beda</b>, lalu <b>Batalkan</b> di pesan, lalu klik lagi.','(1) Satu baris per nama; TELKOM REGIONAL 1 sampai 5 tidak ditanya lagi. (2) Daftar kontraknya tampil. (3) Semua kontrak dengan nama itu ikut; Batalkan mengembalikannya. Tulis jumlah nama dan kontrak di (1).'],
+ ['Halaman Nama customer (v5.19.0)','Akun ADMIN → Tahap &amp; aturan → <b>Nama customer</b>. (1) Lihat yang bertanda <b>Cek lagi</b>. (2) Kalau memang customer lain klik <b>Pisahkan</b>; kalau memang sama klik <b>Memang sama</b>. (3) Cari satu nama di kotak cari.','(1) Yang ditandai hanya tulisan yang angkanya beda dari nama bakunya. Tidak ada = tidak pernah salah klik. (2) Tandanya hilang; kontraknya ikut pindah bila dipisahkan. (3) Daftarnya tersaring. Tulis jumlah Cek lagi.'],
+ ['Kontrak baru memakai keputusan (v5.19.0)','Upload Excel atau Daftarkan dari Antrian kontrak yang memang mau dimasukkan, dengan nama customer yang sudah diputuskan di langkah sebelumnya.','Nama itu tidak muncul lagi di Nama customer mirip. Di detail kontrak, <b>Customer baku</b> sesuai keputusanmu.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

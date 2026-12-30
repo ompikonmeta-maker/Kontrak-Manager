@@ -52,14 +52,31 @@ var KD = (function () {
              customer: siapkanCustomer(raw.customer) };
   }
   // ------------------------------------------------------------------ v5.9.0 · nama customer baku (satu daftar bersama Customer & End customer)
-  /** Kunci pencocokan nama: tanpa PT, PT., CV, Tbk, (Persero), Persero, Perum, tanda baca, spasi, besar/kecil. */
-  function normBaku(x) {
-    return s(x).normalize('NFKC').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').replace(/\b(PT|TBK|PERSERO|PERUM|CV)\b/g, ' ').replace(/\s+/g, '');
+  /** Kata-kata nama tanpa PT, PT., CV, Tbk, (Persero), Persero, Perum, tanda baca; angka romawi (bukan kata pertama) jadi angka: REGIONAL IV = REGIONAL 4 (v5.19.0). */
+  var ROMAWI = { I: 1, V: 5, X: 10 };
+  function kataBaku(x) {
+    return s(x).normalize('NFKC').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').replace(/\b(PT|TBK|PERSERO|PERUM|CV)\b/g, ' ').split(/\s+/).filter(function (w) { return w; }).map(function (w, i) {
+      if (!i || !/^X{0,3}(IX|IV|V?I{0,3})$/.test(w)) return w;
+      var n = 0; for (var j = 0; j < w.length; j++) { var a = ROMAWI[w.charAt(j)], b = ROMAWI[w.charAt(j + 1)] || 0; n += a < b ? -a : a; }
+      return String(n);
+    });
   }
+  /** Kunci pencocokan nama (kata digabung tanpa spasi). */
+  function normBaku(x) { return kataBaku(x).join(''); }
+  /** v5.19.0: dua nama sama-sama punya angka dan angkanya beda (TELKOM REGIONAL 1 / 4) → pasti customer berbeda. */
+  function angkaBeda(a, b) {
+    var f = function (x) { return (kataBaku(x).join(' ').match(/\d+/g) || []).map(Number).join(','); }, p = f(a), q = f(b);
+    return !!p && !!q && p !== q;
+  }
+  /** Daftar customer. v5.19.0: baris ber-Ke = tulisan lain yang sudah diputuskan sama dengan nama baku Ke (id & nm langsung menunjuk nama bakunya). */
   function siapkanCustomer(raw) {
-    var list = (raw || []).map(function (r) { return { CustID: s(r.CustID), Nama: s(r.Nama), NamaNorm: s(r.NamaNorm) || normBaku(r.Nama) }; }).filter(function (r) { return r.CustID && r.Nama; });
-    var id = {}, nm = {}; list.forEach(function (r) { id[r.CustID] = r; if (!nm[r.NamaNorm]) nm[r.NamaNorm] = r; });
-    return { list: list, id: id, nm: nm };
+    var semua = (raw || []).map(function (r) { return { CustID: s(r.CustID), Nama: s(r.Nama), NamaNorm: s(r.NamaNorm) || normBaku(r.Nama), Ke: s(r.Ke) }; }).filter(function (r) { return r.CustID && r.Nama; });
+    var by = {}, id = {}, nm = {}, list = [], tulisan = [];
+    semua.forEach(function (r) { by[r.CustID] = r; });
+    var induk = function (r) { for (var i = 0; i < 20 && r.Ke && by[r.Ke]; i++) r = by[r.Ke]; return r; };
+    semua.forEach(function (r) { var b = induk(r); id[r.CustID] = b; if (b === r) { list.push(r); if (!nm[r.NamaNorm]) nm[r.NamaNorm] = r; } else tulisan.push(r); });
+    tulisan.forEach(function (r) { if (!nm[r.NamaNorm]) nm[r.NamaNorm] = id[r.CustID]; });
+    return { list: list, id: id, nm: nm, tulisan: tulisan };
   }
   /** Kemiripan 0–1 (Levenshtein) dua kunci nama. */
   function skorMirip(a, b) {
@@ -76,11 +93,12 @@ var KD = (function () {
     return 1 - prev[lb] / mx;
   }
   var BATAS_MIRIP = 0.85;
-  /** Nama baku termirip (≥85%) untuk kunci n, atau null. */
-  function bakuMirip(cu, n) {
+  /** Nama baku termirip (≥85%), atau null. Yang angkanya beda tidak dihitung mirip (v5.19.0). */
+  function bakuMirip(cu, nama) {
+    var n = normBaku(nama);
     var best = null, sk = 0;
     if (n.length < 4) return null;
-    cu.list.forEach(function (r) { var x = skorMirip(n, r.NamaNorm); if (x >= BATAS_MIRIP && x > sk) { sk = x; best = r; } });
+    cu.list.forEach(function (r) { var x = skorMirip(n, r.NamaNorm); if (x >= BATAS_MIRIP && x > sk && !angkaBeda(nama, r.Nama)) { sk = x; best = r; } });
     return best;
   }
   /** Cocokkan satu nama: {id} (sama persis setelah dibersihkan / baku baru) atau {id:'', mirip: CustID} (menunggu keputusan). */
@@ -89,7 +107,7 @@ var KD = (function () {
     var cu = ctx.ref.customer || (ctx.ref.customer = siapkanCustomer([])), n = normBaku(nama);
     if (!n) return { id: '' };
     if (cu.nm[n]) return { id: cu.nm[n].CustID };
-    var m = bakuMirip(cu, n);
+    var m = bakuMirip(cu, nama);
     if (m) return { id: '', mirip: m.CustID };
     return { id: bakuBaru(nama, ctx, out) };
   }
@@ -111,6 +129,24 @@ var KD = (function () {
     if (direct) k.EndCustID = a.id;
     else { var e = cocokBaku(k.EndCustomer, ctx, out); k.EndCustID = e.id; if (e.mirip) mir.push('end:' + e.mirip); }
     k.CustMirip = mir.join(';');
+  }
+  /** v5.19.0: nama yang ditulis di kontrak + nama bakunya: [{kol, tulis, id, mirip, dua}]. DIRECT = satu nama untuk Customer & End customer (dua). */
+  function kolBaku(k) {
+    var mr = bacaMirip(k), direct = jenisCustomer(k.NamaPelanggan, k.EndCustomer) === 'DIRECT', out = [];
+    if (t(k.NamaPelanggan)) out.push({ kol: 'pel', tulis: t(k.NamaPelanggan), id: s(k.CustID), mirip: mr.pel || '', dua: direct });
+    if (!direct && t(k.EndCustomer)) out.push({ kol: 'end', tulis: t(k.EndCustomer), id: s(k.EndCustID), mirip: mr.end || '', dua: false });
+    return out;
+  }
+  /** Pasang nama baku id ke satu kolom kontrak; keputusan yang menunggu di kolom itu selesai. */
+  function pasangBaku(k, x, id) {
+    if (x.kol === 'pel') k.CustID = id; if (x.kol === 'end' || x.dua) k.EndCustID = id;
+    var mr = bacaMirip(k); delete mr[x.kol]; k.CustMirip = Object.keys(mr).map(function (c) { return c + ':' + mr[c]; }).join(';');
+  }
+  /** Nama yang masih menunggu dicocokkan ulang (keputusan orang lain, aturan angka). true bila ada yang berubah. */
+  function segarMirip(k, ctx, out) {
+    var ubah = false;
+    kolBaku(k).forEach(function (x) { if (!x.mirip) return; var r = cocokBaku(x.tulis, ctx, out); if (r.id) { pasangBaku(k, x, r.id); ubah = true; } });
+    return ubah;
   }
   /** {pel: CustID, end: CustID} dari CustMirip. */
   function bacaMirip(k) { var o = {}; s(k && k.CustMirip).split(';').forEach(function (x) { var p = x.split(':'); if (p.length === 2 && p[1]) o[p[0]] = p[1]; }); return o; }
@@ -495,19 +531,6 @@ var KD = (function () {
       ubah.forEach(function (c) { lg(c === 'PIC' ? 'ATUR_PIC' : c === 'UIC' ? 'ATUR_UIC' : c === 'UpdateDetil' ? 'UPDATE_DETIL' : 'UBAH_KONTRAK', 'Kontrak', k.KontrakID, LABEL[c] || c, k[c], p[c], c === 'NoKontrak' ? 'nomor lama disimpan sebagai alias' : ''); k[c] = p[c]; });
       if (ubah.indexOf('NamaPelanggan') >= 0 || ubah.indexOf('EndCustomer') >= 0) aturBaku(k, ctx, out);   // v5.9.0
       if (!ubah.length && !noAdd) out.kosong = true;
-    } else if (op === 'kontrak.baku') {
-      // v5.9.0: keputusan "Nama customer mirip" — pakai nama baku yang sudah ada, atau nama ini customer berbeda
-      cekIzin(ctx, 'kontrak.update');
-      wajib(s(ctx.role).toUpperCase() === 'ADMIN' || (t(ctx.alias) && t(ctx.alias) === t(k.PIC)), 'Hanya ADMIN atau PIC kontrak ini yang bisa menentukan nama baku.', 'IZIN_DITOLAK');
-      var kol = data.kolom === 'end' ? 'end' : 'pel', mr = bacaMirip(k), cu = ctx.ref.customer || siapkanCustomer([]), direct = jenisCustomer(k.NamaPelanggan, k.EndCustomer) === 'DIRECT';
-      wajib(mr[kol], 'Tidak ada nama mirip yang menunggu keputusan untuk kontrak ini.', 'KOSONG');
-      var nmTulis = kol === 'end' ? k.EndCustomer : k.NamaPelanggan, idBaru;
-      if (data.pakai) { wajib(cu.id[mr[kol]], 'Nama baku tidak ditemukan. Muat ulang data.', 'TIDAK_ADA'); idBaru = mr[kol]; }
-      else idBaru = bakuBaru(nmTulis, ctx, out);
-      var lamaNm = namaBaku(k, kol, ctx.ref);
-      if (kol === 'pel') { k.CustID = idBaru; if (direct) k.EndCustID = idBaru; } else k.EndCustID = idBaru;
-      delete mr[kol]; k.CustMirip = Object.keys(mr).map(function (x) { return x + ':' + mr[x]; }).join(';');
-      lg('BAKU_CUSTOMER', 'Kontrak', k.KontrakID, kol === 'end' ? 'End customer baku' : 'Customer baku', lamaNm, data.pakai ? cu.id[idBaru].Nama : t(nmTulis), data.pakai ? 'pakai nama baku yang sudah ada' : 'customer berbeda (nama baku baru)');
     } else if (op === 'kontrak.pic') {
       cekIzin(ctx, 'pic.atur');
       if (s(k.Ikut) === 'BAKD' || s(k.Ikut) === 'EKSEPSI') throw galat('IKUT_INDUK', 'PIC ' + k.NoKontrak + ' ikut ' + LABEL_IKUT[s(k.Ikut)] + ' ' + s(k.KodeGrup) + '. Atur PIC di sana.');
@@ -1024,7 +1047,7 @@ var KD = (function () {
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
     evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicBastDone: uicBastDone, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
-    jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
+    jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, kataBaku: kataBaku, angkaBeda: angkaBeda, kolBaku: kolBaku, pasangBaku: pasangBaku, segarMirip: segarMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
     LABEL_GRUP: LABEL_GRUP, LABEL_IKUT: LABEL_IKUT, KENDALA_PRECEDING: KENDALA_PRECEDING, awalanSI: awalanSI, turunanIkut: turunanIkut, adendumKe: adendumKe, peranHitung: peranHitung,
     adaPerikatan: adaPerikatan, noPerikatan: noPerikatan, PESAN_PERIKATAN: PESAN_PERIKATAN, pecahSel: pecahSel, kataSI: kataSI,
     bastDoneAktif: bastDoneAktif, sertimTunda: sertimTunda, PESAN_BAST_DULU: PESAN_BAST_DULU, beda: beda, KUNCI_TAB: KUNCI_TAB, TAB_BUNDLE: TAB_BUNDLE,

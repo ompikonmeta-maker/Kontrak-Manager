@@ -60,6 +60,7 @@ function terapkanFeed(entri) {
       D.base[kid] = b;
       if (b.k.UpdatedBy && S.me && b.k.UpdatedBy !== S.me.username && (!lama || lama.k.Version !== b.k.Version)) { out.orangLain.push(b); D.flash[kid] = Date.now(); }
     });
+    terimaBaku(e.baku);   // v5.19.0
     terimaKontrak(e.kontrak);   // v5.10.0: kontrak pengikut yang ikut induknya (baris Kontrak saja)
   });
   return out;
@@ -67,6 +68,10 @@ function terapkanFeed(entri) {
 /** v5.10.0: baris Kontrak pengikut (tahap/status/UPDATE SI disalin dari induk) → ganti k di bundle yang sudah ada. */
 function terimaKontrak(list) {
   (list || []).forEach(k => { const lama = D.base[k.KontrakID]; if (!lama || Number(lama.k.Version) > Number(k.Version)) return; D.base[k.KontrakID] = Object.assign({}, lama, { k }); });
+}
+/** v5.19.0: keputusan nama customer: [[KontrakID, CustID, EndCustID, CustMirip]] → hanya tiga kolom itu yang diganti. */
+function terimaBaku(list) {
+  (list || []).forEach(([kid, CustID, EndCustID, CustMirip]) => { const b = D.base[kid]; if (b) D.base[kid] = Object.assign({}, b, { k: Object.assign({}, b.k, { CustID, EndCustID, CustMirip }) }); });
 }
 /** v5.10.0: hasil aksi kelompok/preceding (bundles + kontrak) → data dasar. */
 function terimaHasilGrup(r) { (r.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; }); terimaKontrak(r.kontrak); hitungSemuaView(); }

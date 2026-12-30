@@ -399,7 +399,8 @@ mark{background:#f6e3a1;color:#13243a}
   .fpanel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:upSheet .3s var(--ease);z-index:72;max-height:85vh;overflow:auto;border:0}
   .fpanel .grab{display:block}
   .fpanel .fg{grid-template-columns:minmax(0,1fr)}
-  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));width:max-content;border-radius:22px}
+  .toast .tundo{min-height:44px}
   .bgjob{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
 @media print{
@@ -441,9 +442,8 @@ h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 .tippop b{font-weight:600}
 .mengerti{align-items:center}.mengerti .btn{flex:none;margin-left:auto}
 .toast.undo{padding-right:8px}
-.toast .tundo{border:0;background:transparent;color:var(--teal);font:700 13px var(--font);padding:6px 10px;border-radius:99px;cursor:pointer;margin-left:4px}
+.toast .tundo{border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;flex:none;font:700 13px var(--font);padding:6px 10px;border-radius:99px;cursor:pointer;margin-left:4px}
 .toast .tundo:hover{background:rgba(255,255,255,.12)}
-[data-theme=dark] .toast .tundo{color:var(--c2ink);text-decoration:underline}
 .bd{font-style:italic;color:var(--dim)}
 @media print{.tip,.tippop{display:none!important}}
 /* Perlu Perhatian ringkas: satu kolom, grup dilipat, 5 baris dulu */
@@ -950,7 +950,26 @@ details.more[open] summary{display:none}
 .kunciNote>span{flex:1 1 220px;min-width:0}
 /* v5.9.0 · nama customer baku di detail kontrak */
 .kv .ikon{padding:0 8px;min-height:26px;margin-left:6px;font-size:14px;line-height:1}
-.bakuMirip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.bakuMirip{display:flex;flex-direction:column;gap:9px;margin-top:8px;padding:11px 13px;border-radius:12px;background:var(--soft);font-size:13.5px}
+.bdn{background:var(--warnbg);color:var(--warn);border-radius:5px;padding:0 3px}
+.mrn{font-size:12.5px;font-weight:400;white-space:nowrap}
+.attn.mrp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;cursor:default;padding:13px 12px;background:none;border-top:1px solid var(--line);border-radius:0}
+.attn.mrp:first-of-type{border-top:0}.attn.mrp:hover{box-shadow:none}
+.mrt{font-size:13.5px;overflow-wrap:anywhere}.mrt .mrj{font-size:14.5px;font-weight:600}
+.mrt .lnkb{min-height:30px;padding:4px 0}
+.mrp .pa{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.btn.mrb{flex-direction:column;align-items:flex-start;gap:0;min-height:46px;max-width:340px;padding:6px 18px;text-align:left;white-space:normal;line-height:1.35}
+.btn.mrb small{font-size:12.5px;font-weight:400;color:var(--mute)}
+.mrl{grid-column:1/-1;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px 18px;font-size:13px}
+.mrl .lnkb{text-align:left;overflow-wrap:anywhere;padding:5px 0}
+.custs h2 .inp{width:min(280px,46vw);font-weight:400}.custs .note{margin-top:10px;align-items:center}.custs .note .tx{flex:1}
+.attn.mrp .mrt .muted b{color:var(--fg)}
+.cub{padding:13px 0;border-top:1px solid var(--line)}.cub:first-child{border-top:0}
+.cuj{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}.cuj b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.cuj .muted,.cun .muted{font-size:12.5px;white-space:nowrap}
+.cut{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:7px 8px 7px 14px;border-radius:12px;background:var(--soft);font-size:13.5px}
+.cut.cek{background:var(--warnbg)}.cut.cek .bdn{background:var(--warn);color:var(--card)}
+.cun{flex:1 1 220px;overflow-wrap:anywhere}.cun small{display:block;font-size:12.5px}
+@media(max-width:760px){.cuj b{flex:1 1 100%}.cun{flex-basis:100%}.cuj .btn{margin-left:auto}.cut .btn{margin-left:auto}.attn.mrp{grid-template-columns:minmax(0,1fr)}.mrp .pa{flex-direction:column;align-items:stretch}.btn.mrb{max-width:none;width:100%}.custs h2{flex-wrap:wrap}.custs h2 .inp{width:100%}.cuj .btn,.cut .btn{min-height:44px}}
 
 /* v5.10.3 · tanda antre simpan (server dipakai orang lain → dikirim ulang sendiri) */
 .antre-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:10px;align-items:flex-start;max-width:min(520px,calc(100vw - 32px));padding:10px 16px;border-radius:16px;background:var(--card,#fff);color:var(--fg,#0c1a24);border:1px solid var(--line,#d9e3e9);box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13px;line-height:1.45}

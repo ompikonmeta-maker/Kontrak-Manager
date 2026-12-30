@@ -107,15 +107,15 @@ test('nama customer baku: nama pertama jadi baku, sama setelah dibersihkan → c
   assert.equal(KD.namaBaku(K(g, c.k.KontrakID), 'pel', ref), 'Bank Jatenng', 'sementara pakai tulisan sendiri');
   // MASTER bukan PIC tidak bisa memutuskan; ADMIN bisa
   const tm = userBaru(g, t, 'edo', 'STAFF', 'Edo');
-  const tolak = kop(g, tm, c.k.KontrakID, 'kontrak.baku', { kolom: 'pel', pakai: true });
-  assert.equal(tolak.ok, false); assert.match(tolak.kode, /IZIN_DITOLAK|TIDAK_ADA/);
-  ok(kop(g, t, c.k.KontrakID, 'kontrak.baku', { kolom: 'pel', pakai: true }));
+  const tolak = g.api(tm, 'customer.putus', { nama: 'Bank Jatenng', ke: a.k.CustID, sama: true });
+  assert.equal(tolak.ok, false); assert.equal(tolak.kode, 'IZIN_DITOLAK');
+  ok(g.api(t, 'customer.putus', { nama: 'Bank Jatenng', ke: a.k.CustID, sama: true }));
   assert.equal(K(g, c.k.KontrakID).CustID, a.k.CustID); assert.equal(K(g, c.k.KontrakID).CustMirip, '');
   assert.ok(g.tab('Log').some(l => l.Aksi === 'BAKU_CUSTOMER' && l.EntitasID === c.k.KontrakID));
   // "Customer beda" → tulisan sendiri jadi nama baku baru
   const d = buat(g, t, 'KL.4/2026', { NamaPelanggan: 'Bank Jatengg', EndCustomer: 'Bank Jatengg', PIC: 'Edo' });
   assert.equal(d.k.CustMirip, 'pel:' + a.k.CustID);
-  ok(kop(g, tm, d.k.KontrakID, 'kontrak.baku', { kolom: 'pel', pakai: false }));
+  ok(g.api(tm, 'customer.putus', { nama: 'Bank Jatengg', ke: a.k.CustID, sama: false }));
   const d2 = K(g, d.k.KontrakID);
   assert.ok(d2.CustID && d2.CustID !== a.k.CustID); assert.equal(d2.EndCustID, d2.CustID); assert.equal(d2.CustMirip, '');
   assert.equal(g.tab('Customer').find(x => x.CustID === d2.CustID).Nama, 'Bank Jatengg');
@@ -159,7 +159,7 @@ test('migrasi skema 12: kontrak lama diberi nama baku (urut tanggal dibuat), nam
   g.props.SKEMA_TERPASANG = '11'; g.ctx.Repo.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '11' });
   g.ctx.Repo.lupakan('Kontrak');
   g.ctx.doGet({ parameter: {} });
-  assert.equal(g.props.SKEMA_TERPASANG, '13');
+  assert.equal(g.props.SKEMA_TERPASANG, '14');
   const k1 = KN(g, 'KL.1/2026'), k2 = KN(g, 'KL.2/2026');
   assert.ok(k1.CustID); assert.equal(k1.EndCustID, k1.CustID);
   assert.equal(k2.CustID, ''); assert.equal(k2.CustMirip, 'pel:' + k1.CustID);

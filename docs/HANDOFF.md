@@ -1,7 +1,7 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.18.1, menunggu uji H1, H68–H131)
+# Serah terima SKM — status per 30 Des 2026 (v5.19.0, menunggu uji H1, H68–H134)
 
 ## 1. Posisi sekarang
-- **MOCKUP menunggu persetujuan (30 Des)**: nama customer mirip, `mockup/nama-mirip-rev1.html` (satu keputusan per nama, diingat, angka beda = customer beda, halaman Aturan › Nama customer). Q1 siapa boleh memutuskan, Q2 yang terlanjur "Pakai" dengan angka beda.
+- **v5.19.0 (30 Des, skema 14)**: nama customer mirip: satu keputusan per nama, diingat (Customer.Ke); server `src/server/66_Customer.js`, UI `src/ui/customer.js`, mockup `mockup/nama-mirip-rev1.html`. Tes `test/f519.test.js`, `test/f519.ui.test.js`. Uji H132–H134.
 - **v5.18.1 (patch, 30 Des)**: panel Bagi rata (`bulkPicHtml`, `.bbagi`). Tes `test/f5181.ui.test.js`. Uji H131.
 - **v5.18.0 (30 Des)**: progres Upload & Import. Pekerjaan bertahap berikutnya: pakai `panelMaju` + `kirimBertahap` (sync.js). Tes `test/f518.ui.test.js`. Uji H130.
 - **v5.17.3 (patch, 30 Des)**: filter Sheet unit di daftar Kontrak (`cocokSheet`, `opsiSheet`, `segarFilterSheet` di kontrak.js; `kontrakPerSheet_` di 61_SheetUnit.js). Tes `test/f5173.ui.test.js`. Uji H129.

@@ -244,7 +244,7 @@ const PAGES = {
   kontrak: { title: () => 'Kontrak', crumb: () => D.siap ? semuaKontrak().filter(b => !KD.bool(b.k.Arsip)).length.toLocaleString('id-ID') + ' kontrak aktif · kontrak lama di arsip ikut dicari' : 'Memuat data aktif…', izin: 'kontrak.lihat' },
   upload: { title: () => 'Upload Excel', crumb: 'Kontrak · tambah banyak kontrak sekaligus', izin: 'kontrak.import', nav: 'kontrak' },
   import: { title: () => 'Import data lama', crumb: 'Kontrak · sheet FF format lama → SKM', izin: 'kontrak.import', nav: 'kontrak' },
-  pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, referensi, pengaturan', izin: 'pengaturan.kelola' },
+  pengaturan: { title: () => 'Tahap & aturan', crumb: 'Tahap, kendala, referensi, nama customer, pengaturan', izin: 'pengaturan.kelola' },
   users: { title: () => 'Pengguna', crumb: 'Akun tim SI', izin: 'user.kelola' },
   role: { title: () => 'Peran & izin', crumb: 'Siapa boleh melakukan apa', izin: 'user.kelola' },
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },

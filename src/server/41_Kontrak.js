@@ -11,12 +11,13 @@ function refRaw_() {
   Object.keys(TAB_REF_).forEach(function (k) { o[k] = Repo.semua(TAB_REF_[k]).map(function (r) { var x = {}; for (var c in r) if (c !== '_row') x[c] = r[c]; return x; }); });
   return o;
 }
+function idCustomer_() { var n = String(Repo.nomorBaru('CUSTOMER')); while (n.length < 5) n = '0' + n; return 'C-' + n; }
 function ctxKD_(ctx) {
   // v5.9.0: nama customer baku baru dikumpulkan di ctx._custBaru, disimpan sekali setelah aksi berhasil (simpanCustomerBaru_)
   var baru = ctx._custBaru = ctx._custBaru || [];
   return { user: ctx.user.Username, nama: ctx.user.Nama, alias: ctx.user.AliasPIC || '', role: ctx.user.Role || '', now: Repo.sekarang(), ref: KD.siapkanRef(refRaw_()),
            cfg: Repo.semuaConfig(), izin: ctx.izin, custBaru: baru,
-           idCustomer: function () { var n = String(Repo.nomorBaru('CUSTOMER')); while (n.length < 5) n = '0' + n; return 'C-' + n; },
+           idCustomer: idCustomer_,
            idKontrak: function () { var n = String(Repo.nomorBaru('KONTRAK')); while (n.length < 6) n = '0' + n; return 'K-' + n; } };
 }
 /** v5.9.0: simpan nama customer baku baru hasil aksi (sekali, satu setValues) + kabari browser memuat ulang referensi. */
@@ -416,6 +417,7 @@ AKSI['arsip.reopen'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) 
   var b = bundleDariBaris_(rows), bast = p.bastId || (b.bast.filter(function (x) { return !KD.bool(x.Dihapus); }).slice(-1)[0] || {}).BASTID;
   var data = { bastId: bast, Jenis: p.Jenis, Keterangan: p.Keterangan, tahapReopen: p.tahapReopen, dariArsip: ix.Lokasi.replace('ARSIP_', ''), ambil: true };   // v4.9.0: reopen = ambil alih PIC
   var hasil = KD.jalankan('kendala.buka', b, data, c);      // validasi dulu sebelum memindah apa pun
+  KD.segarMirip(hasil.bundle.k, c, hasil);   // v5.19.0: keputusan nama customer selama kontrak ini di arsip
   Repo.arsipKeluarkan(kid, ix.Lokasi);
   var seq = terapkanHasil_(b, hasil, ctx, { indeksPenuh: true });
   Repo.tulisLog({ user: ctx.user.Username, aksi: 'REOPEN_DARI_ARSIP', entitas: 'Kontrak', id: kid, field: 'Lokasi', lama: ix.Lokasi, baru: 'AKTIF', catatan: KD.t(p.Keterangan) });
@@ -727,7 +729,7 @@ function migrasiF59_(catatan, oleh) {
   if (Repo.cari('Config', 'RATA_MULAI')) { Repo.hapus('Config', 'RATA_MULAI'); catatan.push('Config RATA_MULAI dihapus (rata-rata Laporan ikut tanggal dokumen)'); }
   var rows = Repo.semua('Kontrak'); if (!rows.length) return;
   var c = { ref: KD.siapkanRef(refRaw_()), now: Repo.sekarang(), user: oleh || 'sistem', custBaru: [],
-            idCustomer: function () { var n = String(Repo.nomorBaru('CUSTOMER')); while (n.length < 5) n = '0' + n; return 'C-' + n; } };
+            idCustomer: idCustomer_ };
   var urut = rows.slice().sort(function (a, b) { return String(a.CreatedAt) < String(b.CreatedAt) ? -1 : String(a.CreatedAt) > String(b.CreatedAt) ? 1 : a._row - b._row; });
   var peta = {}, maks = 1, nMirip = 0;
   urut.forEach(function (r) {
@@ -751,8 +753,9 @@ AKSI['customer.ubahNama'] = { izin: 'kontrak.update', ubah: true, fn: function (
   wajib_(nama && nama.length <= 120, 'Nama baku wajib diisi (maksimal 120 karakter).');
   var norm = KD.normBaku(nama);
   wajib_(norm, 'Nama baku harus berisi huruf atau angka.');
-  var lain = Repo.semua('Customer').filter(function (r) { return r.CustID !== id && (r.NamaNorm || KD.normBaku(r.Nama)) === norm; })[0];
-  if (lain) throw Repo.galat('DOBEL', 'Nama "' + nama + '" sama dengan nama baku lain: ' + lain.Nama + '. Pakai nama lain.');
+  var dc = KD.siapkanCustomer(Repo.semua('Customer')), lain = dc.nm[norm];
+  if (dc.id[id] && dc.id[id].CustID !== id) throw Repo.galat('KONFLIK', 'Nama ini sudah digabungkan ke ' + dc.id[id].Nama + '. Muat ulang data.');
+  if (lain && lain.CustID !== id) throw Repo.galat('DOBEL', 'Nama "' + nama + '" sama dengan nama baku lain: ' + lain.Nama + '. Pakai nama lain.');
   var terkait = Repo.semua('Kontrak').filter(function (k) { return k.CustID === id || k.EndCustID === id; });
   if (String(ctx.user.Role).toUpperCase() !== 'ADMIN') {
     var al = KD.t(ctx.user.AliasPIC), k0 = terkait.filter(function (k) { return k.KontrakID === String(p.kid || ''); })[0];
@@ -760,6 +763,8 @@ AKSI['customer.ubahNama'] = { izin: 'kontrak.update', ubah: true, fn: function (
   }
   if (cu.Nama === nama) return { kosong: true, n: terkait.length, ref: refRaw_() };
   Repo.ubah('Customer', id, { Nama: nama, NamaNorm: norm }, ctx.user.Username);
+  var normLama = KD.normBaku(cu.Nama);   // v5.19.0: nama lama diingat, supaya kontrak baru dengan tulisan lama tetap cocok
+  if (normLama !== norm && !Repo.semua('Customer').some(function (r) { return r.NamaNorm === normLama; })) Repo.tambah('Customer', { CustID: idCustomer_(), Nama: cu.Nama, NamaNorm: normLama, Ke: id, CreatedBy: ctx.user.Username, UpdatedBy: ctx.user.Username });
   terkait.forEach(function (k) {
     Repo.tulisLog({ user: ctx.user.Username, aksi: 'UBAH_NAMA_BAKU', entitas: 'Kontrak', id: k.KontrakID, field: k.CustID === id ? 'Customer baku' : 'End customer baku',
       lama: cu.Nama, baru: nama, catatan: 'nama baku diubah dari kontrak ' + (p.kid || '-') + ' · berlaku untuk ' + terkait.length + ' kontrak' });

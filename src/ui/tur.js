@@ -150,7 +150,7 @@ const KENAL = {
   upload: ['Upload Excel', 'Tambah banyak kontrak sekaligus. Unduh template, isi, lalu upload. Tidak ada yang tersimpan sebelum kamu menyetujui hasil ceknya.'],
   laporan: ['Laporan', 'Rekap per tahun, triwulan, atau bulan. Bisa dicetak dan diunduh ke Excel.'],
   gsheet: ['Sheet unit', 'SKM menulis status ke sheet unit lain. Cek saja dulu untuk melihat hasilnya, lalu Update untuk menulis.'],
-  pengaturan: ['Tahap & aturan', 'Tahap dan batas umurnya, jenis kendala, dan referensi. Perubahan tersimpan otomatis dan berlaku untuk semua orang.']
+  pengaturan: ['Tahap & aturan', 'Tahap dan batas umurnya, jenis kendala, referensi, dan nama customer (memisahkan atau menggabungkan nama yang mirip). Perubahan tersimpan otomatis dan berlaku untuk semua orang.']
 };
 function kartuKenal(page) {
   document.querySelectorAll('.kenal').forEach(e => e.remove());

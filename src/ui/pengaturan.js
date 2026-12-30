@@ -1,7 +1,7 @@
 /* ================= F2 · Pengaturan: tahap, kendala, referensi, config (§5.1, §5.2, §5.5) ================= */
 S.set = { tab: 'tahap', draft: null, refJenis: 'uic', cfg: null, st: '', stJam: '', stPesan: '', cfgSt: {}, cfgErr: {} };
 // F4a.2: tab Nilai Push disembunyikan (UPDATE SI = kendala atau tahap; update detil). Data aturan lama tetap tersimpan.
-const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['config', 'Pengaturan']];
+const TAB_SET = [['tahap', 'Tahap'], ['kendala', 'Kendala'], ['ref', 'Referensi'], ['customer', 'Nama customer'], ['config', 'Pengaturan']];
 const NAMA_REF = { uic: 'UIC', segment: 'Segment', populasi: 'Populasi', dokTagih: 'Dokumen tagih' };   // v5.9.0: Jenis dokumen dihapus   // v5.5.0 (3G): selalu mulai dari UIC
 const salinList = l => (l || []).map(x => Object.assign({}, x));
 function draftAwal() {
@@ -19,10 +19,10 @@ const geser = (i, n) => `<span class="row" style="gap:2px;flex-wrap:nowrap"><but
 
 function viewPengaturan() {
   if (!D.siap) return '<div class="loading"><div class="spinner"></div>Memuat…</div>';
-  if (!S.set.draft && S.set.tab !== 'config') S.set.draft = draftAwal();
+  if (!S.set.draft && S.set.tab !== 'config' && S.set.tab !== 'customer') S.set.draft = draftAwal();
   const t = S.set.tab;
   return `<div class="dtabs" role="tablist" style="margin-bottom:4px">${TAB_SET.map(([v, l]) => `<button role="tab" data-stab="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-   ${t === 'tahap' ? setTahap() : t === 'kendala' ? setKendala() : t === 'push' ? setPush() : t === 'ref' ? setRef() : setConfig()}`;
+   ${t === 'tahap' ? setTahap() : t === 'kendala' ? setKendala() : t === 'push' ? setPush() : t === 'ref' ? setRef() : t === 'customer' ? setCustomer() : setConfig()}`;
 }
 /* v5.5.0 (Mockup UI4 3B): tersimpan otomatis saat keluar dari kotak / memilih. Tanda status selalu di judul kartu. */
 function tandaSimpan(st, jam, pesan, attr) {
@@ -215,6 +215,7 @@ function bindPengaturan() {
     S.set.st = ''; fn(); S.set.draft = null; rerenderSet();
   };
   $$p('[data-stab]').forEach(b => b.onclick = () => pindah(() => { S.set.tab = b.dataset.stab; }));
+  if (S.set.tab === 'customer') bindCustomer();
   $$p('[data-rj]').forEach(b => b.onclick = () => pindah(() => { S.set.refJenis = b.dataset.rj; }));
   if ($p('#capsUbah')) $p('#capsUbah').onclick = () => { L.forEach(x => { if (bisaKecil(x.Label)) x.Label = kalimat(x.Label); }); rerenderSet(); simpanOtomatis(0); };
   if ($p('#capsBiar')) $p('#capsBiar').onclick = () => { uxSet('l:caps-' + S.set.tab, L.filter(x => hurufBesar(x.Label)).map(x => x.Label).join('|')); rerenderSet(); };

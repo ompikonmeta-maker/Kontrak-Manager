@@ -40,7 +40,7 @@ var Repo = (function () {
     Ref_Kendala: ['Kode', 'Label', 'WajibKeterangan', 'MemicuReopen', 'Aktif', 'Urutan', 'UpdatedAt', 'UpdatedBy', 'UicOtomatis', 'DetilOtomatis', 'Arsipkan'],
     Ref_NilaiPush: ['Urutan', 'Kondisi', 'Nilai', 'Aktif', 'UpdatedAt', 'UpdatedBy'],
     // v5.9.0: daftar nama customer baku bersama (Customer & End customer). Nama kontrak di sheet unit tidak diubah.
-    Customer: ['CustID', 'Nama', 'NamaNorm', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy'],
+    Customer: ['CustID', 'Nama', 'NamaNorm', 'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Ke'],   // v5.19.0: Ke = tulisan lain dari nama baku itu
     Ref_JenisDok: REF, Ref_Populasi: REF, Ref_Segment: REF, Ref_DokTagih: REF, Ref_UIC: REF,
     // F4a · sinkron ke sheet unit (§7, §8). Kode rahasia per target di Script Properties, bukan di sini.
     Target: ['TargetID', 'Nama', 'ModeKoneksi', 'WebAppUrl', 'VersiScript', 'SpreadsheetID', 'NamaFile', 'ModeTab', 'TabNama', 'CaraTerbaru', 'TabTerakhirDipakai', 'TabBaru',
@@ -336,10 +336,10 @@ var Repo = (function () {
     lupakan(tab);
   }
   /** Tulis satu blok kolom (berurutan) untuk semua baris — hemat untuk hitung ulang turunan massal. */
-  function besarTulisKolom(tab, kolomPertama, nilai2d) {
+  function besarTulisKolom(tab, kolomPertama, nilai2d, mulai) {
     if (!nilai2d.length) return;
     var c = header(tab).indexOf(kolomPertama) + 1;
-    sheet(tab).getRange(2, c, nilai2d.length, nilai2d[0].length).setValues(nilai2d);
+    sheet(tab).getRange(mulai || 2, c, nilai2d.length, nilai2d[0].length).setValues(nilai2d);
   }
 
   // ---------- file lain: arsip & log ----------
@@ -691,6 +691,7 @@ var Repo = (function () {
     if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup mingguan, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
     if (!meta('F510_DATA')) { if (typeof migrasiF510_ === 'function') migrasiF510_(catatan, oleh); setMeta('F510_DATA', sekarang()); }
     if (!meta('F59_DATA')) { if (typeof migrasiF59_ === 'function') migrasiF59_(catatan, oleh); setMeta('F59_DATA', sekarang()); }
+    if (!meta('F519_DATA')) { if (typeof migrasiF519_ === 'function') migrasiF519_(catatan, oleh); setMeta('F519_DATA', sekarang()); }
     if (!meta('SO_ANGKA')) { if (typeof migrasiSOAngka_ === 'function') migrasiSOAngka_(catatan, oleh); setMeta('SO_ANGKA', sekarang()); }
     if (!meta('UIC_BASTDONE')) { if (typeof migrasiUicBastDone_ === 'function') migrasiUicBastDone_(catatan, oleh); setMeta('UIC_BASTDONE', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }

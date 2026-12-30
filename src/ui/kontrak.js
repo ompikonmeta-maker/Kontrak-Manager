@@ -280,6 +280,7 @@ function segarkanTampilan() {
     const sibuk = document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName) && c && c.contains(document.activeElement);
     if (c && !sibuk) { if (S.page === 'beranda') { const dulu = angkaDash(); c.innerHTML = viewDash(); bindDash(); gulirDash(dulu); const cr = document.querySelector('.top .crumb'); if (cr) cr.textContent = PAGES.beranda.crumb(); } else { const dulu = barisPerhatian(); c.innerHTML = viewPerhatian(); bindPerhatian(); perhatianBeres(dulu); } window.scrollTo(0, sc); }
   }
+  if (S.page === 'pengaturan' && S.set.tab === 'customer') segarCustomer();   // v5.19.0
   perbaruiBadge();
   if (S.drawer) renderDrawer(false);
 }
@@ -697,8 +698,11 @@ function kalimatLog(l, kid) {
     case 'REOPEN_DARI_ARSIP': return 'membuka kembali kontrak lama dari arsip';
     case 'PUTUS_NOTIF': return kalimatPutus(l.catatan);
     // v5.12.0 (1.5): keputusan nama mirip sebagai kalimat (bukan "Customer baku: A → A")
-    case 'BAKU_CUSTOMER': { const sp = /^end/i.test(l.field || '') ? 'end customer' : 'customer';
-      return /baku baru/.test(l.catatan || '') ? `mencatat <b>${v(l.baru)}</b> sebagai nama baku ${sp} baru` : `menyamakan nama ${sp} ke nama baku <b>${v(l.baru)}</b>`; }
+    case 'BAKU_CUSTOMER': { const sp = /^end/i.test(l.field || '') ? 'end customer' : 'customer', c = String(l.catatan || ''), bnyk = (/berlaku untuk \d+ kontrak/.exec(c) || [''])[0], ek = bnyk ? ` (${bnyk})` : '';
+      if (/dibatalkan/.test(c)) return 'membatalkan keputusan nama customer';
+      if (/^dipisahkan/.test(c)) return `memisahkan nama ${sp}: ${v(l.lama)} → <b>${v(l.baru)}</b>${ek}`;
+      if (/^digabungkan/.test(c)) return `menggabungkan nama ${sp}: ${v(l.lama)} → <b>${v(l.baru)}</b>${ek}`;
+      return (/baku baru/.test(c) ? `mencatat <b>${v(l.baru)}</b> sebagai nama baku ${sp} baru` : `menyamakan nama ${sp} ke nama baku <b>${v(l.baru)}</b>`) + ek; }
     // v5.10.0: kontrak saling terkait
     case 'ADENDUM': return `mencatat <b>${esc(l.catatan || 'adendum')}</b>: nomor ${v(l.lama)} → <b>${v(l.baru)}</b>`;
     case 'GABUNG_GRUP': return `memasukkan kontrak ke <b>${esc(l.field)} ${esc(l.baru)}</b>`;
@@ -795,7 +799,7 @@ function bindDrawer(b, ro, lama) {
   $$d('.ost').forEach(btn => btn.onclick = () => pindahTahap(b, btn.dataset.b, btn.dataset.t));
   $$d('[data-isibast]').forEach(x => x.onclick = () => isiTanggalBastModal(b, x.dataset.isibast));
   $$d('[data-baku]').forEach(x => x.onclick = () => ubahBakuModal(b, x.dataset.baku));
-  $$d('[data-bakuputus]').forEach(x => x.onclick = () => { const [kol, pakai] = x.dataset.bakuputus.split('|'); putuskanBaku(b.k.KontrakID, kol, pakai === '1'); });
+  $$d('[data-bakuputus]').forEach(x => x.onclick = () => { const [kol, pakai] = x.dataset.bakuputus.split('|'); const y = KD.kolBaku(b.k).find(z => z.kol === kol); if (y && y.mirip) putusNama(y.tulis, y.mirip, pakai === '1'); });
   if ($d('#addBast')) $d('#addBast').onclick = () => bastModal(b, null);
   $$d('[data-editb]').forEach(x => x.onclick = () => bastModal(b, x.dataset.editb));
   if ($d('#addKend')) $d('#addKend').onclick = () => kendalaModal(b);
@@ -863,7 +867,9 @@ function bakuHtml(k, ro) {
     const id = kol === 'end' ? k.EndCustID : k.CustID, r = cu[id], m = mr[kol] && cu[mr[kol]], tulis = kol === 'end' ? k.EndCustomer : k.NamaPelanggan;
     if (!String(tulis || '').trim()) return '';
     const edit = r && !ro && bisaBaku(k) ? `<button type="button" class="btn sm ghost ikon" data-baku="${kol}" title="Ubah nama baku (semua kontrak ikut berubah)" aria-label="Ubah nama baku">✎</button>` : '';
-    const putus = m ? `<div class="bakuMirip"><span class="pill p-warn">mirip nama baku <b>${esc(m.Nama)}</b></span>${!ro && bisaBaku(k) ? `<button class="btn sm" data-bakuputus="${kol}|1">Pakai "${esc(m.Nama)}"</button><button class="btn sm ghost" data-bakuputus="${kol}|0">Customer beda</button>` : '<span class="muted" style="font-size:12px">menunggu keputusan ADMIN / PIC</span>'}</div>` : '';
+    // v5.19.0 (4A): satu keputusan untuk semua kontrak dengan nama ini
+    const n = m ? KD.normBaku(tulis) : '', nk = m ? (kelompokMirip(false, true).find(g => g.n === n) || { kids: [1] }).kids.length : 0, sibuk = S.bakuSibuk.has(n);
+    const putus = m ? `<div class="bakuMirip"><div>Mirip <b>${bedaNama(m.Nama, tulis)}</b>. ${!ro && bisaBaku(k) ? `Keputusan berlaku untuk <b>${nk} kontrak</b> dengan nama ini.` : 'Menunggu keputusan ADMIN atau PIC.'}</div>${!ro && bisaBaku(k) ? `<div class="row"><button type="button" class="btn sm" data-bakuputus="${kol}|1" ${sibuk ? 'disabled' : ''}>Sama, pakai nama itu</button><button type="button" class="btn sm" data-bakuputus="${kol}|0" ${sibuk ? 'disabled' : ''}>Customer beda</button>${sibuk ? '<span class="bspin"></span>' : ''}</div>` : ''}</div>` : '';
     return `<dt>${lbl}${tip('Nama baku dipakai SKM untuk Laporan, Export, dan cari cepat. Nama yang ditulis (dan di sheet unit) tidak diubah.')}</dt><dd data-baku-kol="${kol}"><b>${esc(r ? r.Nama : tulis)}</b>${r ? '' : ' <span class="muted" style="font-size:12px">(sementara: tulisan sendiri)</span>'}${edit}${putus}</dd>`;
   };
   return direct ? baris('pel', 'Nama baku') : baris('pel', 'Customer baku') + baris('end', 'End customer baku');
@@ -880,9 +886,6 @@ function ubahBakuModal(b, kol) {
       try { const res = await call('customer.ubahNama', { CustID: id, nama, kid: k.KontrakID }); if (res.ref) { D.refRaw = res.ref; D.ref = KD.siapkanRef(res.ref); } segarkanTampilan(); if (S.drawer) renderDrawer(false); toast(res.kosong ? 'Nama baku tidak berubah.' : `Nama baku diubah · ${res.n} kontrak ikut berubah.`); }
       catch (e) { modalGagal(e); }
     } }]);
-}
-function putuskanBaku(kid, kol, pakai) {
-  if (jalankanOp('kontrak.baku', kid, { kolom: kol, pakai })) toast(pakai ? 'Nama baku dipakai.' : 'Ditandai customer berbeda: tulisan ini jadi nama baku baru.');
 }
 /** F4b.1: tanggal BAST Done & serah terima AR di kartu BAST. */
 function tglBastHtml(x, ro) {

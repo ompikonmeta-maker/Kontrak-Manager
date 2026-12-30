@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.19.0 · nama customer mirip (30 Des 2026)
+- Pertanyaan pengguna (gambar grup Nama customer mirip 55): apakah SKM ingat yang dianggap mirip dan yang beda? Dulu: "beda" diingat, "Pakai" tidak, dan tiap kontrak diputuskan sendiri-sendiri. Mockup rev 1 → "Build sesuai usul" (Q1 ADMIN atau PIC salah satu kontraknya; Q2 "Pakai" dengan angka beda ditandai, tidak dipisah otomatis).
+- Tes otomatis: 307 lulus, 0 gagal.
+- Uji pengguna H132–H134 — belum.
+
 ## v5.18.1 · Bagi rata ke siapa saja (30 Des 2026)
 - Masukan pengguna (gambar bar 321 kontrak dipilih): tidak terlihat bahwa orangnya bisa dipilih. Fiturnya sudah ada, tampilannya diperjelas.
 - Tes otomatis: 301 lulus, 0 gagal.

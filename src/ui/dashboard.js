@@ -217,11 +217,8 @@ function perhatianItems(milikSaya) {
     if (!k.PIC && open) it.push({ g: 'pic', b, txt: 'Kontrak OPEN tanpa PIC', aksi: 'pic' });
     // F4b.1: kontrak CLOSE (data aktif) yang nama penerima AR-nya belum diisi
     if (!open) KD.hidup(b.bast).filter(x => KD.bastClose(x, D.ref) && !String(x.PenerimaAR || '').trim()).forEach(x => it.push({ g: 'ar', b, txt: `${esc(namaBast(x.BASTID))} serah terima AR ${esc(tglId(x.TglSertimAR)) || '(tanggal kosong)'} · nama penerima belum diisi`, aksi: 'ar', bid: x.BASTID }));
-    // v5.9.0: Sertim dari file tanpa tanggal BAST; nama customer mirip nama baku (ADMIN / PIC yang memutuskan)
+    // v5.9.0: Sertim dari file tanpa tanggal BAST
     KD.hidup(b.bast).filter(x => KD.sertimTunda(x, D.ref)).forEach(x => it.push({ g: 'sertim', b, bid: x.BASTID, txt: `${esc(namaBast(x.BASTID))} ${x.TglSertimAR ? 'Sertim <b>' + esc(tglId(x.TglSertimAR)) + '</b>' : 'status Sertim AR (tanggal belum ada)'} · ${esc(({ IMPORT: 'import data lama', UPLOAD: 'Upload Excel', SHEET: 'dari sheet unit' })[k.SumberAwal] || 'input')}` }));
-    if (k.CustMirip && bisaBaku(k)) { const mr = KD.bacaMirip(k), cu = (D.ref.customer || {}).id || {};
-      Object.keys(mr).forEach(kol => { const c = cu[mr[kol]]; if (!c) return; const tulis = kol === 'end' ? k.EndCustomer : k.NamaPelanggan, sk = Math.round(KD.skorMirip(KD.normBaku(tulis), c.NamaNorm) * 100);
-        it.push({ g: 'mirip', b, kol, baku: c.Nama, txt: `${kol === 'end' ? 'End customer' : 'Customer'} "${esc(tulis)}" mirip nama baku <b>${esc(c.Nama)}</b> <span class="muted">${sk}%</span>` }); }); }
     const m = KD.fieldKurang(b, D.cfg); if (m.length && open) it.push({ g: 'lengkap', b, txt: 'Belum diisi: ' + m.map(f => ({ Customer: 'Customer', EndCustomer: 'End customer', NilaiKontrak: 'Nilai kontrak', OrderInternal: 'SO/MI', TahunProject: 'Tahun' })[f] || f).join(', '), aksi: 'lengkapi' });
   });
   return it;
@@ -244,7 +241,7 @@ function perhatianGrup(milikSaya) {
     { id: 'sertim', l: 'Sertim ada, tanggal BAST kosong', c: 'warn', rows: pp('sertim').map(baris) },
     { id: 'perikatan', l: 'BAKD belum ada nomor perikatan', c: 'warn', rows: pp('perikatan').map(baris) },
     { id: 'lengkap', l: 'Data kontrak belum lengkap', c: 'warn', rows: pp('lengkap').map(baris) },
-    { id: 'mirip', l: 'Nama customer mirip', c: 'info', rows: pp('mirip').map(baris) },
+    { id: 'mirip', l: 'Nama customer mirip', c: 'info', rows: kelompokMirip(milikSaya).map(m => ({ kid: '', no: m.n, m, kids: m.kids })) },
     { id: 'berubah', l: 'Data berubah di sheet', c: 'info', rows: S.sr ? berubahItems(milikSaya).map(n => { const b = kontrak(n.KontrakID); return { kid: n.KontrakID, no: b ? b.k.NoKontrak : n.KontrakID, cust: b ? custName(b.k) : '', pic: b ? b.k.PIC : '', txt: esc(n.Pesan), n }; }) : null },
     { id: 'dilengkapi', l: 'Bisa dilengkapi dari sheet', c: 'info', rows: S.sr ? dilengkapiItems(milikSaya).map((x, i) => Object.assign(baris({ b: x.b }), { txt: `<b>${esc(LABEL_SHEET[x.f])}</b>: <span class="dim">kosong</span> → <span class="mono">${esc(nilaiSheetTampil(x.f, x.v))}</span> <span class="muted">(dari sheet)</span>${x.beda ? ' <span class="pill p-warn">beda antar-sheet</span>' : ''}<div class="muted">${esc(x.dari)}</div>`, dl: x, i })) : null },
     { id: 'verif', l: 'Data import belum diverifikasi', c: 'info', rows: pp('verif').map(baris) },
@@ -253,7 +250,7 @@ function perhatianGrup(milikSaya) {
   return G.filter(g => g.rows !== null || g.id === 'berubah' || g.id === 'dilengkapi').filter(g => g.id !== 'pic' || can('pic.atur'));
 }
 /** Jumlah kontrak (unik) yang perlu ditindaklanjuti; target error tanpa kontrak dihitung per target. */
-function hitungPerhatian(G) { const set = new Set(); G.forEach(g => (g.rows || []).forEach(r => set.add(r.kid || 'T:' + r.no))); return set.size; }
+function hitungPerhatian(G) { const set = new Set(); G.forEach(g => (g.rows || []).forEach(r => { if (r.kids) r.kids.forEach(x => set.add(x)); else set.add(r.kid || 'T:' + r.no); })); return set.size; }
 function jumlahPerhatian() { if (!D.siap || !S.me) return 0; siapkanLingkup(); return hitungPerhatian(perhatianGrup(S.pMine)); }
 function aksiPerhatian(g, r) {
   const x = r.x || {}, kid = esc(r.kid);
@@ -262,7 +259,6 @@ function aksiPerhatian(g, r) {
   if (g === 'verif' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-pverif="${kid}">Periksa</button>`;
   if (g === 'lengkap' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-plengkap="${kid}">Lengkapi</button>`;
   if (g === 'sertim' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-psertim="${kid}|${esc(x.bid)}">Isi tanggal BAST</button>`;
-  if (g === 'mirip') return `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-pmirip="${kid}|${esc(x.kol)}|1">Pakai "${esc(x.baku)}"</button><button class="btn sm" data-pmirip="${kid}|${esc(x.kol)}|0">Customer beda</button></span>`;
   if (g === 'perikatan' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-pperikatan="${kid}">Isi nomor</button>`;
   if (g === 'ar' && can('kontrak.update')) return `<button type="button" class="btn sm pab" data-par="${kid}|${esc(x.bid)}">Isi nama</button>`;
   if (g === 'berubah' && can('kontrak.update')) return `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-pnact="${r.n.NotifID}|SALIN">Salin ke SKM</button><button class="btn sm" data-pnact="${r.n.NotifID}|TIDAK">Tidak perlu</button></span>`;
@@ -307,9 +303,9 @@ function viewPerhatian() {
     const shut = S.ux['l:pp-' + g.id] === 1, semua = S.ppLebih[g.id], rows = semua ? g.rows : g.rows.slice(0, PP_LIMA), cek = g.id === 'dilengkapi' && can('kontrak.update');
     const lnk = PP_SEMUA[g.id] ? `<button class="btn sm ghost" data-pall="${g.id}">Lihat di Kontrak</button>` : '';
     const atas = g.id === 'lengkap' && can('kontrak.update') ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : g.id === 'pic' && can('pic.atur') && g.rows.length > 1 ? `<button class="btn sm ton" data-psekaligus="1">${ic('users', 's')}Atur PIC sekaligus</button>` : '';
-    return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${g.rows.length}</span></button><span class="sp"></span>${atas}${lnk}</div>
+    return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${g.rows.length}</span>${g.id === 'mirip' ? `<span class="muted mrn">nama · ${new Set(g.rows.flatMap(r => r.kids)).size} kontrak</span>` : ''}</button><span class="sp"></span>${atas}${lnk}</div>
      <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll">Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin" disabled>Salin ke SKM (0 dicentang)</button></div>` : ''}
-      ${rows.map(r => `<div class="attn pr" data-key="${esc(kunciPP(g, r))}" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" aria-label="Pilih">` : ''}
+      ${rows.map(r => g.id === 'mirip' ? barisMirip(r.m, kunciPP(g, r)) : `<div class="attn pr" data-key="${esc(kunciPP(g, r))}" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" aria-label="Pilih">` : ''}
         <div class="pm"><span class="nol"><span class="mono">${esc(r.no)}</span></span><b title="${esc(r.cust)}">${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>
         <div class="pp">${r.kid && g.id !== 'sync' ? (r.pic ? `${avatarPic(r.pic, 1)}${esc(r.pic)}` : '<span class="bd">Belum ada PIC</span>') : ''}</div><div class="pa">${aksiPerhatian(g.id, r)}</div></div>`).join('')}
       ${g.rows.length > PP_LIMA ? `<button class="btn sm ghost pmore" data-more="${g.id}">${semua ? 'Tampilkan ' + PP_LIMA + ' saja' : 'Lihat ' + (g.rows.length - PP_LIMA) + ' lagi'}</button>` : ''}</div></section>`;
@@ -335,7 +331,7 @@ function bindPerhatian() {
   $$c('[data-par]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, bid] = b.dataset.par.split('|'), k = kontrak(kid); if (k) { openDrawer(kid, ids()); bastModal(k, bid, true); } });
   $$c('[data-gs]').forEach(el => el.onclick = () => go(can('sinkron.jalankan') ? 'gsheet' : 'beranda'));
   $$c('[data-psertim]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, bid] = b.dataset.psertim.split('|'), k = kontrak(kid); if (k) isiTanggalBastModal(k, bid); });
-  $$c('[data-pmirip]').forEach(b => b.onclick = e => { e.stopPropagation(); const [kid, kol, p] = b.dataset.pmirip.split('|'); putuskanBaku(kid, kol, p === '1'); });
+  bindMirip($$c, ids);
   $$c('[data-beres]').forEach(b => b.onclick = () => bukaBeres());
   $$c('[data-pperikatan]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = kontrak(b.dataset.pperikatan); if (k) perikatanModal(k); });
   $$c('[data-psekaligus]').forEach(b => b.onclick = () => goKontrak({ quick: 'nopic', pilihSemua: 1 }));
