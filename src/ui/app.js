@@ -189,7 +189,7 @@ async function keluar() {
     if (S.me !== me) return;
     if (!ok && drafBelum() && !confirm('Draft sheet unit belum tersimpan dan akan hilang. Tetap keluar?')) return;
   }
-  call('logout').catch(() => {}); resetData(); S.notif = null; S.notifSeq = -1; S.notifBuka = false; renderNotif(); S.su = {}; S.sr = null; S.me = null; S.token = null; store.set('skm-token', null); S.loginErr = null; go('login');
+  call('logout').catch(() => {}); resetData(); S.notif = null; S.notifSeq = -1; S.notifBuka = false; renderNotif(); S.su = {}; S.sr = null; S.ada = null; S.adaTeks = ''; S.me = null; S.token = null; store.set('skm-token', null); S.loginErr = null; go('login');
 }
 function resetData() {
   drafLupakan();

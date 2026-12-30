@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.17.2'
+VERSI = '5.17.3'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -170,6 +170,7 @@ langkah = r"""var F4=[
  ['Cari &amp; tempel nomor (v5.17.0)','(1) Ketik sebagian nomor, lalu nama customer. (2) Salin 5 sampai 10 nomor kontrak dari Excel (satu kolom), tempel di kotak cari. Campur dengan satu nomor yang <b>sudah ada</b> di SKM dan satu nomor asal. (3) Cari satu nomor yang sudah terdaftar.','(1) Langsung tersaring, tulisan yang cocok diberi latar kuning. (2) Tertulis "… nomor dicari". Yang tidak ada di Antrian disebut: sudah terdaftar (dengan ID K-…), atau tidak ada di mana pun. (3) Tertulis sudah terdaftar, dengan tombol <b>Buka kontraknya</b>.'],
  ['Daftarkan yang UIC-nya bukan FF (v5.17.0)','(1) Pilih <b>satu</b> nomor ber-UIC SO-SLAM yang memang mau didaftarkan → <b>Daftarkan</b>. (2) Biarkan <b>Ikut UIC di sheet</b>, daftarkan. (3) Sheet unit → <b>Cek</b>, lihat baris itu. (4) Update, lalu buka sheet-nya. (5) Daftarkan satu nomor ber-UIC SO-FF.','(1) Ada dua pilihan UIC. (2) Kontraknya di SKM ber-UIC SO-SLAM. (3) Kolom UIC baris itu <b>tidak</b> akan ditulis. (4) UIC di sheet <b>tetap SO-SLAM</b>. (5) Tidak ditanya, langsung SO-FF.'],
  ['Progres saat mendaftarkan (v5.17.2)','Pilih lebih dari 30 nomor yang memang mau didaftarkan → <b>Daftarkan</b>. Lihat jendelanya sampai selesai. Selama jalan, klik di luar jendela.','Logo terisi pelan-pelan, batang maju, angka naik bertahap (10 dulu, lalu makin banyak), dan tertulis kira-kira berapa lama lagi. Klik di luar tidak menutup jendela. Tulis jumlah nomor dan lamanya.'],
+ ['Filter Sheet unit di Kontrak (v5.17.3)','Kontrak → <b>Filter</b> → <b>Sheet unit</b>. (1) Pilih satu sheet, mis. DATA 368M. (2) Buka satu kontrak dari hasilnya → tab <b>Sheet unit</b>. (3) Pilih <b>(Tidak ada di sheet mana pun)</b>, cari satu nomornya di Google Sheet asli.','(1) Daftar tinggal kontrak yang ada di sheet itu; chip menyebut nama sheetnya. (2) Sheet itu tertulis di sana. (3) Nomornya memang tidak ada di sheet yang terhubung. Tulis jumlah di (1) dan (3).'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

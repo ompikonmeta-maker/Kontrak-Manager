@@ -185,6 +185,17 @@ function luarFFKontrak_(kid, nama) {
   });
   return Object.keys(per).map(function (t) { return per[t]; });
 }
+/** v5.17.3: kontrak mana ada di sheet mana → { TargetID: 'nomor K-…,…' } (angka ID saja). Untuk filter "Sheet unit" di daftar Kontrak.
+ * Sumber: Cek terakhir tiap sheet (DataUnit) + baris yang ada di sheet tapi ditandai bukan FF (notif PINDAH_UIC yang masih berlaku)
+ * + nomor yang baru didaftarkan / disamakan dari Antrian sheet itu sesudah Cek terakhirnya. */
+function kontrakPerSheet_(notif) {
+  var per = {}, cek = {}, taruh = function (tid, kid) { var n = Number(String(kid || '').replace(/^K-0*/, '')); if (tid && n) (per[tid] = per[tid] || {})[n] = 1; };
+  Repo.semua('DataUnit').forEach(function (d) { taruh(d.TargetID, d.KontrakID); if (String(d.Waktu) > (cek[d.TargetID] || '')) cek[d.TargetID] = String(d.Waktu); });
+  notif.forEach(function (n) { if (n.Jenis === 'PINDAH_UIC' && n.Selesai !== 'OTOMATIS') taruh(n.TargetID, n.KontrakID); });
+  Repo.semua('Antrian').forEach(function (a) { if ((a.Status === 'DIDAFTARKAN' || a.Status === 'DIALIASKAN') && String(a.DiprosesPada) >= (cek[a.TargetID] || '')) taruh(a.TargetID, a.KontrakID); });
+  Object.keys(per).forEach(function (t) { per[t] = Object.keys(per[t]).join(','); });
+  return per;
+}
 // ---------------- data untuk browser
 /** Tab "Sheet unit" di detail kontrak: posisi & isi kolom di setiap sheet, data dari sheet, notif terbuka, riwayat tulis. */
 AKSI['sheet.kontrak'] = { izin: 'kontrak.lihat', fn: function (ctx) {
@@ -220,11 +231,11 @@ AKSI['sheet.ringkas'] = { izin: 'kontrak.lihat', fn: function (ctx) {
     var b = o.b || {}, x = per[d.KontrakID] = per[d.KontrakID] || {};
     Object.keys(BANDING_).forEach(function (f) { var v = String(b[f] || '').trim(); if (isiKosongSheet_(f, v)) return; (x[f] = x[f] || []).push([v, nama[d.TargetID] || d.TargetID, String(d.Baris).split(',')[0]]); });
   });
-  var berubah = Repo.semua('Notifikasi').filter(function (n) { return n.Jenis === 'DATA_BERUBAH' && !n.Selesai && n.Untuk === ctx.user.Username; })
+  var semuaN = Repo.semua('Notifikasi'), berubah = semuaN.filter(function (n) { return n.Jenis === 'DATA_BERUBAH' && !n.Selesai && n.Untuk === ctx.user.Username; })
     .map(function (n) { var o = bersih_(n); try { o.Data = JSON.parse(n.Data || '{}'); } catch (e) { o.Data = {}; } return o; });
-  var luar = Repo.semua('Notifikasi').filter(function (n) { return (n.Jenis === 'DIUBAH_LUAR' || n.Jenis === 'PINDAH_UIC' || n.Jenis === 'KEMBALI_FF') && !n.Selesai && n.Untuk === ctx.user.Username; })
+  var luar = semuaN.filter(function (n) { return (n.Jenis === 'DIUBAH_LUAR' || n.Jenis === 'PINDAH_UIC' || n.Jenis === 'KEMBALI_FF') && !n.Selesai && n.Untuk === ctx.user.Username; })
     .map(function (n) { return { NotifID: n.NotifID, Jenis: n.Jenis, KontrakID: n.KontrakID, Judul: n.Judul, Pesan: n.Pesan }; });
-  return { per: per, berubah: berubah, luar: luar };
+  return { per: per, berubah: berubah, luar: luar, ada: kontrakPerSheet_(semuaN) };
 } };
 
 // ---------------- pengaturan target dari tabel

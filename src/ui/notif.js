@@ -245,9 +245,13 @@ function bindSheetTab(b) {
 }
 
 /* ---------------- Perlu Perhatian: dari sheet unit ---------------- */
-async function muatSheetRingkas(paksa) {
-  if (!paksa && S.sr && Date.now() - S.srT < 60000) return;
-  try { S.sr = await call('sheet.ringkas'); S.srT = Date.now(); if (S.page === 'perhatian') segarkanTampilan(); perbaruiBadge(); } catch (e) { /* abaikan */ }
+async function muatSheetRingkas(paksa, umur) {
+  if (!paksa && S.sr && Date.now() - S.srT < (umur || 60000)) return;
+  S.adaGagal = false;
+  try { S.sr = await call('sheet.ringkas'); S.srT = Date.now(); const dulu = S.adaTeks; S.adaTeks = JSON.stringify(S.sr.ada || {});
+    if (dulu !== S.adaTeks) { S.ada = {}; Object.keys(S.sr.ada || {}).forEach(t => { S.ada[t] = new Set(S.sr.ada[t].split(',').map(Number)); }); }
+    if (S.page === 'perhatian' || (S.page === 'kontrak' && S.kf.sheet && dulu !== S.adaTeks)) segarkanTampilan(); perbaruiBadge(); } catch (e) { S.adaGagal = true; }
+  segarFilterSheet();
 }
 function nilaiSheetTampil(f, v) { if (f === 'NILAI') { const r = KD.bacaRupiah(v); if (!r.e && r.v !== '') return rp(Number(r.v)); } return String(v); }
 function dilengkapiItems(milikSaya) {

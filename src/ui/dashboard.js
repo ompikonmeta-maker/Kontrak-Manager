@@ -13,7 +13,7 @@ const kendBatas = () => Number(D.cfg.KENDALA_BATAS_HARI) || 14;
 const bastLewat = b => KD.bastOpen(b, D.ref).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
 const PARSIAL_IMPORT = 'BAST parsial (dari data lama)';
 const parsialImport = b => KD.hidup(b.bast).some(x => String(x.Keterangan).indexOf(PARSIAL_IMPORT) === 0);
-function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
+function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
 
 /* ---------------- Dashboard (§10) ---------------- */
 /** v5.9.0: bulan Takeout kontrak CLOSE = bulan tanggal Sertim AR terbaru (semua BAST); tanpa Sertim → bulan TglClose. '' bila belum CLOSE. */

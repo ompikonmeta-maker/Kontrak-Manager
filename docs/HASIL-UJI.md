@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.17.3 · filter Sheet unit di Kontrak (30 Des 2026)
+- Permintaan pengguna (gambar panel Filter Kontrak): tambah filter "Source Gsheet". Dibuat dengan arti "kontrak ada di sheet itu", menurut Cek terakhir.
+- Tes otomatis: 298 lulus, 0 gagal.
+- Uji pengguna H129 — belum.
+
 ## v5.17.2 · progres mendaftarkan (30 Des 2026)
 - Masukan pengguna (gambar: "0 dari 313 sudah diproses" diam, akun FF): progres tidak terlihat. Penyebab: 100 nomor per kiriman, angkanya baru berubah sesudah 100 pertama selesai.
 - Ditemukan sekalian: klik di luar jendela saat proses berjalan menutup jendelanya (prosesnya tetap jalan tanpa terlihat). Diperbaiki.

@@ -1,5 +1,5 @@
 /* ================= F2 · Kontrak: daftar, kontrak lama (arsip), panel detail, form ================= */
-Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, batas: 200, kpg: 1, kfOpen: false, drawer: null, dtab: 'detail', dlist: [],
+Object.assign(S, { sel: new Set(), kf: { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, batas: 200, kpg: 1, kfOpen: false, drawer: null, dtab: 'detail', dlist: [],
                    lama: null, arsQ: '', arsHasil: null, arsMemuat: false, riw: {}, prog: {}, updDraft: {}, updT: null, abaikanBlur: false });
 
 /* ---------- penyaji kecil ---------- */
@@ -142,6 +142,7 @@ function terfilter() {
     if (f.uic && f.uic !== '__none' && k.UIC !== f.uic) return false;
     if (f.pop && k.Populasi !== f.pop) return false;
     if (f.seg && k.Segment !== f.seg) return false;
+    if (f.sheet && !cocokSheet(k.KontrakID, f.sheet)) return false;
     if (f.cust && jc(k) !== f.cust) return false;
     if (f.quick) { const x = QUICK.find(z => z[0] === f.quick); if (x && !x[2](b)) return false; }
     if (q && !cocokCari(b, q)) return false;
@@ -168,8 +169,19 @@ function aliasHit(b) {
 
 /* ---------- halaman Kontrak (v5: tab status, panel Filter, 40 baris per halaman, kartu di HP) ---------- */
 const PER_HAL = 40;
-const KF_LABEL = { tahap: 'Tahap', kend: 'Kendala aktif', ku: 'UPDATE SI', pic: 'PIC', uic: 'UIC', cust: 'Jenis customer', seg: 'Segment', pop: 'Populasi' };
+const KF_LABEL = { tahap: 'Tahap', kend: 'Kendala aktif', ku: 'UPDATE SI', pic: 'PIC', uic: 'UIC', cust: 'Jenis customer', seg: 'Segment', sheet: 'Sheet unit', pop: 'Populasi' };
+/* v5.17.3 · filter Sheet unit. S.ada = { TargetID: Set(angka ID kontrak) } dari sheet.ringkas (Cek terakhir tiap sheet); null = belum dimuat. */
+const nomorKid = kid => Number(String(kid).replace(/^K-0*/, ''));
+const sheetDari = kid => { const n = nomorKid(kid); return (D.targets || []).filter(t => S.ada && S.ada[t.TargetID] && S.ada[t.TargetID].has(n)).length; };
+function cocokSheet(kid, v) { if (!S.ada) return true; if (v === '__none') return !sheetDari(kid); if (v === '__banyak') return sheetDari(kid) > 1; const s = S.ada[v]; return !!s && s.has(nomorKid(kid)); }
+function opsiSheet() {
+  if (!S.ada) return `<option value="">${S.adaGagal ? 'Gagal dimuat. Buka Filter lagi' : 'Memuat…'}</option>`;
+  const ts = D.targets || []; return opsi(ts.map(t => [t.TargetID, t.Nama + (t.Aktif ? '' : ' (nonaktif)')]).concat(ts.length > 1 ? [['__banyak', '(Ada di lebih dari satu sheet)']] : [], [['__none', '(Tidak ada di sheet mana pun)']]), S.kf.sheet, 'Semua');
+}
+/** Data sheet datang belakangan: hanya pilihannya yang diganti, panel dan isian lain tidak digambar ulang. */
+function segarFilterSheet() { const e = document.getElementById('kfsheet'); if (!e || (S.ada && !e.disabled && document.activeElement === e)) return; e.innerHTML = opsiSheet(); e.disabled = !S.ada; }
 function kfNilaiLabel(k, v) {
+  if (k === 'sheet') return v === '__none' ? 'tidak ada di sheet mana pun' : v === '__banyak' ? 'lebih dari satu' : ((D.targets || []).find(t => t.TargetID === v) || { Nama: v }).Nama;
   if (k === 'tahap') return labelTahap(v);
   if (k === 'kend') return labelKendala(v);
   if (k === 'pic') return v === '__none' ? '(Tanpa PIC)' : v;
@@ -228,6 +240,7 @@ function viewKontrak() {
       <label class="fd"><span>UIC</span><select class="inp" id="kfuic" aria-label="UIC">${opsi(aktifRef(D.ref.uic).map(x => [x.Kode, x.Label]).concat([['__none', '(UIC kosong)']]), f.uic, 'Semua')}</select></label>
       ${sel('kfc', 'Jenis customer', [['DIRECT', 'DIRECT'], ['INDIRECT', 'INDIRECT'], ['BELUM', 'BELUM TERDEFINISI']], f.cust)}
       ${sel('kfseg', 'Segment', uniq('Segment').map(v => [v, kosongBlank(v)]), f.seg)}
+      ${(D.targets || []).length ? `<label class="fd"><span>Sheet unit</span><select class="inp" id="kfsheet" aria-label="Sheet unit" title="Menurut Cek terakhir tiap sheet" ${S.ada ? '' : 'disabled'}>${opsiSheet()}</select></label>` : ''}
      </div></div>
    </div>
    <div class="qk">${QUICK.filter(x => (QUICK_UTAMA.indexOf(x[0]) >= 0 || f.quick === x[0]) && (x[0] !== 'nopic' || can('pic.atur'))).sort((a, c) => (QUICK_UTAMA.indexOf(a[0]) + 1 || 9) - (QUICK_UTAMA.indexOf(c[0]) + 1 || 9)).map(([k, l, fn]) => `<button class="chipf ${f.quick === k ? 'on' : ''}" data-kq="${k}" aria-pressed="${f.quick === k}">${l} <b>${base.filter(fn).length}</b></button>`).join('')}<button class="chipf" id="kqMore" aria-haspopup="menu">Lainnya ${ic('chevD', 's')}</button></div>
@@ -291,15 +304,15 @@ function bindKontrak() {
     menuAksi($c('#kqMore'), QUICK.filter(x => QUICK_UTAMA.indexOf(x[0]) < 0).map(([k, l, fn]) => ({ i: S.kf.quick === k ? 'check' : 'filter', l, s: base.filter(fn).length.toLocaleString('id-ID') + ' kontrak', fn: () => { S.kf.quick = S.kf.quick === k ? '' : k; ulang(); } }))); };
   $$c('[data-ksort]').forEach(b => b.onclick = () => { const k = b.dataset.ksort, cur = S.ksort || { k: 'hari', d: -1 }; S.ksort = cur.k === k ? { k, d: -cur.d } : { k, d: SORT_K[k][1] }; S.kpg = 1; rerenderKontrak(); });
   if ($c('#kPilihNopic')) $c('#kPilihNopic').onclick = () => { terfilter().filter(b => !b.k.PIC && !KD.bool(b.k.Arsip)).forEach(b => S.sel.add(b.k.KontrakID)); rerenderKontrak(); };
-  [['kft', 'tahap'], ['kfkend', 'kend'], ['kfku', 'ku'], ['kfp', 'pic'], ['kfuic', 'uic'], ['kfc', 'cust'], ['kfpop', 'pop'], ['kfseg', 'seg']].forEach(([id, key]) => { const el = $c('#' + id); if (el) el.onchange = () => { S.kf[key] = el.value; ulang(); }; });
+  [['kft', 'tahap'], ['kfkend', 'kend'], ['kfku', 'ku'], ['kfp', 'pic'], ['kfuic', 'uic'], ['kfc', 'cust'], ['kfpop', 'pop'], ['kfseg', 'seg'], ['kfsheet', 'sheet']].forEach(([id, key]) => { const el = $c('#' + id); if (el) el.onchange = () => { S.kf[key] = el.value; ulang(); }; });
   $c('#kfBtn').onclick = e => { e.stopPropagation(); document.getElementById('content').classList.remove('enter');   // v5.13.1: animasi masuk halaman menggeser panel yang menempel ke layar (HP)
-    S.kfOpen = !S.kfOpen; const p = $c('#kfPanel'); p.hidden = !S.kfOpen; $c('#kfBtn').setAttribute('aria-expanded', S.kfOpen); };
+    S.kfOpen = !S.kfOpen; const p = $c('#kfPanel'); p.hidden = !S.kfOpen; $c('#kfBtn').setAttribute('aria-expanded', S.kfOpen); if (S.kfOpen && (D.targets || []).length) { if (S.adaGagal) { S.adaGagal = false; segarFilterSheet(); } muatSheetRingkas(false, 10000); } };
   $c('#kfTutup').onclick = () => { S.kfOpen = false; $c('#kfPanel').hidden = true; };
   $c('#kfPanel').onclick = e => e.stopPropagation();
-  if ($c('#kfClr')) $c('#kfClr').onclick = () => { Object.assign(S.kf, { quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); ulang(); };
+  if ($c('#kfClr')) $c('#kfClr').onclick = () => { Object.assign(S.kf, { quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); ulang(); };
   $$c('[data-krm]').forEach(b => b.onclick = () => { S.kf[b.dataset.krm] = ''; ulang(); });
   if ($c('#addK')) $c('#addK').onclick = () => openKontrakForm(null);
-  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); S.arsQ = ''; ulang(); };
+  if ($c('#kreset')) $c('#kreset').onclick = () => { Object.assign(S.kf, { q: '', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }); S.arsQ = ''; ulang(); };
   $$c('[data-kpg]').forEach(b => b.onclick = () => { S.kpg = Number(b.dataset.kpg); rerenderKontrak(); const c = document.getElementById('content'); if (c) c.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); });
   if ($c('#kjump')) $c('#kjump').onchange = e => { S.kpg = Math.round(Number(e.target.value)) || 1; rerenderKontrak(); };
   const daftarId = () => terfilter().map(b => b.k.KontrakID);
