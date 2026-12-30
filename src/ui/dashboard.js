@@ -460,7 +460,8 @@ function bukaBeres() {
   d.innerHTML = '<div class="modal bbm" role="dialog" aria-modal="true" aria-label="Beres-beres data"></div>';
   document.getElementById('overlay-root').appendChild(d);
   const m = d.querySelector('.bbm'), st = { d, m, o, q: null, i: 0, isi: 0, lewat: 0 };
-  d._close = () => { if (st.q && st.i < st.q.length) { st.henti = true; st.i = st.q.length; bbRender(st); return; } d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
+  d._close = () => { if (st.q && st.i < st.q.length && st.isi) {   // v5.21.0: belum mengisi apa pun → langsung tutup
+    st.henti = true; st.i = st.q.length; bbRender(st); return; } d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
   d.addEventListener('click', e => { if (e.target === d) d._close(); });
   bbRender(st);
 }
@@ -494,7 +495,7 @@ function bbRender(st) {
   if (st.i >= st.q.length) {
     const sisa = antreBeres(o).length;   // v5.4.1: keluar di tengah jalan = "Dihentikan", bukan "Selesai"
     m.innerHTML = (st.henti
-      ? `<div class="bbdone henti"><div class="ok">${ic('info')}</div><h3>Dihentikan</h3><p class="muted">${st.isi} dilengkapi · ${st.lewat} dilewati · sisa ${sisa} kontrak. Bisa dilanjutkan kapan saja lewat Beres-beres data.</p>`
+      ? `<div class="bbdone henti"><div class="ok">${ic('info')}</div><h3>${st.isi} kontrak sudah lengkap.</h3><p class="muted">${sisa ? 'Sisanya bisa dilanjutkan nanti.' : 'Semua sudah beres.'}</p>`
       : `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>${st.isi ? 'Selesai' : 'Tidak ada yang dilengkapi'}</h3><p class="muted">${st.isi ? st.isi + ' kontrak dilengkapi' + (st.lewat ? ', ' + st.lewat + ' dilewati' : '') + '.' : st.lewat + ' dilewati.'}${st.lewat ? ' Yang dilewati tetap ada di Perlu Perhatian.' : ''}</p>`) + `
      <div class="acts"><button type="button" class="btn pri polos" id="bbTutup">Tutup</button></div></div>`;
     st.d._close = () => { st.d.classList.add('closing'); setTimeout(() => st.d.remove(), 200); };

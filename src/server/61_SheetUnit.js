@@ -101,7 +101,7 @@ function notifSinkron_(id, r, galat) {
               data: { tab: r.tab, r: row.r, field: 'UIC', now: s.now, saran: uicDariSheet_(s.now, tj) } });
           else if (open)
             kirim({ jenis: 'DIUBAH_LUAR', kunci: 'LUAR|' + id + '|' + kid + '|' + s.field + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: labelFieldSrv_(s.field) + ' diubah di luar SKM',
-              pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Sel tidak ditimpa sampai status kontrak di SKM berubah.', data: { tab: r.tab, r: row.r, field: s.field, now: s.now } });
+              pesan: 'Ada yang mengubah kolom ' + (judulKol[s.field] || labelFieldSrv_(s.field)) + ' langsung di sheet. SKM tidak menimpanya. Cek dan pilih mana yang benar. ' + lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '.', data: { tab: r.tab, r: row.r, field: s.field, now: s.now } });
           else if (s.field === 'UIC' && ffIsh(s.now))
             kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: KD.bool(k.Arsip) && k.StatusKontrak !== 'CLOSE' ? 'Kontrak diarsipkan ditandai FF lagi di sheet' : 'Kontrak Closed ditandai FF lagi di sheet',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi.', data: { tab: r.tab, r: row.r, now: s.now, lokasi: 'AKTIF' } });

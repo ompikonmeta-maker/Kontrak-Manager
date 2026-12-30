@@ -65,7 +65,7 @@ var CONFIG_AWAL = [
   ['SINKRON_HARI', 'SETIAP', 'Hari sinkron otomatis: SETIAP (setiap hari) atau KERJA (Senin–Jumat)'],
   ['BACKUP_JAM', '2', 'Jam backup harian & tugas harian (0–23 WIB)'],
   ['BACKUP_SIMPAN', '14', 'Jumlah salinan backup yang disimpan; yang lebih lama ke Sampah Drive'],
-  ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Update']
+  ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Tulis ke sheet']
 ];
 
 // F4b.2: UIC otomatis / Update detil otomatis / arsipkan otomatis per jenis kendala (bawaan; diatur di Pengaturan › Kendala)

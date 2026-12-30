@@ -53,7 +53,7 @@ function viewLaporan() {
 }
 function lpHasil() {
   const p = S.lp, L = p.L;
-  if (p.memuat) return `<div class="card lp-load"><div class="spinner"></div><div><b>Membuat ${esc(lpJudulKira())}…</b><div class="muted" style="font-size:12.5px"><span id="lpDetik">±5–30 detik.</span> Halaman lain tetap bisa dibuka.</div></div></div>`;
+  if (p.memuat) return `<div class="card lp-load"><div class="spinner"></div><div><b>Membuat ${esc(lpJudulKira())}…</b><div class="muted" style="font-size:12.5px"><span id="lpDetik">Sedang menghitung laporan.</span> Anda bisa membuka halaman lain dulu.</div></div></div>`;
   if (p.err) return `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(p.err)}</span><button class="btn sm" id="lpLagi" style="flex:none">Coba lagi</button></div>`;
   if (!L) return `<div class="card lp-load"><div class="spinner"></div><div><b>Menyiapkan laporan…</b></div></div>`;
   const R = L.ringkas, aktifF = [['pic', 'PIC'], ['segment', 'Segment'], ['populasi', 'Populasi'], ['customer', 'Customer']].filter(([k]) => L.filter[k]);
@@ -176,7 +176,7 @@ async function buatLaporan() {
   clearTimeout(lpUbahT); const no = ++lpSeq;   // v5.4.0: hanya hasil permintaan terakhir yang dipakai
   const p = S.lp; p.memuat = true; p.err = ''; p.semua = false; lpRender();
   const mulai = Date.now(); clearInterval(lpDetikT);
-  lpDetikT = setInterval(() => { const el = document.getElementById('lpDetik'); if (el) el.textContent = 'Menghitung laporan… ' + Math.round((Date.now() - mulai) / 1000) + ' dtk'; else clearInterval(lpDetikT); }, 1000);
+  lpDetikT = setInterval(() => { const el = document.getElementById('lpDetik'); if (el) el.textContent = 'Sedang menghitung laporan (' + Math.round((Date.now() - mulai) / 1000) + ' detik).'; else clearInterval(lpDetikT); }, 1000);
   lpIngat();
   let L = null, err = '';
   try { L = await call('laporan.buat', { periode: lpPeriode(), filter: p.f }); } catch (e) { err = e.pesan || String(e); }

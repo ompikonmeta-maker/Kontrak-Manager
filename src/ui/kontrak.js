@@ -557,7 +557,7 @@ function renderDrawer(opening, swap) {
        <div class="no">${esc(k.NoKontrak)} <button class="iconbtn" style="width:28px;height:28px" id="dcopy" aria-label="Salin nomor">${ic('copy', 's')}</button> <span class="dim" style="font-size:11.5px;font-weight:400" title="ID internal SKM (tetap walau nomor kontrak berubah)">ID ${esc(k.KontrakID)}</span></div>
        <h2>${esc(custName(k))}</h2><div class="muted">${esc(k.JudulKontrak)}${jc(k) === 'INDIRECT' ? ` · customer: ${esc(k.NamaPelanggan)}` : ''}</div>
        <div class="row" style="margin-top:10px">${statusPill(b)} ${tahapPill(k.TahapKontrak)} ${custPill(k)} ${chipTerkait(b)}${k.UIC ? `<span class="pill p-dim">UIC ${esc(k.UIC)}</span>` : ''}</div></div>
-${KD.bool(k.Arsip) ? `<div class="of" style="min-width:210px;margin-top:8px"><span>PIC ${tip('Kontrak diarsipkan: kembalikan ke aktif dulu untuk mengubah.', 1)}</span><div style="font-weight:600;padding:12px 12px 4px">${esc(k.PIC || 'Belum ada PIC')}</div></div>` : `<label class="of" style="min-width:210px;margin-top:8px"><span>PIC ${tip(can('pic.atur') ? 'MASTER yang mengubah kontrak ber-PIC otomatis jadi PIC-nya. Ganti PIC bisa dibatalkan 8 detik lewat tombol Batalkan.' : can('kontrak.update') ? 'MASTER yang mengubah kontrak ber-PIC otomatis jadi PIC-nya.' : 'PIC diatur admin.', 1)}</span><select class="inp" id="dpic" ${!lama && can('pic.atur') && !KD.bool(k.Arsip) && !ikutGrup(k) ? '' : 'disabled'} ${ikutGrup(k) ? `title="PIC ikut ${esc(namaGrup(k))}"` : ''}>${opsi(picList().concat(k.PIC && picList().indexOf(k.PIC) < 0 ? [k.PIC] : []), k.PIC, '— Tanpa PIC —')}</select>${tandaSv(k.KontrakID, 'PIC')}</label>`}
+${KD.bool(k.Arsip) ? `<div class="of" style="min-width:210px;margin-top:8px"><span>PIC ${tip('Kontrak diarsipkan: kembalikan ke aktif dulu untuk mengubah.', 1)}</span><div style="font-weight:600;padding:12px 12px 4px">${esc(k.PIC || 'Belum ada PIC')}</div></div>` : `<label class="of" style="min-width:210px;margin-top:8px"><span>PIC ${tip(infoPic(k), 1)}</span><select class="inp" id="dpic" ${!lama && can('pic.atur') && !KD.bool(k.Arsip) && !ikutGrup(k) ? '' : 'disabled'} ${ikutGrup(k) ? `title="PIC ikut ${esc(namaGrup(k))}"` : ''}>${opsi(picList().concat(k.PIC && picList().indexOf(k.PIC) < 0 ? [k.PIC] : []), k.PIC, '— Tanpa PIC —')}</select>${tandaSv(k.KontrakID, 'PIC')}</label>`}
       </div>
       ${k.InfoSumber ? `<button type="button" class="dsrc" id="dsrc" title="${esc(k.InfoSumber)}">${ic('sync', 's')}<span><b>Dari sheet unit:</b> ${esc(k.InfoSumber)}</span>${ic('chevR', 's')}</button>` : ''}
      ${aliasBanner(b)}${lamaBanner(b)}${KD.bool(k.Arsip) ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx"><b>Diarsipkan · ${esc(KD.LABEL_ARSIP[KD.jenisArsip(k)] === 'Kendala' ? 'karena kendala' : KD.LABEL_ARSIP[KD.jenisArsip(k)])}</b>: ${esc(k.AlasanArsip)}. ${KD.jenisArsip(k) === 'PINDAH' ? 'Ke sheet unit hanya ditulis sekali: UIC ' + esc(k.UIC) + ' dan UPDATE SI dikosongkan. Bila kontrak kembali ke FF, klik <b>Buka lagi</b>.' : (KD.arsipTulis(k) ? 'Nilai akhirnya ditulis sekali ke sheet unit, lalu dilewati.' : 'Tidak dikirim ke sheet unit.') + ' ' + (KD.jenisArsip(k) === 'KENDALA' ? 'Bila ternyata tetap butuh BAST, klik <b>Buka lagi</b>.' : 'Tidak tampil di daftar dan tidak bisa diubah sampai dikembalikan.')}</span></div>` : ''}
@@ -631,7 +631,7 @@ function dProses(b, ro) {
     ${bastHtml}
     <div class="card upd" style="border-color:var(--accent)"><h2>Update detil ${tip('Ikut ditulis di kolom UPDATE SI sheet unit. Tersimpan otomatis 3 detik setelah berhenti mengetik, saat kotak ditinggalkan, atau Ctrl+Enter. Setiap perubahan masuk Riwayat.')}</h2>
      ${KD.bool(k.Arsip) ? `<div class="row" style="gap:8px"><span class="pill p-dim">Kendala: ${esc(ku ? labelKendala(ku.Jenis) : '—')}</span><span class="pill p-dim">UIC: ${esc(k.UIC || '—')}</span><span class="muted" style="font-size:12px">Diarsipkan: kendala, UIC dan Update detil terkunci. Kembalikan ke aktif dulu untuk mengubah.</span></div>` : `<div class="grid g2" style="gap:12px">
-      <label class="of"><span>1 · Kendala ${tip(semuaClose ? 'Kontrak Closed. Untuk membuka lagi pakai tombol Buka kembali.' : !basts.length ? 'Tambahkan BAST dulu.' : 'Satu kendala prioritas. Selesai → pilih kendala berikutnya bila masih ada.')}</span><select class="inp" id="dkend" ${ro || semuaClose || !basts.length ? 'disabled' : ''}>${opsi(jenisK.map(j => [j.Kode, j.Label]), ku ? ku.Jenis : '', 'Tidak ada kendala')}</select>${tandaSv(k.KontrakID, 'Kendala')}</label>
+      <label class="of"><span>1 · Kendala ${tip(semuaClose ? 'Kontrak Closed. Untuk membuka lagi pakai tombol Buka kembali.' : !basts.length ? 'Tambahkan BAST dulu.' : 'Pilih satu kendala yang paling menghambat. Setelah selesai, baru pilih yang berikutnya.')}</span><select class="inp" id="dkend" ${ro || semuaClose || !basts.length ? 'disabled' : ''}>${opsi(jenisK.map(j => [j.Kode, j.Label]), ku ? ku.Jenis : '', 'Tidak ada kendala')}</select>${tandaSv(k.KontrakID, 'Kendala')}</label>
       <label class="of"><span>2 · UIC ${tip(artiIstilah('UIC') + '<br>Terisi otomatis dari kendala (Tahap & aturan › Kendala); AR saat Closed. Bisa diganti.', 1)}</span><select class="inp" id="duic" ${ro ? 'disabled' : ''}>${opsi(uicList, k.UIC, 'Belum diisi')}</select>${tandaSv(k.KontrakID, 'UIC')}</label>
      </div>`}
      <label class="of"><textarea class="inp" id="dupd" aria-label="3 · Update detil" rows="3" maxlength="500" placeholder="Update terkini kontrak ini, mis. eviden 18/24 lokasi, sisa menunggu foto instalasi" ${ro ? 'disabled' : ''}>${esc(S.updDraft[k.KontrakID] !== undefined ? S.updDraft[k.KontrakID] : k.UpdateDetil || '')}</textarea></label>
@@ -640,7 +640,7 @@ function dProses(b, ro) {
     </div>
    </div>
    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-    <div class="card"><h2>Tampil di sheet unit ${tip('Pratinjau. UPDATE SI = Kendala; Update detil bila ada kendala, selain itu Tahap BAST; Update detil. BAST Done: BAST DONE tanggal dd/mm/yyyy (didahului kendala bila ada). Serah terima AR: BAST serah terima AR tanggal dd/mm/yyyy oleh nama. Update detil dikosongkan setiap pindah tahap.', 1)}</h2>
+    <div class="card"><h2>Tampil di sheet unit ${tip('Beginilah tulisan yang akan muncul di sheet unit. Kalau ada kendala, kendalanya ditulis lebih dulu.', 1)}</h2>
      <div class="muted" style="font-size:12.5px;margin-top:-6px">Akan ditulis ke sheet seperti ini (tanggal mengikuti format sheet):</div>
      <div class="push">
       <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(k.UIC) || '—'}</span></div>
@@ -648,6 +648,13 @@ function dProses(b, ro) {
      </div>
      ${posisiSheetHtml(k.KontrakID)}</div>
    </div></div>`;
+}
+/** v5.21.0 (B6): kalimat ⓘ PIC sesuai akun yang melihat (aturan KD.picAmbil: ADMIN & akun tanpa alias tidak otomatis jadi PIC). */
+function infoPic(k) {
+  const ambil = can('kontrak.update') && KD.picAmbil(k, ctxKlien()), l = [];
+  if (ambil) l.push('Kalau Anda mengubah kontrak ini, Anda otomatis menjadi PIC-nya.');
+  if (can('pic.atur')) l.push('Ganti PIC di sini bisa dibatalkan dalam 8 detik.');
+  return l.join(' ') || (k.PIC && k.PIC === S.me.alias ? 'Anda PIC kontrak ini.' : 'PIC diatur admin.');
 }
 const NAMA_WAJIB = { Customer: 'Customer', EndCustomer: 'End customer', NilaiKontrak: 'Nilai kontrak', Segment: 'Segment', Populasi: 'Populasi', OrderInternal: 'SO/MI', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC', TahunProject: 'Tahun project' };
 function dData(b, ro) {
