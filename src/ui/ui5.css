@@ -86,12 +86,19 @@ kbd{font-family:var(--font);border-bottom-width:1px}
 .btn:hover{border-color:var(--line2);background:var(--soft)}
 .btn.sm{min-height:34px;padding:4px 14px;font-size:12.5px}
 .btn.pri{background:var(--btn);border-color:var(--btn);color:var(--btnink);box-shadow:none}
-.btn.pri:hover{background:var(--acchi);border-color:var(--acchi)}   /* v5.7.0: tombol utama = aksen 10% (satu per layar) */
-.btn.ton{background:var(--c2);border-color:transparent;color:var(--c2ink)}   /* tombol kedua = warna 30% */
-.btn.ton:hover{background:var(--c2hi)}
+.btn.pri:hover{background:var(--c2hi);border-color:var(--c2hi)}
+/* v5.21.0 (B4): utama = hijau tua, kedua = hijau muda, pendukung = putih. Merah HANYA untuk tindakan berisiko:
+   .danger = langkah awal (merah muda), .bhy = tombol terakhir di jendela konfirmasi (merah penuh). .polos = tombol yang hanya menutup. */
+.btn.ton{background:var(--c2soft);border-color:transparent;color:var(--c2)}
+.btn.ton:hover{background:color-mix(in srgb,var(--c2) 22%,var(--card))}
+.btn.pri.polos{background:var(--card);border-color:var(--line2);color:var(--ink);font-weight:500}
+.btn.pri.polos:hover{background:var(--soft)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--tealink)}
 .btn.ghost:hover{background:var(--soft)}
-.btn.danger{background:var(--critbg);border-color:transparent;color:var(--crit)}
+.btn.danger{background:var(--critbg);border-color:transparent;color:var(--crit);font-weight:600}
+.btn.danger:hover{background:color-mix(in srgb,var(--crit) 20%,var(--card));border-color:transparent}
+.btn.bhy{background:var(--crit);border-color:var(--crit);color:var(--card)}
+.btn.bhy:hover{background:color-mix(in srgb,var(--crit) 86%,var(--fg));border-color:transparent}
 .inp,select.inp,textarea.inp{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--tealbg)}
 .of>span{color:var(--tealink);font-weight:600;background:var(--card)}
@@ -194,13 +201,13 @@ mark{background:#f6e3a1;color:#13243a}
 .bgjob{border:0;font-weight:500}
 .sfoot{background:var(--card);border-top:1px solid var(--line)}
 .bulk{border:0;background:var(--c2);color:var(--c2ink);box-shadow:var(--sh2)}
+.bulk:not(.kbk) .btn.pri,.bulk.kbk:not(.idle) .btn.pri{background:var(--card);border-color:var(--card);color:var(--c2);font-weight:600}   /* di atas bar hijau tua: tombol utama putih */
 .bulk.kbk{background:var(--soft);color:var(--ink);border:1px dashed var(--line2);border-radius:99px;padding:6px 8px 6px 18px;min-height:48px}
 .bulk.kbk.idle{color:var(--mute)}
 .bulk.kbk:not(.idle){background:var(--c2);color:var(--c2ink);border:1px solid var(--c2)}
 .bulk.kbk:not(.idle) .inp{background:var(--card);color:var(--fg);border:0;border-radius:99px}
 .bulk.kbk:not(.idle) .inp option{color:var(--fg)}
-.bulk.kbk:not(.idle) .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
-.bulk.kbk:not(.idle) .btn:not(.pri){background:color-mix(in srgb,var(--c2ink) 14%,transparent);color:inherit;border-color:transparent}
+.bulk.kbk:not(.idle) .btn:not(.pri,.danger){background:color-mix(in srgb,var(--c2ink) 14%,transparent);color:inherit;border-color:transparent}
 
 /* ---------- layar progres (upload, import, dll.) ---------- */
 .loadov{background:var(--scrim);backdrop-filter:none;-webkit-backdrop-filter:none}

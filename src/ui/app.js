@@ -702,7 +702,7 @@ function modalGagal(e) {
 }
 function confirmDelete(u) {
   modal('Hapus user?', `<div class="row" style="flex-wrap:nowrap;gap:14px">${ava(u, 44)}<div><b>${esc(u.nama)}</b><div class="mono dim">${esc(u.username)}</div></div></div><div class="muted">User ini belum pernah login atau melakukan aksi apa pun, jadi aman dihapus. Pembuatan dan penghapusannya tetap tercatat di Log.</div>`,
-    [{ l: 'Batal' }, { l: 'Hapus', pri: true, fn: () => { closeSheet(true); simple('users.hapus', { username: u.username }, `User ${u.username} dihapus.`); } }]);
+    [{ l: 'Batal' }, { l: 'Hapus', pri: true, bhy: 1, fn: () => { closeSheet(true); simple('users.hapus', { username: u.username }, `User ${u.username} dihapus.`); } }]);
 }
 
 /* panel tambah/ubah user */
@@ -961,7 +961,7 @@ function viewSistem() {
    <div class="card" data-fold="s-arsip" data-fsum="Pemicu ${I.arsip.pemicu ? 'terpasang' : 'belum terpasang'} · terakhir ${esc(I.arsip.terakhir ? wkt(I.arsip.terakhir) : 'belum pernah')}"><h2>${ic('log', 's')} Arsip tahunan ${tip('Kontrak CLOSE lebih dari ' + esc(I.arsip.setelahHari) + ' hari dipindah ke file SKM_ARSIP_&lt;tahun&gt; tiap bulan. Tetap bisa dicari dan dibuka kembali dari menu Kontrak.')}</h2><dl class="kv"><dt>Pemicu bulanan</dt><dd>${I.arsip.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tanggal 1 tiap bulan ±01.00</span>' : I.arsip.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan mintaIzin di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
      <dt>Pindah setelah</dt><dd>${esc(I.arsip.setelahHari)} hari sejak CLOSE</dd><dt>Terakhir jalan</dt><dd>${esc(I.arsip.terakhir) || '<span class="muted">belum pernah</span>'}</dd>
      <dt>File arsip & log</dt><dd>${(I.db.files || []).map(f => `<div class="mono" style="font-size:12.5px">${esc(f.nama)} ${f.hilang ? '<span class="pill p-crit">tidak bisa dibuka</span>' : f.akses.length > 2 ? '<span class="pill p-crit">' + f.akses.length + ' akun</span>' : ''}</div>`).join('') || '<span class="muted">belum ada</span>'}</dd></dl>
-    ${can('pengaturan.kelola') ? `<div class="row" style="margin-top:12px">${I.arsip.pemicu ? '' : '<button class="btn sm pri" id="arsPemicu">Pasang pemicu arsip</button>'}<button class="btn sm" id="arsJalan">Jalankan pindah arsip sekarang</button></div>` : ''}</div>
+    ${can('pengaturan.kelola') ? `<div class="row" style="margin-top:12px">${I.arsip.pemicu ? '' : '<button class="btn sm pri" id="arsPemicu">Pasang pemicu arsip</button>'}<button class="btn sm danger" id="arsJalan">Jalankan pindah arsip sekarang</button></div>` : ''}</div>
    ${can('log.semua') ? `<div class="card" data-fold="s-log" data-fsum="Catatan teknis semua aksi, per tahun"><h2>${ic('log', 's')} Log audit ${tip('Semua aksi tetap dicatat (login, perubahan, penolakan izin) di file SKM_LOG_&lt;tahun&gt; sebagai bukti bila diperlukan. Untuk kerja harian, riwayat siapa mengubah apa ada di tab Riwayat setiap kontrak.')}<span class="sp"></span><button class="btn sm" data-go2="log">Buka log audit</button></h2></div>` : ''}
   </section>
   <section class="grid g2 sysg" data-sys="db" ${h('db')}>
@@ -998,7 +998,8 @@ function viewDenied(pesan) {
 /* ---------------- modal & toast ---------------- */
 function modal(title, body, acts) {
   const d = document.createElement('div'); d.className = 'scrim';
-  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3>${body}<div class="acts">${acts.map((a, i) => `<button class="btn ${a.pri ? 'pri' : a.cls || ''}" data-a="${i}">${a.l}</button>`).join('')}</div></div>`;
+  // v5.21.0 (B4): bhy = tindakan berisiko (merah penuh); tombol yang hanya menutup = putih, tetap jadi fokus awal
+  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3>${body}<div class="acts">${acts.map((a, i) => `<button class="btn ${a.pri ? 'pri' + (a.bhy ? ' bhy' : !a.fn && /^(Tutup|Mengerti|Selesai)$/.test(a.l) ? ' polos' : '') : a.cls === 'danger' ? 'danger bhy' : a.cls || ''}" data-a="${i}">${a.l}</button>`).join('')}</div></div>`;
   document.getElementById('overlay-root').appendChild(d);
   const close = () => { d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
   // jendela berisi isian: klik di luar tidak menutup; Esc/Batal minta konfirmasi bila isian sudah diubah (C12)

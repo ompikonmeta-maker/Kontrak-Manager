@@ -285,7 +285,7 @@ function viewBackup() {
    <div class="eyebrow" style="margin:18px 0 8px">Daftar salinan <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">· ${B.daftar.length} salinan</span></div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>File</th><th class="num">Kontrak</th><th></th></tr></thead><tbody>
     ${B.daftar.map(b => { const j = JENIS_BACKUP[b.jenis] || ['p-dim', b.jenis]; return `<tr><td class="tnum" style="white-space:nowrap">${esc(wkt(b.waktu))}</td><td><span class="pill ${j[0]}">${j[1]}</span></td><td>${esc(b.oleh === 'otomatis' || b.oleh === 'sistem' ? 'pemicu' : b.oleh)}</td><td class="mono" style="font-size:12.5px">${esc(b.nama)}</td><td class="num">${b.kontrak !== undefined ? nf(b.kontrak) : '—'}</td>
-      <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
+      <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm danger" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
    </tbody></table></div>
    ${B.tahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Backup tahunan (arsip &amp; log)</div><div class="row" style="gap:6px">${B.tahunan.map(x => `<a class="pill p-dim" href="${urlSheet(x.id)}" target="_blank" rel="noopener">${esc(x.nama)} · ${esc(tglId(x.waktu))}</a>`).join('')}</div>` : ''}
    ${B.laporanTahunan && B.laporanTahunan.length ? `<div class="eyebrow" style="margin:18px 0 8px">Laporan tahunan otomatis (folder si_SKM › Laporan)</div><div class="row" style="gap:6px">${B.laporanTahunan.map(x => `<a class="pill p-acc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama || 'Laporan ' + x.tahun)}</a>`).join('')}</div>` : ''}
@@ -327,7 +327,7 @@ function pulihkanModal(b) {
      <li>Sesudahnya, di menu <b>Sheet unit</b> jalankan <b>Cek saja</b> dulu sebelum Update, karena isi sheet unit bisa lebih baru dari salinan.</li></ol>
     <label class="of" style="margin-top:6px"><span>Ketik PULIHKAN untuk konfirmasi</span><input class="inp mono" id="pkKonf" autocomplete="off" placeholder="PULIHKAN"></label>
     <div id="pkErr" style="color:var(--crit);font-size:12.5px"></div></div>`,
-    [{ l: 'Batal' }, { l: 'Pulihkan', pri: true, fn: d => {
+    [{ l: 'Batal' }, { l: 'Pulihkan', pri: true, bhy: 1, fn: d => {
       const v = d.querySelector('#pkKonf').value.trim().toUpperCase();
       if (v !== 'PULIHKAN') { d.querySelector('#pkErr').textContent = 'Ketik PULIHKAN (huruf besar) untuk melanjutkan.'; d.querySelector('#pkKonf').focus(); return false; }
       return call('backup.pulihkan', { id: b.id, konfirmasi: v }).then(r => { setTimeout(() => sesiHabis('Database dipulihkan dari ' + r.dari + '. Database sebelumnya disimpan sebagai ' + r.lama + '. Silakan masuk lagi.'), 250); },

@@ -36,7 +36,7 @@ test('backup sebelum upload gagal: galat berisi sebabnya, tidak ada kontrak beru
   delete opts.driveGagal; const u = ok(g.api(t, 'users.simpan', { baru: true, username: 'budi', nama: 'Budi', alias: 'Budi', role: 'STAFF' }));
   const pw = u.password || u.sementara || (JSON.stringify(u).match(/"(?:password|pw|sementara)[^"]*":"([^"]+)"/i) || [])[1];
   const tb = g.api(null, 'login', { username: 'budi', password: pw }).data.token; ok(g.api(tb, 'gantiPassword', { baru: 'Rahasia2027' }));
-  assert.equal(g.api(tb, 'backup.sebelumUpload', {}).kode, 'DITOLAK');
+  assert.equal(g.api(tb, 'backup.sebelumUpload', {}).kode, 'IZIN_DITOLAK');
 });
 
 test('migrasi skema 15: BACKUP_HARI dibuang, 8 → 14; pilihan di atas 14 tetap', () => {

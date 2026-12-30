@@ -496,7 +496,7 @@ function bbRender(st) {
     m.innerHTML = (st.henti
       ? `<div class="bbdone henti"><div class="ok">${ic('info')}</div><h3>Dihentikan</h3><p class="muted">${st.isi} dilengkapi · ${st.lewat} dilewati · sisa ${sisa} kontrak. Bisa dilanjutkan kapan saja lewat Beres-beres data.</p>`
       : `<div class="bbdone"><div class="ok">${ic('check')}</div><h3>${st.isi ? 'Selesai' : 'Tidak ada yang dilengkapi'}</h3><p class="muted">${st.isi ? st.isi + ' kontrak dilengkapi' + (st.lewat ? ', ' + st.lewat + ' dilewati' : '') + '.' : st.lewat + ' dilewati.'}${st.lewat ? ' Yang dilewati tetap ada di Perlu Perhatian.' : ''}</p>`) + `
-     <div class="acts"><button type="button" class="btn pri" id="bbTutup">Tutup</button></div></div>`;
+     <div class="acts"><button type="button" class="btn pri polos" id="bbTutup">Tutup</button></div></div>`;
     st.d._close = () => { st.d.classList.add('closing'); setTimeout(() => st.d.remove(), 200); };
     m.querySelector('#bbTutup').onclick = st.d._close; setTimeout(() => m.querySelector('#bbTutup').focus(), 30);
     if (typeof perbaruiBadge === 'function') perbaruiBadge();

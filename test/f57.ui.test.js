@@ -167,10 +167,10 @@ test('UI v5.7.0: palet — terang Fog Grey/Ocean Teal/Coral, gelap Ink Navy/Mint
       return { shell, rail, aktif: [aktif.backgroundColor, aktif.color], pri: r, liq, garis };
     });
     const T = await warna();
-    assert.deepEqual(T, { shell: 'rgb(228, 232, 235)', rail: 'rgb(246, 248, 249)', aktif: ['rgb(21, 94, 99)', 'rgb(255, 255, 255)'], pri: ['rgb(201, 65, 39)', 'rgb(255, 255, 255)'], liq: 'rgb(255, 106, 77)', garis: 'rgb(21, 94, 99)' });
+    assert.deepEqual(T, { shell: 'rgb(228, 232, 235)', rail: 'rgb(246, 248, 249)', aktif: ['rgb(21, 94, 99)', 'rgb(255, 255, 255)'], pri: ['rgb(21, 94, 99)', 'rgb(255, 255, 255)'], liq: 'rgb(255, 106, 77)', garis: 'rgb(21, 94, 99)' });
     await page.click('#themeBtn'); await page.waitForTimeout(400);
     const D = await warna();
-    assert.deepEqual(D, { shell: 'rgb(20, 27, 45)', rail: 'rgb(35, 45, 75)', aktif: ['rgb(142, 227, 200)', 'rgb(15, 22, 38)'], pri: ['rgb(255, 61, 139)', 'rgb(20, 27, 45)'], liq: 'rgb(255, 61, 139)', garis: 'rgb(142, 227, 200)' });
+    assert.deepEqual(D, { shell: 'rgb(20, 27, 45)', rail: 'rgb(35, 45, 75)', aktif: ['rgb(142, 227, 200)', 'rgb(15, 22, 38)'], pri: ['rgb(142, 227, 200)', 'rgb(15, 22, 38)'], liq: 'rgb(255, 61, 139)', garis: 'rgb(142, 227, 200)' });
     // layar memuat ikut tema akun (gelap)
     await page.waitForTimeout(700); await page.reload(); await page.waitForSelector('.loadov.lgo');
     await page.waitForFunction(() => { const h = document.querySelector('.loadov.lgo .halo'); return h && !h.hidden && /^Halo, .+!$/.test(h.textContent); }, null, { timeout: 8000 });   // v5.7.2: buka ulang dengan sesi tersimpan juga menyapa

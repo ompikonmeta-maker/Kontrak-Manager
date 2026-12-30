@@ -87,7 +87,7 @@ function isiCustomer() {
   const q = S.cust.q.trim().toLowerCase(), L = (S.cust.L || []).filter(g => !q || g.c.Nama.toLowerCase().includes(q) || g.tu.some(t => t.tulis.toLowerCase().includes(q)));
   if (!L.length) return `<div class="empty muted">${q ? 'Tidak ada nama yang cocok dengan "' + esc(S.cust.q) + '".' : 'Belum ada nama customer.'}</div>`;
   const nk = s => `<span class="muted tnum">${s.size.toLocaleString('id-ID')} kontrak</span>`;
-  return L.slice(0, S.cust.n).map(g => { const id = esc(g.c.CustID), sib = S.bakuSibuk.has(g.c.CustID); return `<div class="cub" data-cub="${id}"><div class="cuj"><b>${esc(g.c.Nama)}</b>${nk(g.kids)}<span class="sp"></span>${sib ? '<span class="bspin"></span>' : ''}<button type="button" class="btn sm" data-cugab="${id}" ${sib ? 'disabled' : ''}>Gabungkan…</button></div>
+  return L.slice(0, S.cust.n).map(g => { const id = esc(g.c.CustID), sib = S.bakuSibuk.has(g.c.CustID); return `<div class="cub" data-cub="${id}"><div class="cuj"><b>${esc(g.c.Nama)}</b>${nk(g.kids)}<span class="sp"></span>${sib ? '<span class="bspin"></span>' : ''}<button type="button" class="btn sm danger" data-cugab="${id}" ${sib ? 'disabled' : ''}>Gabungkan…</button></div>
     ${g.tu.map((t, i) => `<div class="cut ${t.cek ? 'cek' : ''}"><span class="cun">${bedaNama(t.tulis, g.c.Nama)} ${nk(t.kids)}${t.cek ? '<small><b>Cek lagi:</b> angkanya beda dari nama baku</small>' : ''}</span>${t.cek && !t.baku ? `<button type="button" class="btn sm ghost" data-cuing="${id}|${i}" ${sib ? 'disabled' : ''}>Memang sama</button>` : ''}<button type="button" class="btn sm" data-cupis="${id}|${i}" ${sib ? 'disabled' : ''}>Pisahkan</button></div>`).join('')}</div>`; }).join('')
    + (L.length > S.cust.n ? `<button type="button" class="btn sm ghost" id="cuLagi">Lihat ${(L.length - S.cust.n).toLocaleString('id-ID')} lagi</button>` : '');
 }
@@ -113,7 +113,7 @@ function gabungCustomer(g) {
   modal('Gabungkan nama customer', `<p style="margin:0"><b>${esc(g.c.Nama)}</b> · ${g.kids.size} kontrak</p>
     <label class="of"><span>Sama dengan</span><select class="inp" id="mGab"><option value="">Pilih nama baku…</option>${dekat.length ? `<optgroup label="Paling mirip">${op(dekat)}</optgroup>` : ''}<optgroup label="Semua nama">${op(lain)}</optgroup></select></label>
     <div class="muted" style="font-size:13px">Semua kontraknya memakai nama yang dipilih, termasuk milik PIC lain. Diingat untuk kontrak baru, dan bisa dipisahkan lagi.</div>`,
-    [{ l: 'Batal' }, { l: 'Gabungkan', pri: true, fn: d => {
+    [{ l: 'Batal' }, { l: 'Gabungkan', pri: true, bhy: 1, fn: d => {
       const ke = d.querySelector('#mGab').value; if (!ke) { toast('Pilih nama bakunya dulu.', true); return false; }
       const nm = D.ref.customer.id[ke].Nama; kirimBaku('customer.gabung', { dari: g.c.CustID, ke }, g.c.CustID, r => `"${g.c.Nama}" digabungkan ke ${nm}, ${r.n} kontrak.`);
     } }]);
