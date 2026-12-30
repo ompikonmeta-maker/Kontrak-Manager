@@ -131,5 +131,42 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     assert.deepEqual(pt.galat, []); await pt.context().close();
   });
 
+  await t.test('A7: perbaikan tampilan di laptop', async () => {
+    // Rp singkat satu angka di belakang koma
+    assert.deepEqual(await p.evaluate(() => [9600000, 10000000, 1250000000, 0].map(rpShort)), ['Rp 9,6 jt', 'Rp 10 jt', 'Rp 1,3 M', 'Rp 0']);
+    // menu samping: tidak ada label melayang
+    await p.hover('[data-go="pengaturan"]'); await p.waitForTimeout(250); assert.equal(await p.$('.railtip'), null);
+    // Beres-beres data: hanya tautan yang bergaris bawah
+    await p.evaluate(() => go('perhatian')); await p.waitForSelector('[data-beres]'); await p.click('[data-beres]'); await p.click('#bbMulai'); await p.waitForSelector('#bbForm');
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#bbForm .bbisi, #bbForm .bbisi *')].filter(e => getComputedStyle(e).textDecorationLine !== 'none').length), 0); await foto(p, 'a7-beres'); await p.evaluate(() => document.querySelectorAll('#overlay-root > *').forEach(x => x.remove()));
+    // Tinjau → alarm yang dipilih terlihat dan disorot, juga yang di luar 30 pertama dan setelah Cek
+    const pilih = async n => { await p.evaluate(() => { S.ppLebih.sync = 1; go('perhatian'); }); await p.waitForSelector('[data-grp="sync"] [data-ptinjau]'); const e = (await p.$$('[data-grp="sync"] .attn'))[n], no = await e.$eval('.mono', x => x.textContent); await (await e.$('[data-ptinjau]')).click(); await p.waitForSelector('.sorot', { timeout: 8000 }); await p.waitForTimeout(700); return { no, teks: await p.$eval('.sorot', x => x.textContent), t: await p.$eval('.sorot', x => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) }; };
+    await p.evaluate(() => { S.gsCek = {}; S.gsAlm = {}; S.gsBuka = '__tutup'; }); const a = await pilih(NA - 1); assert.ok(a.t && a.teks.includes(a.no), JSON.stringify(a)); await foto(p, 'a7-tinjau');
+    await p.waitForFunction(() => !document.querySelector('.sorot'), null, { timeout: 6000 });
+    await p.click('[data-gcek]'); await p.waitForFunction(() => Object.keys(S.gsCek).length > 0, null, { timeout: 15000 }); const c = await pilih(3); assert.ok(c.t && c.teks.includes(c.no), JSON.stringify(c)); await p.evaluate(() => { S.gsCek = {}; });
+    // Beranda › Milik saya tanpa kontrak: kalimat, bukan bar penuh
+    await p.evaluate(() => { S.meAlias = S.me.alias; S.me.alias = 'Kosong'; S.dMine = true; go('beranda'); }); await p.waitForSelector('.tindak'); assert.equal(await p.$('.tindak .lbar'), null); assert.match(await p.textContent('.tindak'), /Belum ada kontrak OPEN dengan PIC Kosong/); await p.evaluate(() => { S.me.alias = S.meAlias; S.dMine = false; });
+    // Gabungkan: aktif hanya bila tujuannya ketemu
+    await p.evaluate(() => { const o = semuaKontrak().filter(b => b.k.StatusKontrak === 'OPEN' && !b.k.IndukID && !b.k.Grup); S.uji = o[1].k.NoKontrak; arsipModal([o[0].k.KontrakID]); }); await p.waitForSelector('#mGb'); const mati = () => p.$eval('.modal [data-a="1"]', b => b.disabled);
+    assert.equal(await mati(), true); await p.fill('#mGb', 'salah'); assert.equal(await mati(), true); await p.fill('#mGb', await p.evaluate(() => S.uji)); assert.equal(await mati(), false); assert.match(await p.textContent('#mGbKet'), /Tujuan: KL\./); await foto(p, 'a7-gabung'); await p.fill('#mGb', ''); await p.click('.modal [data-a="0"]'); await p.waitForFunction(() => !document.querySelector('.modal'));
+  });
+
+  await t.test('A7: Perlu Perhatian di tablet, detail dan angka merah di HP', async () => {
+    const tb = await buka(X, br, { width: 774, height: 1000 }); await tb.waitForSelector('.loadov', { state: 'detached', timeout: 15000 }).catch(() => {});
+    for (const w of [774, 1024, 1366]) { await tb.setViewportSize({ width: w, height: 1000 }); await tb.evaluate(() => go('perhatian')); await tb.waitForSelector('.grp .pr .mono'); await tb.waitForTimeout(400); await foto(tb, 'a7-pp-' + w);
+      const u = await tb.evaluate(() => ({ baris: Math.max(...[...document.querySelectorAll('.grp .pr .pm .mono')].map(e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight) || 1))), luar: document.documentElement.scrollWidth - innerWidth })); assert.ok(u.baris <= (w < 1366 ? 1 : 2) && u.luar === 0, w + ' ' + JSON.stringify(u)); }
+    assert.deepEqual(tb.galat, []); await tb.context().close();
+    // HP: satu penunjuk tahap; daftar lengkap tegak lewat tombol; tahap tetap bisa dipindah dari sana
+    await hp.evaluate(() => { go('beranda'); openDrawer(semuaKontrak().find(b => b.k.StatusKontrak === 'OPEN' && KD.hidup(b.bast)[0] && KD.hidup(b.bast)[0].KodeTahap === 'KOMPULIR' && !b.k.IndukID).k.KontrakID); }); await hp.waitForSelector('.ostm'); await hp.waitForTimeout(500);
+    const lihat = () => hp.evaluate(() => { const v = s => { const e = document.querySelector('#sheet-root ' + s); return !!e && e.offsetHeight > 0; }, b = document.querySelector('#sheet-root .bast'); return [v('.otrack'), v('.ostm'), b.scrollWidth - b.clientWidth]; });
+    assert.deepEqual(await lihat(), [false, true, 0]); await foto(hp, 'a7-hp-ringkas'); await hp.click('[data-ostall]'); assert.deepEqual(await lihat(), [true, true, 0]); assert.equal(await hp.evaluate(() => document.querySelectorAll('#sheet-root .ost').length === D.ref.tahap.filter(t => t.Aktif).length), true); await foto(hp, 'a7-hp-tahap');
+    await hp.evaluate(() => renderDrawer(false)); assert.deepEqual(await lihat(), [true, true, 0], 'gambar ulang: daftar tetap terbuka'); await hp.click('[data-ostall]'); assert.deepEqual(await lihat(), [false, true, 0]);
+    await hp.evaluate(() => closeDrawer()); await hp.waitForTimeout(400); await foto(hp, 'a7-hp-beranda');
+    // angka merah hanya menyentuh sudut ikon
+    const tutup = await hp.evaluate(() => [['.bellbtn .bcnt', '.bellbtn svg'], ['.bnav .bbadge', '.bnav [data-bgo="perhatian"] svg']].map(([a, b]) => { const x = document.querySelector(a).getBoundingClientRect(), y = document.querySelector(b).getBoundingClientRect(); return Math.max(0, Math.min(x.right, y.right) - Math.max(x.left, y.left)) * Math.max(0, Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top)) / (y.width * y.height); }));
+    assert.ok(tutup.every(x => x < .22), 'bagian ikon yang tertutup: ' + tutup.map(x => x.toFixed(2)));
+    assert.equal(await hp.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  });
+
   await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat.concat(hp.galat), []));
 });
