@@ -65,10 +65,10 @@ addEventListener('scroll', () => { if (TIP.cur) tipTutup(); }, true);
 /** v5.4.0 · banner penjelasan yang bisa ditutup dengan "Mengerti" (diingat per akun). Setelah ditutup: ikon ⓘ di sebelah judul halaman. */
 const MENGERTI = {
   perhatian: 'Umur di tahap tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.',
-  antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; bila UIC di sheet bukan FF, SKM bertanya dulu. Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
+  antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap SKM mengecek atau menulis ke sheet. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; bila UIC di sheet bukan FF, SKM bertanya dulu. Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada penulisan berikutnya.`
 };
 // v5.5.0 (6B/11K): banner cukup 1 kalimat; penjelasan lengkap di ⓘ
-const MENGERTI_PENDEK = { perhatian: 'Kontrak muncul di sini setelah melewati batas hari di tahapnya.', antrian: 'Nomor kontrak milik FF (Unit Fulfillment) di sheet unit yang belum ada di SKM.' };
+const MENGERTI_PENDEK = { perhatian: 'Kontrak muncul di sini bila terlambat, datanya kurang, atau berbeda dengan sheet unit.', antrian: 'Nomor kontrak milik FF (Unit Fulfillment) di sheet unit yang belum ada di SKM.' };
 const mengertiTeks = id => typeof MENGERTI[id] === 'function' ? MENGERTI[id]() : MENGERTI[id] || '';
 function bannerMengerti(id, isi) {
   if (S.ux['m:' + id]) return '';
@@ -117,9 +117,9 @@ async function call(aksi, payload) {
  */
 const PUTUS = {};   // TargetID yang sedang menunggu hasil sesudah sambungan putus (tulisan di halaman Sheet unit)
 async function callTahan(aksi, payload) {
-  const cek = aksi === 'target.cek', nama = cek ? 'Cek' : 'Update', id = payload.id || '';
+  const cek = aksi === 'target.cek', nama = cek ? 'cek' : 'menulis ke sheet', id = payload.id || '';
   const putus = teks => ({ kode: 'PUTUS', pesan: teks });
-  const saran = cek ? ' Tidak ada yang ditulis. Klik Cek lagi.' : ' Klik Cek dulu untuk melihat sel yang belum tertulis, baru Update lagi.';
+  const saran = cek ? ' Tidak ada yang ditulis. Klik Cek dulu sekali lagi.' : ' Klik Cek dulu untuk melihat sel yang belum tertulis, baru Tulis ke sheet lagi.';
   let ulang = 0;
   for (let i = 1; ; i++) {
     const _req = (Date.now().toString(36) + Math.random().toString(36).slice(2) + '00000000').slice(0, 20);
@@ -131,7 +131,7 @@ async function callTahan(aksi, payload) {
       if (h.st === 'SELESAI') { if (h.jwb.ok) return h.jwb.data; if (h.jwb.antre && i < ANTRE_MAKS) continue; throw h.jwb; }
       if (h.st === 'TIDAK_ADA') { if (cek && !ulang++) continue; throw putus('Sambungan ke server putus sebelum ' + nama + ' dimulai' + (cek ? ' (sudah dicoba 2 kali)' : '') + '. Periksa internet atau VPN.' + saran); }
       if (h.st === 'BERHENTI') throw putus(nama + ' tidak selesai di server: lewat batas waktu Google (6 menit).' + (cek ? '' : ' Sebagian sel mungkin sudah tertulis.') + saran);
-      throw putus('Internet terputus, hasil ' + nama + ' belum bisa diambil. Sambungkan lagi internetnya.' + (cek ? saran : ' Update mungkin sudah selesai di server.' + saran));
+      throw putus('Internet terputus, hasil ' + nama + ' belum bisa diambil. Sambungkan lagi internetnya.' + (cek ? saran : ' Penulisan mungkin sudah selesai di server.' + saran));
     }
   }
 }
@@ -250,7 +250,7 @@ const PAGES = {
   sistem: { title: () => 'Sistem', crumb: 'Database, skema, dan kesehatan aplikasi', izin: 'user.kelola' },
   laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
   antrian: { title: () => 'Antrean', crumb: 'Kontrak baru dari sheet unit', izin: 'kontrak.lihat', info: 'antrian' },
-  gsheet: { title: () => 'Sheet unit', crumb: 'Google Sheet milik unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
+  gsheet: { title: () => 'Sheet unit', crumb: 'Google Sheet milik unit · cek dulu, lalu tulis', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
   wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Sheet unit', izin: 'target.kelola', nav: 'gsheet' },
   log: { title: () => 'Log audit', crumb: 'Siapa melakukan apa, dan kapan', izin: 'log.semua', nav: 'sistem' }
 };

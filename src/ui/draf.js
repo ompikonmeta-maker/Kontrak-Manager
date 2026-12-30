@@ -2,7 +2,7 @@
    Isian tersimpan sendiri di server (Script Properties, milik akun ini saja). Pindah menu, muat ulang, atau tutup tab: dilanjutkan dari kartu di halaman Sheet unit. */
 Object.assign(S, { draf: [], drafUrut: 0 });
 const DRAF_LOKAL = {};   // draft yang belum sampai di server (koneksi putus): tetap bisa dilanjutkan dari tab ini
-const LANGKAH_WZ = ['Sheet & koneksi', 'Tab', 'Petakan kolom', 'Cek saja', 'Simpan'];
+const LANGKAH_WZ = ['Sheet & koneksi', 'Tab', 'Petakan kolom', 'Cek dulu', 'Simpan'];
 const kunciW = W => W.edit || 'BARU', namaDraf = n => n || 'Target tanpa nama';
 const pilahIsi = (o, ok) => Object.keys(o).filter(k => ok(o[k])).sort().reduce((x, k) => { x[k] = o[k]; return x; }, {});
 /** Yang disimpan: isian saja. Hasil Tes koneksi, judul kolom, dan hasil Cek dibaca ulang saat dilanjutkan. */

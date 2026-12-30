@@ -583,7 +583,7 @@ function updateTarget_(id, oleh, opt) {
   var c = targetLengkap_(id), now = Repo.sekarang(), r;
   wajib_(Domain.bool(c.t.Aktif), 'Target nonaktif. Aktifkan dulu.');
   var props = PropertiesService.getScriptProperties(), kunciSibuk = 'SIBUK_' + id, sibuk = Number(props.getProperty(kunciSibuk) || 0);
-  if (sibuk && Date.now() - sibuk < 5 * 60000) throw Repo.galat('SIBUK', 'Update ke sheet ' + c.t.Nama + ' sedang berjalan (otomatis atau oleh anggota tim lain). Coba lagi sebentar.');
+  if (sibuk && Date.now() - sibuk < 5 * 60000) throw Repo.galat('SIBUK', 'SKM sedang menulis ke sheet ' + c.t.Nama + ' (otomatis atau oleh anggota tim lain). Coba lagi sebentar.');
   props.setProperty(kunciSibuk, String(Date.now()));
   try { return updateTarget2_(c, id, oleh, opt, now); }
   catch (e) {

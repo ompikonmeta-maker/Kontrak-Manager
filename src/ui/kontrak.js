@@ -1004,7 +1004,7 @@ function gabungKontrak(kid, q, cat, selesai) {
 /** Kembalikan dari arsip; arsip karena kendala (mis. Kontrak Perpanjangan, CANCEL) / pindah unit = Buka lagi (PIC boleh). */
 function bukaArsipModal(b, luar) {   // luar = dari tombol notif (PIC tidak pindah)
   const kid = b.k.KontrakID, kend = KD.arsipBukaPic(b.k), pindah = KD.jenisArsip(b.k) === 'PINDAH';
-  modal(kend ? 'Buka lagi ' + esc(kid) + '?' : 'Kembalikan ' + esc(kid) + ' dari arsip?', (pindah ? `<div class="muted" style="font-size:13px">Kontrak kembali ke FF: UIC <b>SO-FF</b>, Update detil dikosongkan, kontrak aktif lagi. Update berikutnya menulis status FF lagi ke sheet unit.</div>`
+  modal(kend ? 'Buka lagi ' + esc(kid) + '?' : 'Kembalikan ' + esc(kid) + ' dari arsip?', (pindah ? `<div class="muted" style="font-size:13px">Kontrak kembali ke FF: UIC <b>SO-FF</b>, Update detil dikosongkan, kontrak aktif lagi. Status FF ditulis lagi ke sheet unit pada penulisan berikutnya.</div>`
       : kend ? `<div class="muted" style="font-size:13px">Kendala ${esc(b.k.AlasanArsip)} diselesaikan, UIC kembali <b>SO-FF</b>, Update detil dikosongkan, kontrak aktif lagi.</div>` : '<div class="muted" style="font-size:13px">Kontrak kembali tampil di daftar aktif.</div>') +
       `<label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="mUa" maxlength="200" placeholder="mis. dikonfirmasi PIC Mansol: kembali ke FF"></label>`,
     [{ l: 'Batal' }, { l: kend ? 'Buka lagi' : 'Kembalikan', pri: true, fn: d => { delete S.updDraft[kid]; const da = { catatan: d.querySelector('#mUa').value.trim() }; if (jalankanOp('kontrak.unarsip', kid, luar ? da : dariDetail(da))) { toast(kend ? kid + ' dibuka lagi.' : kid + ' dikembalikan dari arsip.'); renderDrawer(false); } } }]);

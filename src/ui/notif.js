@@ -63,7 +63,7 @@ function aksiNotifHtml0(n) {
     const ada = (d.nomor || []).filter(x => x.kid && kontrak(x.kid)), belum = d.belum || [];
     return (d.bebas && ada.length > 1 ? b('GRUP', 'Jadikan BAKD / Eksepsi…', 1) : '') + (belum.length === 1 && ada.length === 1 && !KD.t(kontrak(ada[0].kid).k.Grup) ? b('ADENDUM', 'Adendum dari ' + esc(kontrak(ada[0].kid).k.NoKontrak) + '…', 1) : '') + b('ABAIKAN', 'Abaikan');
   }
-  if (n.Jenis === 'MODE_CEK' && can('target.kelola')) return b('MODE_UPDATE', 'Ganti ke Update', 1);
+  if (n.Jenis === 'MODE_CEK' && can('target.kelola')) return b('MODE_UPDATE', 'Ganti ke Tulis ke sheet', 1);
   if (n.Jenis === 'LAPORAN_SIAP' && d.url) return `<a class="btn sm pri" href="${esc(d.url)}" target="_blank" rel="noopener" data-nlink="1">Buka file di Drive</a>`;
   return '';
 }
@@ -107,8 +107,8 @@ function aksiNotif(n, a) {
       [{ l: 'Batal' }, { l: 'Catat adendum', pri: true, fn: () => { if (!jalankanOp('kontrak.ubah', lama.kid, { f: {}, adendum: baru })) return false; toast('Adendum dicatat.'); return putusNotif(n, 'ADENDUM'); } }]); return; }
   if (a === 'ABAIKAN') return putusNotif(n, 'ABAIKAN').then(okk => okk && toast('Diabaikan. Baris itu tetap tidak ditulis SKM.'));
   if (a === 'TIDAK') return putusNotif(n, 'TIDAK').then(okk => okk && toast('Nilai SKM tetap. Muncul lagi hanya bila sheet berubah lagi.'));
-  if (a === 'TETAP_FF') return putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada Update berikutnya.'));
-  if (a === 'MODE_UPDATE') { return call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini Update (menulis).'); muatNotif(); }).catch(modalGagal); return; }
+  if (a === 'TETAP_FF') return putusNotif(n, 'TETAP_FF').then(okk => okk && toast(d.filter ? 'Kontrak tetap FF. Kolom penanda (' + (d.judulFilter || 'filter') + ') tidak diisi SKM: hubungi pemilik sheet.' : 'Kontrak tetap FF. SO-FF ditulis lagi pada penulisan berikutnya.'));
+  if (a === 'MODE_UPDATE') { return call('target.otomatis', { id: n.TargetID, mode: 'UPDATE' }).then(r => { if (S.gs) S.gs.targets = r.targets; toast('Sinkron otomatis kini menulis ke sheet.'); muatNotif(); }).catch(modalGagal); return; }
   if (a === 'TETAP_CLOSE') {
     modal('Kontrak tetap Closed?', `<div class="muted">${esc(n.Pesan)}</div><label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="ntKet" maxlength="300" placeholder="mis. dikonfirmasi PIC Mansol: salah ketik di sheet"></label>
       <div class="muted" style="font-size:12.5px">Notif ditutup. Muncul lagi hanya bila sel itu berubah lagi.</div>`,
@@ -195,7 +195,7 @@ function dSheet(b) {
   }).join('');
   const info = {}; x.posisi.forEach(p => Object.keys(p.d.b || {}).forEach(f => { if (FIELD_SKM[f] || f.indexOf('__') === 0 || !String(p.d.b[f]).trim()) return; (info[f] = info[f] || []).push(p.Nama + ': ' + p.d.b[f]); }));
   return `${lain.map(n => `<div class="note warn" style="margin-bottom:10px">${ic('warn', 's')}<span class="tx"><b>${esc(n.Judul)}.</b> ${esc(n.Pesan)}${boleh ? `<span class="row" style="margin-top:8px;gap:6px">${aksiNotifHtml(n).replace(/data-nact/g, 'data-snact')}</span>` : ''}</span></div>`).join('')}
-   <div class="sec"><div class="row sposh"><h3 style="margin:0">Posisi di sheet unit</h3><span class="sp"></span>${kirim ? `<button class="btn sm danger skirim" id="sKirim">${ic('up2', 's')}Kirim ke sheet sekarang</button>${tip('Kirim ke sheet sekarang = Update hanya untuk kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.', 1)}` : ''}<button class="iconbtn" id="sMuat" aria-label="Muat ulang" title="Muat ulang">${ic('sync', 's')}</button></div>
+   <div class="sec"><div class="row sposh"><h3 style="margin:0">Posisi di sheet unit</h3><span class="sp"></span>${kirim ? `<button class="btn sm danger skirim" id="sKirim">${ic('up2', 's')}Kirim ke sheet sekarang</button>${tip('Kirim ke sheet sekarang = menulis hanya kontrak ini, di semua sheet tempat ia muncul. Sel yang diubah di luar SKM tetap tidak ditimpa.', 1)}` : ''}<button class="iconbtn" id="sMuat" aria-label="Muat ulang" title="Muat ulang">${ic('sync', 's')}</button></div>
     ${pos}${adaLuar ? `<div class="note warn" style="font-size:12.5px;margin-top:8px">${ic('warn', 's')}<span class="tx">Sel yang diubah di luar SKM dibiarkan. Begitu tahap/kendala/Update detil kontrak ini berubah di SKM, nilai baru ditulis lagi (update FF menang).</span></div>` : ''}</div>
    ${fields.length ? `<div class="sec" style="margin-top:16px"><h3 style="margin:0 0 6px">Data kontrak dari sheet ${tip('Data SKM dianggap tetap. Bila isi sheet berubah dibanding Cek sebelumnya, PIC dapat notifikasi. Tidak ada yang ditimpa otomatis.')}</h3>
     <div class="tbl-wrap dsk"><table class="t sdata" style="font-size:12.5px"><thead><tr><th>Field</th><th>SKM</th>${x.posisi.map(p => `<th>${esc(p.Nama)}</th>`).join('')}<th></th><th></th></tr></thead><tbody>${rowsData}</tbody></table></div>${dataHpHtml(dataHp, x, k)}</div>` : ''}
@@ -283,7 +283,7 @@ function bindSheetPerhatian() {
 }
 
 /* ---------------- halaman Google Sheet: sinkron otomatis ---------------- */
-const MODE_OTO = [['UPDATE', 'Update'], ['CEK', 'Cek saja'], ['MATI', 'Mati']];
+const MODE_OTO = [['UPDATE', 'Tulis ke sheet'], ['CEK', 'Cek saja'], ['MATI', 'Mati']];
 function otomatisKartu(G) {
   const o = G.otomatis || {}, t = o.terakhir, kelola = can('target.kelola');
   const berikut = (() => { if (!o.aktif) return 'mati'; if (!t || !t.waktu) return '±15 menit lagi'; const d = new Date(t.waktu.replace(' ', 'T')); d.setMinutes(d.getMinutes() + 15); return '±' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })();
@@ -294,7 +294,7 @@ function otomatisKartu(G) {
   const ringkasLengkap = t && !t.catatan ? `${t.dicek || 0} sheet dicek, ${t.diupdate || 0} diperbarui, ${t.sel || 0} sel${t.ms ? ', ' + dtk(t.ms) : ''}` : '';
   // v5.0.4: tata letak rapi & teks dipersingkat — kepala (judul, saklar, tombol), baris status, lalu 3 kolom sama lebar
   const brk = o.aktif && o.dalamJam ? berikut : o.aktif ? 'saat jam aktif' : '—';
-  return `<div class="card oto" data-fold="g-oto" data-fsum="${o.aktif ? `Berikutnya ${esc(brk)} · terakhir ${esc(t ? waktuPendek(t.waktu) : '—')} · ${esc(String(o.jam || '').replace('-', '–'))}${o.hari === 'KERJA' ? ' Senin–Jumat' : ' setiap hari'}` : 'Mati · Cek/Update manual tetap bisa'}"><div class="oto-h"><h2>Sinkron otomatis</h2>
+  return `<div class="card oto" data-fold="g-oto" data-fsum="${o.aktif ? `Berikutnya ${esc(brk)} · terakhir ${esc(t ? waktuPendek(t.waktu) : '—')} · ${esc(String(o.jam || '').replace('-', '–'))}${o.hari === 'KERJA' ? ' Senin–Jumat' : ' setiap hari'}` : 'Mati · tombol manual tetap bisa'}"><div class="oto-h"><h2>Sinkron otomatis</h2>
     <label class="sw ${o.aktif ? '' : 'off'}" style="cursor:${kelola ? 'pointer' : 'default'}"><input type="checkbox" id="otoAktif" ${o.aktif ? 'checked' : ''} ${kelola ? '' : 'disabled'} hidden><i></i>${o.aktif ? 'Aktif' : 'Mati'}</label><span class="sp"></span>
     ${kelola ? `<button class="btn sm" id="otoJalan">${ic('sync', 's')}Jalankan sekarang</button>` : ''}</div>
    <div class="oto-st"><span><small>Berikutnya</small><b>${esc(brk)}</b></span><span><small>Terakhir</small><b>${esc(t ? waktuPendek(t.waktu) : '—')}</b></span><span class="oto-rk"><small>Hasil terakhir</small><b title="${esc(ringkasLengkap)}">${esc(ringkas)}</b></span></div>
@@ -303,7 +303,7 @@ function otomatisKartu(G) {
     <div class="otob"><b>Jam aktif</b><div class="oto-sel"><select class="inp" id="otoJam" aria-label="Jam aktif" ${kelola ? '' : 'disabled'}>${opsi([['07:00-20:00', '07:00–20:00'], ['06:00-21:00', '06:00–21:00'], ['00:00-23:59', '24 jam']].concat([[o.jam, String(o.jam).replace('-', '–')]]).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i), o.jam)}</select>
      <select class="inp" id="otoHari" aria-label="Hari aktif" ${kelola ? '' : 'disabled'}>${opsi([['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']], o.hari)}</select></div><small>Di luar jam ini tidak ada yang dijalankan.</small></div>
     <div class="otob"><b>Kapan diproses ${tip('Dicek tiap 15 menit, hanya diproses bila ada perubahan (data SKM, edit di sheet, atau error), dan tetap dicek minimal tiap 6 jam. Dijalankan oleh pemicu waktu di akun FF; tercatat &quot;otomatis&quot; di riwayat.')}</b><small>Sheet diperbarui otomatis saat ada perubahan.</small></div>
-    <div class="otob"><b>Manual</b><small>Cek saja / Update tetap bisa kapan saja di bawah.</small></div></div>
+    <div class="otob"><b>Manual</b><small>Tombol Cek dulu dan Tulis ke sheet tetap bisa dipakai kapan saja di bawah.</small></div></div>
    ${t && t.sheet && t.sheet.length ? `<div class="muted" style="font-size:12px">Putaran terakhir: ${t.sheet.map(x => `${esc(x.nama)} <b>${esc({ CEK: 'dicek', UPDATE: 'ditulis ke sheet' + (x.sel ? ' (' + x.sel + ' sel)' : ''), LEWAT: 'tidak ada perubahan', NANTI: 'putaran berikutnya', GAGAL: 'gagal', DITAHAN: 'ditahan' }[x.st] || x.st)}</b>`).join(' · ')}</div>` : ''}</div>`;
 }
 /** Dropdown kolom filter FF: judul dari Cek terakhir, yang mirip pilihan sekarang di atas (tanggal terbaru dulu). */
@@ -322,16 +322,16 @@ function bindOtomatis() {
   const h = q('#otoHari'); if (h) h.onchange = () => kirim({ hari: h.value });
   const p = q('#otoPasang'); if (p) p.onclick = () => kirim({});
   const jl = q('#otoJalan'); if (jl) jl.onclick = async () => { busy(jl, true, 'Berjalan…'); try { const r = await call('otomatis.jalankan'); S.gs.otomatis = r.otomatis; S.gs.targets = r.targets; await muatGs(); toast('Putaran selesai: ' + ((r.hasil && r.hasil.sheet) || []).map(x => x.nama + ' ' + x.st.toLowerCase()).join(', ')); muatNotif(); } catch (e) { modalGagal(e); } finally { renderGs(); } };
-  document.querySelectorAll('#content [data-gmode]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = async () => { try { const r = await call('target.otomatis', { id: s.dataset.gmode, mode: s.value }); S.gs.targets = r.targets; renderGs(); toast(s.value === 'UPDATE' ? 'Otomatis: Update (menulis ke sheet).' : s.value === 'CEK' ? 'Otomatis: Cek saja (tidak menulis).' : 'Otomatis mati untuk sheet ini; manual tetap bisa.'); muatNotif(); } catch (e) { modalGagal(e); renderGs(); } }; });
+  document.querySelectorAll('#content [data-gmode]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = async () => { try { const r = await call('target.otomatis', { id: s.dataset.gmode, mode: s.value }); S.gs.targets = r.targets; renderGs(); toast(s.value === 'UPDATE' ? 'Otomatis: menulis ke sheet.' : s.value === 'CEK' ? 'Otomatis: hanya mengecek, tidak menulis.' : 'Otomatis mati untuk sheet ini; manual tetap bisa.'); muatNotif(); } catch (e) { modalGagal(e); renderGs(); } }; });
   document.querySelectorAll('#content [data-gfilter]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = () => pratinjauFilter(s.dataset.gfilter, s.value); });
 }
 async function pratinjauFilter(id, judul) {
-  const t = S.gs.targets.find(x => x.TargetID === id), lp = layarProgres('Pratinjau filter ' + t.Nama, ['Cek saja dengan kolom filter "' + (judul || 'tanpa filter') + '" (tidak menulis)']);
+  const t = S.gs.targets.find(x => x.TargetID === id), lp = layarProgres('Pratinjau filter ' + t.Nama, ['Mengecek dengan kolom filter "' + (judul || 'tanpa filter') + '" (tidak menulis)']);
   lp.langkah(0); let r;
   try { r = await callTahan('target.cek', { id, konfig: { target: { FilterJudul: judul, FilterTeks: t.FilterTeks || 'FF' } } }); } catch (e) { lp.selesai(); modalGagal(e); renderGs(); return; }
   lp.selesai();
   const n = r.n || {};
   modal('Simpan kolom filter FF?', `<div>Dengan kolom <b>${esc(judul || '— tanpa filter —')}</b>${judul ? ` berisi "${esc(t.FilterTeks || 'FF')}"` : ''}: <b>${(n.cocok || 0) + (n.baru || 0)}</b> baris milik FF${judul ? `, <b>${n.diluarFilter || 0}</b> baris unit lain dilewati` : ''}, ${n.baru || 0} nomor belum terdaftar.</div>
-    <div class="muted" style="font-size:12.5px">Ini pratinjau (Cek saja): tidak ada yang ditulis dan Antrean tidak diisi. Teks yang dicari diatur di wizard.</div>`,
+    <div class="muted" style="font-size:12.5px">Ini pratinjau: tidak ada yang ditulis dan Antrean tidak diisi. Teks yang dicari diatur di wizard.</div>`,
     [{ l: 'Batal', fn: () => { renderGs(); } }, { l: 'Simpan filter', pri: true, fn: () => { return call('target.filter', { id, judul }).then(x => { S.gs.targets = x.targets; renderGs(); toast('Kolom filter FF: ' + (judul || 'tanpa filter') + '.'); }).catch(e => { modalGagal(e); renderGs(); }); } }]);
 }

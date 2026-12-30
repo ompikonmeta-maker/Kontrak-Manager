@@ -45,7 +45,7 @@ function notifSinkron_(id, r, galat) {
   var t = Repo.cari('Target', id); if (!t) return;
   var admin = Notif.admin();
   if (galat || (r && r.batal)) {
-    Notif.kirim({ jenis: 'SINKRON_ERROR', kunci: 'ERR|' + id, untuk: admin, tid: id, perbarui: true, judul: (galat ? 'Sinkron gagal: ' : 'Update ditahan: ') + t.Nama,
+    Notif.kirim({ jenis: 'SINKRON_ERROR', kunci: 'ERR|' + id, untuk: admin, tid: id, perbarui: true, judul: (galat ? 'Sinkron gagal: ' : 'Belum ditulis: ') + t.Nama,
       pesan: galat ? (galat.kode ? galat.kode + ': ' : '') + galat.message : r.alarm[0].txt });
     Notif.simpan(); return;
   }
@@ -266,7 +266,7 @@ AKSI['target.filter'] = { izin: 'target.kelola', ubah: true, fn: function (ctx) 
 function migrasiF4b_(catatan) {
   var n = 0, sampai = tanggalPlusHari_(Domain.num(Repo.config('CEK_SAJA_HARI', '2'), 2));
   Repo.semua('Target').forEach(function (t) { if (!t.Otomatis) { Repo.ubah('Target', t.TargetID, { Otomatis: 'CEK', CekSampai: sampai }); n++; } });
-  if (n) catatan.push(n + ' target: sinkron otomatis mulai "Cek saja" sampai ' + sampai + ' (ganti ke Update di menu Sheet unit)');
+  if (n) catatan.push(n + ' target: sinkron otomatis mulai "Cek saja" sampai ' + sampai + ' (ganti ke Tulis ke sheet di menu Sheet unit)');
 }
 function tanggalPlusHari_(h) { return Utilities.formatDate(new Date(Date.now() + h * 864e5), APP.TZ, 'yyyy-MM-dd HH:mm:ss'); }
 

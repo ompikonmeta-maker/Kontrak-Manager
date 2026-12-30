@@ -26,7 +26,7 @@ var IZIN = [
   ['kontrak.import', 'Upload Excel dan import data lama'],
   ['kontrak.arsip', 'Mengarsipkan kontrak'],
   ['pic.atur', 'Mengatur PIC'],
-  ['sinkron.jalankan', 'Menjalankan Cek saja dan Update ke sheet unit'],
+  ['sinkron.jalankan', 'Mengecek dan menulis ke sheet unit'],
   ['target.kelola', 'Menambah dan mengubah sheet unit'],
   ['pengaturan.kelola', 'Mengubah tahap, kendala, referensi, dan pengaturan'],
   ['user.kelola', 'Mengatur pengguna, peran, dan izin'],

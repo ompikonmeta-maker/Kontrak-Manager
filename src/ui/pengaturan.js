@@ -143,7 +143,7 @@ const CFG_GRUP = [
     ['DOKTAGIH_DEFAULT_DIRECT', 'Usulan untuk DIRECT', '', 'dok'], ['DOKTAGIH_DEFAULT_INDIRECT', 'Usulan untuk INDIRECT', '', 'dok'], ['DOKTAGIH_DEFAULT_BELUM', 'Usulan bila jenis customer belum jelas', '', 'dok']]],
   ['sinkron', 'Sinkron', [['SINKRON_OTOMATIS', 'Sinkron otomatis', 'tiap 15 menit ke sheet unit', 'bool'], ['SINKRON_JAM', 'Jam aktif', 'WIB, mis. 07:00-20:00', 'text'],
     ['SINKRON_HARI', 'Hari sinkron', '', 'sel', [['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']]], ['KONFIRMASI_TAB_BARU', 'Tab bulan baru dikonfirmasi admin', 'sebelum ditulis ke sheet', 'bool'],
-    ['CEK_SAJA_HARI', 'Sheet baru mulai "Cek saja"', 'lalu admin diingatkan ganti ke Update', 'num', 0, 60, 'hari'], ['SINKRON_KLIEN_DETIK', 'Tarik perubahan tim', 'browser mengambil perubahan anggota lain', 'num', 15, 300, 'detik']]],
+    ['CEK_SAJA_HARI', 'Sheet baru mulai "Cek saja"', 'lalu admin diingatkan ganti ke Tulis ke sheet', 'num', 0, 60, 'hari'], ['SINKRON_KLIEN_DETIK', 'Tarik perubahan tim', 'browser mengambil perubahan anggota lain', 'num', 15, 300, 'detik']]],
   ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak Closed', 'num', 30, 3650, 'hari'], 
     ['BACKUP_JAM', 'Jam backup harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan']]],
   ['aman', 'Keamanan', [['SESI_JAM', 'Sesi berakhir setelah', 'tanpa aktivitas', 'num', 1, 6, 'jam'], ['LOGIN_GAGAL_MAKS', 'Batas salah password', 'sebelum akun dikunci', 'num', 3, 20, 'kali'],

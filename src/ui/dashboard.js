@@ -470,7 +470,7 @@ function bbRender(st) {
     const n = antreBeres(o).length, nPic = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && b.k.StatusKontrak !== 'CLOSE' && !b.k.PIC).length;
     const nLk = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && b.k.StatusKontrak !== 'CLOSE' && KD.fieldKurang(b, D.cfg).some(f => f !== 'PIC')).length;
     const nBd = semuaKontrak().filter(b => !KD.bool(b.k.Arsip) && bastTanpaDone(b).length).length;
-    m.innerHTML = `<h3>Beres-beres data ${tip('Satu kontrak per layar, hanya kolom yang masih kosong. Tiap simpan = perubahan biasa: masuk Log dan dikirim ke sheet unit saat Update. Kolom yang dibiarkan kosong tidak disentuh.')}</h3>
+    m.innerHTML = `<h3>Beres-beres data ${tip('Satu kontrak per layar, hanya kolom yang masih kosong. Tiap simpan = perubahan biasa: masuk Log dan dikirim ke sheet unit pada penulisan berikutnya. Kolom yang dibiarkan kosong tidak disentuh.')}</h3>
      <div class="bbf"><div class="lbl">Kerjakan</div>
       ${can('pic.atur') ? `<label class="row bbck"><input type="checkbox" class="chk" id="bbPic" ${o.pic ? 'checked' : ''}> Kontrak tanpa PIC <span class="pill p-dim">${nPic}</span></label>` : ''}
       ${can('kontrak.update') ? `<label class="row bbck"><input type="checkbox" class="chk" id="bbLk" ${o.lengkap ? 'checked' : ''}> Data kontrak belum lengkap <span class="pill p-dim">${nLk}</span></label>` : ''}

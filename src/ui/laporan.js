@@ -324,7 +324,7 @@ function pulihkanModal(b) {
      <li>Salinan yang dipilih disalin menjadi <span class="mono">SKM_DB</span> baru; salinannya sendiri tetap utuh.</li>
      <li>Perubahan sesudah ${esc(wkt(b.waktu))} tidak ada lagi di SKM (Log audit tetap ada). File arsip tahunan &amp; Log tidak berubah.</li>
      <li><b>Semua pengguna dikeluarkan</b>, termasuk Anda, lalu login ulang.</li>
-     <li>Sesudahnya, di menu <b>Sheet unit</b> jalankan <b>Cek saja</b> dulu sebelum Update, karena isi sheet unit bisa lebih baru dari salinan.</li></ol>
+     <li>Sesudahnya, di menu <b>Sheet unit</b> klik <b>Cek dulu</b> sebelum <b>Tulis ke sheet</b>, karena isi sheet unit bisa lebih baru dari salinan.</li></ol>
     <label class="of" style="margin-top:6px"><span>Ketik PULIHKAN untuk konfirmasi</span><input class="inp mono" id="pkKonf" autocomplete="off" placeholder="PULIHKAN"></label>
     <div id="pkErr" style="color:var(--crit);font-size:12.5px"></div></div>`,
     [{ l: 'Batal' }, { l: 'Pulihkan', pri: true, bhy: 1, fn: d => {
