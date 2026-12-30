@@ -733,14 +733,16 @@ function periksaTidakAda() {
 const tutupFilterAntr = () => { if (!S.antrBuka && !S.antrHp) return false; S.antrBuka = ''; S.antrHp = false; if (S.page === 'antrian' && S.antr) segarAntr(); return true; };
 document.addEventListener('click', e => { if ((S.antrBuka || S.antrHp) && !e.composedPath().some(x => x.id === 'anFil')) tutupFilterAntr(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupFilterAntr(); });
-/* v5.17.2 · progres pekerjaan yang dikirim bertahap (dipakai Daftarkan dari Antrian).
+/* v5.17.2 · progres pekerjaan yang dikirim bertahap (Daftarkan dari Antrian; v5.18.0: juga Upload Excel dan Import data lama).
    Angka = yang SUDAH dijawab server. Batang dan isi logo boleh mendahului sedikit di dalam kiriman yang sedang jalan (perkiraan waktu),
    tapi tidak pernah melewati ujung kiriman itu. Selama jalan, jendela tidak bisa ditutup dengan klik di luar atau Esc. */
 const LOGO_ISI = 'M16 44 C16 24 46 24 50 42 C54 24 84 24 84 44 V76 Q84 86 74 86 H26 Q16 86 16 76 Z';
 const sisaTeks = ms => ms < 6000 ? 'Sebentar lagi selesai' : ms < 57000 ? 'Kira-kira ' + Math.ceil(ms / 5000) * 5 + ' detik lagi' : 'Kira-kira ' + Math.ceil(ms / 60000) + ' menit lagi';
 function panelMaju(d, judul, total, satuan) {
   const m = d.querySelector('.modal'), ombak = 'M-60 0' + ' q7.5 -5 15 0 t15 0'.repeat(8) + ' V100 H-60 Z';
+  document.getElementById('root').inert = true;   // v5.18.0: tombol di belakang jendela tidak bisa dipencet lewat keyboard
   d.classList.add('jalan'); m.querySelector('h3').textContent = judul; [...m.children].forEach(x => { if (x.tagName !== 'H3' && !x.classList.contains('acts')) x.hidden = true; });
+  m.querySelector('.acts').style.display = 'none';   // tidak muncul lagi saat jendela ini memudar
   const p = document.createElement('div'); p.className = 'mj';
   p.innerHTML = `<svg class="mjl" viewBox="8 18 84 76" aria-hidden="true"><defs><clipPath id="mjC"><path d="${LOGO_ISI}"/></clipPath><mask id="mjM"><rect width="100" height="100" fill="#fff"/><polygon points="100,50 80,61 100,72" fill="#000"/></mask></defs><g clip-path="url(#mjC)"><g class="mja"><path class="mjw" d="${ombak}"/></g></g><path class="mjg" d="${LOGO_ISI}" mask="url(#mjM)"/></svg>
    <div class="mjx"><div class="mjn"><b class="tnum" data-mj="n">0</b> dari ${angka(total)} ${satuan}</div><div class="mjb" role="progressbar" aria-label="${esc(judul)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0"><i></i></div><div class="mjt" data-mj="t" role="status">Kiriman pertama sedang diproses…</div><div class="muted mjk">Jangan tutup halaman ini.</div></div>`;
@@ -760,11 +762,23 @@ function panelMaju(d, judul, total, satuan) {
     mulai(x, perkiraan, sisa) { n = x; est = Math.max(800, perkiraan); t0 = Date.now(); akhir = sisa ? t0 + sisa : 0; },
     dijawab(x) { done += x; n = 0; $b.setAttribute('aria-valuenow', done); gambar(); },
     async selesai() { clearInterval(jam); n = 0; tampil = done; frac = 1; $n.textContent = angka(done); $i.style.width = '100%'; $a.style.transform = 'translateY(22px)'; p.classList.add('ok'); $t.textContent = 'Selesai'; await new Promise(r => setTimeout(r, 700)); },
-    henti() { clearInterval(jam); d.classList.remove('jalan'); }
+    henti() { clearInterval(jam); d.classList.remove('jalan'); document.getElementById('root').inert = false; }
   };
 }
-/** Besar kiriman berikutnya: mengejar ±8 detik per kiriman supaya angka sering bergerak, antara 25 dan 100 nomor (batas server 200). */
-const kirimanBerikut = (n, ms) => Math.min(100, Math.max(25, Math.min(Math.round(n * 8000 / Math.max(1, ms)), Math.round(n * 2.5))));
+window.addEventListener('beforeunload', e => { if (document.querySelector('.scrim.jalan')) { e.preventDefault(); e.returnValue = ''; } });
+/** v5.18.0: kirim banyak item bertahap. Kiriman pertama kecil supaya angkanya cepat bergerak, berikutnya menyesuaikan kecepatan server.
+    kirim(p, akhir) menyimpan satu kiriman; maju = panelMaju atau null. Berhenti di kegagalan pertama (galatnya diteruskan). */
+async function kirimBertahap(items, maks, maju, kirim) {
+  let n = 10, est = 4000, pernah = 0;
+  for (let i = 0; i < items.length;) {
+    const sisa = items.length - i, p = items.slice(i, i + (sisa <= n * 1.3 ? sisa : n)), t0 = Date.now(); i += p.length;
+    if (maju) maju.mulai(p.length, est, pernah ? est * sisa / p.length : 0);
+    await kirim(p, i >= items.length); if (maju) maju.dijawab(p.length);
+    const ms = Date.now() - t0; n = kirimanBerikut(p.length, ms, maks); est = ms * (0.5 + 0.5 * n / p.length); pernah = 1;
+  }
+}
+/** Besar kiriman berikutnya: mengejar ±8 detik per kiriman supaya angka sering bergerak, antara 25 dan maks. */
+const kirimanBerikut = (n, ms, maks) => Math.min(maks, Math.max(25, Math.min(Math.round(n * 8000 / Math.max(1, ms)), Math.round(n * 2.5))));
 function bindAntrian() {
   const $$a = s => document.querySelectorAll('#content ' + s), $a = s => document.querySelector('#content ' + s);
   $$a('[data-ansel]').forEach(c => c.onchange = () => { c.checked ? S.antrSel.add(c.dataset.ansel) : S.antrSel.delete(c.dataset.ansel); segarAntr(); });
@@ -807,13 +821,10 @@ function bindAntrian() {
         if (uic === 'SHEET') { const kurang = [...d.querySelectorAll('[data-anpad]')].find(x => { padan[x.dataset.anpad] = x.value; return !x.value; }); if (kurang) { toast('Pilih UIC untuk “' + kurang.dataset.anpad + '” dulu.', true); kurang.focus(); return false; } }
         d.querySelectorAll('.anuic input,.anuic select').forEach(x => { x.disabled = true; });
         return (async () => { const r = { dibuat: [], gagal: [] }, maju = satu ? null : panelMaju(d, 'Mendaftarkan ' + angka(ids.length) + ' kontrak', ids.length, 'kontrak');
-          // v5.17.2: kiriman pertama kecil supaya angkanya cepat bergerak, berikutnya menyesuaikan kecepatan server
-          let n = 10, est = 4000, pernah = 0;
-          try { for (let i = 0; i < ids.length;) { const sisa = ids.length - i, p = ids.slice(i, i + (sisa <= n * 1.3 ? sisa : n)), akhir = i + p.length >= ids.length, t0 = Date.now(); i += p.length;
-              if (maju) maju.mulai(p.length, est, pernah ? est * sisa / p.length : 0);
-              const x = await call('antrian.daftar', { items: p.map(id => ({ id })), uic, padan, ringkas: !akhir, saring: S.antrF });
-              r.dibuat.push(...x.dibuat); r.gagal.push(...x.gagal); (x.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; }); selesaiPilih(p); if (maju) maju.dijawab(p.length); if (akhir) { hitungSemuaView(); pakaiAntr(x); }
-              const ms = Date.now() - t0; n = kirimanBerikut(p.length, ms); est = ms * (0.5 + 0.5 * n / p.length); pernah = 1; }
+          try { let x;
+            await kirimBertahap(ids, 100, maju, async (p, akhir) => { x = await call('antrian.daftar', { items: p.map(id => ({ id })), uic, padan, ringkas: !akhir, saring: S.antrF });
+              r.dibuat.push(...x.dibuat); r.gagal.push(...x.gagal); (x.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; }); selesaiPilih(p); });
+            hitungSemuaView(); pakaiAntr(x);
             if (maju) await maju.selesai();
             toast((no && r.dibuat.length === 1 ? no + ' didaftarkan' : angka(r.dibuat.length) + ' kontrak didaftarkan') + (r.gagal.length ? ', ' + angka(r.gagal.length) + ' gagal (' + r.gagal[0].pesan + ')' : '') + '.', !!r.gagal.length);
           } catch (e) { hitungSemuaView(); if (r.dibuat.length) e.pesan = `${angka(r.dibuat.length)} kontrak sudah terdaftar sebelum gagal. ` + (e.pesan || ''); modalGagal(e); muatAntrian().then(renderAntrian).catch(() => {}); } finally { if (maju) maju.henti(); } })(); } }]);

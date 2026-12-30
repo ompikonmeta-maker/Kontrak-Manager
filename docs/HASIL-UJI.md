@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.18.0 · progres Upload & Import (30 Des 2026)
+- Pengguna: "boleh / build" (jawaban atas tawaran memasang progres di Upload dan Import).
+- Tes otomatis: 300 lulus, 0 gagal.
+- Uji pengguna H130 — belum.
+
 ## v5.17.3 · filter Sheet unit di Kontrak (30 Des 2026)
 - Permintaan pengguna (gambar panel Filter Kontrak): tambah filter "Source Gsheet". Dibuat dengan arti "kontrak ada di sheet itu", menurut Cek terakhir.
 - Tes otomatis: 298 lulus, 0 gagal.

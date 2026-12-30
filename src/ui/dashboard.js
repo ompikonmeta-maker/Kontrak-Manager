@@ -422,7 +422,7 @@ function openPalette() {
   draw(); q.focus(); setTimeout(() => q.focus(), 30);   // v5.2.1: fokus langsung, ketikan pertama tidak hilang
 }
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); if (!document.querySelector('.scrim.jalan')) openPalette(); }
 });
 
 /* ---------- v5.4.0 (7A–7B): Beres-beres data · satu kontrak per layar, hanya kolom yang masih kosong ---------- */

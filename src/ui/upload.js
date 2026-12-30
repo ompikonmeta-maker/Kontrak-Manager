@@ -1,6 +1,6 @@
 /* ================= F2 · Upload Excel dengan template SKM (§11.0) ================= */
-S.up = { step: 1, file: '', rowsRaw: [], soRaw: [], rows: [], so: [], mode: 'lewati', f: 'all', alasan: '', bukaAda: false, tab: 'kontrak', hasil: null, ada: {}, progres: null };
-const BAGIAN = 150;
+S.up = { step: 1, file: '', rowsRaw: [], soRaw: [], rows: [], so: [], mode: 'lewati', f: 'all', alasan: '', bukaAda: false, tab: 'kontrak', hasil: null, ada: {} };
+const BAGIAN = 150;   // terbanyak per kiriman (batas server 300)
 const ST_UP = { baru: ['p-ok', 'Baru'], peringatan: ['p-warn', 'Baru · peringatan'], ada: ['p-dim', 'Sudah ada'], error: ['p-crit', 'Error'] };
 /* v5.11.0 · hasil pemeriksaan per kelompok (dipakai juga oleh import.js & sync.js) */
 const ALASAN = [[/Tidak tersimpan/i, 'Gagal tersimpan (koneksi)'], [/sama dengan baris|juga ada di baris|Dobel dengan baris/i, 'Dobel di file'], [/pilih BAKD/i, 'Pilih BAKD / Eksepsi'],
@@ -20,8 +20,8 @@ function ringkasPesan(errs) {
     return `Dobel dengan baris ${o.b} di file ini (${[d.nomor && d.nomor + ' nomor kontrak', d.SO && d.SO + ' SO', d.MI && d.MI + ' MI'].filter(Boolean).join(', ')})`; });
 }
 /** Kotak tab kelompok: list [[kunci, jumlah, label, kelas, keterangan]]. */
-function tabKelompok(list, cur, attr, sib) {
-  return `<div class="utiles ukel">${list.map(([f, n, l, c, sub]) => `<button class="utile ${c} ${cur === f ? 'on' : ''}" ${typeof attr === 'function' ? attr(f) : `${attr}="${f}"`} ${sib ? 'disabled' : ''}><b class="tnum">${Number(n).toLocaleString('id-ID')}</b><span>${l}</span>${sub ? `<span>${sub}</span>` : ''}${cur === f ? '' : '<i class="ulihat">Lihat ›</i>'}</button>`).join('')}</div>`;
+function tabKelompok(list, cur, attr) {
+  return `<div class="utiles ukel">${list.map(([f, n, l, c, sub]) => `<button class="utile ${c} ${cur === f ? 'on' : ''}" ${typeof attr === 'function' ? attr(f) : `${attr}="${f}"`}><b class="tnum">${Number(n).toLocaleString('id-ID')}</b><span>${l}</span>${sub ? `<span>${sub}</span>` : ''}${cur === f ? '' : '<i class="ulihat">Lihat ›</i>'}</button>`).join('')}</div>`;
 }
 const WARNA_KEL = { error: 'var(--crit)', peringatan: 'var(--warn)', siap: 'var(--ok)', ada: 'var(--mute)', baru: 'var(--crit)', alarm: 'var(--warn)', tulis: 'var(--ok)', sama: 'var(--mute)' };
 /** Baris judul kelompok di dalam tabel. lipat: null = tidak bisa dilipat; true/false = tertutup/terbuka (klik attr). */
@@ -43,7 +43,7 @@ function gagalPerAlasan(gagal) {
 }
 const LBL_KOL = { JudulKontrak: 'Judul', TahunProject: 'Tahun', NamaPelanggan: 'Customer', EndCustomer: 'End customer', Segment: 'Segment', NilaiKontrak: 'Nilai', JumlahLokasi: 'Jumlah lokasi', PIC: 'PIC' };
 
-function resetUpload() { S.up = { step: 1, file: '', rowsRaw: [], soRaw: [], rows: [], so: [], mode: 'lewati', f: 'all', alasan: '', bukaAda: false, tab: 'kontrak', hasil: null, ada: {}, progres: null }; }
+function resetUpload() { S.up = { step: 1, file: '', rowsRaw: [], soRaw: [], rows: [], so: [], mode: 'lewati', f: 'all', alasan: '', bukaAda: false, tab: 'kontrak', hasil: null, ada: {} }; }
 function cariNomorUpload(nk) {
   const lokal = semuaKontrak().find(b => b.k.NoKontrakNorm === nk || (b.alias || []).some(a => a.AliasNorm === nk));
   if (lokal) return { KontrakID: lokal.k.KontrakID, NoKontrak: lokal.k.NoKontrak, lokasi: 'AKTIF', viaAlias: lokal.k.NoKontrakNorm !== nk };
@@ -59,7 +59,7 @@ function ringkasUpload() {
   const bisaUbah = o => o.ada && o.ada.lokasi === 'AKTIF' && KD.perubahanUpload(o, (kontrak(o.ada.KontrakID) || {}).k).length > 0;
   const upd = U.mode === 'perbarui' ? ada.filter(bisaUbah).length : 0;
   return { total: r.length, baru: c('baru'), warn: c('peringatan'), ada: ada.length, upd, lewat: ada.length - upd, err: c('error'),
-           soOk: U.so.filter(s => s.st === 'ok').length + r.filter(o => o.st !== 'error').reduce((a, o) => a + (o.orders || []).length, 0), soErr: U.so.filter(s => s.st === 'error').length };
+           soOk: U.so.filter(s => s.st === 'ok').length + r.filter(o => o.st !== 'error' && (o.st !== 'ada' || U.mode === 'perbarui')).reduce((a, o) => a + (o.orders || []).length, 0), soErr: U.so.filter(s => s.st === 'error').length };
 }
 function tabAwalUpload() { const R = ringkasUpload(); return R.err ? 'error' : R.warn ? 'peringatan' : R.baru + R.upd ? 'siap' : 'all'; }
 async function bacaFileUpload(file) {
@@ -118,7 +118,7 @@ function viewUpload() {
    <div class="note info">${ic('shield', 's')}<span class="tx">Aturan: nomor yang sudah ada di SKM (termasuk <b>nomor lama</b> dan kontrak di arsip) dilewati atau diperbarui sesuai pilihan Anda; baris error tidak disimpan; setiap kontrak dapat BAST-1 otomatis; semua tercatat di Log atas nama <b>${esc(S.me.nama)}</b>. Maksimal 1.000 kontrak per file.</span></div>
   </div>`;
   if (U.step === 3) {
-    const R = ringkasUpload(), simpanN = R.baru + R.warn + R.upd, sib = !!U.progres;
+    const R = ringkasUpload(), simpanN = R.baru + R.warn + R.upd;
     // v5.11.0: kelompok error → peringatan → siap → sudah ada; tab = kelompok
     const X = U.rows.map(o => { const kAda = o.ada && kontrak(o.ada.KontrakID), ch = U.mode === 'perbarui' && o.ada && o.ada.lokasi === 'AKTIF' ? KD.perubahanUpload(o, kAda ? kAda.k : null) : [];
       return { o, kAda, ch, g: o.st === 'error' ? 'error' : o.st === 'peringatan' ? 'peringatan' : o.st === 'baru' || ch.length ? 'siap' : 'ada' }; });
@@ -131,11 +131,11 @@ function viewUpload() {
       return h + (lipat ? '' : rs.map(barisUp).join(''));
     }).join('');
     return `<div class="card" style="display:flex;flex-direction:column;gap:14px">${stepperUpload(3)}
-     <div class="row"><span class="pill p-dim">${ic('doc', 's')} ${esc(U.file)}</span><span class="muted">${R.total} baris kontrak · ${U.rows.reduce((a, o) => a + (o.orders || []).length, 0) + U.so.length} SO/MI</span><span class="sp"></span><button class="btn sm" id="upGanti" ${sib ? 'disabled' : ''}>Ganti file</button></div>
+     <div class="row"><span class="pill p-dim">${ic('doc', 's')} ${esc(U.file)}</span><span class="muted">${R.total} baris kontrak · ${U.rows.reduce((a, o) => a + (o.orders || []).length, 0) + U.so.length} SO/MI</span><span class="sp"></span><button class="btn sm" id="upGanti">Ganti file</button></div>
      ${U.abai && U.abai.length ? `<div class="note info">${ic('info', 's')}<span class="tx">File memakai template lama. Kolom ini <b>diabaikan</b> (tidak dipakai lagi): ${U.abai.map(esc).join(', ')}. Tahap BAST-1 dibaca dari Tanggal BAST / Tanggal Sertim BAST.</span></div>` : ''}
-     ${tabKelompok([['error', R.err, 'Error · tidak disimpan', 'crit'], ['peringatan', R.warn, 'Peringatan · tetap disimpan', 'warn'], ['siap', R.baru + R.upd, 'Siap disimpan', 'ok', R.upd ? `${R.baru} baru · ${R.upd} diperbarui` : ''], ['ada', R.lewat, 'Sudah ada · dilewati', 'dim'], ['all', R.total, 'Semua baris', '']], U.f, 'data-uf', sib)}
+     ${tabKelompok([['error', R.err, 'Error · tidak disimpan', 'crit'], ['peringatan', R.warn, 'Peringatan · tetap disimpan', 'warn'], ['siap', R.baru + R.upd, 'Siap disimpan', 'ok', R.upd ? `${R.baru} baru · ${R.upd} diperbarui` : ''], ['ada', R.lewat, 'Sudah ada · dilewati', 'dim'], ['all', R.total, 'Semua baris', '']], U.f, 'data-uf')}
      <div class="row"><span style="font-weight:600">Bila nomor sudah ada di SKM:</span>
-      <div class="seg" role="group">${[['lewati', 'Lewati'], ['perbarui', 'Perbarui kolom yang diisi']].map(([v, l]) => `<button data-umode="${v}" class="${U.mode === v ? 'on' : ''}" ${sib ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+      <div class="seg" role="group">${[['lewati', 'Lewati'], ['perbarui', 'Perbarui kolom yang diisi']].map(([v, l]) => `<button data-umode="${v}" class="${U.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       <span class="muted" style="font-size:12px">${U.mode === 'perbarui' ? 'Sel kosong di Excel tidak menghapus data. Tahap &amp; kendala kontrak lama tidak diubah. Kontrak di arsip tidak diubah.' : 'Data kontrak lama tidak disentuh.'}</span></div>
      ${U.soRaw.length ? `<div class="dtabs" style="margin:0"><button data-utab="kontrak" class="${U.tab === 'kontrak' ? 'on' : ''}">Tab Kontrak <span class="pill p-dim">${R.total}</span></button><button data-utab="so" class="${U.tab === 'so' ? 'on' : ''}">Tab SO_MI (template lama) <span class="pill ${R.soErr ? 'p-crit' : 'p-dim'}">${U.so.length}${R.soErr ? ' · ' + R.soErr + ' error' : ''}</span></button></div>` : ''}
      ${U.tab === 'kontrak' ? `<div class="tbl-wrap utw"><table class="t utbl"><thead><tr><th>Baris</th><th>Hasil</th><th style="min-width:var(--k1,260px)">Kontrak</th><th style="min-width:var(--k2,280px)">Catatan pemeriksaan</th><th class="num">Nilai</th><th>BAST-1 &amp; PIC</th></tr></thead><tbody>
@@ -144,15 +144,14 @@ function viewUpload() {
      : `<div class="tbl-wrap utw"><table class="t utbl"><thead><tr><th>Baris</th><th>Hasil</th><th>No. kontrak</th><th>Jenis</th><th>No. order</th><th>Layanan</th><th class="num">Lokasi</th><th>Catatan pemeriksaan</th></tr></thead><tbody>
       ${U.so.map(s => `<tr class="u-${s.st}"><td class="tnum muted">${s.baris}</td><td><span class="pill ${s.st === 'ok' ? 'p-ok' : 'p-crit'}">${s.st === 'ok' ? 'OK' : 'Error'}</span></td><td class="mono" style="font-size:12px">${esc(s.no)}</td><td data-l="Jenis">${esc(s.j)}</td><td class="mono" style="font-size:12px" data-l="No. order">${esc(s.ono)}</td><td data-l="Layanan">${esc(s.lay)}</td><td class="num" data-l="Lokasi">${esc(s.lok)}</td><td><ul class="umsg">${s.err.map(e => `<li class="e">${esc(e)}</li>`).join('') || '<li class="ok">Ikut disimpan bersama kontraknya</li>'}</ul></td></tr>`).join('') || '<tr><td colspan="8" class="muted" style="text-align:center;padding:28px">Tab SO_MI kosong (boleh).</td></tr>'}
       </tbody></table></div>`}
-     ${U.progres ? `<div class="bulk"><span class="bspin"></span><b>Menyimpan bagian ${U.progres.ke} dari ${U.progres.dari}…</b><div class="upbar"><i style="width:${Math.round((U.progres.ke - 1) / U.progres.dari * 100)}%"></i></div><span class="muted" style="font-size:12.5px">Jangan tutup halaman ini.</span></div>`
-     : `<div class="bulk"><b>${simpanN} kontrak akan ${R.upd ? 'dibuat/diperbarui' : 'dibuat'}</b><span class="muted" style="font-size:12.5px">${[R.baru && R.baru + ' lengkap', R.warn && R.warn + ' dengan peringatan', R.upd && R.upd + ' diperbarui'].filter(Boolean).join(' + ')}${simpanN ? ' · ' : ''}${R.err ? R.err + ' error dilewati · ' : ''}${R.lewat ? R.lewat + ' sudah ada dilewati · ' : ''}${R.soOk} SO/MI ikut</span><span class="sp"></span>
-      ${R.err + R.soErr ? `<button class="btn sm" id="upLap">${ic('dl', 's')}Unduh laporan error</button>` : ''}<button class="btn sm pri" id="upSave" ${simpanN ? '' : 'disabled'}>Simpan ${simpanN} kontrak</button></div>`}
+     <div class="bulk"><b>${simpanN} kontrak akan ${R.upd ? 'dibuat/diperbarui' : 'dibuat'}</b><span class="muted" style="font-size:12.5px">${[R.baru && R.baru + ' lengkap', R.warn && R.warn + ' dengan peringatan', R.upd && R.upd + ' diperbarui'].filter(Boolean).join(' + ')}${simpanN ? ' · ' : ''}${R.err ? R.err + ' error dilewati · ' : ''}${R.lewat ? R.lewat + ' sudah ada dilewati · ' : ''}${R.soOk} SO/MI ikut</span><span class="sp"></span>
+      ${R.err + R.soErr ? `<button class="btn sm" id="upLap">${ic('dl', 's')}Unduh laporan error</button>` : ''}<button class="btn sm pri" id="upSave" ${simpanN ? '' : 'disabled'}>Simpan ${simpanN} kontrak</button></div>
      ${R.err ? `<div class="note warn">${ic('warn', 's')}<span class="tx">Baris error tidak disimpan. Perbaiki di Excel lalu upload file yang sama lagi: baris yang sudah tersimpan akan terbaca <b>Sudah ada</b> sehingga tidak dobel.</span></div>` : ''}
     </div>`;
   }
   const H = U.hasil;
   return `<div class="card" style="display:flex;flex-direction:column;gap:16px">${stepperUpload(4)}
-   <div class="udone"><div class="uic big ok">${ic('check')}</div><div><h3>Upload selesai</h3><div class="muted">${esc(U.file)} · disimpan atas nama ${esc(S.me.nama)} · tercatat di Log</div></div></div>
+   <div class="udone"><div class="uic big ${H.henti ? 'henti' : 'ok'}">${ic(H.henti ? 'warn' : 'check')}</div><div><h3>${H.henti ? 'Upload berhenti di tengah' : 'Upload selesai'}</h3><div class="muted">${H.henti ? 'Upload file yang sama lagi untuk melanjutkan. ' : ''}${esc(U.file)} · disimpan atas nama ${esc(S.me.nama)} · tercatat di Log</div></div></div>
    <div class="utiles">${[['ok', H.dibuat.length, 'Kontrak dibuat'], ['dim', H.diperbarui.length, 'Diperbarui'], ['dim', H.dilewati, 'Sudah ada, dilewati'], ['crit', H.gagal.length, 'Error, tidak disimpan'], ['', H.so, 'SO/MI ditambahkan']].map(([c, n, l]) => `<div class="utile ${c}"><b class="tnum">${n}</b><span>${l}</span></div>`).join('')}</div>
    ${H.dibuat.length ? `<div><div class="eyebrow" style="margin-bottom:6px">Kontrak baru</div><div class="row">${H.dibuat.slice(0, 60).map(x => `<button class="chipf" data-openk="${esc(x.KontrakID)}"><b class="mono" style="font-size:12.5px">${esc(x.KontrakID)}</b> ${esc(x.no)}</button>`).join('')}${H.dibuat.length > 60 ? `<span class="muted">… dan ${H.dibuat.length - 60} lainnya</span>` : ''}</div></div>` : ''}
    ${gagalPerAlasan(H.gagal)}
@@ -189,31 +188,29 @@ function bindUpload() {
   if ($u('#upLap')) $u('#upLap').onclick = unduhLaporanUpload;
   if ($u('#upSave')) $u('#upSave').onclick = () => {
     const R = ringkasUpload(), n = R.baru + R.warn + R.upd;
-    modal('Simpan hasil upload?', `<div>${R.baru + R.warn} kontrak baru${R.upd ? `, ${R.upd} kontrak diperbarui` : ''}, ${R.soOk} SO/MI.${R.err ? ` <b>${R.err}</b> baris error tidak disimpan.` : ''}</div><div class="muted" style="font-size:12px">Disimpan bertahap per ${BAGIAN} baris. Bila koneksi terputus di tengah, upload file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
-      [{ l: 'Batal' }, { l: `Simpan ${n} kontrak`, pri: true, fn: () => { simpanUpload(); } }]);
+    modal('Simpan hasil upload?', `<div>${R.baru + R.warn} kontrak baru${R.upd ? `, ${R.upd} kontrak diperbarui` : ''}, ${R.soOk} SO/MI.${R.err ? ` <b>${R.err}</b> baris error tidak disimpan.` : ''}</div><div class="muted" style="font-size:12px">Disimpan bertahap. Bila koneksi terputus di tengah, upload file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
+      [{ l: 'Batal' }, { l: `Simpan ${n} kontrak`, pri: true, fn: d => simpanUpload(d) }]);
   };
 }
-async function simpanUpload() {
-  const U = S.up, kirim = U.rows.filter(o => o.st !== 'error').map(o => U.rowsRaw.find(r => r.baris === o.baris)), bagian = [];
-  for (let i = 0; i < kirim.length; i += BAGIAN) bagian.push(kirim.slice(i, i + BAGIAN));
-  const H = { dibuat: [], diperbarui: [], dilewati: 0, gagal: U.rows.filter(o => o.st === 'error').map(o => ({ baris: o.baris, no: o.no, err: o.err })), so: 0 };
-  for (let i = 0; i < bagian.length; i++) {
-    U.progres = { ke: i + 1, dari: bagian.length }; renderUpload();
-    const nos = new Set(bagian[i].map(r => KD.normKey(r.no))), so = U.soRaw.filter(s => nos.has(KD.normKey(s.no)));
-    try {
-      const r = await call('upload.simpan', { mode: U.mode, file: U.file, rows: bagian[i], so, bagian: (i + 1) + '/' + bagian.length });
-      H.dibuat = H.dibuat.concat(r.dibuat); H.diperbarui = H.diperbarui.concat(r.diperbarui); H.dilewati += r.dilewati; H.gagal = H.gagal.concat(r.gagal); H.so += r.so;
+async function simpanUpload(d) {
+  // baris yang memang dilewati tidak ikut dikirim, supaya angka progres = baris yang benar-benar disimpan
+  const U = S.up, lewat = o => U.mode !== 'perbarui' && o.st === 'ada', kirim = U.rows.filter(o => o.st !== 'error' && !lewat(o)).map(o => U.rowsRaw.find(r => r.baris === o.baris));
+  const H = { dibuat: [], diperbarui: [], dilewati: U.rows.filter(lewat).length, gagal: U.rows.filter(o => o.st === 'error').map(o => ({ baris: o.baris, no: o.no, err: o.err })), so: 0 };
+  const maju = panelMaju(d, 'Menyimpan hasil upload', kirim.length, 'baris'); let n = 0, ke = 0;
+  const selesai = () => { hitungSemuaView(); H.gagal.sort((a, b) => a.baris - b.baris); U.hasil = H; U.step = 4; renderUpload(); };
+  try {
+    await kirimBertahap(kirim, BAGIAN, maju, async p => {
+      const nos = new Set(p.map(r => KD.normKey(r.no))), so = U.soRaw.filter(s => nos.has(KD.normKey(s.no)));
+      const r = await call('upload.simpan', { mode: U.mode, file: U.file, rows: p, so, bagian: ++ke });
+      H.dibuat.push(...r.dibuat); H.diperbarui.push(...r.diperbarui); H.dilewati += r.dilewati; H.gagal.push(...r.gagal); H.so += r.so; n += p.length;
       (r.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; });
-      hitungSemuaView();
-    } catch (e) {
-      bagian.slice(i).forEach(bg => bg.forEach(x => H.gagal.push({ baris: x.baris, no: x.no, err: ['Tidak tersimpan: ' + (e.pesan || e)] })));
-      if (e.kode !== 'SESI_HABIS') modal('Upload terhenti', `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div><div class="muted" style="font-size:12.5px">${H.dibuat.length + H.diperbarui.length} kontrak sudah tersimpan. Upload file yang sama lagi untuk melanjutkan; yang sudah tersimpan terbaca "Sudah ada".</div>`, [{ l: 'Mengerti', pri: true }]);
-      break;
-    }
-  }
-  H.gagal.sort((a, b) => a.baris - b.baris);
-  U.progres = null; U.hasil = H; U.step = 4; renderUpload();
-  toast(`${H.dibuat.length} kontrak dibuat${H.diperbarui.length ? ', ' + H.diperbarui.length + ' diperbarui' : ''}.`);
+    });
+    selesai(); await maju.selesai();
+    toast(`${angka(H.dibuat.length)} kontrak dibuat${H.diperbarui.length ? ', ' + angka(H.diperbarui.length) + ' diperbarui' : ''}.`);
+  } catch (e) {
+    H.henti = 1; kirim.slice(n).forEach(x => H.gagal.push({ baris: x.baris, no: x.no, err: ['Tidak tersimpan: ' + (e.pesan || e)] })); selesai();
+    if (e.kode !== 'SESI_HABIS') modal('Upload terhenti', `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div><div class="muted" style="font-size:12.5px">${angka(H.dibuat.length + H.diperbarui.length)} kontrak sudah tersimpan. Upload file yang sama lagi untuk melanjutkan; yang sudah tersimpan terbaca "Sudah ada".</div>`, [{ l: 'Mengerti', pri: true }]);
+  } finally { maju.henti(); }
 }
 async function unduhLaporanUpload() {
   const U = S.up, gagal = U.hasil ? U.hasil.gagal : U.rows.filter(o => o.st === 'error').map(o => ({ baris: o.baris, no: o.no, err: o.err }));

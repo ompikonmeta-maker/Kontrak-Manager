@@ -1,8 +1,9 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.17.3, menunggu uji H1, H68–H129)
+# Serah terima SKM — status per 30 Des 2026 (v5.18.0, menunggu uji H1, H68–H130)
 
 ## 1. Posisi sekarang
-- **v5.17.3 (patch, 30 Des)**: filter Sheet unit di daftar Kontrak (`cocokSheet`, `opsiSheet`, `segarFilterSheet` di kontrak.js; `kontrakPerSheet_` di 61_SheetUnit.js). Tes `test/f5173.ui.test.js`. Uji H129. Belum dijawab pengguna: `panelMaju` dipasang juga di Upload/Import?
-- **v5.17.2 (patch, 30 Des)**: `panelMaju` (sync.js) = progres pekerjaan bertahap; pakai ini untuk proses panjang berikutnya. Upload/Import masih memakai batang lama per bagian. Uji H128.
+- **v5.18.0 (30 Des)**: progres Upload & Import. Pekerjaan bertahap berikutnya: pakai `panelMaju` + `kirimBertahap` (sync.js). Tes `test/f518.ui.test.js`. Uji H130.
+- **v5.17.3 (patch, 30 Des)**: filter Sheet unit di daftar Kontrak (`cocokSheet`, `opsiSheet`, `segarFilterSheet` di kontrak.js; `kontrakPerSheet_` di 61_SheetUnit.js). Tes `test/f5173.ui.test.js`. Uji H129.
+- **v5.17.2 (patch, 30 Des)**: `panelMaju` (sync.js) = progres pekerjaan bertahap; pakai ini untuk proses panjang berikutnya. Uji H128.
 - **v5.17.1 (patch, 30 Des)**: kotak centang `#anSemua` di kepala tabel Antrian. Tes di `test/f517.ui.test.js`. Uji ikut H125.
 - **v5.17.0 (30 Des 2026)**: cari & saring Antrian + UIC ditanya saat mendaftarkan, dari mockup rev 1 (https://claude.ai/artifact/U1ACzyb7yoZmFMUEiiWThk, `mockup/filter-antrian-rev1.html`). Aturan saringan hanya di `SKD.saringAntrian` (src/shared/sync.js); jangan membuat aturan kedua di UI/server. UI di `src/ui/sync.js`: `pasangAntr` (satu-satunya tempat mengganti `S.antr`), `hasilAntr`, `segarAntr` (menggambar ulang tanpa menyentuh kotak cari), `saringUlang`. Semua panggilan `antrian.*` membawa `saring: S.antrF`. Tes `test/f517.test.js`, `test/f517.ui.test.js` (`FOTO=<folder>`). Uji H125–H127.
 - **v5.16.1 (patch, 30 Des)**: Cek/Update kuat untuk puluhan ribu baris dan sambungan putus (rincian SPEC). Aturan: jangan memanggil `Repo.ubah`/`tambah` di dalam putaran per baris sheet → `ubahBanyak`/`tambahBanyak`; Cek/Update dari UI selalu lewat `callTahan`. Tes `test/f5161.test.js`, `test/f5161.ui.test.js`. Uji H122–H124.
