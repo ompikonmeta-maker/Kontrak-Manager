@@ -70,9 +70,9 @@ test('20.000 baris: angka benar, tabel 300 baris; Antrian digambar 200 per kali 
     const s = (await isi(page)).replace(/\s+/g, ' '); assert.match(s, /20\.000 baris sheet/); assert.match(s, /Menampilkan 300 dari 2\.500 di kelompok ini/); await foto(page, 'besar');
     await page.click('.ghas [data-brs]'); assert.match(await page.textContent('.ghas tr.anak:not([hidden])'), /Baris 3 sampai 10/);
     await page.evaluate(() => go('antrian')); await page.waitForSelector('#anLagi'); assert.equal((await page.$$('[data-ansel]')).length, 200);
-    assert.match(await isi(page), /Menampilkan 200 dari 2\.500 nomor\. Dibuka 2\.000 nomor dulu/); await page.evaluate(() => document.querySelector('#anLagi').scrollIntoView()); await foto(page, 'antrian');
+    assert.match(await isi(page), /Menampilkan 200 dari 2\.500 nomor\./); await page.evaluate(() => document.querySelector('#anLagi').scrollIntoView()); await foto(page, 'antrian');
     await page.click('#anLagi'); assert.equal((await page.$$('[data-ansel]')).length, 400); assert.equal(await page.textContent('[data-cnt="antrian"]'), '999+');
-    await page.evaluate(() => { S.antr.baru.slice(0, 230).forEach(a => S.antrSel.add(a.AntrianID)); renderAntrian(); }); await page.click('#anDaftar'); await page.click('.modal .btn.pri');
+    await page.evaluate(() => { S.antr.baru.slice(0, 230).forEach(a => S.antrSel.add(a.AntrianID)); renderAntrian(); }); await page.click('#anDaftar'); await page.waitForSelector('.modal .btn.pri'); await page.click('.modal .btn.pri');
     await page.waitForFunction(() => /230 kontrak didaftarkan/.test((document.querySelector('.toast') || {}).textContent || ''), null, { timeout: 60000 });
     assert.equal(await page.evaluate(() => jmlAntr(S.antr)), 2270); assert.deepEqual(x.errors, []);
   } finally { await x.browser.close(); }

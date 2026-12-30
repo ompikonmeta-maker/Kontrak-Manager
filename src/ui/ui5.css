@@ -1258,3 +1258,56 @@ table.t tr.anak[hidden]{display:none!important}
   .modal .acts:has(>:nth-child(3)){flex-wrap:wrap}
   .brsb{min-height:40px;padding:6px 16px}
 }
+
+/* ================= v5.17.0 · cari & saring Antrian ================= */
+.ankt:has(.anp,.anfw.buka){position:relative;z-index:6}
+.antl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:10px;align-items:start}
+#anQ{resize:none;height:44px;min-height:44px;line-height:1.45;padding:11px 14px;overflow:hidden;white-space:pre;border-radius:14px}
+#anQ.byk{height:112px;overflow:auto}
+.anfil{min-width:0}
+.anfw{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.anfh,.anhp,.ansel{display:none!important}
+.anfd{position:relative;min-width:0}
+.anfb{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:var(--ink);padding:8px 10px 8px 14px;font:500 13.5px/1.3 var(--font);text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px}
+.anfb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anfb:hover{background:var(--soft)}
+.anfb:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.anfb.on{background:var(--tealbg);color:var(--tealink);border-color:var(--c2);font-weight:600}
+.anfb[aria-expanded="true"] svg.i{transform:rotate(180deg)}
+.anp{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:min(380px,80vw);max-height:min(400px,60vh);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh2);padding:8px}
+.kanan>.anp{left:auto;right:0}
+.anp label{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 8px;border-radius:10px;cursor:pointer;font-size:13.5px}
+.anp label:hover{background:var(--soft)}
+.anp label>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.anp label>b{font-weight:500;color:var(--mute)}
+.anp .cepat{font-weight:600;color:var(--tealink);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;margin-bottom:4px}
+.anj{font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 8px 2px}
+#anIsi{display:flex;flex-direction:column;gap:12px;min-width:0}
+#anKep .cari{display:inline-flex;align-items:center;gap:6px}
+mark.cr{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
+.anuic{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.anrad{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);border-radius:14px;padding:12px;cursor:pointer}
+.anrad:has(input:checked){border-color:var(--c2);background:var(--tealbg)}
+.anrad input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--c2)}
+.anrad small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.anpad{display:flex;flex-direction:column;gap:10px;padding-left:14px;border-left:2px solid var(--line)}
+.anuic:has([value="FF"]:checked) .anpad{display:none}
+@media screen and (max-width:1100px){.antl{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:760px){
+  #anKep{flex-wrap:wrap}
+  .antl{grid-template-columns:minmax(0,1fr) auto}
+  #anQ{font-size:16px}
+  .anhp{display:inline-flex!important;min-height:44px}
+  .anhp .bdg{min-width:20px;height:20px;border-radius:99px;background:var(--c2);color:var(--c2ink);font-size:12.5px;font-weight:600;display:grid;place-items:center;padding:0 5px}
+  .anfw{display:none!important}
+  .anfw.buka{display:flex!important;flex-direction:column;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:72;max-height:85vh;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:26px 26px 0 0;box-shadow:var(--sh2);padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+  body:has(.anfw.buka) .bnav,body:has(.anfw.buka) .bulk{display:none}
+  .anfh{display:block!important}
+  .anfh .grab{display:block;width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
+  .anfw .anp{position:static;width:auto;max-width:none;max-height:none;border:0;box-shadow:none;padding:4px 0 0}
+  .anp label{min-height:44px}
+  .ansel{display:flex!important;justify-content:center;min-height:48px;position:sticky;bottom:0;flex:none}
+  .af .afc{min-height:36px}
+}
+
+.kksg .note{text-align:left}

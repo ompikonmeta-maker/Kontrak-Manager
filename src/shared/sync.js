@@ -260,6 +260,7 @@ var SKD = (function () {
         if (tj && asli !== null && asli !== next && !uicKosong) c.asli = asli;
         if (uicKosong) { c.act = 'SAMA'; c.next = now; }
         else if (tidakAda) { c.act = 'TIDAK_ADA'; c.next = now; c.asli = asli; out.n.tidakAda++; }   // nilai SKM memang tidak ada di daftar sheet: sel dibiarkan, bukan alarm
+        else if (next === undefined && f === 'UIC' && asli === now) c.act = 'SAMA';   // v5.17.0: UIC ikut sheet; isinya sudah sama → bukan alarm
         else if (next === undefined) { c.act = 'TANPA_TERJEMAH'; out.n.terjemah++; out.alarm.push({ j: 'TANPA_TERJEMAH', r: b.r, kid: row.kid, txt: 'Nilai SKM "' + asli + '" belum punya terjemahan untuk ' + infoField(f)[1] + ' di sheet ini. Tidak ditulis; tambahkan di Pemetaan › Terjemahan nilai.' }); }
         else if (next === null) { c.act = 'TANPA_ATURAN'; out.alarm.push({ j: 'TANPA_ATURAN', r: b.r, kid: row.kid, txt: k.NoKontrak + ': tidak ada aturan Nilai Push yang cocok; ' + infoField(f)[1] + ' tidak ditulis.' }); }
         else if (cur.formula) { c.act = 'FORMULA'; out.n.formula++; out.alarm.push({ j: 'FORMULA', r: b.r, kid: row.kid, txt: 'Sel ' + infoField(f)[1] + ' baris ' + b.r + ' berisi rumus. Tidak ditimpa.' }); }
@@ -281,8 +282,71 @@ var SKD = (function () {
     return out;
   }
 
+  // ------------------------------------------------------------------ v5.17.0 · saringan Antrian
+  // Satu aturan untuk browser (Antrian sampai 2.000 nomor) dan server (lebih dari itu), supaya hasil & angkanya selalu sama.
+  var SARING = ['uic', 'fv', 'sh', 'th', 'ket'];
+  /** Isi kolom UIC di sheet yang jelas bukan FF (kosong tidak dihitung). */
+  function bukanFF(v) { v = t(v); return !!v && !/FF/i.test(v); }
+  function longgar(v) { return normKey(v).replace(/[^A-Z0-9]/g, ''); }
+  function tahunNomor(no) { var m = null, re = /(?:^|\D)((?:19|20)\d\d)(?!\d)/g, x; while ((x = re.exec(s(no)))) { m = x[1]; re.lastIndex = x.index + x[0].length; } return m || ''; }
+  /** Yang dicari: satu teks, atau banyak nomor (satu per baris, mis. ditempel dari Excel). */
+  function daftarCari(q) {
+    var ada = Object.create(null), out = [];
+    s(q).split(/[\r\n\t;]+/).forEach(function (x) { x = t(x); var k = longgar(x) || x; if (!x || ada[k]) return; ada[k] = 1; out.push(x); });
+    return out.length > 1 ? out.filter(function (x) { return longgar(x); }).slice(0, 5000) : out;
+  }
+  function nilaiSaring(a, k) {
+    var d = a.data || {}, v;
+    if (k === 'uic') v = d._uic; else if (k === 'fv') v = d._fv;
+    else if (k === 'sh') return { v: s(a.TargetID) + '|' + s(a.Tab), l: s(a.NamaTarget) };
+    else if (k === 'th') v = (/(?:19|20)\d\d/.exec(t(d.TAHUN)) || [])[0] || tahunNomor(a.NoKontrak);
+    else return t(d.KET_UPDATE) ? { v: 'ADA', l: 'Ada isinya' } : { v: 'KOSONG', l: 'Kosong' };
+    v = t(v).replace(/\s+/g, ' ');
+    return { v: v.toUpperCase(), l: v || '(kosong)' };
+  }
+  /**
+   * rows: nomor Antrian; f: { q, uic[], fv[], sh[], th[], ket[] } (isi daftar = nilai `v`).
+   * → rows (yang cocok), n, opsi { k: [{ v, l, n }] } (n = jumlah bila filter lain tetap dipakai), lepas { k: jumlah bila filter k dilepas },
+   *   tidak (nomor yang dicari tapi tidak ada di Antrian), judulFv.
+   */
+  function saringAntrian(rows, f) {
+    f = f || {};
+    var cari = daftarCari(f.q), banyak = cari.length > 1, q1 = cari.length === 1 ? cari[0].toLowerCase() : '', qn = longgar(q1), pilih = {}, opsi = {}, tab = Object.create(null), nTab = Object.create(null);
+    var mau = Object.create(null), ketemu = Object.create(null), adaQ = false, out = { rows: [], opsi: {}, lepas: {}, tidak: [], judulFv: '' }, jf = Object.create(null);
+    if (banyak) cari.forEach(function (x) { mau[longgar(x)] = 1; });
+    SARING.forEach(function (k) { var o = null; [].concat(f[k] || []).forEach(function (v) { o = o || Object.create(null); o[s(v)] = 1; }); pilih[k] = o; opsi[k] = Object.create(null); });
+    rows.forEach(function (a) {
+      var d = a.data || {}, val = {}, gagal = 0, di = '', ok = true;
+      if (banyak) { var l = longgar(a.NoKontrak); ok = !!mau[l]; if (ok) ketemu[l] = 1; }
+      else if (q1) {
+        ok = [a.NoKontrak, d.PELANGGAN, d.END_CUSTOMER, d.JUDUL, d.KET_UPDATE, a.AntrianID].join('\n').toLowerCase().indexOf(q1) >= 0 || (qn.length >= 4 && /\d/.test(qn) && longgar(a.NoKontrak).indexOf(qn) >= 0);
+        if (ok) adaQ = true;
+      }
+      if (!ok) { gagal++; di = 'q'; }
+      SARING.forEach(function (k) {
+        var x = val[k] = nilaiSaring(a, k); if (!opsi[k][x.v]) opsi[k][x.v] = { v: x.v, l: x.l, n: 0 };
+        if (pilih[k] && !pilih[k][x.v]) { gagal++; di = k; }
+      });
+      if (d._fj) jf[t(d._fj)] = 1;
+      var tk = s(a.TargetID); if (!tab[val.sh.v]) { tab[val.sh.v] = s(a.Tab); nTab[tk] = (nTab[tk] || 0) + 1; }
+      if (gagal > 1) return;
+      if (!gagal) { out.rows.push(a); SARING.forEach(function (k) { opsi[k][val[k].v].n++; }); return; }
+      out.lepas[di] = (out.lepas[di] || 0) + 1; if (di !== 'q') opsi[di][val[di].v].n++;
+    });
+    SARING.forEach(function (k) {
+      if (pilih[k]) Object.keys(pilih[k]).forEach(function (v) { if (!opsi[k][v]) opsi[k][v] = { v: v, l: k === 'sh' ? v.split('|')[1] : v || '(kosong)', n: 0 }; });
+      out.opsi[k] = Object.keys(opsi[k]).map(function (v) { var o = opsi[k][v]; if (k === 'sh' && nTab[v.split('|')[0]] > 1) o.l += ' · ' + tab[v]; return o; })
+        .sort(function (a, b) { return (a.v === '') - (b.v === '') || (k === 'th' ? -1 : 1) * a.l.localeCompare(b.l, 'id', { numeric: true }); });
+    });
+    var j = Object.keys(jf); out.judulFv = j.length === 1 ? j[0] : j.length ? 'Kolom penanda FF' : '';
+    out.n = out.rows.length;
+    if (banyak) out.tidak = cari.filter(function (x) { return !ketemu[longgar(x)]; }); else if (q1 && !adaQ) out.tidak = cari;
+    return out;
+  }
+
   return { TIDAK_ADA: TIDAK_ADA, fieldLama: fieldLama, normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
            cariBarisHeader: cariBarisHeader, petakan: petakan, validasi: validasi, polaRegex: polaRegex, tabCocok: tabCocok, pilihTab: pilihTab,
-           fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, pecahSel: pecahSel, cekMulti: cekMulti, rencana: rencana };
+           fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, pecahSel: pecahSel, cekMulti: cekMulti, rencana: rencana,
+           SARING: SARING, bukanFF: bukanFF, longgar: longgar, daftarCari: daftarCari, saringAntrian: saringAntrian };
 })();
 if (typeof module !== 'undefined') module.exports = SKD;

@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.16.1'
+VERSI = '5.17.0'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -166,6 +166,9 @@ langkah = r"""var F4=[
  ['Cek sheet besar (v5.16.1)','Pakai sheet yang tadinya gagal "HTTP -1". (1) Sheet unit → <b>Cek</b>. (2) Buka <b>Rincian waktu</b> di hasilnya. (3) Lihat kartu <b>Nomor baru → Antrian</b>. (4) Klik Cek sekali lagi.','(1) Selesai tanpa pesan gagal. (2) Tulis semua angkanya di laporan, terutama <b>simpan hasil &amp; Antrian</b>. (3) Jumlah nomor dan baris masuk akal dibanding sheet. (4) Jumlah nomornya sama, tidak dobel di Antrian.'],
  ['Sambungan putus saat Cek (v5.16.1)','(1) Klik <b>Cek</b>, lalu matikan internet laptop ±10 detik, nyalakan lagi. Jangan muat ulang halaman. (2) Jangan coba ini pada Update.','(1) Tertulis "sambungan sempat putus · mengambil hasilnya dari server…", lalu hasil Cek tetap muncul. Bila tidak muncul, pesannya menyebut apa yang harus dilakukan; kirim gambarnya.'],
  ['Antrian panjang (v5.16.1)','(1) Buka <b>Antrian</b> yang isinya lebih dari 200 nomor. (2) Klik <b>Tampilkan 200 lagi</b>. (3) Bila memang perlu didaftarkan: centang lebih dari 200 nomor, <b>Daftarkan</b>.','(1) Terbuka cepat, tertulis "Menampilkan 200 dari …". (2) Bertambah 200. (3) Terdaftar semua; tidak ada pesan "Maksimal 200 nomor".'],
+ ['Filter Antrian (v5.17.0)','(1) Antrian → <b>UIC di sheet</b> → centang <b>Semua yang bukan FF</b>. (2) Klik filter di sebelahnya (namanya ikut judul kolom penanda, mis. <b>kendala Update</b>) → pilih <b>BELUM ADA BAST</b>. (3) Klik <b>Pilih … hasil saringan</b>. (4) Klik <b>Reset</b>. (5) Klik <b>Batal pilih</b>. (6) Coba juga di HP: tombol <b>Filter</b>.','(1) Daftar tinggal yang UIC-nya bukan FF; angkanya berubah, mis. "180 dari 710". (2) Makin sedikit. Tulis kedua angkanya di laporan, bandingkan dengan filter di sheet asli. (3) Hanya yang cocok yang tercentang. (4) Semua nomor tampil lagi, centangnya <b>tetap ada</b>. (6) Panel filter naik dari bawah.'],
+ ['Cari &amp; tempel nomor (v5.17.0)','(1) Ketik sebagian nomor, lalu nama customer. (2) Salin 5 sampai 10 nomor kontrak dari Excel (satu kolom), tempel di kotak cari. Campur dengan satu nomor yang <b>sudah ada</b> di SKM dan satu nomor asal. (3) Cari satu nomor yang sudah terdaftar.','(1) Langsung tersaring, tulisan yang cocok diberi latar kuning. (2) Tertulis "… nomor dicari". Yang tidak ada di Antrian disebut: sudah terdaftar (dengan ID K-…), atau tidak ada di mana pun. (3) Tertulis sudah terdaftar, dengan tombol <b>Buka kontraknya</b>.'],
+ ['Daftarkan yang UIC-nya bukan FF (v5.17.0)','(1) Pilih <b>satu</b> nomor ber-UIC SO-SLAM yang memang mau didaftarkan → <b>Daftarkan</b>. (2) Biarkan <b>Ikut UIC di sheet</b>, daftarkan. (3) Sheet unit → <b>Cek</b>, lihat baris itu. (4) Update, lalu buka sheet-nya. (5) Daftarkan satu nomor ber-UIC SO-FF.','(1) Ada dua pilihan UIC. (2) Kontraknya di SKM ber-UIC SO-SLAM. (3) Kolom UIC baris itu <b>tidak</b> akan ditulis. (4) UIC di sheet <b>tetap SO-SLAM</b>. (5) Tidak ditanya, langsung SO-FF.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

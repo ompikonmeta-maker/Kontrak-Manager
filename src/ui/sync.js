@@ -566,7 +566,35 @@ function wzNilai() {
 }
 
 /* ---------------- F4a.1 · Antrian: kontrak baru dari sheet unit (baris milik FF) ---------------- */
-Object.assign(S, { antr: null, antrSel: new Set(), antrN: 200 });
+/* v5.17.0 · cari & saring. antrF = pilihan saringan; antrH = hasil terakhir; antrInfo = nomor & UIC per ID (juga yang tidak digambar);
+   antrCek = keterangan nomor yang tidak ada di Antrian; antrBuka = filter yang terbuka; antrHp = panel filter di HP. */
+const antrKosong = () => ({ q: '', uic: [], fv: [], sh: [], th: [], ket: [] });
+Object.assign(S, { antr: null, antrSel: new Set(), antrN: 200, antrF: antrKosong(), antrH: null, antrInfo: {}, antrCek: {}, antrBuka: '', antrHp: false, antrCari: false });
+let antrSeq = 0, antrJeda = 0;
+const antrId = n => 'A-' + String(n).padStart(4, '0');
+function pasangAntr(A) {
+  S.antr = A; S.antrH = null; S.antrCek = {}; S.antrCari = false; antrSeq++; clearTimeout(antrJeda); D.antrianBaru = jmlAntr(A);
+  A.baru.forEach(a => { S.antrInfo[a.AntrianID] = { no: a.NoKontrak, u: a.U === undefined ? '' : String(dtAntr(a)._uic).trim(), k: a.U }; });
+  (A.ids || []).forEach(g => { let n = 0; g.x = g.d ? g.d.split(',').map(d => antrId(n += +d)) : []; g.x.forEach(id => { S.antrInfo[id] = { ...S.antrInfo[id], u: g.u, k: g.k }; }); });
+  if (!A.besar) { const ada = new Set(A.baru.map(a => a.AntrianID)); [...S.antrSel].forEach(id => { if (!ada.has(id)) S.antrSel.delete(id); }); }
+}
+const dtAntr = a => a.data || {};
+/** Hasil saringan: dihitung di browser, atau (lebih dari 2.000 nomor) sudah disaring server dengan aturan yang sama. */
+function hasilAntr() {
+  if (S.antrH) return S.antrH;
+  const A = S.antr, H = A.besar ? { rows: A.baru, n: A.n, opsi: A.opsi, lepas: A.lepas, tidak: A.tidak, judulFv: A.judulFv } : SKD.saringAntrian(A.baru, S.antrF);
+  H.ids = A.besar ? A.ids.flatMap(g => g.x) : H.rows.map(a => a.AntrianID); H.set = new Set(H.ids);
+  return S.antrH = H;
+}
+const NAMA_SARING = { uic: 'UIC di sheet', fv: '', sh: 'Sheet', th: 'Tahun', ket: 'Keterangan update' };
+const namaSaring = k => k === 'fv' ? hasilAntr().judulFv || 'Kolom penanda FF' : NAMA_SARING[k];
+const aktifSaring = () => SKD.SARING.filter(k => S.antrF[k].length);
+const nilaiBukanFF = () => hasilAntr().opsi.uic.filter(o => SKD.bukanFF(o.l) && o.v).map(o => o.v);
+function ringkasSaring(k) {
+  const v = S.antrF[k], b = k === 'uic' ? nilaiBukanFF() : [];
+  if (b.length > 1 && b.length === v.length && b.every(x => v.includes(x))) return 'semua yang bukan FF';
+  return v.length > 2 ? v.length + ' pilihan' : v.map(x => (hasilAntr().opsi[k].find(o => o.v === x) || { l: x }).l).join(', ');
+}
 /** v5.16.1: jumlah sebenarnya; yang dikirim server paling banyak 2.000 nomor, yang digambar 200 per kali. */
 const jmlAntr = A => (A.nBaru ?? A.baru.length) + (A.nMirip ?? (A.mirip || []).length);
 /** v4.7.0: nomor yang diabaikan / bukan FF → dikembalikan ke Antrian (mis. UIC di sheet kembali ke FF). */
@@ -576,10 +604,10 @@ function bukaAntrianModal(a, selesai) {
     <div class="muted" style="font-size:12.5px">Nomor kembali ke daftar Antrian (status BARU) supaya bisa didaftarkan atau disamakan. Bila barisnya di sheet masih milik unit lain, Cek berikutnya menutupnya lagi otomatis (BUKAN FF).</div>
     <label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="abKet" maxlength="200" placeholder="mis. UIC di sheet kembali ke FF"></label>`,
     [{ l: 'Batal' }, { l: 'Kembalikan ke Antrian', pri: true, fn: async d => {
-      try { const r = await call('antrian.buka', { id: a.AntrianID, catatan: d.querySelector('#abKet').value.trim() }); S.antr = r.antrian; D.antrianBaru = jmlAntr(r.antrian); perbaruiBadge();
+      try { const r = await call('antrian.buka', { id: a.AntrianID, catatan: d.querySelector('#abKet').value.trim(), saring: S.antrF }); pasangAntr(r.antrian); perbaruiBadge();
         toast(a.NoKontrak + ' kembali ke Antrian.'); if (selesai) selesai(); else if (S.page === 'antrian') renderAntrian(); } catch (e) { modalGagal(e); return false; } } }]);
 }
-async function muatAntrian() { S.antr = await call('antrian.list'); D.antrianBaru = jmlAntr(S.antr); perbaruiBadge(); }
+async function muatAntrian() { const s = ++antrSeq, A = await call('antrian.list', { saring: S.antrF }); if (s === antrSeq) pasangAntr(A); perbaruiBadge(); }
 /** v4.6.1: angka polos → Rp bertitik ribuan; teks lain dibiarkan. */
 const nilaiTampil = v => { const r = String(v || '').trim() ? KD.bacaRupiah(v) : null; return r && !r.e && r.v !== '' && r.v !== null && r.v !== undefined ? rp(r.v) : (v || ''); };
 /** v4.6.1: isi kolom UIC & kolom penanda FF di baris sheet; diberi tanda bila bukan FF (mis. terlewat dipindah pemilik sheet). */
@@ -600,54 +628,164 @@ function miripHtml(A) {
      <td><span class="no" style="overflow-wrap:anywhere">${esc((a.Mirip || {}).no || a.Catatan)}${copyNo((a.Mirip || {}).no)}</span><span class="sub" style="font-size:12px"><a href="#" data-ank="${esc(a.KontrakID)}">${esc(a.KontrakID)}</a> · ${esc((a.Mirip || {}).cust || '')}</span></td>
      <td style="white-space:nowrap">${bisa ? `<button class="btn sm pri" data-ansama="${esc(a.AntrianID)}">Samakan</button> <button class="btn sm" data-anbeda="${esc(a.AntrianID)}">Beda</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
-function viewAntrian() {
-  if (!S.antr) return '<div class="loading"><div class="spinner"></div>Memuat Antrian…</div>';
-  const A = S.antr, bisa = can('kontrak.daftar'), dt = a => a.data || {};
-  return `${bannerMengerti('antrian')}
-  ${miripHtml(A)}
-  <div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Menunggu diproses <small>${angka(A.nBaru ?? A.baru.length)} nomor</small><span class="sp"></span>${bisa && A.baru.length ? `<button class="btn sm ghost" id="anAll">${S.antrSel.size === A.baru.length ? 'Batal pilih' : 'Pilih semua'}</button>` : ''}</h2>
-   ${A.baru.length ? `<div class="tbl-wrap"><table class="t"><thead><tr>${bisa ? '<th style="width:30px"></th>' : ''}<th style="min-width:200px">No. kontrak di sheet</th><th style="min-width:120px">Sumber</th><th style="min-width:130px">UIC di sheet</th><th style="min-width:170px">Data dari sheet</th><th style="min-width:130px">Keterangan update${A.baru.some(a => !dt(a).KET_UPDATE) ? ' ' + tip('Keterangan update terakhir di sheet unit. Tanda — berarti selnya kosong, atau kolomnya belum dipilih di pengaturan target (menu Sheet unit).', 1) : ''}</th><th class="aklk"></th></tr></thead><tbody>
-    ${A.baru.slice(0, S.antrN).map(a => `<tr>${bisa ? `<td><input type="checkbox" class="chk" data-ansel="${esc(a.AntrianID)}" ${S.antrSel.has(a.AntrianID) ? 'checked' : ''} aria-label="Pilih ${esc(a.NoKontrak)}"></td>` : ''}
-     <td><span class="no" style="overflow-wrap:anywhere">${esc(a.NoKontrak)}${copyNo(a.NoKontrak)}</span><span class="sub mono" style="font-size:12.5px">${esc(a.AntrianID)} · pertama ${esc(waktuPendek(a.PertamaDilihat))}</span></td>
+/** Bagian teks yang cocok dengan pencarian diberi latar. */
+function sorotAntr(t) {
+  const q = SKD.daftarCari(S.antrF.q), v = String(t ?? ''), p = q.length === 1 && q[0].length > 1 ? v.toLowerCase().indexOf(q[0].toLowerCase()) : -1;
+  return p < 0 ? esc(v) : esc(v.slice(0, p)) + '<mark class="cr">' + esc(v.slice(p, p + q[0].length)) + '</mark>' + esc(v.slice(p + q[0].length));
+}
+function kepalaAntr() {
+  const A = S.antr, H = hasilAntr(), total = A.nBaru ?? A.baru.length, sar = aktifSaring().length || SKD.daftarCari(S.antrF.q).length, semua = H.n && H.ids.every(id => S.antrSel.has(id));
+  return `Menunggu diproses <small>${sar ? angka(H.n) + ' dari ' : ''}${angka(total)} nomor</small>${S.antrCari ? '<small class="cari"><span class="bspin" aria-hidden="true"></span>Mencari…</small>' : ''}<span class="sp"></span>${can('kontrak.daftar') && H.n ? `<button class="btn sm ghost" id="anAll" ${S.antrCari ? 'disabled' : ''}>${semua ? 'Batal pilih' : sar ? 'Pilih ' + angka(H.n) + ' hasil saringan' : 'Pilih semua'}</button>` : ''}`;
+}
+function filterAntr() {
+  const H = hasilAntr(), F = S.antrF, ak = aktifSaring(), ada = k => F[k].length || H.opsi[k].some(o => o.v);
+  const pilihan = k => `<div class="anop" role="group" aria-label="${esc(namaSaring(k))}">${H.opsi[k].slice(0, 300).map(o => `<label><input type="checkbox" class="chk" data-anf="${k}" value="${esc(o.v)}" ${F[k].includes(o.v) ? 'checked' : ''}><span>${esc(o.l)}</span><b class="tnum">${angka(o.n)}</b></label>`).join('')}${H.opsi[k].length > 300 ? '<div class="muted">Pilihannya terlalu banyak; pakai kotak cari untuk sisanya.</div>' : ''}</div>`;
+  const kotak = (id, ks, judul, isi, kls) => { const a = ks.filter(k => F[k].length); return `<div class="anfd ${kls || ''}"><button type="button" class="anfb ${a.length ? 'on' : ''}" data-anb="${id}" aria-expanded="${S.antrBuka === id}"><span>${esc(judul)}${a.length ? id === 'lain' ? ' (' + a.length + ')' : ': ' + esc(ringkasSaring(id)) : ''}</span>${ic('down', 's')}</button>${S.antrBuka === id ? `<div class="anp">${isi}</div>` : ''}</div>`; };
+  const bf = nilaiBukanFF();
+  return `<button type="button" class="btn anhp" id="anHp" aria-expanded="${S.antrHp}">${ic('filter', 's')}<span>Filter</span>${ak.length ? `<span class="bdg">${ak.length}</span>` : ''}</button>
+   <div class="anfw ${S.antrHp ? 'buka' : ''}"><div class="anfh"><span class="grab"></span><div class="row"><b>Filter</b><span class="sp"></span><button type="button" class="btn sm ghost" data-anx="filter" ${ak.length ? '' : 'disabled'}>Reset</button></div></div>
+    ${ada('uic') ? kotak('uic', ['uic'], F.uic.length ? 'UIC' : namaSaring('uic'), (bf.length ? `<label class="cepat"><input type="checkbox" class="chk" id="anBukan" ${bf.length === F.uic.length && bf.every(v => F.uic.includes(v)) ? 'checked' : ''}><span>Semua yang bukan FF</span></label>` : '') + pilihan('uic')) : ''}
+    ${ada('fv') ? kotak('fv', ['fv'], namaSaring('fv'), pilihan('fv')) : ''}
+    ${kotak('lain', ['sh', 'th', 'ket'], 'Filter lain', ['sh', 'th', 'ket'].map(k => `<div class="anj">${esc(namaSaring(k))}</div>${pilihan(k)}`).join(''), 'kanan')}
+    <button type="button" class="btn pri ansel" id="anHpOk">Lihat ${angka(H.n)} nomor</button></div>`;
+}
+const POTONG_NO = 12;
+/** Nomor yang dicari tapi tidak ada di Antrian: disebut keadaannya (sudah terdaftar, diabaikan, belum ada). */
+function tidakAdaHtml(tidak, tanpaJudul) {
+  const per = { TERDAFTAR: [], DIABAIKAN: [], BUKAN_FF: [], MIRIP: [], KOSONG: [], PENDEK: [], GAGAL: [], TUNGGU: [] };
+  tidak.forEach(no => { const c = S.antrCek[no]; if (!c) per.TUNGGU.push({ no }); else if (c.st) per[c.st].push({ no }); else if (!c.x.length) per.KOSONG.push({ no }); else c.x.slice(0, 1).forEach(x => (per[x.st] || per.KOSONG).push(x)); });
+  const daftar = (xs, f) => xs.slice(0, POTONG_NO).map(f || (x => esc(x.no))).join(', ') + (xs.length > POTONG_NO ? ', dan ' + angka(xs.length - POTONG_NO) + ' lagi' : '');
+  const L = [['TERDAFTAR', 'sudah terdaftar di SKM', x => `${esc(x.no)} (<a href="#" data-ancari="${esc(x.no)}" data-ank="${esc(x.kid)}">${esc(x.kid)}</a>)`], ['MIRIP', 'menunggu dikonfirmasi di “Nomor mirip”'], ['DIABAIKAN', 'pernah diabaikan'], ['BUKAN_FF', 'ditutup karena barisnya bukan FF'], ['KOSONG', 'tidak ada di Antrian maupun SKM'], ['PENDEK', 'terlalu pendek untuk diperiksa di SKM'], ['GAGAL', 'belum bisa diperiksa di SKM karena sambungan bermasalah'], ['TUNGGU', 'sedang diperiksa di SKM…']];
+  return `<div class="note warn">${ic('info', 's')}<span class="tx">${tanpaJudul ? '' : `<b>${angka(tidak.length)} nomor yang dicari tidak ada di Antrian.</b>`}${L.filter(l => per[l[0]].length).map(l => `<div>${angka(per[l[0]].length)} ${l[1]}: ${daftar(per[l[0]], l[2])}</div>`).join('')}</span></div>`;
+}
+function kosongAntr(H) {
+  const q = SKD.daftarCari(S.antrF.q), ak = aktifSaring(), c = q.length === 1 && H.tidak.length ? S.antrCek[q[0]] : null, x = c ? c.x : [];
+  if (q.length && H.tidak.length === q.length) {
+    const st = { TERDAFTAR: y => `<b class="no">${esc(y.no)}</b> sudah terdaftar sebagai ${esc(y.kid)}${kontrak(y.kid) ? ', ' + (kontrak(y.kid).k.StatusKontrak === 'CLOSE' ? 'sudah CLOSE' : 'tahap ' + labelTahap(kontrak(y.kid).k.TahapKontrak)) : y.arsip ? ', tersimpan di arsip' : ''}.`, MIRIP: y => `<b class="no">${esc(y.no)}</b> menunggu dikonfirmasi di kartu “Nomor mirip” di atas.`, DIABAIKAN: y => `<b class="no">${esc(y.no)}</b> pernah diabaikan${y.cat ? ': ' + esc(y.cat) : ''}.`, BUKAN_FF: y => `<b class="no">${esc(y.no)}</b> ditutup: barisnya di sheet bukan FF.` };
+    return `<div class="kksg"><i class="gbd">${ic('search')}</i><b>${q.length === 1 ? esc(q[0]) + ' tidak ada di Antrian' : 'Tidak satu pun dari ' + angka(q.length) + ' nomor itu ada di Antrian'}</b>${x.length ? x.map(y => `<span>${st[y.st] ? st[y.st](y) : ''}</span>`).join('') : q.length > 1 ? tidakAdaHtml(H.tidak, true) : `<span>${!c ? 'Sedang diperiksa apakah sudah terdaftar di SKM…' : c.st === 'GAGAL' ? 'Belum bisa diperiksa apakah sudah terdaftar di SKM karena sambungan bermasalah. Ubah pencarian untuk mencoba lagi.' : (c.st ? '' : 'Nomor ini juga tidak ada di SKM. ') + 'Mungkin salah ketik, atau belum terbaca. Jalankan Cek di menu Sheet unit bila barisnya baru ditambahkan.'}</span>`}
+     <div class="row">${x.filter(y => y.st === 'TERDAFTAR').slice(0, 3).map(y => `<button type="button" class="btn sm ton" data-ancari="${esc(y.no)}" data-ank="${esc(y.kid)}">Buka ${esc(x.length > 1 ? y.kid : 'kontraknya')}</button>`).join('')}<button type="button" class="btn sm ${x.length ? '' : 'ton'}" data-anx="q">Hapus pencarian</button></div></div>`;
+  }
+  const lp = ['q'].concat(ak).filter(k => H.lepas[k]).sort((a, b) => H.lepas[b] - H.lepas[a]).slice(0, 3), nm = k => k === 'q' ? 'pencarian' : 'filter ' + namaSaring(k);
+  return `<div class="kksg"><i class="gbd">${ic('filter')}</i><b>Tidak ada nomor dengan saringan ini</b><span>${lp.length ? 'Ada ' + lp.map(k => `${angka(H.lepas[k])} yang cocok bila ${esc(nm(k))} dilepas`).join(', ') + '.' : 'Coba longgarkan pilihannya.'}</span>
+   <div class="row">${lp.map((k, i) => `<button type="button" class="btn sm ${i ? '' : 'ton'}" data-anx="${k}">Lepas ${esc(nm(k))}</button>`).join('')}<button type="button" class="btn sm ${lp.length ? '' : 'ton'}" data-anx="semua">Reset semua</button></div></div>`;
+}
+function isiAntr() {
+  const A = S.antr, bisa = can('kontrak.daftar'), dt = dtAntr, H = hasilAntr(), ak = aktifSaring(), q = SKD.daftarCari(S.antrF.q), R = H.rows, total = A.nBaru ?? A.baru.length;
+  if (!total) return '<div class="muted">Belum ada nomor kontrak baru dari sheet unit. Nomor muncul di sini bila Cek saja / Update menemukan nomor milik FF yang belum ada di SKM.</div>';
+  const luar = [...S.antrSel].filter(id => !H.set.has(id)).length;
+  return `${ak.length || q.length ? `<div class="af">${q.length ? `<button type="button" class="afc" data-anx="q" title="Hapus pencarian">${q.length > 1 ? angka(q.length) + ' nomor dicari' : 'Cari: ' + esc(potongTengah(q[0], 40))} ${ic('x', 's')}</button>` : ''}${ak.map(k => `<button type="button" class="afc" data-anx="${k}" title="Hapus filter ini">${esc(namaSaring(k))}: ${esc(ringkasSaring(k))} ${ic('x', 's')}</button>`).join('')}<button type="button" class="btn sm ghost" data-anx="semua">Reset</button></div>` : ''}
+   ${q.length > 1 && H.tidak.length && H.tidak.length <= q.length && (H.n || H.tidak.length < q.length) ? tidakAdaHtml(H.tidak) : ''}
+   ${R.length ? `<div class="tbl-wrap"><table class="t"><thead><tr>${bisa ? '<th style="width:30px"></th>' : ''}<th style="min-width:200px">No. kontrak di sheet</th><th style="min-width:120px">Sumber</th><th style="min-width:130px">UIC di sheet</th><th style="min-width:170px">Data dari sheet</th><th style="min-width:130px">Keterangan update${R.some(a => !dt(a).KET_UPDATE) ? ' ' + tip('Keterangan update terakhir di sheet unit. Tanda — berarti selnya kosong, atau kolomnya belum dipilih di pengaturan target (menu Sheet unit).', 1) : ''}</th><th class="aklk"></th></tr></thead><tbody>
+    ${R.slice(0, S.antrN).map(a => `<tr>${bisa ? `<td><input type="checkbox" class="chk" data-ansel="${esc(a.AntrianID)}" ${S.antrSel.has(a.AntrianID) ? 'checked' : ''} aria-label="Pilih ${esc(a.NoKontrak)}"></td>` : ''}
+     <td><span class="no" style="overflow-wrap:anywhere">${sorotAntr(a.NoKontrak)}${copyNo(a.NoKontrak)}</span><span class="sub mono" style="font-size:12.5px">${esc(a.AntrianID)} · pertama ${esc(waktuPendek(a.PertamaDilihat))}</span></td>
      <td style="font-size:12.5px">${esc(a.NamaTarget)}<div class="muted">tab ${esc(a.Tab)} · baris ${esc(a.Baris)}</div></td>
      <td style="font-size:12.5px">${uicSheetHtml(dt(a))}</td>
-     <td style="font-size:12.5px">${[['Customer', dt(a).PELANGGAN], ['End customer', dt(a).END_CUSTOMER], ['Judul', dt(a).JUDUL], ['Nilai', nilaiTampil(dt(a).NILAI) + (dt(a).__NILAI_BARIS ? ' (jumlah ' + dt(a).__NILAI_BARIS + ' baris)' : '')], ['Tahun', dt(a).TAHUN]].filter(x => x[1]).map(x => `<div><span class="muted">${x[0]}:</span> ${esc(x[1])}</div>`).join('') || '<span class="muted">—</span>'}</td>
-     <td style="font-size:12.5px">${dt(a).KET_UPDATE ? esc(dt(a).KET_UPDATE) : '<span class="muted">—</span>'}</td>
-     <td class="aklk" style="white-space:nowrap">${bisa ? `<span class="row" style="gap:6px;flex-wrap:nowrap;justify-content:flex-end"><button class="btn sm pri" data-andaf="${esc(a.AntrianID)}">Daftarkan</button><button class="iconbtn" data-anl="${esc(a.AntrianID)}" aria-haspopup="menu" aria-label="Aksi lain ${esc(a.NoKontrak)}">${ic('more', 's')}</button></span>` : ''}</td></tr>`).join('')}</tbody></table></div>${A.baru.length > S.antrN || (A.nBaru || 0) > A.baru.length ? `<div class="row" style="gap:10px"><span class="muted" style="font-size:12.5px">Menampilkan ${angka(Math.min(S.antrN, A.baru.length))} dari ${angka(A.nBaru ?? A.baru.length)} nomor.${(A.nBaru || 0) > A.baru.length ? ' Dibuka ' + angka(A.baru.length) + ' nomor dulu; sisanya muncul setelah ini diproses.' : ''}</span>${A.baru.length > S.antrN ? '<button class="btn sm" id="anLagi">Tampilkan 200 lagi</button>' : ''}</div>` : ''}` : '<div class="muted">Belum ada nomor kontrak baru dari sheet unit. Nomor muncul di sini bila Cek saja / Update menemukan nomor milik FF yang belum ada di SKM.</div>'}
-   ${bisa && S.antrSel.size ? `<div class="bulk"><b class="tnum">${S.antrSel.size} nomor dipilih</b><span class="sp"></span><button class="btn sm" id="anAbai">Abaikan…</button><button class="btn sm pri" id="anDaftar">Daftarkan ${S.antrSel.size} kontrak</button></div>` : ''}</div>
+     <td style="font-size:12.5px">${[['Customer', dt(a).PELANGGAN], ['End customer', dt(a).END_CUSTOMER], ['Judul', dt(a).JUDUL], ['Nilai', nilaiTampil(dt(a).NILAI) + (dt(a).__NILAI_BARIS ? ' (jumlah ' + dt(a).__NILAI_BARIS + ' baris)' : '')], ['Tahun', dt(a).TAHUN]].filter(x => x[1]).map((x, i) => `<div><span class="muted">${x[0]}:</span> ${x[0] === 'Nilai' ? esc(x[1]) : sorotAntr(x[1])}</div>`).join('') || '<span class="muted">—</span>'}</td>
+     <td style="font-size:12.5px">${dt(a).KET_UPDATE ? sorotAntr(dt(a).KET_UPDATE) : '<span class="muted">—</span>'}</td>
+     <td class="aklk" style="white-space:nowrap">${bisa ? `<span class="row" style="gap:6px;flex-wrap:nowrap;justify-content:flex-end"><button class="btn sm pri" data-andaf="${esc(a.AntrianID)}">Daftarkan</button><button class="iconbtn" data-anl="${esc(a.AntrianID)}" aria-haspopup="menu" aria-label="Aksi lain ${esc(a.NoKontrak)}">${ic('more', 's')}</button></span>` : ''}</td></tr>`).join('')}</tbody></table></div>
+   ${H.n > S.antrN || H.n > R.length ? `<div class="row" style="gap:10px"><span class="muted" style="font-size:12.5px">Menampilkan ${angka(Math.min(S.antrN, R.length))} dari ${angka(H.n)} nomor.${S.antrN >= R.length ? ' Untuk melihat sisanya, persempit dengan pencarian atau filter.' : ''}</span>${R.length > S.antrN ? '<button class="btn sm" id="anLagi">Tampilkan 200 lagi</button>' : ''}</div>` : ''}` : kosongAntr(H)}
+   ${bisa && S.antrSel.size ? `<div class="bulk"><b class="tnum">${angka(S.antrSel.size)} nomor dipilih</b>${luar ? `<span class="muted">${luar === S.antrSel.size ? 'semuanya' : angka(luar) + ' di antaranya'} di luar saringan ini</span>` : ''}<span class="sp"></span><button class="btn sm" id="anBatal">Batal pilih</button><button class="btn sm" id="anAbai">Abaikan…</button><button class="btn sm pri" id="anDaftar">Daftarkan ${angka(S.antrSel.size)} kontrak</button></div>` : ''}`;
+}
+function viewAntrian() {
+  if (!S.antr) return '<div class="loading"><div class="spinner"></div>Memuat Antrian…</div>';
+  const A = S.antr, q = S.antrF.q, total = A.nBaru ?? A.baru.length;
+  return `${bannerMengerti('antrian')}
+  ${miripHtml(A)}
+  <div class="card ankt" style="display:flex;flex-direction:column;gap:12px"><h2 id="anKep">${kepalaAntr()}</h2>
+   ${total ? `<div class="antl"><textarea class="inp ${SKD.daftarCari(q).length > 1 ? 'byk' : ''}" id="anQ" rows="1" spellcheck="false" autocomplete="off" aria-label="Cari di Antrian. Bisa menempel banyak nomor, satu per baris." placeholder="${matchMedia('(max-width:760px)').matches ? 'Cari / tempel nomor' : 'Cari, atau tempel banyak nomor'}">${esc(q)}</textarea><div class="anfil" id="anFil">${filterAntr()}</div></div>` : ''}
+   <div id="anIsi">${isiAntr()}</div></div>
   ${A.selesai.length ? `<div class="card"><h2>Sudah diproses</h2><div class="tbl-wrap"><table class="t"><tbody>${A.selesai.map(a => `<tr><td class="no">${esc(a.NoKontrak)}${copyNo(a.NoKontrak)}</td><td><span class="pill ${({ DIDAFTARKAN: 'p-ok', DIALIASKAN: 'p-info', DIABAIKAN: 'p-warn', BUKAN_FF: 'p-vio' })[a.Status] || 'p-dim'}">${esc(({ DIDAFTARKAN: 'Didaftarkan', DIALIASKAN: 'Kontrak lama, ganti nomor', DIABAIKAN: 'Diabaikan', BUKAN_FF: 'Bukan FF' })[a.Status] || a.Status)}</span></td><td>${a.KontrakID ? `<a href="#" data-ank="${esc(a.KontrakID)}">${esc(a.KontrakID)}</a>` : esc(a.Catatan || '')}</td><td class="muted" style="font-size:12px">${esc(namaUser(a.DiprosesOleh))} · ${esc(waktuPendek(a.DiprosesPada))}</td>
    <td style="width:40px;text-align:right">${(a.Status === 'DIABAIKAN' || a.Status === 'BUKAN_FF') && can('kontrak.daftar') ? `<button class="iconbtn" data-anmenu="${esc(a.AntrianID)}" aria-label="Aksi ${esc(a.NoKontrak)}">${ic('more', 's')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 }
 function renderAntrian() { const c = document.getElementById('content'); if (!c || S.page !== 'antrian') return; const sc = window.scrollY; c.innerHTML = viewAntrian(); bindAntrian(); window.scrollTo(0, sc); }
+/** Yang digambar ulang hanya hasilnya; kotak cari tidak disentuh supaya ketikan (dan papan ketik HP) tidak terganggu. */
+function segarAntr() {
+  const k = document.getElementById('anKep'), f = document.getElementById('anFil'), h = document.getElementById('anIsi'); if (S.page !== 'antrian' || !k || !f || !h) { renderAntrian(); return; }
+  const gulir = [...f.querySelectorAll('.anp,.anfw')].map(x => x.scrollTop), a = document.activeElement, fok = f.contains(a) ? a.dataset.anf ? `[data-anf="${a.dataset.anf}"][value="${CSS.escape(a.value)}"]` : a.dataset.anb ? `[data-anb="${a.dataset.anb}"]` : a.id ? '#' + a.id : '' : '';
+  k.innerHTML = kepalaAntr(); f.innerHTML = filterAntr(); h.innerHTML = isiAntr(); bindAntrian();
+  [...f.querySelectorAll('.anp,.anfw')].forEach((x, i) => { x.scrollTop = gulir[i] || 0; }); if (fok) { const e = f.querySelector(fok); if (e) e.focus({ preventScroll: true }); }
+}
+/** Saringan berubah: ≤ 2.000 nomor langsung dihitung di sini; lebih dari itu ditanyakan ke server setelah berhenti mengetik. */
+function saringUlang(jeda) {
+  S.antrN = 200; clearTimeout(antrJeda);
+  if (!S.antr.besar) { S.antrH = null; if (jeda) antrJeda = setTimeout(segarAntr, 120); else segarAntr(); return; }
+  S.antrCari = true; const s = ++antrSeq; segarAntr();
+  antrJeda = setTimeout(async () => {
+    try { const A = await call('antrian.list', { saring: S.antrF }); if (s !== antrSeq) return; pasangAntr(A); perbaruiBadge(); segarAntr(); }
+    catch (e) { if (s === antrSeq) { S.antrCari = false; segarAntr(); modalGagal(e); } }
+  }, jeda ? 450 : 0);
+}
+function hapusSaring(k) {
+  if (k === 'semua') S.antrF = antrKosong(); else if (k === 'filter') S.antrF = { ...antrKosong(), q: S.antrF.q }; else S.antrF[k] = k === 'q' ? '' : [];
+  const q = document.getElementById('anQ'); if (q && q.value !== S.antrF.q) { q.value = S.antrF.q; q.classList.remove('byk'); }
+  saringUlang();
+}
+/** Nomor yang tidak ada di Antrian diperiksa ke server sekali: sudah jadi kontrak, diabaikan, atau memang belum ada. */
+let antrPeriksa = 0;
+function periksaTidakAda() {
+  clearTimeout(antrPeriksa); if (!S.antr || S.antrCari) return;
+  const perlu = hasilAntr().tidak.filter(no => !S.antrCek[no] && /\d/.test(no) && SKD.longgar(no).length >= 4).slice(0, 500), lain = hasilAntr().tidak.filter(no => !S.antrCek[no] && !(/\d/.test(no) && SKD.longgar(no).length >= 4));
+  lain.forEach(no => { S.antrCek[no] = { x: [], st: 'PENDEK' }; });
+  if (!perlu.length) { if (lain.length) segarAntr(); return; }
+  antrPeriksa = setTimeout(async () => { const cek = S.antrCek; try { const r = await call('antrian.periksa', { no: perlu }); r.hasil.forEach(h => { cek[h.cari] = h; }); } catch (e) { perlu.forEach(no => { cek[no] = { x: [], st: 'GAGAL' }; }); } if (cek === S.antrCek) segarAntr(); }, 400);
+}
+const tutupFilterAntr = () => { if (!S.antrBuka && !S.antrHp) return false; S.antrBuka = ''; S.antrHp = false; if (S.page === 'antrian' && S.antr) segarAntr(); return true; };
+document.addEventListener('click', e => { if ((S.antrBuka || S.antrHp) && !e.composedPath().some(x => x.id === 'anFil')) tutupFilterAntr(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupFilterAntr(); });
 function bindAntrian() {
   const $$a = s => document.querySelectorAll('#content ' + s), $a = s => document.querySelector('#content ' + s);
-  $$a('[data-ansel]').forEach(c => c.onchange = () => { c.checked ? S.antrSel.add(c.dataset.ansel) : S.antrSel.delete(c.dataset.ansel); renderAntrian(); });
-  if ($a('#anLagi')) $a('#anLagi').onclick = () => { S.antrN += 200; renderAntrian(); };
-  if ($a('#anAll')) $a('#anAll').onclick = () => { if (S.antrSel.size === S.antr.baru.length) S.antrSel.clear(); else S.antr.baru.forEach(a => S.antrSel.add(a.AntrianID)); renderAntrian(); };
-  $$a('[data-ank]').forEach(x => x.onclick = e => { e.preventDefault(); if (kontrak(x.dataset.ank)) openDrawer(x.dataset.ank); });
+  $$a('[data-ansel]').forEach(c => c.onchange = () => { c.checked ? S.antrSel.add(c.dataset.ansel) : S.antrSel.delete(c.dataset.ansel); segarAntr(); });
+  if ($a('#anLagi')) $a('#anLagi').onclick = () => { S.antrN += 200; segarAntr(); };
+  if ($a('#anAll')) $a('#anAll').onclick = () => { const ids = hasilAntr().ids, lepas = ids.every(id => S.antrSel.has(id)); ids.forEach(id => lepas ? S.antrSel.delete(id) : S.antrSel.add(id)); segarAntr(); };
+  if ($a('#anBatal')) $a('#anBatal').onclick = () => { S.antrSel.clear(); segarAntr(); };
+  if ($a('#anQ')) $a('#anQ').oninput = e => { S.antrF.q = e.target.value; Object.keys(S.antrCek).forEach(no => { if (S.antrCek[no].st === 'GAGAL') delete S.antrCek[no]; }); e.target.classList.toggle('byk', SKD.daftarCari(e.target.value).length > 1); saringUlang(true); };
+  $$a('[data-anx]').forEach(b => b.onclick = e => { e.stopPropagation(); hapusSaring(b.dataset.anx); });
+  $$a('[data-anb]').forEach(b => b.onclick = e => { e.stopPropagation(); S.antrBuka = S.antrBuka === b.dataset.anb ? '' : b.dataset.anb; segarAntr(); });
+  if ($a('#anHp')) $a('#anHp').onclick = e => { e.stopPropagation(); document.getElementById('content').classList.remove('enter'); S.antrHp = !S.antrHp; S.antrBuka = S.antrHp ? hasilAntr().opsi.uic.some(o => o.v) ? 'uic' : 'lain' : ''; segarAntr(); };
+  if ($a('#anHpOk')) $a('#anHpOk').onclick = e => { e.stopPropagation(); tutupFilterAntr(); };
+  if ($a('#anBukan')) $a('#anBukan').onchange = e => { S.antrF.uic = e.target.checked ? nilaiBukanFF() : []; saringUlang(); };
+  $$a('[data-anf]').forEach(c => c.onchange = () => { const F = S.antrF, k = c.dataset.anf; F[k] = F[k].filter(v => v !== c.value).concat(c.checked ? [c.value] : []); saringUlang(); });
+  periksaTidakAda();
+  $$a('[data-ank]').forEach(x => x.onclick = e => { e.preventDefault(); if (kontrak(x.dataset.ank)) openDrawer(x.dataset.ank); else if (x.dataset.ancari) { S.kf.q = x.dataset.ancari; S.kf.st = ''; go('kontrak'); } });   // v5.17.0: kontrak arsip lama → dicari di menu Kontrak
   $$a('[data-anmenu]').forEach(x => x.onclick = e => { e.stopPropagation(); const a = (S.antr.selesai || []).find(y => y.AntrianID === x.dataset.anmenu); if (a) menuAksi(x, [{ i: 'inbox', l: 'Kembalikan ke Antrian', fn: () => bukaAntrianModal(a) }]); });
-  const pakaiAntr = r => { S.antr = r.antrian; D.antrianBaru = jmlAntr(r.antrian); renderAntrian(); perbaruiBadge(); };
+  const pakaiAntr = r => { pasangAntr(r.antrian); renderAntrian(); perbaruiBadge(); };
   $$a('[data-ansama]').forEach(b => b.onclick = async () => { const a = S.antr.mirip.find(x => x.AntrianID === b.dataset.ansama); busy(b, true);
-    try { const r = await call('antrian.alias', { id: a.AntrianID, kid: a.KontrakID }); D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); pakaiAntr(r); toast(a.NoKontrak + ' disamakan dengan ' + a.KontrakID + ' (nomor lama).'); muatNotif(); } catch (e) { busy(b, false); modalGagal(e); } });
+    try { const r = await call('antrian.alias', { id: a.AntrianID, kid: a.KontrakID, saring: S.antrF }); D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); pakaiAntr(r); toast(a.NoKontrak + ' disamakan dengan ' + a.KontrakID + ' (nomor lama).'); muatNotif(); } catch (e) { busy(b, false); modalGagal(e); } });
   $$a('[data-anbeda]').forEach(b => b.onclick = async () => { busy(b, true);
-    try { const r = await call('antrian.beda', { id: b.dataset.anbeda }); pakaiAntr(r); toast('Dicatat beda. Nomor masuk Menunggu diproses.'); } catch (e) { busy(b, false); modalGagal(e); } });
+    try { const r = await call('antrian.beda', { id: b.dataset.anbeda, saring: S.antrF }); pakaiAntr(r); toast('Dicatat beda. Nomor masuk Menunggu diproses.'); } catch (e) { busy(b, false); modalGagal(e); } });
   // v5.14.0 (5C): tiap baris punya Daftarkan + ⋮ (kontrak lama ganti nomor, Abaikan); centang untuk banyak nomor sekaligus
-  const satuan = id => S.antr.baru.find(x => x.AntrianID === id), nmr1 = ids => ids.length === 1 && satuan(ids[0]) ? satuan(ids[0]).NoKontrak : '';
+  const satuan = id => S.antr.baru.find(x => x.AntrianID === id), nmr1 = ids => ids.length === 1 ? (S.antrInfo[ids[0]] || {}).no || '' : '';
   const selesaiPilih = ids => ids.forEach(id => S.antrSel.delete(id));
-  const daftarkan = ids => { const no = nmr1(ids);
-    modal(no ? 'Daftarkan kontrak ini?' : 'Daftarkan ' + ids.length + ' kontrak?', `${no ? `<div class="mono" style="overflow-wrap:anywhere;margin-bottom:8px"><b>${esc(no)}</b></div>` : ''}<div>Kontrak dibuat dari data sheet dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b>, UIC <b>SO-FF</b>, dan Update detil dari keterangan update terakhir di sheet. PIC bisa menggeser tahap kapan saja.</div>`,
-      [{ l: 'Batal' }, { l: 'Daftarkan', pri: true, fn: async () => { const r = { dibuat: [], gagal: [] }; try { for (let i = 0; i < ids.length; i += 100) { const p = ids.slice(i, i + 100), x = await call('antrian.daftar', { items: p.map(id => ({ id })) });   // v5.16.1: 100 per kiriman (batas server 200)
-          r.dibuat.push(...x.dibuat); r.gagal.push(...x.gagal); (x.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; }); hitungSemuaView(); selesaiPilih(p); pakaiAntr(x); }
-        toast((no && r.dibuat.length === 1 ? no + ' didaftarkan' : r.dibuat.length + ' kontrak didaftarkan') + (r.gagal.length ? ', ' + r.gagal.length + ' gagal (' + r.gagal[0].pesan + ')' : '') + '.', !!r.gagal.length); } catch (e) { modalGagal(e); } } }]);
+  // v5.17.0 (2A–2C): UIC di sheet yang bukan FF ditanya dulu. Bawaannya ikut sheet; dulu selalu SO-FF, lalu Update menimpa UIC di sheet.
+  const daftarkan = ids => { const no = nmr1(ids), per = {};
+    ids.forEach(id => { const x = S.antrInfo[id]; if (x && x.u) { const k = x.u.toUpperCase().replace(/\s+/g, ' '); (per[k] = per[k] || { v: x.u, n: 0, k: x.k, asing: 0 }).n++; if (!x.k) per[k].asing++; } });
+    const B = Object.values(per).sort((a, b) => b.n - a.n), nB = B.reduce((a, x) => a + x.n, 0), asing = B.filter(x => x.asing), sisa = ids.length - nB, satu = ids.length === 1;
+    const kenal = B.filter(x => !x.asing).map(x => x.k), ref = D.ref.uic.filter(u => u.Aktif).map(u => [u.Kode, u.Label]);
+    modal(no ? 'Daftarkan kontrak ini?' : 'Daftarkan ' + angka(ids.length) + ' kontrak?', `${no ? `<div class="mono" style="overflow-wrap:anywhere;margin-bottom:8px"><b>${esc(no)}</b></div>` : ''}<div>Kontrak dibuat dari data sheet dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b>${nB ? '' : ', UIC <b>SO-FF</b>,'} dan Update detil dari keterangan update terakhir di sheet. PIC bisa menggeser tahap kapan saja.</div>
+      ${nB ? `<div class="anuic" role="radiogroup" aria-label="UIC kontrak"><div>${satu ? `UIC-nya di sheet <b>${esc(B[0].v)}</b>, bukan FF.` : `${sisa ? `<b>${angka(nB)}</b> di antaranya` : 'Semuanya'} ber-UIC bukan FF di sheet: ${B.slice(0, 8).map(x => `${esc(x.v)} <b>${angka(x.n)}</b>`).join(', ')}${B.length > 8 ? ', dan lainnya' : ''}.${sisa ? ` ${angka(sisa)} lainnya jadi SO-FF.` : ''}`}</div>
+       <label class="anrad"><input type="radio" name="anUic" value="SHEET" checked><span><b>Ikut UIC di sheet</b><small>${kenal.length ? `${esc(kenal[0])} tetap ${esc(kenal[0])}. UIC itu di sheet tidak berubah.` : 'Pilih padanannya di SKM di bawah ini.'}</small></span></label>
+       ${asing.length ? `<div class="anpad" id="anPad">${asing.map((x, i) => `<label class="of"><span>“${esc(x.v)}”${satu ? '' : ' (' + angka(x.n) + ' nomor)'} tidak dikenal SKM. Disamakan dengan</span><select class="inp" data-anpad="${esc(x.v)}">${opsi(ref, '', 'Pilih UIC…')}</select></label>`).join('')}<small class="muted">Update berikutnya menulis UIC pilihan ini ke sheet.</small></div>` : ''}
+       <label class="anrad"><input type="radio" name="anUic" value="FF"><span><b>Jadikan SO-FF${satu ? '' : ' semua'}</b><small>Update berikutnya mengganti UIC di sheet menjadi SO-FF${satu ? '' : ' untuk ' + angka(nB) + ' nomor itu'}.</small></span></label></div>` : ''}<div class="muted" id="anMaju" role="status"></div>`,
+      [{ l: 'Batal' }, { l: satu ? 'Daftarkan' : 'Daftarkan ' + angka(ids.length), pri: true, fn: d => {
+        const p = d.querySelector('[name=anUic]:checked'), uic = p ? p.value : '', padan = {};
+        if (uic === 'SHEET') { const kurang = [...d.querySelectorAll('[data-anpad]')].find(x => { padan[x.dataset.anpad] = x.value; return !x.value; }); if (kurang) { toast('Pilih UIC untuk “' + kurang.dataset.anpad + '” dulu.', true); kurang.focus(); return false; } }
+        d.querySelectorAll('.anuic input,.anuic select').forEach(x => { x.disabled = true; });
+        return (async () => { const r = { dibuat: [], gagal: [] };
+          try { for (let i = 0; i < ids.length; i += 100) { const p = ids.slice(i, i + 100), akhir = i + 100 >= ids.length;   // v5.16.1: 100 per kiriman (batas server 200)
+              if (ids.length > 100) d.querySelector('#anMaju').textContent = `${angka(i)} dari ${angka(ids.length)} sudah diproses. Jangan tutup halaman ini.`;
+              const x = await call('antrian.daftar', { items: p.map(id => ({ id })), uic, padan, ringkas: !akhir, saring: S.antrF });
+              r.dibuat.push(...x.dibuat); r.gagal.push(...x.gagal); (x.bundles || []).forEach(b => { D.base[b.k.KontrakID] = b; }); selesaiPilih(p); if (akhir) { hitungSemuaView(); pakaiAntr(x); } }
+            toast((no && r.dibuat.length === 1 ? no + ' didaftarkan' : angka(r.dibuat.length) + ' kontrak didaftarkan') + (r.gagal.length ? ', ' + angka(r.gagal.length) + ' gagal (' + r.gagal[0].pesan + ')' : '') + '.', !!r.gagal.length);
+          } catch (e) { hitungSemuaView(); if (r.dibuat.length) e.pesan = `${angka(r.dibuat.length)} kontrak sudah terdaftar sebelum gagal. ` + (e.pesan || ''); modalGagal(e); muatAntrian().then(renderAntrian).catch(() => {}); } })(); } }]);
   };
   const abaikan = ids => { const no = nmr1(ids);
     modal(no ? 'Abaikan nomor ini?' : 'Abaikan ' + ids.length + ' nomor?', `${no ? `<div class="mono" style="overflow-wrap:anywhere;margin-bottom:8px"><b>${esc(no)}</b></div>` : ''}<label class="of"><span>Alasan</span><input class="inp" id="anAlasan" placeholder="mis. baris total, bukan kontrak"></label><div class="muted" style="font-size:12px">Nomor yang diabaikan tidak masuk Antrian lagi.</div>`,
-      [{ l: 'Batal' }, { l: 'Abaikan', pri: true, fn: async d => { const alasan = d.querySelector('#anAlasan').value.trim(); if (!alasan) { toast('Isi alasannya.', true); return false; } try { const r = await call('antrian.abaikan', { ids, alasan }); selesaiPilih(ids); pakaiAntr(r); } catch (e) { modalGagal(e); } } }]);
+      [{ l: 'Batal' }, { l: 'Abaikan', pri: true, fn: async d => { const alasan = d.querySelector('#anAlasan').value.trim(); if (!alasan) { toast('Isi alasannya.', true); return false; } try { const r = await call('antrian.abaikan', { ids, alasan, saring: S.antrF }); selesaiPilih(ids); pakaiAntr(r); } catch (e) { modalGagal(e); } } }]);
   };
   const gantiNomor = a => {
     const opsiK = kontrakAktif().slice(0, 3000).map(x => `<option value="${esc(x.k.KontrakID)}">${esc(x.k.NoKontrak)} · ${esc(custName(x.k))}</option>`).join('');
     modal('Ini kontrak lama, ganti nomor', `<div class="muted">Nomor <span class="mono">${esc(a.NoKontrak)}</span> dari sheet akan dikenali sebagai kontrak di bawah, dan dicatat sebagai nomor lainnya.</div><label class="of"><span>Kontraknya di SKM (ketik nomor atau nama)</span><input class="inp" id="anK" list="anKl" placeholder="K-000123"><datalist id="anKl">${opsiK}</datalist></label>`,
-      [{ l: 'Batal' }, { l: 'Samakan', pri: true, fn: async d => { const kid = d.querySelector('#anK').value.trim(); if (!kontrak(kid)) { toast('Pilih kontrak dari daftar (ID K-…).', true); return false; } try { const r = await call('antrian.alias', { id: a.AntrianID, kid }); D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); selesaiPilih([a.AntrianID]); pakaiAntr(r); toast('Nomor disimpan sebagai nomor lain dari ' + kid + '.'); } catch (e) { modalGagal(e); } } }]);
+      [{ l: 'Batal' }, { l: 'Samakan', pri: true, fn: async d => { const kid = d.querySelector('#anK').value.trim(); if (!kontrak(kid)) { toast('Pilih kontrak dari daftar (ID K-…).', true); return false; } try { const r = await call('antrian.alias', { id: a.AntrianID, kid, saring: S.antrF }); D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); selesaiPilih([a.AntrianID]); pakaiAntr(r); toast('Nomor disimpan sebagai nomor lain dari ' + kid + '.'); } catch (e) { modalGagal(e); } } }]);
   };
   if ($a('#anDaftar')) $a('#anDaftar').onclick = () => daftarkan([...S.antrSel]);
   if ($a('#anAbai')) $a('#anAbai').onclick = () => abaikan([...S.antrSel]);

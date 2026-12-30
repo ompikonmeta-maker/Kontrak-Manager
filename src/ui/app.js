@@ -65,7 +65,7 @@ addEventListener('scroll', () => { if (TIP.cur) tipTutup(); }, true);
 /** v5.4.0 · banner penjelasan yang bisa ditutup dengan "Mengerti" (diingat per akun). Setelah ditutup: ikon ⓘ di sebelah judul halaman. */
 const MENGERTI = {
   perhatian: 'Umur di tahap tidak pernah berhenti: hari terus bertambah selama BAST belum pindah tahap. Batas (per tahap, dan 14 hari untuk kendala) hanya menentukan kapan kontrak muncul di halaman ini.',
-  antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
+  antrian: () => `Nomor kontrak di sheet unit (hanya baris milik FF bila target memakai filter) yang belum ada di SKM masuk ke sini sekali per nomor, setiap Cek saja / Update. <b>Daftarkan</b> langsung membuat kontrak dengan <b>1 BAST di tahap ${esc(labelTahap(KD.tahapPertama(D.ref)))}</b> dan UIC <b>SO-FF</b>; bila UIC di sheet bukan FF, SKM bertanya dulu. Update detil diisi keterangan update terakhir di sheet. Kontrak langsung ikut dikirim ke sheet unit pada Update berikutnya.`
 };
 // v5.5.0 (6B/11K): banner cukup 1 kalimat; penjelasan lengkap di ⓘ
 const MENGERTI_PENDEK = { perhatian: 'Kontrak muncul di sini setelah melewati batas hari di tahapnya.', antrian: 'Nomor kontrak milik FF (Unit Fulfillment) di sheet unit yang belum ada di SKM.' };
