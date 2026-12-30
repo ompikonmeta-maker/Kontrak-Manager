@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.20.0'
+VERSI = '5.20.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -181,6 +181,13 @@ langkah = r"""var F4=[
  ['Cek sebelum simpan (v5.20.0)','Pakai sheet salinan. (1) Isi beberapa sel di kolom tujuan baru dengan teks bebas. (2) Ubah target → Kolom → pilih kolom baru itu → <b>Cek & simpan</b>. (3) Pilih <b>Biarkan</b>, centang <b>Kosongkan juga tulisan SKM di kolom lama</b>, lalu <b>Simpan perubahan</b>.','(2) Terlihat jumlah sel kosong yang akan diisi dan sel yang sudah berisi teks lain. Belum ada yang ditulis. (3) Sel kosong terisi. Teks bebasmu tetap dan jadi alarm. Di kolom lama, hanya tulisan SKM yang masih sama persis yang hilang. Tulis lamanya proses cek.'],
  ['Timpa, dan tanpa Update (v5.20.0)','Masih di sheet salinan. (1) Ganti kolom lagi, pilih <b>Timpa dengan tulisan SKM</b>, lepas centang <b>Langsung Update ke GSheet</b>, simpan. (2) Buka sheetnya. (3) Klik <b>Update</b> di Sheet unit.','(2) Belum ada yang berubah di sheet. (3) Teks bebasmu diganti tulisan SKM.'],
  ['Koneksi gagal dan ganti kode (v5.20.0)','(1) Ubah target → Koneksi → <b>Ganti kode</b>, ketik kode asal, klik <b>Cek & simpan</b>. (2) Klik <b>Batal, pakai kode lama</b>. (3) Klik ← Sheet unit.','(1) Pesan kode salah, dan “Pengaturan lama tetap aman”. Tidak ada yang tersimpan. (2) Kembali <b>Terhubung</b>. (3) Cek di Sheet unit tetap jalan seperti biasa.'],
+ ['Angka sama di semua halaman (v5.20.1)','(1) Catat <b>Close bulan ini</b> di Beranda. (2) Buka Kontrak → CLOSE, baca catatan di atas daftar. (3) Buka Laporan bulan ini, lihat Selesai (CLOSE). (4) Tahap & aturan, lihat jumlah kontrak per tahap.','(1) dan (3) sama. (2) Catatan menyebut berapa kontrak yang tidak dihitung dan alasannya. (4) Angkanya sama dengan Beranda; sisanya ditulis terpisah, misalnya “+2 diarsipkan”. Tulis angka dan alasan yang muncul.'],
+ ['Semua alarm terlihat, Tinjau langsung ke barisnya (v5.20.1)','(1) Sheet unit → <b>Cek</b> pada sheet yang alarmnya banyak. Cek tidak menulis apa pun ke sheet. (2) Bandingkan jumlah alarmnya dengan Perlu Perhatian. (3) Di Perlu Perhatian → Sheet unit, klik <b>Lihat … lagi</b>, lalu <b>Tinjau</b> pada baris yang jauh di bawah.','(2) Jumlahnya sama, tidak berhenti di 20. (3) Sheet unit terbuka tepat di alarm itu, dengan garis sorot sekitar 3 detik.'],
+ ['Kartu Beranda bisa diklik (v5.20.1)','(1) Klik tiap kartu angka di Beranda. (2) Klik batang <b>Takeout</b>. (3) Coba juga dengan <b>Milik saya</b>.','(1) Daftar kontraknya terbuka, dan jumlah di kaki daftar sama dengan angka di kartu. (2) Yang tampil hanya kontrak dengan Sertim AR bulan ini, ada chip saringan yang bisa dihapus.'],
+ ['Centang tidak menggeser baris (v5.20.1)','Kontrak → centang satu baris, lalu klik lagi di titik yang sama. Coba di laptop dan HP. Jangan klik Terapkan.','Baris tidak bergeser. Klik kedua membatalkan centangnya. Bar aksi menempel di bawah layar, dan baris terakhir tetap bisa dilihat setelah digulir habis.'],
+ ['Layar tablet atau jendela sempit (v5.20.1)','Kecilkan jendela browser jadi kira-kira selebar tablet. (1) Buka Sheet unit. (2) Buka Perlu Perhatian.','(1) Tiap sheet jadi kartu; status dan tombol terbaca semua. (2) Nomor kontrak satu baris, tidak terpecah.'],
+ ['Detail kontrak di HP (v5.20.1)','Di HP sungguhan: (1) buka satu kontrak OPEN. (2) Klik <b>Lihat 7 tahap</b>. (3) Lihat angka merah di lonceng dan menu Perhatian. (4) Lihat nilai di kartu Kontrak.','(1) Hanya satu penunjuk tahap, tidak perlu digeser ke samping. (2) Tujuh tahap turun ke bawah. (3) Ikonnya terlihat. (4) Rp 9.600.000 tertulis Rp 9,6 jt.'],
+ ['Gabungkan dan Beres-beres (v5.20.1)','(1) Detail kontrak yang belum CLOSE → ⋮ → Arsipkan. Ketik nomor sembarang, lalu nomor kontrak lain. <b>Klik Tutup, jangan Gabungkan.</b> (2) Perlu Perhatian → Beres-beres data → Mulai.','(1) Tombol Gabungkan mati sampai nomornya ketemu, lalu nama tujuannya tampil. (2) Teks di kartu kiri tidak bergaris bawah.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

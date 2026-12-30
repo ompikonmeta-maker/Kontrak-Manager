@@ -815,6 +815,13 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.20.1 · perbaikan Bagian A (30 Des 2026)
+- Masukan pengguna: `SKM-analisa-UI-UX.md` Bagian A (A1–A7), lalu jawaban Bagian B dan "gas dengan build A".
+- Data asli tidak pernah dilihat. Penyebab selisih 2 kontrak di Close bulan ini (anggota BAST Eksepsi) adalah dugaan kuat dari kode; catatan baru di Kontrak › CLOSE menunjukkan alasan sebenarnya.
+- Ukuran tablet dan HP diuji di simulasi browser, belum di perangkat sungguhan.
+- Tes otomatis: 336 lulus, 0 gagal.
+- Uji pengguna H140–H146 — belum.
+
 ## v5.20.0 · Ubah target satu halaman (30 Des 2026)
 - Pertanyaan pengguna: Ubah target mulai dari awal dan kode rahasia tampak hilang, bug atau kesepakatan? Bukan dua-duanya: kode tetap tersimpan, tapi alurnya merepotkan. Mockup rev 1 → "setuju q1 q2 build" (Q1 isi lain di kolom baru: Biarkan; Q2 pilihan mengosongkan kolom lama, awalnya tidak dicentang).
 - Ditemukan saat menguji: sakelar filter FF tidak menyala bila kolom UIC belum dipasangkan (bug lama, diperbaiki); sheet nonaktif aktif lagi setelah diubah (diperbaiki).
