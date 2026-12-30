@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.19.0'
+VERSI = '5.19.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -176,6 +176,7 @@ langkah = r"""var F4=[
  ['Nama customer mirip: satu kali per nama (v5.19.0)','Perlu Perhatian → <b>Nama customer mirip</b>. (1) Lihat angkanya. (2) Klik <b>Lihat N kontrak</b> di satu nama. (3) Pilih satu nama yang kamu yakin, klik <b>Sama</b> atau <b>Customer beda</b>, lalu <b>Batalkan</b> di pesan, lalu klik lagi.','(1) Satu baris per nama; TELKOM REGIONAL 1 sampai 5 tidak ditanya lagi. (2) Daftar kontraknya tampil. (3) Semua kontrak dengan nama itu ikut; Batalkan mengembalikannya. Tulis jumlah nama dan kontrak di (1).'],
  ['Halaman Nama customer (v5.19.0)','Akun ADMIN → Tahap &amp; aturan → <b>Nama customer</b>. (1) Lihat yang bertanda <b>Cek lagi</b>. (2) Kalau memang customer lain klik <b>Pisahkan</b>; kalau memang sama klik <b>Memang sama</b>. (3) Cari satu nama di kotak cari.','(1) Yang ditandai hanya tulisan yang angkanya beda dari nama bakunya. Tidak ada = tidak pernah salah klik. (2) Tandanya hilang; kontraknya ikut pindah bila dipisahkan. (3) Daftarnya tersaring. Tulis jumlah Cek lagi.'],
  ['Kontrak baru memakai keputusan (v5.19.0)','Upload Excel atau Daftarkan dari Antrian kontrak yang memang mau dimasukkan, dengan nama customer yang sudah diputuskan di langkah sebelumnya.','Nama itu tidak muncul lagi di Nama customer mirip. Di detail kontrak, <b>Customer baku</b> sesuai keputusanmu.'],
+ ['Kolom tujuan yang diganti diikuti (v5.19.1)','Sheet unit → sheet yang kolomnya kamu ganti. (1) <b>Cek saja</b>, lihat kontrak yang dulu “Diubah di luar SKM”. (2) Kalau daftarnya benar, <b>Update</b>. (3) Buka sheetnya, cari TEL.0325-0093.','(1) Sekarang jadi <b>Tulis</b>: Kosong → teks SKM. Yang selnya berisi teks lain tetap tidak ditimpa. (2) Sel ditulis. (3) Teksnya ada di kolom UPDATE SI. Tulis jumlah sel yang ditulis dan alarm yang tersisa.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

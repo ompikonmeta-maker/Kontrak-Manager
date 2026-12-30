@@ -101,6 +101,25 @@ function jejakTarget_(id, tab) {
   return m;
 }
 
+/**
+ * v5.19.1: jejak sel hanya berlaku untuk kolom tempat nilai itu ditulis. Kolom terakhir yang ditulis per field disimpan di Script Properties
+ * KOLTULIS_<id> = {tab, k: {field: [judul, posisi]}}.
+ * Hasil: {baru: {field}} = kolom tujuan sudah diganti (jejak lama tidak dipakai), {ragu: {field}} = belum tercatat, atau hanya judulnya / hanya posisinya yang berubah
+ * (sel kosong dianggap belum pernah ditulis; yang berisi teks lain tetap tidak ditimpa).
+ */
+function kolomJejak_(id, tab, kolom, pos) {
+  var x = {}, out = { baru: {}, ragu: {}, kini: {} };
+  try { x = JSON.parse(PropertiesService.getScriptProperties().getProperty('KOLTULIS_' + id) || '{}'); } catch (e) { x = {}; }
+  var k0 = x.tab === tab && x.k || {}; out.dulu = k0;
+  kolom.forEach(function (k) {
+    if (k.Arah !== 'TULIS' || k.Field === 'TGL_UPDATE') return;
+    var kini = out.kini[k.Field] = [SKD.normHeader(k.JudulHeader), pos[k.Field]], d = k0[k.Field];
+    if (!d) out.ragu[k.Field] = 1;
+    else if (d[0] !== kini[0] || d[1] !== kini[1]) out[d[0] !== kini[0] && d[1] !== kini[1] ? 'baru' : 'ragu'][k.Field] = 1;
+  });
+  return out;
+}
+
 /** Filter baris (F4a.1): hanya baris yang kolom FilterJudul berisi salah satu teks (mis. "FF"). */
 function filterTarget_(t) {
   var j = String(t.FilterJudul || '').trim();
@@ -196,10 +215,15 @@ function jalankanCek_(c) {
   var idx = indeksSync_(), jejak = out.titikAwal ? {} : jejakTarget_(t.TargetID, tab);
   if (out.titikAwal) baris.forEach(function (b) { var hit = idx[SKD.normKey(b.kunci)]; if (hit && hit.status === 'AKTIF') tulis.forEach(function (f) { if (f !== 'TGL_UPDATE' && !b.sel[f].formula) jejak[hit.bundle.k.NoKontrakNorm + '|' + f] = String(b.sel[f].v || '').trim(); }); });
   out.jejakAwal = out.titikAwal ? jejak : null;
+  var jejakAsli = jejak, jmlBaris = {}, kj = out.kolomJejak = kolomJejak_(t.TargetID, tab, c.kolom, out.pos);   // v5.19.1
+  if (!out.titikAwal) {
+    jejak = {}; Object.keys(jejakAsli).forEach(function (k) { if (!kj.baru[k.slice(k.indexOf('|') + 1)]) jejak[k] = jejakAsli[k]; });
+    Repo.semua('JejakSel').forEach(function (j) { if (j.TargetID === t.TargetID && j.Tab === tab && j.Baris) jmlBaris[j.NoKontrakNorm + '|' + j.Field] = String(j.Baris).split(',').length; });
+  }
   var riwayat = tulis.some(function (f) { return f.indexOf('TGL_TAHAP:') === 0; }) ? Repo.semua('RiwayatTahap') : [];
   var ref = KD.siapkanRef(refRaw_());
   tW = tandaWaktu_('baca database', tW);
-  out.rencana = SKD.rencana({ baris: baris, tulis: tulis, cari: function (nk) { return idx[nk] || null; }, jejak: jejak, ref: ref, riwayat: riwayat,
+  out.rencana = SKD.rencana({ baris: baris, tulis: tulis, cari: function (nk) { return idx[nk] || null; }, jejak: jejak, jejakAsli: jejakAsli, kolomRagu: out.titikAwal ? {} : kj.ragu, jmlBaris: jmlBaris, ref: ref, riwayat: riwayat,
     fmtTgl: t.FormatTanggal || 'dd/MM/yyyy', hariIni: Repo.sekarang().slice(0, 10), terjemah: terjemahTarget_(c), luar: a.luar || [] });
   out.alarm = out.alarm.concat(out.rencana.alarm);
   tandaWaktu_('rencana', tW);
@@ -220,7 +244,7 @@ function jalankanCek_(c) {
     out.baru.forEach(function (x) { var m = longgar[kunciLonggar_(SKD.normKey(x.raw))]; if (m) x.mirip = m; });
   }
   out.luar = a.luar || []; out.pratinjau = !!c.pratinjau;
-  out.barisData = baris; out.idx = idx; out.jejakMap = jejak; out.header = a.header || [];
+  out.barisData = baris; out.idx = idx; out.jejakMap = jejakAsli; out.header = a.header || [];
   return out;
 }
 /** Simpan nomor baru ke Antrian sekali per nomor (§9); yang masih BARU diperbarui datanya. Dipanggil di dalam kunci. */
@@ -515,6 +539,8 @@ function updateTarget2_(c, id, oleh, opt, now) {
     // jejak sel: titik awal tab baru + nilai yang baru ditulis (TGL_UPDATE tidak dijejak)
     var jejakAda = Repo.semua('JejakSel').map(bersih_), keep = jejakAda.filter(function (j) { return j.TargetID !== id; }), mine = {};
     jejakAda.forEach(function (j) { if (j.TargetID === id && j.Tab === r.tab) mine[j.NoKontrakNorm + '|' + j.Field] = j; });   // tab lama dibuang
+    var kj = r.kolomJejak, ganti = Object.keys(kj.baru);   // v5.19.1: kolom tujuan diganti → jejak kolom lama dibuang (kecuali kontrak yang sudah pindah unit)
+    if (ganti.length) Object.keys(mine).forEach(function (k) { if (kj.baru[mine[k].Field] && !plan.pindahNk[mine[k].NoKontrakNorm]) delete mine[k]; });
     if (r.jejakAwal && !opt.kid) Object.keys(r.jejakAwal).forEach(function (k) { if (!mine[k]) { var p = k.split('|'); mine[k] = { TargetID: id, Tab: r.tab, NoKontrakNorm: p[0], Field: p[1], NilaiDitulis: r.jejakAwal[k], WaktuTulis: now, Baris: '', KontrakID: '' }; } });
     ditulis.forEach(function (x) { if (x.field === 'TGL_UPDATE') return; mine[x.nk + '|' + x.field] = { TargetID: id, Tab: r.tab, NoKontrakNorm: x.nk, Field: x.field, NilaiDitulis: x.v, WaktuTulis: now, Baris: String(x.r), KontrakID: x.kid }; });
     // semua baris tempat kontrak itu muncul (bisa lebih dari satu karena periode tagih)
@@ -523,8 +549,10 @@ function updateTarget2_(c, id, oleh, opt, now) {
     Object.keys(barisK).forEach(function (kid) { barisK[kid] = teksNoBaris_(barisK[kid]); });
     Object.keys(mine).forEach(function (k) { var m = mine[k]; if (m.TargetID !== id) return;
       if (!m.KontrakID && kidNomor[m.NoKontrakNorm]) m.KontrakID = kidNomor[m.NoKontrakNorm];
-      if (m.KontrakID && barisK[m.KontrakID]) m.Baris = barisK[m.KontrakID]; });
+      if (m.KontrakID && barisK[m.KontrakID] && (!opt.kid || m.KontrakID === opt.kid)) m.Baris = barisK[m.KontrakID]; });
     Repo.gantiSemua('JejakSel', keep.concat(Object.keys(mine).map(function (k) { return mine[k]; })));
+    var kt = {}; Object.keys(kj.kini).forEach(function (f) { if (!opt.kid || !kj.ragu[f]) kt[f] = kj.kini[f]; else if (kj.dulu[f]) kt[f] = kj.dulu[f]; });   // hanya satu kontrak dikirim: yang belum pasti tetap belum pasti
+    PropertiesService.getScriptProperties().setProperty('KOLTULIS_' + id, JSON.stringify({ tab: r.tab, k: kt }));
     logBulan_('Push', KOL_PUSH_, ditulis.map(function (x) { return { Waktu: now, Oleh: oleh, Jenis: 'TULIS', TargetID: id, Tab: r.tab, Baris: x.r, KontrakID: x.kid, NoKontrak: x.no, Field: x.field, NilaiLama: x.now, NilaiBaru: x.v }; }));
   });
   log.SelDitulis = ditulis.length; log.Detail = (hasil.dilewati || []).length ? (hasil.dilewati.length + ' sel berformula dilewati saat menulis') : (r.titikAwal ? 'tab ' + r.tab + ' pertama kali dipakai: nilai yang ada dijadikan titik awal' : '');

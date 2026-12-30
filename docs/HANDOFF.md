@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.19.0, menunggu uji H1, H68–H134)
+# Serah terima SKM — status per 30 Des 2026 (v5.19.1, menunggu uji H1, H68–H135)
 
 ## 1. Posisi sekarang
+- **v5.19.1 (patch, 30 Des)**: kolom tujuan sheet unit diganti → diikuti (`kolomJejak_`, Script Properties `KOLTULIS_<id>`), baris baru kontrak lama diisi. Tes `test/f5191.test.js`. Uji H135.
 - **v5.19.0 (30 Des, skema 14)**: nama customer mirip: satu keputusan per nama, diingat (Customer.Ke); server `src/server/66_Customer.js`, UI `src/ui/customer.js`, mockup `mockup/nama-mirip-rev1.html`. Tes `test/f519.test.js`, `test/f519.ui.test.js`. Uji H132–H134.
 - **v5.18.1 (patch, 30 Des)**: panel Bagi rata (`bulkPicHtml`, `.bbagi`). Tes `test/f5181.ui.test.js`. Uji H131.
 - **v5.18.0 (30 Des)**: progres Upload & Import. Pekerjaan bertahap berikutnya: pakai `panelMaju` + `kirimBertahap` (sync.js). Tes `test/f518.ui.test.js`. Uji H130.

@@ -208,21 +208,27 @@ var SKD = (function () {
    * Hasil: {rows: [{r, raw, kid, st, sel: [{field, now, next, act, why}]}], tulis: [{r, field, v, kid, nk, now}], alarm: [...], n: {...}}
    */
   function rencana(o) {
-    var out = { rows: [], tulis: [], alarm: [], n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
+    var out = { rows: [], tulis: [], alarm: [], pindahNk: {}, n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
     // kontrak yang masih punya baris milik FF di sheet ini (mis. periode tagih lain) tidak dianggap pindah unit
-    var diFF = {}; (o.baris || []).forEach(function (b) { var h0 = o.cari(normKey(b.kunci)); if (h0 && h0.bundle) diFF[h0.bundle.k.KontrakID] = 1; });
+    // v5.19.1: jumlah baris & sel kosong per kontrak sekarang → baris baru untuk kontrak lama (sel kosongnya belum pernah ditulis, bukan dikosongkan orang)
+    var diFF = {}, kosong = {};
+    (o.baris || []).forEach(function (b) {
+      var h0 = o.cari(normKey(b.kunci)); if (!h0 || !h0.bundle) return;
+      var id = h0.bundle.k.KontrakID; diFF[id] = (diFF[id] || 0) + 1;
+      (o.tulis || []).forEach(function (f) { var c = (b.sel || {})[f] || {}; if (!t(c.v) && !c.formula) kosong[id + '|' + f] = (kosong[id + '|' + f] || 0) + 1; });
+    });
     (o.luar || []).forEach(function (x) { var h = o.cari(normKey(x.kunci)); if (h && h.status === 'AKTIF' && s(h.bundle.k.StatusKontrak) !== 'CLOSE' && !h.arsip && !diFF[h.bundle.k.KontrakID]) out.alarm.push({ j: 'PINDAH_UIC', r: x.r, kid: h.bundle.k.KontrakID, txt: h.bundle.k.NoKontrak + ': di sheet ini tertulis "' + t(x.fv) + '" (bukan milik FF). Tidak diupdate SKM.' }); });
     var fields = (o.tulis || []).filter(function (f) { return f !== 'TGL_UPDATE'; }), adaTgl = (o.tulis || []).indexOf('TGL_UPDATE') >= 0;
     // v4.7.0: kontrak pindah unit (diarsipkan "Pindah unit"): ditulis sekali — UIC yang benar + UPDATE SI dikosongkan — juga di baris yang kini di luar filter FF
     (o.luar || []).forEach(function (x) {
       var h = o.cari(normKey(x.kunci)); if (!h || h.status !== 'AKTIF' || !h.pindah || diFF[h.bundle.k.KontrakID]) return;
-      var k = h.bundle.k, nkK = s(k.NoKontrakNorm) || normKey(x.kunci);
+      var k = h.bundle.k, nkK = s(k.NoKontrakNorm) || normKey(x.kunci); out.pindahNk[nkK] = 1;
       ['UIC', 'UPDATE_SI'].forEach(function (f) {
         if (fields.indexOf(f) < 0) return;
         var next = f === 'UPDATE_SI' ? '' : nilaiField(h.bundle, f, o.ref, o), tj = f === 'UIC' ? (o.terjemah || {}).UIC : null;
         if (next === null || next === undefined) return;
         if (tj && Object.prototype.hasOwnProperty.call(tj, next) && t(tj[next]) && tj[next] !== TIDAK_ADA) next = t(tj[next]);
-        var jj = (o.jejak || {})[nkK + '|' + f];
+        var jj = (o.jejakAsli || o.jejak || {})[nkK + '|' + f];
         if (jj === next) return;   // sudah ditulis sekali (kolom penanda/filter bisa beda dari kolom UIC yang ditulis SKM)
         out.tulis.push({ r: x.r, field: f, v: next, now: '', kid: k.KontrakID, nk: nkK, no: k.NoKontrak, raw: x.kunci, pindah: true });
         out.n.pindah = (out.n.pindah || 0) + 1;
@@ -247,6 +253,7 @@ var SKD = (function () {
       out.n.cocok++;
       var k = hit.bundle.k, close = s(k.StatusKontrak) === 'CLOSE', arsip = !!hit.arsip, pindah = !!hit.pindah, nkK = s(k.NoKontrakNorm) || nk;
       if (s(k.PerluVerifikasi).toUpperCase() === 'TRUE') { row.st = 'VERIF'; out.n.verif++; out.rows.push(row); return; }   // data belum diverifikasi PIC: belum dikirim ke sheet unit
+      if (pindah) out.pindahNk[nkK] = 1;
       fields.forEach(function (f) {
         var cur = (b.sel || {})[f] || {}, now = t(cur.v);
         // v4.7.0: pindah unit → hanya UIC (nilai benar) dan UPDATE SI (kosong) yang ditulis, sekali; kolom lain dibiarkan
@@ -254,7 +261,8 @@ var SKD = (function () {
         var kosongSI = pindah && f === 'UPDATE_SI', asli = kosongSI ? '' : nilaiField(hit.bundle, f, o.ref, o, hit), tj = kosongSI ? null : (o.terjemah || {})[f], next = asli;
         var tidakAda = !!(asli !== null && tj && tj[asli] === TIDAK_ADA);
         if (asli !== null && tj && !tidakAda) next = Object.prototype.hasOwnProperty.call(tj, asli) && t(tj[asli]) ? t(tj[asli]) : undefined;
-        var jj = (o.jejak || {})[nkK + '|' + f], c = { field: f, now: now, next: next === undefined ? asli : next };
+        var jj = ((pindah && o.jejakAsli) || o.jejak || {})[nkK + '|' + f], nLama = (o.jmlBaris || {})[nkK + '|' + f], nKini = diFF[k.KontrakID] || 0;
+        var baru = !now && !pindah && ((o.kolomRagu || {})[f] || (nLama && nKini > nLama && kosong[k.KontrakID + '|' + f] <= nKini - nLama)), c = { field: f, now: now, next: next === undefined ? asli : next };
         // v5.15.3: UIC di SKM belum diisi → isi sheet dibiarkan, tidak pernah dikosongkan (kecuali unit lain mengisinya sesudah ditulis SKM: tetap alarm LUAR)
         var uicKosong = f === 'UIC' && !pindah && asli === '' && !(jj === '' && now && !/^(SO-)?FF$/i.test(now));
         if (tj && asli !== null && asli !== next && !uicKosong) c.asli = asli;
@@ -265,9 +273,9 @@ var SKD = (function () {
         else if (next === null) { c.act = 'TANPA_ATURAN'; out.alarm.push({ j: 'TANPA_ATURAN', r: b.r, kid: row.kid, txt: k.NoKontrak + ': tidak ada aturan Nilai Push yang cocok; ' + infoField(f)[1] + ' tidak ditulis.' }); }
         else if (cur.formula) { c.act = 'FORMULA'; out.n.formula++; out.alarm.push({ j: 'FORMULA', r: b.r, kid: row.kid, txt: 'Sel ' + infoField(f)[1] + ' baris ' + b.r + ' berisi rumus. Tidak ditimpa.' }); }
         else if ((close || arsip) && jj !== undefined && jj === now && jj === next) c.act = arsip ? 'ARSIP_DITULIS' : 'SELESAI';
-        else if (jj !== undefined && now !== jj && next === jj) { c.act = 'LUAR'; out.n.luar++; out.alarm.push({ j: 'DIUBAH_LUAR', r: b.r, kid: row.kid, txt: infoField(f)[1] + ' ' + k.NoKontrak + ' diubah di luar SKM: "' + jj + '" → "' + now + '". Tidak ditimpa sampai status di SKM berubah.' }); }
+        else if (jj !== undefined && now !== jj && next === jj && !baru) { c.act = 'LUAR'; out.n.luar++; out.alarm.push({ j: 'DIUBAH_LUAR', r: b.r, kid: row.kid, txt: infoField(f)[1] + ' ' + k.NoKontrak + ' diubah di luar SKM: "' + jj + '" → "' + now + '". Tidak ditimpa sampai status di SKM berubah.' }); }
         else if (now === next) c.act = 'SAMA';
-        else { c.act = 'TULIS'; if (jj !== undefined && now !== jj) c.why = 'status di SKM berubah · update FF menang'; }
+        else { c.act = 'TULIS'; if (jj !== undefined && now !== jj) c.why = next === jj ? 'belum pernah ditulis di sel ini' : 'status di SKM berubah · update FF menang'; }
         row.sel.push(c);
       });
       var adaTulis = row.sel.some(function (c) { return c.act === 'TULIS'; });

@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.19.1 · kolom tujuan diganti diikuti (30 Des 2026)
+- Laporan pengguna (gambar hasil Update 19 nomor · 49 baris "Diubah di luar SKM", dan sheet dengan teks di BE DETAIL FULLFILLMENT, bukan BF UPDATE SI). Pengguna memastikan: kolomnya memang diganti di Ubah target. Bug SKM, terbukti di tiruan sheet. Ditemukan juga: baris baru untuk kontrak lama tidak pernah diisi.
+- Tes otomatis: 311 lulus, 0 gagal.
+- Uji pengguna H135 — belum.
+
 ## v5.19.0 · nama customer mirip (30 Des 2026)
 - Pertanyaan pengguna (gambar grup Nama customer mirip 55): apakah SKM ingat yang dianggap mirip dan yang beda? Dulu: "beda" diingat, "Pakai" tidak, dan tiap kontrak diputuskan sendiri-sendiri. Mockup rev 1 → "Build sesuai usul" (Q1 ADMIN atau PIC salah satu kontraknya; Q2 "Pakai" dengan angka beda ditandai, tidak dipisah otomatis).
 - Tes otomatis: 307 lulus, 0 gagal.
