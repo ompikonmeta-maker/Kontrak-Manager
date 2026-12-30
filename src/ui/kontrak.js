@@ -954,9 +954,13 @@ function arsipModal(ids, selesai) {
       ${saranBatal}
       <div class="of"><span><b>Kontrak dobel?</b> Gabungkan ke kontrak lain</span><input class="inp mono" id="mGb" list="mGbList" placeholder="ketik nomor kontrak atau ID tujuan (mis. K-000044)" maxlength="120">
         <datalist id="mGbList">${semuaKontrak().filter(b => b.k.KontrakID !== ids[0] && !KD.bool(b.k.Arsip)).slice(0, 400).map(b => `<option value="${esc(b.k.KontrakID)}">${esc(b.k.NoKontrak)} · ${esc(custName(b.k))}</option>`).join('')}</datalist>
-        <small>Nomor ${esc(satu.k.NoKontrak)} dicatat sebagai nomor lain (alias) kontrak tujuan, lalu kontrak ini diarsipkan "Dobel". Sheet unit yang memakai nomor ini ikut dikenali sebagai kontrak tujuan.</small></div>
+        <small>Nomor ${esc(satu.k.NoKontrak)} dicatat sebagai nomor lain (alias) kontrak tujuan, lalu kontrak ini diarsipkan "Dobel". Sheet unit yang memakai nomor ini ikut dikenali sebagai kontrak tujuan.</small><div id="mGbKet" class="muted" style="font-size:12.5px" aria-live="polite"></div></div>
       <label class="of"><span>Catatan (boleh kosong)</span><input class="inp" id="mAr" maxlength="200" placeholder="mis. input ganda saat upload"></label>`,
       [{ l: 'Tutup' }, { l: 'Gabungkan', pri: true, fn: d => gabungKontrak(ids[0], d.querySelector('#mGb').value, d.querySelector('#mAr').value.trim(), selesai) }]);
+    // v5.20.1: tombol Gabungkan baru aktif setelah tujuannya ketemu
+    const d = document.querySelector('#overlay-root .scrim:last-child'), q = d.querySelector('#mGb'), go = d.querySelector('[data-a="1"]'), ket = d.querySelector('#mGbKet');
+    const cek = () => { const tj = tujuanGabung(ids[0], q.value); go.disabled = !tj; ket.innerHTML = tj ? `Tujuan: <b>${esc(tj.k.NoKontrak)}</b> · ${esc(custName(tj.k))}` : q.value.trim() ? 'Belum ada kontrak aktif dengan nomor itu.' : 'Isi kontrak tujuan dulu, baru tombol Gabungkan aktif.'; };
+    q.addEventListener('input', cek); q.addEventListener('change', cek); cek();
     return;
   }
   modal(close.length === 1 ? 'Arsipkan ' + esc(close[0]) + '?' : 'Arsipkan ' + close.length + ' kontrak?', `<div class="muted" style="font-size:13px">Alasan: <b>Selesai</b>. Kontrak CLOSE yang diarsipkan tidak tampil di daftar aktif dan Perlu Perhatian; nilai akhirnya tetap ditulis sekali ke sheet unit. Data tetap tersimpan dan bisa dikembalikan dari filter <b>Diarsipkan</b>.</div>
@@ -982,10 +986,14 @@ function restoreModal(ids, selesai) {
       toast(ok + ' kontrak dikembalikan ke aktif' + (ids.length - ok ? ' · ' + (ids.length - ok) + ' gagal' : '') + '.'); if (selesai) selesai(); } }]);
 }
 /** v4.7.0: kontrak dobel digabung ke kontrak tujuan: nomor (dan nomor lain) jadi alias tujuan, kontrak ini diarsipkan "Dobel". */
+function tujuanGabung(kid, q) {
+  const qq = String(q || '').trim(), nk = KD.normKey(qq); if (!qq) return null;
+  return semuaKontrak().find(b => b.k.KontrakID !== kid && !KD.bool(b.k.Arsip) && (b.k.KontrakID.toUpperCase() === qq.toUpperCase() || (nk && (b.k.NoKontrakNorm === nk || (b.alias || []).some(a => a.AliasNorm === nk))))) || null;
+}
 function gabungKontrak(kid, q, cat, selesai) {
-  const src = kontrak(kid), qq = String(q || '').trim(), nk = KD.normKey(qq);
-  if (!qq) { toast('Isi nomor kontrak atau ID tujuan.', true); return false; }
-  const tj = semuaKontrak().find(b => b.k.KontrakID !== kid && !KD.bool(b.k.Arsip) && (b.k.KontrakID.toUpperCase() === qq.toUpperCase() || (nk && (b.k.NoKontrakNorm === nk || (b.alias || []).some(a => a.AliasNorm === nk)))));
+  const src = kontrak(kid);
+  if (!String(q || '').trim()) { toast('Isi nomor kontrak atau ID tujuan.', true); return false; }
+  const tj = tujuanGabung(kid, q);
   if (!tj) { toast('Kontrak tujuan tidak ditemukan di kontrak aktif.', true); return false; }
   const nomor = [src.k.NoKontrak].concat((src.alias || []).map(a => a.NoAsli)).filter(no => { const n = KD.normKey(no); return n && n !== tj.k.NoKontrakNorm && !(tj.alias || []).some(a => a.AliasNorm === n); });
   const unik = [...new Map(nomor.map(no => [KD.normKey(no), no])).values()];
