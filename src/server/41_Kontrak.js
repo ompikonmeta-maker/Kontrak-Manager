@@ -642,8 +642,12 @@ AKSI['pengaturan.tahap'] = { izin: 'pengaturan.kelola', ubah: true, fn: function
   });
   wajib_(list.filter(function (r) { return r.Aktif === 'TRUE' && r.Penutup === 'TRUE'; }).length === 1, 'Harus ada tepat satu tahap penutup yang aktif.');
   wajib_(list.some(function (r) { return r.Aktif === 'TRUE' && r.Penutup !== 'TRUE'; }), 'Harus ada minimal satu tahap aktif yang bukan penutup.');
-  var open = bastOpenPerTahap_();
-  list.forEach(function (r) { if (r.Aktif !== 'TRUE' && open[r.Kode]) throw Repo.galat('MASIH_DIPAKAI', 'Tahap ' + r.Label + ' masih dipakai ' + open[r.Kode] + ' BAST OPEN. Pindahkan dulu ke tahap lain.'); });
+  var open = bastOpenPerTahap_(), refT = KD.siapkanRef(refRaw_());
+  list.forEach(function (r) { if (r.Aktif !== 'TRUE' && open[r.Kode]) {   // v5.20.1: sebut yang ada di kontrak diarsipkan / ikut kelompok, karena angka di layar tidak menghitungnya
+    var ars = {}, nA = 0; Repo.semua('Kontrak').forEach(function (k) { if (KD.bool(k.Arsip) || KD.t(k.IndukID)) ars[k.KontrakID] = 1; });
+    Repo.semua('BAST').forEach(function (b) { if (b.KodeTahap === r.Kode && ars[b.KontrakID] && !KD.bool(b.Dihapus) && !KD.bastClose(b, refT)) nA++; });
+    throw Repo.galat('MASIH_DIPAKAI', 'Tahap ' + r.Label + ' masih dipakai ' + open[r.Kode] + ' BAST OPEN' + (nA ? ' (' + nA + ' di kontrak yang diarsipkan atau ikut kelompok)' : '') + '. Pindahkan dulu ke tahap lain.');
+  } });
   var lamaPenutup = Repo.semua('Ref_Tahap').filter(function (r) { return KD.bool(r.Penutup); }).map(function (r) { return r.Kode; }).join();
   list.forEach(function (r) { if (r.Penutup === 'TRUE' && lamaPenutup.split(',').indexOf(r.Kode) < 0 && open[r.Kode]) throw Repo.galat('VALIDASI', 'Tahap ' + r.Label + ' masih berisi BAST OPEN; tidak bisa dijadikan penutup.'); });
   var berubah = simpanDaftar_(ctx, 'Ref_Tahap', list, 'Kode', 'Tahap');

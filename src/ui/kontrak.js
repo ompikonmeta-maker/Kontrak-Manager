@@ -109,7 +109,10 @@ const QUICK = [
   ['grup', 'BAKD / BAST Eksepsi', b => !!(KD.t(b.k.Grup) || ikutGrup(b.k))],
   ['preceding', 'Preceding', b => b.k.Ikut === 'PRECEDING' || b.k.SumberAwal === 'PRECEDING'],
   ['adendum', 'Adendum', b => KD.adendumKe(b) > 0],
-  ['perikatan', 'BAKD belum ada nomor perikatan', b => bakdTanpaNomor(b.k)]
+  ['perikatan', 'BAKD belum ada nomor perikatan', b => bakdTanpaNomor(b.k)],
+  // v5.20.1: kenapa angka CLOSE beda dengan Laporan
+  ['dobel', 'Tidak dihitung di Laporan', b => !dihitungLap(b)],
+  ['tanpasertim', 'CLOSE tanpa tanggal Sertim AR', b => b.k.StatusKontrak === 'CLOSE' && dihitungLap(b) && !sertimAkhir(b)]
 ];
 /** Jumlah BAST close & total (BAST yang dihapus tidak dihitung). */
 function hitungBast(b) { const l = KD.hidup(b.bast); return { n: l.length, close: l.filter(x => KD.bastClose(x, D.ref)).length }; }
@@ -120,6 +123,13 @@ function lolosStatus(b, st) {
   if (KD.bool(b.k.Arsip)) return false;
   if (st === 'CLOSE') return b.k.StatusKontrak === 'CLOSE' || parsialJalan(b);   // parsial tampil di OPEN dan CLOSE
   return !st || b.k.StatusKontrak === st;
+}
+/** v5.20.1: Kontrak › CLOSE bisa lebih besar dari Laporan. Bedanya ditulis, dan kontraknya bisa dibuka. */
+function catatanLaporan() {
+  const c = kontrakAktif().filter(b => b.k.StatusKontrak === 'CLOSE'), dobel = c.filter(b => !dihitungLap(b)).length, tanpa = c.filter(b => dihitungLap(b) && !sertimAkhir(b)).length;
+  if (!dobel && !tanpa) return '';
+  const nf = n => n.toLocaleString('id-ID'), sebab = [dobel ? `<button type="button" class="lnkb" data-klap="dobel">${nf(dobel)} nomor kelompok atau preceding</button> supaya tidak dobel` : '', tanpa ? `<button type="button" class="lnkb" data-klap="tanpasertim">${nf(tanpa)} kontrak</button> belum punya tanggal Sertim AR` : ''].filter(Boolean);
+  return `<div class="muted ktnote">Laporan menghitung ${nf(c.length - dobel - tanpa)} dari ${nf(c.length)} kontrak CLOSE. Tidak dihitung: ${sebab.join(', dan ')}.</div>`;
 }
 /** Kolom Tahap: satu kontrak banyak BAST → status setiap BAST terlihat tanpa diklik (C10). */
 function tahapSel(b) {
@@ -226,6 +236,7 @@ function viewKontrak() {
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px;padding-top:10px">
    <div class="ktabs" role="group" aria-label="Status">${[['OPEN', 'OPEN'], ['CLOSE', 'CLOSE'], ['', 'Semua'], ['ARSIP', 'Diarsipkan']].map(([v, l]) => `<button data-kst="${v}" class="${f.st === v ? 'on' : ''}" aria-pressed="${f.st === v}"${ketTab(v)}>${l}<small>${nTab(v).toLocaleString('id-ID')}</small></button>`).join('')}</div>
    ${nPar && f.st !== 'ARSIP' ? (() => { const o = nTab('OPEN'), c = nTab('CLOSE'), a = nTab(''); return `<div class="muted ktnote">${nPar.toLocaleString('id-ID')} kontrak sebagian BAST-nya selesai: dihitung di OPEN dan CLOSE, sekali di Semua${o + c - nPar === a ? ` (${o.toLocaleString('id-ID')} + ${c.toLocaleString('id-ID')} − ${nPar.toLocaleString('id-ID')} = ${a.toLocaleString('id-ID')})` : ''}. Diarsipkan tidak masuk Semua.</div>`; })() : ''}
+   ${f.st === 'CLOSE' ? catatanLaporan() : ''}
    <div class="ktools">
     <div class="search">${ic('search', 's')}<input id="kq" placeholder="Cari nomor, SO/MI, pelanggan" value="${esc(f.q)}" autocomplete="off"></div>
     <button class="btn fbtn" id="kfBtn" aria-expanded="${S.kfOpen}">${ic('filter', 's')}<span>Filter</span>${aktifF.length ? `<span class="bdg">${aktifF.length}</span>` : ''}</button>
@@ -300,6 +311,7 @@ function bindKontrak() {
     ulang(); });
   { const ks = [...$$c('.kksg')], kunci = ks.length ? JSON.stringify(S.kf) : ''; if (ks.length && S.kosongK !== kunci) ks.forEach(e => Gerak.masuk(e)); S.kosongK = kunci; }
   $$c('[data-kst]').forEach(b => b.onclick = () => { S.kf.st = b.dataset.kst; ulang(); });
+  $$c('[data-klap]').forEach(b => b.onclick = () => { S.kf.quick = b.dataset.klap; ulang(); });
   $$c('[data-kq]').forEach(b => b.onclick = () => { S.kf.quick = S.kf.quick === b.dataset.kq ? '' : b.dataset.kq; ulang(); });
   if ($c('#kqMore')) $c('#kqMore').onclick = e => { e.stopPropagation(); const base = semuaKontrak().filter(b => lolosStatus(b, S.kf.st));
     menuAksi($c('#kqMore'), QUICK.filter(x => QUICK_UTAMA.indexOf(x[0]) < 0).map(([k, l, fn]) => ({ i: S.kf.quick === k ? 'check' : 'filter', l, s: base.filter(fn).length.toLocaleString('id-ID') + ' kontrak', fn: () => { S.kf.quick = S.kf.quick === k ? '' : k; ulang(); } }))); };

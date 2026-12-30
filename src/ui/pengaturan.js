@@ -59,17 +59,23 @@ function saranHuruf(L) {
   if (!xs.length || xs.map(x => x.Label).join('|') === sudah) return '';
   return `<div class="saran">${ic('info', 's')}<span>${xs.length} label huruf besar semua. Ubah jadi ${xs.slice(0, 3).map(x => `"${esc(kalimat(x.Label))}"`).join(', ')}${xs.length > 3 ? ', …' : ''}?</span><button type="button" class="btn sm" id="capsUbah">Ubah</button><button type="button" class="btn sm ghost" id="capsBiar">Biarkan</button></div>`;
 }
-function jumlahOpenPerTahap() { const n = {}; semuaKontrak().forEach(b => KD.bastOpen(b, D.ref).forEach(x => { n[x.KodeTahap] = (n[x.KodeTahap] || 0) + 1; })); return n; }
+/** v5.20.1: BAST berjalan per tahap, sama dengan Beranda. yg 'arsip' / 'ikut' = sisanya: milik kontrak yang diarsipkan / yang ikut kelompok. */
+function jumlahOpenPerTahap(yg) {
+  const n = {};
+  semuaKontrak().forEach(b => { if ((KD.bool(b.k.Arsip) ? 'arsip' : KD.t(b.k.IndukID) ? 'ikut' : '') !== (yg || '')) return; KD.bastOpen(b, D.ref).forEach(x => { n[x.KodeTahap] = (n[x.KodeTahap] || 0) + 1; }); });
+  return n;
+}
 function setTahap() {
-  const L = S.set.draft, open = jumlahOpenPerTahap(), nK = semuaKontrak().filter(b => KD.bastOpen(b, D.ref).length).length, totB = Object.keys(open).reduce((a, k) => a + open[k], 0);
+  const L = S.set.draft, open = jumlahOpenPerTahap(), arsip = jumlahOpenPerTahap('arsip'), ikut = jumlahOpenPerTahap('ikut'), nK = kontrakAktif().filter(b => bastJalan(b).length).length, tot = o => Object.keys(o).reduce((a, k) => a + o[k], 0), totB = tot(open);
+  const plusA = (a, i) => (a ? `<div class="muted arsn" title="BAST berjalan di kontrak yang diarsipkan. Tidak dihitung di Beranda dan menu Kontrak.">+${a.toLocaleString('id-ID')} diarsipkan</div>` : '') + (i ? `<div class="muted arsn" title="Sisa BAST milik kontrak yang ikut BAKD, BAST Eksepsi, atau preceding. Prosesnya sudah diwakili BAST kelompoknya.">+${i.toLocaleString('id-ID')} ikut kelompok</div>` : '');
   return `<div class="card"><h2>Tahapan BAST/BAA ${tip('Urutan menentukan maju/mundur. Kode tidak bisa diubah setelah dibuat. Tahap tidak dihapus, hanya dinonaktifkan (ditolak selama masih ada BAST OPEN di tahap itu). Harus ada tepat satu tahap penutup aktif. Mengubah urutan atau penutup menghitung ulang semua kontrak.')} <small>${L.length} tahap</small><span class="sp"></span>${tandaSimpan(S.set.st, S.set.stJam, S.set.stPesan)}<button class="btn sm" id="tAdd">${ic('add', 's')}Tahap baru</button></h2>
    ${saranHuruf(L)}
    <div class="tbl-wrap"><table class="t" data-hpk="tahap" data-rk="2,6"><thead><tr><th>Urutan</th><th class="dim" style="font-size:11.5px">Kode sistem</th><th style="width:40%">Label</th><th>Batas umur (hari)</th><th>Penutup</th><th>Aktif</th><th class="num">BAST berjalan ${tip('Satu kontrak bisa punya beberapa BAST. Grafik Beranda dihitung per kontrak, jadi angkanya bisa lebih kecil.', 1)}</th></tr></thead><tbody>
    ${L.map((x, i) => `<tr><td>${geser(i, L.length)}</td><td>${x._baru ? `<input class="inp mono" data-tf="Kode" data-i="${i}" aria-label="Kode baris ${i + 1}" value="${esc(x.Kode)}" style="max-width:150px" placeholder="KODE_BARU">` : `<span class="mono dim kdm" style="font-size:11.5px">${esc(x.Kode)}</span>`}</td>
      <td><input class="inp setlbl" data-tf="Label" data-i="${i}" aria-label="Label baris ${i + 1}" value="${esc(x.Label)}" maxlength="60">${x._baru ? '' : `<span class="kdi">${tip('Kode sistem: <span class="mono">' + esc(x.Kode) + '</span>')}</span>`}</td><td><input class="inp tnum" data-tf="BatasAgingHari" data-i="${i}" aria-label="Batas umur (hari) baris ${i + 1}" value="${esc(x.BatasAgingHari)}" style="max-width:90px" inputmode="numeric"></td>
      <td><input type="radio" name="penutup" data-pen="${i}" ${KD.bool(x.Penutup) ? 'checked' : ''} aria-label="Penutup"></td><td>${tog('aktif', i, x.Aktif, 'Aktif')}</td>
-     <td class="num">${KD.bool(x.Penutup) ? '<span class="pill p-dim">penutup</span> <span class="muted">—</span>' : open[x.Kode] ? `<button class="btn sm ghost" data-pindah="${esc(x.Kode)}" title="Pindahkan BAST OPEN ke tahap lain">${open[x.Kode]} · pindahkan</button>` : '<span class="muted">0</span>'}</td></tr>`).join('')}
-   <tr class="ttot"><td colspan="6"><b>Total</b></td><td class="num"><b class="tnum">${totB.toLocaleString('id-ID')} BAST · ${nK.toLocaleString('id-ID')} kontrak</b></td></tr>
+     <td class="num">${KD.bool(x.Penutup) ? '<span class="pill p-dim">penutup</span> <span class="muted">—</span>' : open[x.Kode] || arsip[x.Kode] || ikut[x.Kode] ? `<button class="btn sm ghost" data-pindah="${esc(x.Kode)}" title="Pindahkan BAST OPEN ke tahap lain">${open[x.Kode] || 0} · pindahkan</button>${plusA(arsip[x.Kode], ikut[x.Kode])}` : '<span class="muted">0</span>'}</td></tr>`).join('')}
+   <tr class="ttot"><td colspan="6"><b>Total</b></td><td class="num"><b class="tnum">${totB.toLocaleString('id-ID')} BAST · ${nK.toLocaleString('id-ID')} kontrak</b>${plusA(tot(arsip), tot(ikut))}</td></tr>
    </tbody></table></div></div>`;
 }
 function setKendala() {
@@ -286,8 +292,8 @@ async function simpanPengaturan() {
   }
 }
 function pindahTahapMassal(dari) {
-  const n = jumlahOpenPerTahap()[dari] || 0, tujuan = D.ref.tahap.filter(t => t.Aktif && !t.Penutup && t.Kode !== dari);
-  modal('Pindahkan BAST dari ' + esc(labelTahap(dari)), `<div class="muted">${n} BAST OPEN di tahap ini dipindahkan sekaligus. Setiap perpindahan tercatat di riwayat & Log.</div>
+  const nA = (jumlahOpenPerTahap('arsip')[dari] || 0) + (jumlahOpenPerTahap('ikut')[dari] || 0), n = (jumlahOpenPerTahap()[dari] || 0) + nA, tujuan = D.ref.tahap.filter(t => t.Aktif && !t.Penutup && t.Kode !== dari);
+  modal('Pindahkan BAST dari ' + esc(labelTahap(dari)), `<div class="muted">${n} BAST OPEN di tahap ini${nA ? ` (termasuk ${nA} di kontrak yang diarsipkan atau ikut kelompok)` : ''} dipindahkan sekaligus. Setiap perpindahan tercatat di riwayat & Log.</div>
    <label class="of"><span>Ke tahap</span><select class="inp" id="ptKe">${opsi(tujuan.map(t => [t.Kode, t.Label]))}</select></label>
    <label class="of"><span>Keterangan</span><input class="inp" id="ptKet" maxlength="200" placeholder="mis. tahap digabung"></label>`,
    [{ l: 'Batal' }, { l: 'Pindahkan', pri: true, fn: d => {

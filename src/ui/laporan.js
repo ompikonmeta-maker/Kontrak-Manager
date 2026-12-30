@@ -81,7 +81,7 @@ function lpHasil() {
    ${lpDaftar(L)}
    <div class="card"><details class="arti"><summary>Arti angka</summary><dl class="kv" style="font-size:13px;margin-top:10px">
     <dt>Kontrak terdaftar</dt><dd>Kontrak masuk / didaftarkan di SKM pada periode itu (tanggal paling awal dari: dibuat, mulai tahap BAST, atau riwayat tahap; untuk data import lama dipakai tanggal dari file bila ada).</dd>
-    <dt>Kontrak CLOSE</dt><dd>Kontrak CLOSE <b>dan</b> punya tanggal Sertim AR (serah terima AR) di periode itu (= selesai). Tanggal = tanggal Sertim AR terakhir. CLOSE tanpa tanggal Sertim AR tidak dihitung.</dd>
+    <dt>Kontrak CLOSE</dt><dd>Kontrak CLOSE <b>dan</b> punya tanggal Sertim AR (serah terima AR) di periode itu (= selesai). Tanggal = tanggal Sertim AR terakhir. CLOSE tanpa tanggal Sertim AR tidak dihitung. Nomor kelompok BAST Eksepsi, serta kontrak yang ikut BAKD atau preceding, juga tidak dihitung supaya tidak dobel. Karena itu angkanya bisa lebih kecil dari Kontrak › CLOSE.</dd>
     <dt>Kontrak CANCEL</dt><dd>Kontrak yang diarsipkan karena kendala CANCEL di periode itu. Tidak dihitung CLOSE.</dd>
     <dt>BAST Done</dt><dd>Jumlah BAST dengan tanggal BAST Done di periode itu.</dd>
     <dt>Kontrak OPEN</dt><dd>Kontrak yang sudah masuk dan belum selesai/keluar di hari terakhir periode (atau hari ini bila periode berjalan).</dd>

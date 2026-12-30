@@ -9,6 +9,8 @@ function siapkanLingkup() {
 const kontrakAktif = () => semuaKontrak().filter(b => !KD.bool(b.k.Arsip));
 const hariTahap = x => KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr());
 const batasTahap = kode => Number((T(kode) || {}).BatasAgingHari) || 14;
+/** v5.20.1: BAST berjalan yang dihitung di Beranda, Kontrak, dan Aturan. Kontrak yang ikut kelompok diwakili BAST kelompoknya, jadi sisa BAST miliknya sendiri tidak dihitung. */
+const bastJalan = b => KD.t(b.k.IndukID) ? [] : KD.bastOpen(b, D.ref);
 const kendBatas = () => Number(D.cfg.KENDALA_BATAS_HARI) || 14;
 const bastLewat = b => KD.bastOpen(b, D.ref).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
 const PARSIAL_IMPORT = 'BAST parsial (dari data lama)';
@@ -16,11 +18,13 @@ const parsialImport = b => KD.hidup(b.bast).some(x => String(x.Keterangan).index
 function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '' }, patch); S.kpg = 1; go('kontrak'); }
 
 /* ---------------- Dashboard (§10) ---------------- */
-/** v5.9.0: bulan Takeout kontrak CLOSE = bulan tanggal Sertim AR terbaru (semua BAST); tanpa Sertim → bulan TglClose. '' bila belum CLOSE. */
+/** v5.20.1: aturan sama dengan Laporan (lap.js). Kontrak BAST Eksepsi memakai BAST kelompoknya; nomor kelompok Eksepsi & kontrak yang ikut BAKD/preceding tidak dihitung dua kali. */
+const dihitungLap = b => KD.peranHitung([b.k])[b.k.KontrakID].dihitung;
+const sertimAkhir = b => { const i = b.k.Ikut === 'EKSEPSI' ? kontrak(b.k.IndukID) : null; return KD.hidup((i || b).bast).map(x => String(x.TglSertimAR || '').slice(0, 10)).filter(Boolean).sort().pop() || ''; };
+/** Bulan Takeout kontrak CLOSE = bulan tanggal Sertim AR terakhir. '' bila belum CLOSE, tidak dihitung Laporan, atau tanggal Sertim kosong / belum tiba. */
 function bulanTakeout(b) {
-  if (b.k.StatusKontrak !== 'CLOSE') return '';
-  const s = KD.hidup(b.bast).map(x => String(x.TglSertimAR || '').slice(0, 10)).filter(Boolean).sort().pop();
-  return (s || String(b.k.TglClose || '')).slice(0, 7);
+  if (b.k.StatusKontrak !== 'CLOSE' || !dihitungLap(b)) return '';
+  const s = sertimAkhir(b); return s && s <= (D.hariIni || hariIniStr()) ? s.slice(0, 7) : '';
 }
 /** v5.0.0 · batang per tahap (menggantikan lintasan orbit). Kelas .pnode + data-tahap tetap dipakai (klik → daftar kontrak tahap itu). */
 function tahapBars(list) {
@@ -100,11 +104,13 @@ function viewDash() {
   siapkanLingkup();
   const mine = b => !S.dMine || b.k.PIC === S.me.alias;
   const AK = kontrakAktif().filter(mine), open = AK.filter(b => b.k.StatusKontrak === 'OPEN'), bulan = (D.hariIni || hariIniStr()).slice(0, 7);
-  const bastOpen = open.reduce((a, b) => a + KD.bastOpen(b, D.ref).length, 0) + AK.filter(b => b.k.StatusKontrak !== 'OPEN').reduce((a, b) => a + KD.bastOpen(b, D.ref).length, 0);
-  const nLebih = AK.filter(b => KD.bastOpen(b, D.ref).length > 1).length;   // v5.12.0 (1.4)
+  const bastOpen = AK.reduce((a, b) => a + bastJalan(b).length, 0);
+  const nLebih = AK.filter(b => bastJalan(b).length > 1).length;   // v5.12.0 (1.4)
   const nilai = open.reduce((a, b) => a + (Number(b.k.NilaiKontrak) || 0), 0);
   const kend = AK.reduce((a, b) => a + KD.kendalaAktif(b).length, 0), kendLama = AK.reduce((a, b) => a + KD.kendalaAktif(b).filter(x => (KD.hariSejak(x.Mulai, D.hariIni) || 0) > kendBatas()).length, 0);
   const closeN = AK.filter(b => bulanTakeout(b) === bulan).length;   // v5.9.0: bulan tanggal Sertim AR, bukan tanggal input
+  const tanpaSertim = AK.filter(b => b.k.StatusKontrak === 'CLOSE' && dihitungLap(b) && !sertimAkhir(b)).length;
+  const tipClose = tanpaSertim ? tip(`${tanpaSertim.toLocaleString('id-ID')} kontrak CLOSE belum punya tanggal Sertim AR, jadi tidak dihitung di bulan mana pun. Di Laporan juga begitu.`) : '';
   // v5.12.0 (1.1): dikelompokkan (tanpa tanggal/awalan), paling banyak 6 kelompok + "Lainnya"
   const ku = {}; open.forEach(b => { const g = kelompokSI(b.k.KendalaUmum); if (g) ku[g] = (ku[g] || 0) + 1; });
   const kuUrut = Object.keys(ku).sort((a, b) => ku[b] - ku[a]), kuLain = kuUrut.slice(6);
@@ -126,7 +132,7 @@ function viewDash() {
    ${kpi('BAST OPEN' + tip('Jumlah dokumen BAST/BAA yang belum selesai. Satu kontrak bisa punya lebih dari satu BAST (parsial, mis. per lokasi), jadi angka ini bisa lebih besar dari Kontrak OPEN.'), bastOpen.toLocaleString('id-ID'), nLebih ? nLebih.toLocaleString('id-ID') + ' kontrak punya lebih dari 1 BAST' : 'tiap kontrak punya 1 BAST', 'flag', '', bastOpen)}
    ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart', '', nilai)}
    ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'alert', kend ? 'var(--crit)' : '', kend)}
-   ${kpi('Close bulan ini', closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '', closeN, 1)}
+   ${kpi('Close bulan ini' + tipClose, closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '', closeN, 1)}
   </div>
   <div class="g2v">
    <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST OPEN paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas umur di tahap itu. Takeout = kontrak yang tanggal Sertim AR-nya di bulan ini (bukan tanggal input).')}</h3></div>

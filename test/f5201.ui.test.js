@@ -1,0 +1,67 @@
+// v5.20.1 · perbaikan Bagian A dari analisa UI/UX: angka antarhalaman, alarm, kartu Beranda, batang Takeout, bar aksi, layar sempit.
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const { createGas } = require('./helpers/fakegas'); const { createUnit } = require('./helpers/fakeunit'); const { chromium } = require('playwright');
+const BRIDGE = fs.readFileSync(path.join(__dirname, 'f4a.ui.test.js'), 'utf8').match(/const BRIDGE = `([\s\S]*?)`;/)[1].replace(/\\\//g, '/');
+const URL = 'https://script.google.com/macros/s/AKfycbUNIT_X/exec', RAH = 'rahasia-sangat-khusus-77', N = 34, NA = 28;
+const ok = r => { assert.ok(r.ok, JSON.stringify(r).slice(0, 400)); return r.data; };
+
+/** N kontrak biasa + kelompok BAST Eksepsi (2 kontrak, Sertim bulan lalu, ditutup hari ini) + 1 kontrak CANCEL (arsip) yang BAST-nya masih jalan + NA alarm "diubah di luar SKM". */
+function siapkan() {
+  const rows = [['NO', 'NOMOR WO', 'UPDATE SI', 'UIC']]; for (let i = 1; i <= N; i++) rows.push([i, `KL.${String(i).padStart(3, '0')}/HK.810/DES-0${i % 10}/2026`, i <= NA ? 'tulisan unit lain ' + i : '', 'SO-FF']);
+  const unit = createUnit({ url: URL, secret: RAH, nama: 'Billcom 2026', tabs: { DATA: rows } }), g = createGas({ units: [unit] }); g.ctx.setup();
+  const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1], t = g.api(null, 'login', { username: 'admin', password: pw }).data.token;
+  g.api(t, 'gantiPassword', { baru: 'Rahasia2026' }); g.api(t, 'users.simpan', { username: 'admin', nama: 'Admin', alias: 'omPik', role: 'ADMIN' });
+  const hari = g.ctx.hariIni_(), y = +hari.slice(0, 4), m = +hari.slice(5, 7), lalu = m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+  const K = kid => g.tab('Kontrak').find(x => x.KontrakID === kid), B = kid => g.tab('BAST').filter(b => b.KontrakID === kid);
+  const kop = (kid, op, data) => g.api(t, 'kontrak.op', { op, kid, versi: K(kid).Version, bundle: { bast: B(kid), order: [], kend: g.tab('Kendala').filter(x => x.KontrakID === kid), alias: g.tab('KontrakAlias').filter(x => x.KontrakID === kid) }, data });
+  const buat = (f, tahapAwal) => ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', data: { f: Object.assign({ JudulKontrak: 'J' }, f), tahapAwal } })).bundle.k.KontrakID;
+  const id = []; for (let i = 1; i <= N; i++) id.push(buat({ NoKontrak: rows[i][1], NamaPelanggan: 'Bank Contoh ' + i, EndCustomer: 'Bank Contoh ' + i, PIC: i <= 20 ? 'omPik' : '', NilaiKontrak: '9600000', Segment: 'BPM' }, 'KOMPULIR'));
+  const done = kid => { if (!B(kid).length) ok(kop(kid, 'bast.tambah', { DokTagih: 'BAST' })); const b = B(kid)[0].BASTID; ok(kop(kid, 'bast.tahap', { id: b, ke: 'BAST_DONE', TglBastDone: lalu + '-03' })); return b; };
+  const tutup = (kid, tgl) => ok(kop(kid, 'bast.tahap', { id: done(kid), ke: 'TAKEOUT', TglSertimAR: tgl, PenerimaAR: 'X' }));
+  const e1 = buat({ NoKontrak: 'EK.1/2026', NamaPelanggan: 'PT E' }), e2 = buat({ NoKontrak: 'EK.2/2026', NamaPelanggan: 'PT E' });
+  ok(g.api(t, 'grup.atur', { aksi: 'buat', jenis: 'EKSEPSI', nilai: '300000000', kids: [e1, e2] })); tutup(g.tab('Kontrak').find(x => x.Grup === 'EKSEPSI').KontrakID, lalu + '-20');
+  tutup(id[N - 2], lalu + '-21'); tutup(id[N - 3], hari);                                    // 1 selesai bulan lalu, 1 selesai hari ini
+  done(id[N - 1]); ok(kop(id[N - 1], 'kendala.pilih', { Jenis: 'CANCEL', UpdateDetil: 'batal, surat 05/12', UIC: 'COMM-BPM' })); done(id[0]); done(id[1]);
+  ok(kop(id[2], 'kendala.pilih', { Jenis: 'KENDALA_CUST', UpdateDetil: 'menunggu' }));
+  const T = { Nama: 'Billcom', WebAppUrl: URL, ModeTab: 'FIXED', TabNama: 'DATA', BarisHeader: '1', FilterJudul: 'UIC', FilterTeks: 'FF' }, KL = [{ Field: 'KUNCI', Arah: 'KUNCI', JudulHeader: 'NOMOR WO', KolomTerakhir: 'B' }, { Field: 'UPDATE_SI', Arah: 'TULIS', JudulHeader: 'UPDATE SI', KolomTerakhir: 'C' }];
+  const tid = ok(g.api(t, 'target.simpan', { target: T, kolom: KL, rahasia: RAH })).id; ok(g.api(t, 'target.tes', { id: tid })); g.clock.tambah(61000);
+  ok(g.api(t, 'target.update', { id: tid })); g.clock.tambah(61000);
+  const d = unit.tab('DATA').data; for (let i = 1; i <= NA; i++) d[i][2] = 'diubah unit ' + i; g.clock.tambah(61000); ok(g.api(t, 'target.cek', { id: tid })); g.clock.tambah(61000);
+  return { g, t, unit, id, tid, hari, lalu, y };
+}
+async function buka(X, br, viewport, hp) {
+  const c = await br.newContext({ viewport, hasTouch: !!hp, isMobile: !!hp }), page = await c.newPage(); page.galat = []; page.on('pageerror', e => page.galat.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); await page.exposeFunction('__gas', async (k, a) => JSON.stringify(X.g.api(...JSON.parse(a))));
+  await page.route('http://skm.test/**', r => r.fulfill({ body: '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + BRIDGE + X.g.ctx.UI_HTML, contentType: 'text/html; charset=utf-8' }));
+  await page.goto('http://skm.test/'); await page.waitForSelector('#lform'); await page.fill('#lu', 'admin'); await page.fill('#lp', 'Rahasia2026'); await page.click('#lbtn');
+  await page.waitForFunction(() => typeof S !== 'undefined' && S.me && D.siap && document.querySelector('#content .bkpis'), null, { timeout: 8000 }).catch(async e => { throw new Error('beranda tidak muncul: ' + JSON.stringify(await page.evaluate(() => [typeof S, (document.getElementById('content')||{}).innerText, document.body.innerText.slice(0,300)])) + page.galat.join()); });
+  await page.waitForFunction(() => !document.querySelector('#login:not([hidden]) #lform')); await page.evaluate(() => document.querySelectorAll('#tur').forEach(x => x.remove())); await page.waitForTimeout(1200); return page;
+}
+const kotak = (p, s) => p.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; }, s);
+
+test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
+  const X = siapkan(), br = await chromium.launch(); t.after(() => br.close());
+  const p = await buka(X, br, { width: 1366, height: 900 });
+
+  await t.test('A6: Beranda, Kontrak, Laporan, dan Aturan memakai hitungan yang sama', async () => {
+    const L = ok(X.g.api(X.t, 'laporan.buat', { periode: { jenis: 'BULAN', bulan: X.hari.slice(0, 7) }, filter: {} })), LT = ok(X.g.api(X.t, 'laporan.buat', { periode: { jenis: 'RENTANG', dari: X.lalu, sampai: X.hari.slice(0, 7) }, filter: {} }));
+    const a = await p.evaluate(() => { const b = D.hariIni.slice(0, 7); return { takeout: +document.querySelector('.vbar.closer .vn').textContent, kartu: +document.querySelectorAll('.bkpis .kpi .v')[4].dataset.n, open: +document.querySelectorAll('.bkpis .kpi .v')[0].dataset.n, bln: kontrakAktif().filter(x => bulanTakeout(x) === b).map(x => x.k.NoKontrak) }; });
+    assert.equal(a.takeout, L.ringkas.selesai, 'batang Takeout = Laporan bulan ini'); assert.equal(a.kartu, L.ringkas.selesai); assert.equal(L.ringkas.selesai, 1);
+    assert.equal(LT.ringkas.selesai, 4, 'EK.1, EK.2, dan 1 kontrak bulan lalu + 1 bulan ini');
+    assert.equal(await p.evaluate(b => kontrakAktif().filter(x => bulanTakeout(x) === b).length, X.lalu), 3, 'kontrak BAST Eksepsi masuk bulan Sertim kelompoknya, bukan bulan input');
+    // Kontrak › CLOSE: 5 (termasuk nomor kelompok), Laporan 4 → bedanya tertulis dan bisa dibuka
+    await p.evaluate(() => goKontrak({ st: 'CLOSE' })); await p.waitForSelector('.ktnote [data-klap]');
+    assert.match(await p.textContent('.ktnote'), /Laporan menghitung 4 dari 5 kontrak CLOSE\. Tidak dihitung: 1 nomor kelompok/);
+    await p.click('[data-klap="dobel"]'); assert.equal(await p.evaluate(() => terfilter().length + '|' + terfilter()[0].k.Grup), '1|EKSEPSI');
+    // Aturan › Tahap: kontrak yang diarsipkan disebut terpisah
+    await p.evaluate(() => { S.set.tab = 'tahap'; S.set.draft = null; go('pengaturan'); }); await p.waitForSelector('.ttot');
+    const bd = await p.evaluate(() => document.querySelector('[data-pindah="BAST_DONE"]').closest('td').innerText.replace(/\s+/g, ' '));
+    assert.equal(bd, '2 · pindahkan +1 diarsipkan'); assert.equal(await p.evaluate(() => kontrakAktif().filter(b => b.k.StatusKontrak === 'OPEN' && b.k.TahapKontrak === 'BAST_DONE').length), 2);
+    assert.match(await p.textContent('.ttot'), new RegExp(a.open + ' kontrak\\s*\\+1 diarsipkan\\s*\\+2 ikut kelompok'), 'jumlah kontrak = Kontrak OPEN di Beranda');
+    // mematikan tahap yang masih dipakai: pesan menyebut yang diarsipkan
+    const r = X.g.api(X.t, 'pengaturan.tahap', { list: X.g.tab('Ref_Tahap').map(x => Object.assign({}, x, x.Kode === 'BAST_DONE' ? { Aktif: 'FALSE' } : {})) });
+    assert.equal(r.kode, 'MASIH_DIPAKAI'); assert.match(r.pesan, /3 BAST OPEN \(1 di kontrak yang diarsipkan atau ikut kelompok\)/);
+  });
+
+  await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat, []));
+});
