@@ -111,6 +111,42 @@ async function call(aksi, payload) {
     }
   }
 }
+/**
+ * v5.16.1: untuk Cek & Update (bisa lama). Sambungan putus ≠ gagal: server biasanya tetap menyelesaikannya, jadi hasilnya diambil lagi.
+ * Cek yang tidak pernah sampai ke server diulang sekali. Update TIDAK pernah diulang sendiri.
+ */
+const PUTUS = {};   // TargetID yang sedang menunggu hasil sesudah sambungan putus (tulisan di halaman Sheet unit)
+async function callTahan(aksi, payload) {
+  const cek = aksi === 'target.cek', nama = cek ? 'Cek' : 'Update', id = payload.id || '';
+  const putus = teks => ({ kode: 'PUTUS', pesan: teks });
+  const saran = cek ? ' Tidak ada yang ditulis. Klik Cek lagi.' : ' Klik Cek dulu untuk melihat sel yang belum tertulis, baru Update lagi.';
+  let ulang = 0;
+  for (let i = 1; ; i++) {
+    const _req = (Date.now().toString(36) + Math.random().toString(36).slice(2) + '00000000').slice(0, 20);
+    try { return await call(aksi, Object.assign({}, payload, { _req })); }
+    catch (e) {
+      if (!e || e.kode !== 'JARINGAN') throw e;
+      let h; if (id) PUTUS[id] = 1;
+      try { h = await tungguHasil(_req); } finally { delete PUTUS[id]; }
+      if (h.st === 'SELESAI') { if (h.jwb.ok) return h.jwb.data; if (h.jwb.antre && i < ANTRE_MAKS) continue; throw h.jwb; }
+      if (h.st === 'TIDAK_ADA') { if (cek && !ulang++) continue; throw putus('Sambungan ke server putus sebelum ' + nama + ' dimulai' + (cek ? ' (sudah dicoba 2 kali)' : '') + '. Periksa internet atau VPN.' + saran); }
+      if (h.st === 'BERHENTI') throw putus(nama + ' tidak selesai di server: lewat batas waktu Google (6 menit).' + (cek ? '' : ' Sebagian sel mungkin sudah tertulis.') + saran);
+      throw putus('Internet terputus, hasil ' + nama + ' belum bisa diambil. Sambungkan lagi internetnya.' + (cek ? saran : ' Update mungkin sudah selesai di server.' + saran));
+    }
+  }
+}
+async function tungguHasil(req) {
+  const t0 = Date.now(); let kosong = 0;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 4000 * (window.__jedaAntre ?? 1)));
+    let h = null; try { h = await callSekali('target.hasil', { req }); } catch (e) { if (!e || e.kode !== 'JARINGAN') throw e; }
+    if (h) {
+      if (h.st === 'SELESAI') return h;
+      if (h.st === 'JALAN') { kosong = 0; if (h.umur > 390000) return { st: 'BERHENTI' }; }
+      else if (++kosong >= 3) return h;
+    } else if (Date.now() - t0 > 420000 * (window.__jedaAntre ?? 1)) return { st: 'PUTUS' };
+  }
+}
 function callSekali(aksi, payload) {
   return new Promise((resolve, reject) => {
     if (!window.google || !google.script || !google.script.run) {
@@ -672,7 +708,7 @@ async function simple(aksi, payload, okMsg) {
 }
 function modalGagal(e) {
   if (e.kode === 'SESI_HABIS' || e.kode === 'WAJIB_GANTI') return;
-  modal(e.kode === 'ADMIN_TERAKHIR' || e.kode === 'IZIN_DITOLAK' || e.kode === 'PUNYA_RIWAYAT' ? 'Ditolak server' : 'Gagal', `<div class="note crit">${ic('shield', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div>`, [{ l: 'Mengerti', pri: true }]);
+  modal(e.kode === 'ADMIN_TERAKHIR' || e.kode === 'IZIN_DITOLAK' || e.kode === 'PUNYA_RIWAYAT' ? 'Ditolak server' : e.kode === 'PUTUS' || e.kode === 'JARINGAN' ? 'Sambungan putus' : 'Gagal', `<div class="note crit">${ic('shield', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div>`, [{ l: 'Mengerti', pri: true }]);
 }
 function confirmDelete(u) {
   modal('Hapus user?', `<div class="row" style="flex-wrap:nowrap;gap:14px">${ava(u, 44)}<div><b>${esc(u.nama)}</b><div class="mono dim">${esc(u.username)}</div></div></div><div class="muted">User ini belum pernah login atau melakukan aksi apa pun, jadi aman dihapus. Pembuatan dan penghapusannya tetap tercatat di Log.</div>`,

@@ -240,7 +240,7 @@ function bindSheetTab(b) {
   const kr = root.querySelector('#sKirim'); if (kr) kr.onclick = async () => {
     if (D.antre.some(a => a.kid === kid)) { toast('Tunggu perubahan kontrak ini tersimpan dulu.', true); return; }
     busy(kr, true, 'Mengirim…'); const hasil = [];
-    for (const p of x.posisi) { try { const r = await call('target.update', { id: p.TargetID, kid }); hasil.push(p.Nama + ': ' + (r.ditahan ? 'ditahan (' + kalAlarm((r.alarm[0] || {}).j) + ')' : r.batalTulis ? 'dibatalkan' : r.ditulis + ' sel')); } catch (e) { hasil.push(p.Nama + ': ' + (e.pesan || e)); } }
+    for (const p of x.posisi) { try { const r = await callTahan('target.update', { id: p.TargetID, kid }); hasil.push(p.Nama + ': ' + (r.ditahan ? 'ditahan (' + kalAlarm((r.alarm[0] || {}).j) + ')' : r.batalTulis ? 'dibatalkan' : r.ditulis + ' sel')); } catch (e) { hasil.push(p.Nama + ': ' + (e.pesan || e)); } }
     busy(kr, false); toast('Kirim ke sheet: ' + hasil.join(' · ')); muatSheetKontrak(kid, true); };
 }
 
@@ -322,7 +322,7 @@ function bindOtomatis() {
 async function pratinjauFilter(id, judul) {
   const t = S.gs.targets.find(x => x.TargetID === id), lp = layarProgres('Pratinjau filter ' + t.Nama, ['Cek saja dengan kolom filter "' + (judul || 'tanpa filter') + '" (tidak menulis)']);
   lp.langkah(0); let r;
-  try { r = await call('target.cek', { id, konfig: { target: { FilterJudul: judul, FilterTeks: t.FilterTeks || 'FF' } } }); } catch (e) { lp.selesai(); modalGagal(e); renderGs(); return; }
+  try { r = await callTahan('target.cek', { id, konfig: { target: { FilterJudul: judul, FilterTeks: t.FilterTeks || 'FF' } } }); } catch (e) { lp.selesai(); modalGagal(e); renderGs(); return; }
   lp.selesai();
   const n = r.n || {};
   modal('Simpan kolom filter FF?', `<div>Dengan kolom <b>${esc(judul || '— tanpa filter —')}</b>${judul ? ` berisi "${esc(t.FilterTeks || 'FF')}"` : ''}: <b>${(n.cocok || 0) + (n.baru || 0)}</b> baris milik FF${judul ? `, <b>${n.diluarFilter || 0}</b> baris unit lain dilewati` : ''}, ${n.baru || 0} nomor belum terdaftar.</div>

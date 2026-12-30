@@ -218,6 +218,29 @@ var Repo = (function () {
     simpanCache(tab);
     return baru;
   }
+  /** v5.16.1: ubah banyak baris tab kecil dengan SATU kali tulis. peta: { kunci: patch }. Aturannya sama dengan ubah(). */
+  function ubahBanyak(tab, peta) {
+    if (BESAR[tab]) throw galat('SKEMA', 'ubahBanyak hanya untuk tab kecil.');
+    var rows = semua(tab), h = header(tab), k = KUNCI[tab], now = sekarang(), awal = 0, akhir = 0, isi = {}, n = 0;
+    rows.forEach(function (lama, i) {
+      var patch = Object.prototype.hasOwnProperty.call(peta, lama[k]) ? peta[lama[k]] : null;
+      if (patch) {
+        var baru = {}; for (var a in lama) baru[a] = lama[a];
+        for (var p in patch) baru[p] = patch[p] === undefined || patch[p] === null ? '' : String(patch[p]);
+        if (h.indexOf('UpdatedAt') >= 0) baru.UpdatedAt = now;
+        if (h.indexOf('Version') >= 0) baru.Version = String(Domain.num(lama.Version, 0) + 1);
+        rows[i] = baru; n++;
+        if (!awal || baru._row < awal) awal = baru._row;
+        if (baru._row > akhir) akhir = baru._row;
+      }
+      isi[lama._row] = rows[i];
+    });
+    if (!n) return 0;
+    var vals = []; for (var r = awal; r <= akhir; r++) vals.push(barisNilai(h, isi[r] || {}));   // baris di sela yang memang kosong tetap kosong
+    sheet(tab).getRange(awal, 1, vals.length, h.length).setValues(vals);
+    simpanCache(tab);
+    return n;
+  }
   function hapus(tab, kunci) {
     if (BESAR[tab]) throw galat('SKEMA', 'Baris tab besar tidak dihapus langsung.');
     var lama = cari(tab, kunci);
@@ -564,9 +587,10 @@ var Repo = (function () {
       if (!sudah) { try { flushLog(); } catch (e2) { console.error('Log gagal ditulis: ' + e2.message); } }
     }
   }
-  function nomorBaru(jenis) {
+  /** banyak (v5.16.1): pesan beberapa nomor sekaligus; yang dikembalikan nomor pertamanya. */
+  function nomorBaru(jenis, banyak) {
     var k = 'SEQ_' + jenis, n = Number(props().getProperty(k) || 0) + 1;
-    props().setProperty(k, String(n));
+    props().setProperty(k, String(n + (banyak || 1) - 1));
     return n;
   }
 
@@ -741,7 +765,7 @@ var Repo = (function () {
 
   return {
     SKEMA_TAB: SKEMA_TAB, KOL_DATA: KOL_DATA, KOL_LOG: KOL_LOG, BESAR: BESAR, galat: galat, sekarang: sekarang, siap: siap,
-    semua: semua, cari: cari, tambah: tambah, tambahBanyak: tambahBanyak, ubah: ubah, hapus: hapus, gantiSemua: gantiSemua, header: header,
+    semua: semua, cari: cari, tambah: tambah, tambahBanyak: tambahBanyak, ubah: ubah, ubahBanyak: ubahBanyak, hapus: hapus, gantiSemua: gantiSemua, header: header,
     besarBaca: besarBaca, besarSheet: besarSheet, besarBarisKe: besarBarisKe, besarCari: besarCari, besarTulis: besarTulis, besarTambah: besarTambah, besarGantiSemua: besarGantiSemua, besarTulisKolom: besarTulisKolom, lupakan: lupakan,
     bukaFile: bukaFile, tambahKeFile: tambahKeFile, folderSkm: folderSkm, keFolder: keFolder,
     tulisLog: tulisLog, flushLog: flushLog, logBulan: logBulan, logEntitas: logEntitas, daftarBulanLog: daftarBulanLog,

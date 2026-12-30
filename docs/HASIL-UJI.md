@@ -815,6 +815,16 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.16.1 · Cek sheet besar & sambungan putus (30 Des 2026)
+- Laporan pengguna (gambar): "Tidak bisa menghubungi server: NetworkError: … HTTP -1" berulang saat Cek, "begini terus nih pas proses cek". Lalu: data bisa puluhan ribu baris, jangan dibatasi 3.000.
+- Terukur di tiruan (3.130 baris, 386 nomor baru): satu Cek = 3.081 kali tulis ke tab Antrian, semuanya sambil memegang kunci global; sekarang 1–2 kali. Jawaban ke browser 30.000 baris: 2,6 MB → 48 KB; 50.000 baris: ±110 KB.
+- Belum pasti: hubungan langsung antara tulis berulang itu dan "HTTP -1" di akun FF (dugaan kuat: Cek terlalu lama lalu sambungan diputus). Lama sebenarnya di Google belum diukur → H122.
+- Ditemukan sekalian: Daftarkan >200 nomor sekaligus ditolak server (sekarang 100 per kiriman); daftar nomor/baris yang panjang bisa melewati batas 50.000 huruf per sel.
+- ID Antrian dipotong 4 angka → nomor ke-10.001 kembar dengan A-0001; diperbaiki.
+- Nomor ber-UIC bukan FF yang didaftarkan dari Antrian jadi SO-FF lalu Update menimpa UIC di sheet (diulang di tiruan: SO-SLAM → SO-FF). **Belum diubah**, ditanyakan di mockup filter Antrian (Q1).
+- Tes F5 gagal setiap 30–31 Desember karena jam tiruannya melompat tahun; tesnya dibetulkan.
+- Uji pengguna H122–H124 — belum.
+
 ## v5.16.0 · draft sheet unit & hasil Cek per nomor (29 Des 2026)
 - Laporan pengguna: isian Tambah target hilang saat tidak sengaja klik menu lain di langkah 4; nomor kontrak yang sama tampil berulang di hasil Cek dan 3.079 ternyata jumlah baris. Keduanya dibangun setelah mockup rev 2 disetujui.
 - Ditemukan saat mengerjakan: Ubah target selalu ditolak "baru saja diubah orang lain" bila Tes koneksi atau sinkron otomatis berjalan sejak form dibuka (diulang di tiruan: versi 1 → 2 hanya karena Tes koneksi). Diperbaiki.

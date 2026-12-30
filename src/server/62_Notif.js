@@ -13,7 +13,10 @@ var Notif = (function () {
   var HARI_SIMPAN = 120;
 
   function muat() {
-    if (!buf) buf = { rows: Repo.semua('Notifikasi').map(bersih_), baru: [], ubah: {} };
+    if (!buf) {
+      buf = { rows: Repo.semua('Notifikasi').map(bersih_), baru: [], ubah: {}, idx: {} };
+      buf.rows.forEach(function (r) { var k = r.Kunci + '\n' + r.Untuk; (buf.idx[k] = buf.idx[k] || []).push(r); });   // v5.16.1: dicari lewat indeks, bukan menyisir semua notif tiap kali
+    }
     return buf;
   }
   function terbuka(r) { return !r.Selesai; }
@@ -32,6 +35,10 @@ var Notif = (function () {
   function admin() { return izin('target.kelola'); }
   function gabung() { var o = []; [].slice.call(arguments).forEach(function (l) { (l || []).forEach(function (u) { if (u && o.indexOf(u) < 0) o.push(u); }); }); return o; }
 
+  /** v5.16.1: nomor notif dipesan per 50 (dulu satu kali tulis properti per notif). Nomor yang tidak terpakai dilewati. */
+  var stok = null;
+  function idBaru() { if (!stok || stok.a > stok.b) { var f = Repo.nomorBaru('NOTIF', 50); stok = { a: f, b: f + 49 }; } return 'N' + stok.a++; }
+
   /**
    * o: { jenis, kunci, untuk: [username], judul, pesan, kid, tid, data, diam (Dibaca=RINGKAS), perbarui (kejadian sama: perbarui pesan),
    *      saatBaru(username) (v5.4.0: dipanggil untuk tiap penerima yang dapat baris baru) }
@@ -40,14 +47,14 @@ var Notif = (function () {
   function kirim(o) {
     var b = muat(), now = Repo.sekarang(), n = 0;
     (o.untuk || []).forEach(function (u) {
-      var ada = b.rows.filter(function (r) { return r.Kunci === o.kunci && r.Untuk === u && terblokir(r); })[0];
+      var ik = o.kunci + '\n' + u, ada = (b.idx[ik] || []).filter(terblokir)[0];
       if (ada) {
         if (o.perbarui && terbuka(ada) && (ada.Pesan !== o.pesan)) { ada.Pesan = o.pesan; ada.Data = JSON.stringify(o.data || {}); ada.Waktu = now; if (ada.Dibaca !== 'RINGKAS') ada.Dibaca = ''; b.ubah[ada.NotifID] = ada; }
         return;
       }
-      var r = { NotifID: 'N' + Repo.nomorBaru('NOTIF'), Untuk: u, Jenis: o.jenis, Kunci: o.kunci, Judul: String(o.judul || '').slice(0, 200), Pesan: String(o.pesan || '').slice(0, 1000),
+      var r = { NotifID: idBaru(), Untuk: u, Jenis: o.jenis, Kunci: o.kunci, Judul: String(o.judul || '').slice(0, 200), Pesan: String(o.pesan || '').slice(0, 1000),
                 KontrakID: o.kid || '', TargetID: o.tid || '', Data: JSON.stringify(o.data || {}), Dibaca: o.diam ? 'RINGKAS' : '', Waktu: now, Selesai: '', SelesaiOleh: '' };
-      b.rows.push(r); b.baru.push(r); n++;
+      b.rows.push(r); b.baru.push(r); (b.idx[ik] = b.idx[ik] || []).push(r); n++;
       if (o.saatBaru) o.saatBaru(u);
     });
     return n;

@@ -11,7 +11,8 @@ const OUT = process.env.SKM_SHOT || '';
 const foto = (page, nama, full) => OUT ? page.screenshot({ path: OUT + '/f5-' + nama + '.png', fullPage: !!full }) : null;
 
 test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan tahunan', { skip: !chromium, timeout: 180000 }, async () => {
-  const g = createGas(); g.ctx.setup();
+  const g = createGas(); if (new Date(Date.now() + 9 * 36e5 + 2 * HARI).getUTCFullYear() !== new Date(Date.now() + 7 * 36e5).getUTCFullYear()) g.clock.tambah(-10 * HARI);   // jam tiruan maju 2 hari di bawah: 30–31 Des jangan sampai melompat tahun
+  g.ctx.setup();
   const pw = g.logs.join('\n').match(/password sementara: (\S+)/)[1];
   let t = g.api(null, 'login', { username: 'admin', password: pw }).data.token; ok(g.api(t, 'gantiPassword', { baru: 'Rahasia2026' }));
   ok(g.api(t, 'users.simpan', { username: 'admin', nama: 'Admin', alias: 'omPik', role: 'ADMIN' }));

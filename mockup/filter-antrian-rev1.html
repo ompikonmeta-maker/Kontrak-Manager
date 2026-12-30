@@ -1,0 +1,298 @@
+<title>Mockup filter Antrian</title>
+<meta name="claude:search" content="Mockup SKM rev 1: pencarian dan filter di halaman Antrian. Ada tiruan daftar 710 nomor kontrak yang bisa disaring per UIC, kolom kendala, sheet, dan tahun, bisa ditempel banyak nomor sekaligus, lalu dipilih hanya hasil saringannya. Juga dialog pilihan UIC saat mendaftarkan, keadaan kosong, tampilan HP, dan pertanyaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: alat kerja harian tim FF, tenang dan rapi (gaya SKM v5)
+   IDEA halaman Antrian yang bisa disaring seperti halaman Kontrak
+   PICTURE tiruan Antrian 710 nomor yang bisa dicoba
+   COLOUR alas abu SKM, kartu putih, teal, aksen bata
+   TYPE Poppins
+   LAYOUT tiruan selebar halaman di atas; dialog, keadaan kosong, HP di bawahnya */
+:root{color-scheme:light;--out:#D9DFE3;--bg:#E4E8EB;--card:#FFFFFF;--soft:#EEF1F3;--line:#DDE3E6;--line2:#C9D2D6;--fg:#24393C;--mute:#5E6F73;--c2:#155E63;--c2ink:#fff;--c2soft:#DCEBEC;--acc:#C94127;--accink:#fff;--ok:#1E7A4E;--okbg:#DCF1E4;--warn:#8A5200;--warnbg:#FCEBC7;--crit:#B42318;--critbg:#FBDDD9;--dim:#24393C66}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--accink:#1A0610;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF8A7E;--critbg:#45211F;--dim:#080C16AA}}
+:root[data-theme=dark]{color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--accink:#1A0610;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF8A7E;--critbg:#45211F;--dim:#080C16AA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:26px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:34px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:13.5px}
+.num{display:inline-grid;place-items:center;background:var(--c2);color:var(--c2ink);font-weight:700;border-radius:10px;min-width:36px;height:36px;padding:0 8px;flex:none}
+.lb{display:inline-block;background:var(--acc);color:var(--accink);font-weight:700;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;margin-right:7px;flex:none}
+.head{display:flex;gap:12px;align-items:center}
+section{display:flex;flex-direction:column;gap:14px}
+.dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.isi{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.st{background:var(--bg);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ket{font-size:13.5px;color:var(--mute)}
+.ket b{color:var(--fg)}
+.jd{font-weight:600;display:flex;align-items:baseline}
+.notes{background:var(--card);border-radius:22px;padding:18px 20px;font-size:14px}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+/* komponen SKM */
+.card{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+button,input,select{font:inherit}
+.btn{min-height:38px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:6px 16px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.bahaya{color:var(--crit)}
+.btn.teks{border-color:transparent;background:none}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--c2) 55%,transparent);outline-offset:2px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-dim{background:var(--soft);color:var(--mute)}.p-c2{background:var(--c2soft);color:var(--c2)}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 14px;font-size:13.5px;background:var(--c2soft)}
+.note .tx{flex:1}
+.note.ok{background:var(--okbg)}.note.warn{background:var(--warnbg)}.note.crit{background:var(--critbg)}
+.note i{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:var(--c2)}
+.note.ok i{background:var(--ok)}.note.warn i{background:var(--warn)}.note.crit i{background:var(--crit)}
+.of{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute)}
+.inp{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:8px 12px;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:99px;background:var(--soft);color:var(--mute);font-size:13px;font-weight:600}
+.steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-style:normal}
+.steps .on{background:var(--c2soft);color:var(--c2)}.steps .on i{background:var(--c2);color:var(--c2ink)}
+.steps .done i{background:var(--ok);color:var(--card)}
+.simpan{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);white-space:nowrap}
+.simpan i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.simpan.jalan i{background:none;border:2px solid var(--c2);border-right-color:transparent;width:12px;height:12px;animation:putar .8s linear infinite}
+.simpan.gagal{color:var(--crit)}.simpan.gagal i{background:var(--crit)}
+@keyframes putar{to{transform:rotate(1turn)}}
+.muter{width:18px;height:18px;border-radius:50%;border:3px solid var(--c2);border-right-color:transparent;animation:putar .8s linear infinite;flex:none}
+.draf{background:var(--card);border-radius:18px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;box-shadow:inset 0 0 0 2px var(--c2)}
+.draf .nm{font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.draf .bt{display:flex;gap:8px;grid-row:1/3;grid-column:2;flex-wrap:wrap}
+.maju{display:flex;gap:4px;margin-top:6px;max-width:260px}
+.maju i{height:6px;flex:1;border-radius:9px;background:var(--line2)}.maju i.p{background:var(--c2)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line2)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.dlg{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;box-shadow:0 10px 30px #0003}
+.dlg h3{margin:0;font-size:18px;line-height:1.3}
+.dlg .row{justify-content:flex-end}
+.redup{background:var(--dim);border-radius:18px;padding:22px 16px;display:grid;place-items:center;flex:1}
+/* tiruan hidup */
+.app{background:var(--bg);border-radius:24px;display:grid;grid-template-columns:176px minmax(0,1fr);min-height:430px;position:relative;overflow:hidden}
+.menu{background:var(--card);padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+.menu b{padding:4px 12px 12px;font-size:18px}
+.menu button{border:0;background:none;color:var(--fg);text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer;min-height:44px;font-size:14px;display:flex;align-items:center;gap:8px}
+.menu button:hover{background:var(--soft)}
+.menu button.on{background:var(--c2);color:var(--c2ink);font-weight:600}
+.menu .tk{width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:auto}
+.main{padding:18px;display:flex;flex-direction:column;gap:14px}
+.main h3{margin:0;font-size:20px;line-height:1.2}
+.lapis{position:absolute;inset:0;background:var(--dim);display:grid;place-items:center;padding:16px;z-index:3}
+.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--fg);color:var(--card);border-radius:14px;padding:10px 16px;font-size:13.5px;z-index:4;width:max-content;max-width:calc(100% - 32px)}
+.toast .lb{margin-right:9px}
+.kosong{height:74px;border-radius:14px;background:var(--soft)}
+.hp{width:100%;max-width:390px;margin-inline:auto;border:8px solid var(--fg);border-radius:36px;padding:16px 12px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.hp .btn{min-height:44px;flex:1 1 auto}
+.hp .draf{grid-template-columns:minmax(0,1fr);padding:14px}
+.hp .draf .bt{order:3;grid-row:auto;grid-column:1;margin-top:10px}
+.hp .redup{padding:16px 10px}
+.q{background:var(--card);border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.q ol{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.chk{width:20px;height:20px;accent-color:var(--c2)}
+td.ubah{background:var(--c2soft)}
+@media(max-width:900px){.isi,.dua{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:20px}
+ .menu{flex-direction:row;padding:8px;overflow-x:auto}.menu b{display:none}.menu button{white-space:nowrap}
+ .main{padding:14px 12px}
+ .g2{grid-template-columns:minmax(0,1fr)}
+ .draf{grid-template-columns:minmax(0,1fr)}.draf .bt{order:3;grid-row:auto;grid-column:1;margin-top:10px}
+ .steps span:not(.on){padding:5px}.steps span:not(.on) em{display:none}
+}
+.steps em{font-style:normal}
+@media(prefers-reduced-motion:reduce){.muter,.simpan.jalan i{animation-duration:3s}}
+.kt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kt4 div{background:var(--card);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute)}
+.kt4 div:first-child{box-shadow:inset 0 0 0 2px var(--c2)}
+.kt4 b{display:block;font-size:24px;line-height:1.15;color:var(--fg)}
+.kt4 .mr{color:var(--crit)}.kt4 .kn{color:var(--warn)}.kt4 .hj{color:var(--ok)}
+.kt4 span{display:block;font-size:13px}
+.nmr{font-weight:600;overflow-wrap:anywhere}
+.buka{border:0;background:var(--c2soft);color:var(--c2);font-weight:600;font-size:13px;border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap;min-height:32px}
+.buka:hover{filter:brightness(.96)}
+.anak td{background:var(--soft);font-size:13.5px}
+.lama{text-decoration:line-through;color:var(--mute)}
+.brs .u{white-space:nowrap}
+@media(max-width:640px){.kt4{grid-template-columns:repeat(2,minmax(0,1fr))}.brs thead{display:none}.brs table,.brs tbody{display:block}.brs{display:block}.brs .bs::before{content:"Baris "}.brs tr{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px;padding-block:12px;border-bottom:1px solid var(--line)}.brs td{border:0;padding:0 8px}.brs .anak{padding:10px 0;background:var(--soft)}.brs [hidden]{display:none!important}}
+
+.tl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,.85fr);gap:10px;align-items:start}
+.fl{position:relative}
+.fb .lb,.jdl .lb{margin-right:0}
+.fb{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:8px 12px;text-align:left;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:center}
+.fb span:not(.lb){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb.on{border-color:var(--c2);background:var(--c2soft);color:var(--c2);font-weight:600}
+.pn{position:absolute;z-index:5;top:calc(100% + 6px);left:0;min-width:290px;max-width:min(360px,86vw);background:var(--card);border-radius:16px;box-shadow:0 12px 34px #0004;border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto}
+.kanan .pn{left:auto;right:0}
+.pn label{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;font-size:14px;min-height:40px}
+.pn label:hover{background:var(--soft)}
+.pn label b{margin-left:auto;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.pn .cepat{color:var(--c2);font-weight:600;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+textarea.inp{font-family:inherit;font-size:14px;padding-left:50px;resize:none;height:44px;min-height:44px;line-height:1.5;overflow:hidden}
+textarea.inp.byk{height:104px;overflow:auto}
+.afs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.afx{border:0;border-radius:99px;background:var(--c2soft);color:var(--c2);font-weight:600;font-size:13px;min-height:34px;padding:4px 12px;cursor:pointer}
+.bar{position:sticky;bottom:10px;background:var(--fg);color:var(--card);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;z-index:2}
+.bar .btn{color:var(--fg)}.bar .btn.pri{color:var(--accink)}
+.ant td{font-size:13.5px}.ant .no{font-weight:600;overflow-wrap:anywhere}
+.ant small{display:block;color:var(--mute);font-size:13px}
+mark{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
+.rad{display:flex;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line2);cursor:pointer;font-size:14px;align-items:flex-start}
+.rad:has(input:checked){border-color:var(--c2);background:var(--c2soft)}
+.rad input{width:20px;height:20px;accent-color:var(--c2);flex:none;margin:1px 0 0}
+.rad small{display:block;color:var(--mute);font-size:13px}
+.hp .afs .afx{min-height:44px}
+.hpk{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+@media(max-width:900px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){textarea.inp{font-size:16px}.tl{grid-template-columns:minmax(0,1fr)}.ant thead{display:none}.ant table,.ant tbody{display:block}.ant tr{display:grid;grid-template-columns:32px minmax(0,1fr);padding-block:10px;border-bottom:1px solid var(--line)}.ant td{border:0;padding:3px 4px;grid-column:2}.ant td:first-child{grid-column:1;grid-row:1}.kanan .pn{left:0;right:auto}}
+</style>
+
+<div class="wrap">
+ <header style="display:flex;flex-direction:column;gap:8px">
+  <p class="mute sm">Mockup rev 1, 30 Des 2026, usulan v5.17.0. Nomor, nama, dan angka hanya contoh.</p>
+  <h1>Cari dan saring nomor di Antrian</h1>
+  <p class="mute" style="max-width:820px">Temukan kontrak tertentu, atau kontrak yang UIC-nya sudah pindah tapi BAST-nya belum jadi, lalu daftarkan hanya yang itu.</p>
+ </header>
+
+ <section>
+  <div class="head"><span class="num">1</span><h2>Coba langsung: saring, pilih, daftarkan</h2></div>
+  <div class="st">
+   <div class="row"><span class="sm mute">Contoh cepat:</span><button class="btn" id="c1">UIC pindah, BAST belum ada</button><button class="btn" id="c2">Tempel 4 nomor kontrak</button><button class="btn teks" id="c0">Kosongkan</button></div>
+   <div class="card" id="ant"></div>
+  </div>
+  <div class="notes"><ul>
+   <li><span class="lb">1A</span><b>Cari</b>: nomor, customer, end customer, judul, atau keterangan. Titik, garis miring, dan spasi pada nomor diabaikan.</li>
+   <li><span class="lb">1A</span><b>Tempel banyak nomor</b> langsung dari Excel, satu nomor per baris. Nomor yang tidak ada di Antrian diberi tahu.</li>
+   <li><span class="lb">1B</span><b>UIC di sheet</b>: bisa pilih lebih dari satu. Pilihan paling atas mencentang semua yang bukan FF.</li>
+   <li><span class="lb">1C</span><b>Kolom penanda FF</b>, namanya ikut judul di sheet (di gambar omPik: "kendala Update"). Di sinilah "BELUM ADA BAST" dipilih.</li>
+   <li><span class="lb">1D</span><b>Filter lain</b>: sheet asal, tahun, dan ada atau tidaknya keterangan update.</li>
+   <li><span class="lb">1E</span>Filter yang aktif terlihat dan bisa dihapus satu per satu.</li>
+   <li><span class="lb">1F</span><b>Pilih hasil saringan</b> hanya mencentang yang sedang tampil di saringan, bukan semua 710 nomor.</li>
+   <li><span class="lb">1G</span>Centang tidak hilang saat saringan diganti. Bila ada centang yang sedang tersembunyi, jumlahnya disebut.</li>
+   <li>Angka di tiap pilihan mengikuti saringan lainnya. Pencarian memeriksa seluruh Antrian, termasuk yang puluhan ribu.</li>
+  </ul></div>
+ </section>
+
+ <section>
+  <div class="head"><span class="num">2</span><h2>Daftarkan: UIC yang bukan FF ditanya dulu</h2></div>
+  <div class="isi">
+   <div class="redup"><div class="dlg"><h3>Daftarkan 38 kontrak?</h3>
+     <div class="sm"><span class="lb">2A</span>30 di antaranya ber-UIC <b>bukan FF</b> di sheet: SO-SLAM 21, COMM-ENS 9.</div>
+     <label class="rad"><input type="radio" name="u" checked><span><span class="lb">2B</span><b>Ikut UIC di sheet</b><small>SO-SLAM tetap SO-SLAM. UIC di sheet tidak berubah.</small></span></label>
+     <label class="rad"><input type="radio" name="u"><span><span class="lb">2C</span><b>Jadikan SO-FF semua</b><small>Update berikutnya menulis SO-FF ke 30 baris sheet itu.</small></span></label>
+     <div class="row"><button class="btn">Batal</button><button class="btn pri">Daftarkan 38</button></div></div></div>
+   <div class="notes"><ul>
+    <li>Yang terjadi <b>sekarang</b>: semua yang didaftarkan dari Antrian langsung jadi SO-FF. Update berikutnya menulis SO-FF ke sheet, <b>menimpa SO-SLAM</b>.</li>
+    <li>Pertanyaan ini hanya muncul bila ada UIC bukan FF di antara yang dipilih.</li>
+    <li>UIC di sheet yang tidak dikenal SKM disebut namanya, dan harus dipilih padanannya dulu.</li>
+   </ul></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="head"><span class="num">3</span><h2>Bila tidak ada yang cocok</h2></div>
+  <div class="dua">
+   <div class="st"><div class="jd"><span class="lb">3A</span>Nomor ternyata sudah terdaftar</div><div class="card" style="align-items:center;text-align:center;padding:26px 18px"><b>TEL.4517/LG.270/2024 tidak ada di Antrian</b><span class="mute sm">Nomor ini sudah terdaftar sebagai K-000214, tahap Kompulir.</span><button class="btn">Buka kontraknya</button></div></div>
+   <div class="st"><div class="jd"><span class="lb">3B</span>Tertahan saringan</div><div class="card" style="align-items:center;text-align:center;padding:26px 18px"><b>Tidak ada nomor dengan saringan ini</b><span class="mute sm">Ada 3 yang cocok bila filter UIC dilepas.</span><button class="btn">Lepas filter UIC</button></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="head"><span class="num">4</span><h2>Tampilan HP</h2></div>
+  <div class="dua">
+   <div><div class="jd" style="margin-bottom:8px"><span class="lb">4A</span>Daftar</div><div class="hp">
+     <b style="font-size:19px">Antrian <span class="mute sm">30 dari 710</span></b>
+     <input class="inp" placeholder="Cari nomor, customer, judul" aria-label="Cari di Antrian (contoh HP)">
+     <div class="afs"><button class="afx">Filter 2</button><button class="afx">UIC bukan FF ×</button><button class="afx">2. BELUM ADA BAST ×</button></div>
+     <div class="hpk"><b class="nmr">TEL.4517/LG.270/T3R/2024</b><span>Bank Jateng <span class="pill p-warn">SO-SLAM</span></span><span class="mute">2. BELUM ADA BAST/BAPLA/BAPP</span><div class="row" style="margin-top:6px"><button class="btn pri">Daftarkan</button><button class="btn">Lainnya</button></div></div>
+     <div class="hpk"><b class="nmr">TEL.0881/LG.270/T3R/2025</b><span>Bank Papua <span class="pill p-warn">COMM-ENS</span></span><span class="mute">2. BELUM ADA BAST/BAPLA/BAPP</span></div>
+   </div></div>
+   <div><div class="jd" style="margin-bottom:8px"><span class="lb">4B</span>Panel filter, naik dari bawah</div><div class="hp">
+     <div class="hpk" style="gap:12px;padding:16px"><div class="row"><b>Filter</b><span class="sp"></span><button class="btn teks" style="flex:none">Reset</button></div>
+      <label class="of">UIC di sheet<select class="inp"><option>Semua yang bukan FF</option></select></label>
+      <label class="of">kendala Update<select class="inp"><option>2. BELUM ADA BAST/BAPLA/BAPP</option></select></label>
+      <label class="of">Sheet<select class="inp"><option>Semua</option></select></label>
+      <label class="of">Tahun<select class="inp"><option>Semua</option></select></label>
+      <button class="btn pri">Lihat 30 nomor</button></div>
+   </div></div>
+  </div>
+ </section>
+
+ <div class="q">
+  <h2>Pertanyaan (jawab nomor saja)</h2>
+  <ol>
+   <li><b>Q1.</b> UIC saat mendaftarkan nomor yang di sheet-nya bukan FF? Usul saya: <b>tanya seperti bagian 2</b>, pilihan awalnya <b>Ikut UIC di sheet</b>.</li>
+   <li><b>Q2.</b> Filter lain yang dibutuhkan selain UIC, kolom penanda, sheet, tahun, dan keterangan? Usul saya: <b>cukup itu dulu</b>.</li>
+  </ol>
+  <p class="ket">Yang diganti nanti: <b>Code.gs saja</b>. File piknik, appsscript.json, script penerima (tetap v4), dan database tidak berubah.</p>
+  <p>Koreksi per label (1A, 2B, ...). Kalau sudah cocok, tulis <b>"build"</b>.</p>
+ </div>
+</div>
+
+<script>
+{
+const $ = (s, a) => (a || document).querySelector(s), $$ = (s, a) => [...(a || document).querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const lb = t => `<span class="lb">${t}</span>`, id = n => n.toLocaleString('id-ID'), nor = t => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
+let s = 7; const acak = n => (s = s * 16807 % 2147483647) % n;
+const UIC = ['SO-FF', 'SO-FF', 'SO-FF', 'SO-FF', 'SO-SLAM', 'SO-SLAM', 'COMM-ENS', 'COMM-GOS', 'AR', ''], KD = ['1. BAST SUDAH ADA', '2. BELUM ADA BAST/BAPLA/BAPP', '2. BELUM ADA BAST/BAPLA/BAPP', '3. REVISI DOKUMEN', '4. MENUNGGU CUSTOMER'];
+const EC = ['Bank Jateng', 'Bank Papua', 'PT Pertamina Hulu Rokan', 'Pemprov Maluku', 'BPJS Kesehatan', 'Bank Kalsel', 'PT PLN Icon', 'Kemenkes'], CU = ['TELKOM REGIONAL 3', 'TELKOM REGIONAL 7', 'DIVISI ENTERPRISE'], JD = ['Perpanjangan sewa layanan M2M', 'Sewa layanan VSAT', 'Pengadaan bandwidth satelit', 'Layanan mangoesky'];
+const D = Array.from({ length: 710 }, (_, i) => { const th = 2023 + acak(4), e = EC[acak(8)]; return { i, no: `TEL.${String(4517 + i * 7 % 5000).padStart(4, '0')}/LG.270/T3R/${th}`, th: String(th), ec: e, cu: CU[acak(3)], jd: JD[acak(4)] + ' untuk ' + e, uic: UIC[acak(10)], kd: KD[acak(5)], sh: i % 5 ? 'DATA 368M' : 'Billcom 2026', br: 3541 - i, ket: acak(3) ? '' : 'menunggu tanda tangan BAST' }; });
+const ff = u => /FF/.test(u), F = { q: '', uic: new Set(), kd: new Set(), sh: new Set(), th: new Set(), ket: new Set() }, pilih = new Set(); let buka = '', n = 8;
+const NM = { uic: 'UIC di sheet', kd: 'kendala Update', sh: 'Sheet', th: 'Tahun', ket: 'Keterangan update' };
+const nilai = (r, k) => k === 'ket' ? (r.ket ? 'Ada isinya' : 'Kosong') : r[k];
+const daftarNo = () => F.q.split('\n').map(x => x.trim()).filter(Boolean);
+const cari = r => { const a = daftarNo(); if (!a.length) return true; if (a.length > 1) return a.some(x => nor(r.no) === nor(x)); const q = a[0].toLowerCase(), z = nor(q); return [r.no, r.cu, r.ec, r.jd, r.ket].join(' ').toLowerCase().includes(q) || (/\d/.test(q) && z.length > 3 && nor(r.no).includes(z)); };
+const lolos = (r, kec) => cari(r) && Object.keys(NM).every(k => k === kec || !F[k].size || F[k].has(nilai(r, k)));
+const tl = v => v === '' ? '(kosong)' : v;
+const opsi = k => { const m = {}; D.forEach(r => { m[nilai(r, k)] = m[nilai(r, k)] || 0; }); D.filter(r => lolos(r, k)).forEach(r => { m[nilai(r, k)]++; }); return Object.keys(m).sort().map(v => `<label><input type="checkbox" class="chk" data-f="${k}" value="${esc(v)}" ${F[k].has(v) ? 'checked' : ''}>${esc(tl(v))}<b>${id(m[v])}</b></label>`).join(''); };
+const ringkas = k => { const v = [...F[k]]; if (!v.length) return ''; const bukan = [...new Set(D.map(r => r.uic))].filter(u => u && !ff(u)); return k === 'uic' && v.length === bukan.length && bukan.every(u => F.uic.has(u)) ? 'semua yang bukan FF' : v.length > 2 ? v.length + ' pilihan' : v.map(tl).join(', '); };
+const tombol = (k, l, ks, isi, kls) => { const a = ks.filter(x => F[x].size); return `<div class="fl ${kls || ''}"><button class="fb ${a.length ? 'on' : ''}" data-b="${k}" aria-expanded="${buka === k}">${lb(l)}<span>${esc(k === 'lain' ? 'Filter lain' + (a.length ? ' (' + a.length + ')' : '') : NM[k] + (F[k].size ? ': ' + ringkas(k) : ''))}</span>▾</button>${buka === k ? `<div class="pn">${isi}</div>` : ''}</div>`; };
+const sorot = t => { const a = daftarNo(); const e = esc(t); if (a.length !== 1 || a[0].length < 2) return e; const p = String(t).toLowerCase().indexOf(a[0].toLowerCase()); return p < 0 ? e : esc(t.slice(0, p)) + '<mark>' + esc(t.slice(p, p + a[0].length)) + '</mark>' + esc(t.slice(p + a[0].length)); };
+function gambar(fokus) {
+  const rs = D.filter(r => lolos(r)), ada = Object.keys(NM).filter(k => F[k].size), no = daftarNo(), tidak = no.length > 1 ? no.filter(x => !D.some(r => nor(r.no) === nor(x))) : [], semua = rs.length && rs.every(r => pilih.has(r.i)), sembunyi = [...pilih].filter(i => !lolos(D[i])).length, saring = ada.length || no.length;
+  $('#ant').innerHTML = `<div class="row"><b style="font-size:16px">Menunggu diproses</b><span class="mute sm">${saring ? id(rs.length) + ' dari ' : ''}710 nomor</span><span class="sp"></span>${rs.length ? `<button class="btn" id="all">${lb('1F')}${semua ? 'Batal pilih' : 'Pilih ' + (saring ? id(rs.length) + ' hasil saringan' : 'semua')}</button>` : ''}</div>
+   <div class="tl"><div class="fl jdl"><span class="lb" style="position:absolute;left:12px;top:11px">1A</span><textarea class="inp ${no.length > 1 || F.q.includes('\n') ? 'byk' : ''}" id="q" aria-label="Cari di Antrian" placeholder="Cari / tempel nomor">${esc(F.q)}</textarea></div>
+    ${tombol('uic', '1B', ['uic'], `<label class="cepat"><input type="checkbox" class="chk" id="bukan" ${ringkas('uic') === 'semua yang bukan FF' ? 'checked' : ''}>Semua yang bukan FF</label>` + opsi('uic'))}
+    ${tombol('kd', '1C', ['kd'], opsi('kd'))}
+    ${tombol('lain', '1D', ['sh', 'th', 'ket'], ['sh', 'th', 'ket'].map(k => `<b class="sm" style="padding:8px 8px 2px">${NM[k]}</b>` + opsi(k)).join(''), 'kanan')}</div>
+   ${saring ? `<div class="afs">${lb('1E')}${no.length ? `<button class="afx" data-x="q">${no.length > 1 ? no.length + ' nomor ditempel' : 'Cari: ' + esc(no[0])} ×</button>` : ''}${ada.map(k => `<button class="afx" data-x="${k}">${NM[k]}: ${esc(ringkas(k))} ×</button>`).join('')}<button class="btn teks" data-x="semua">Reset</button></div>` : ''}
+   ${tidak.length ? `<div class="note warn"><i></i><span class="tx"><b>${tidak.length} nomor tidak ada di Antrian:</b> ${tidak.map(esc).join(', ')}. Mungkin sudah terdaftar, atau belum ada di sheet.</span></div>` : ''}
+   <div class="ant">${rs.length ? `<table><thead><tr><th style="width:34px"></th><th>No. kontrak di sheet</th><th>Sumber</th><th>UIC di sheet</th><th>Data dari sheet</th><th></th></tr></thead><tbody>${rs.slice(0, n).map(r => `<tr><td><input type="checkbox" class="chk" data-p="${r.i}" ${pilih.has(r.i) ? 'checked' : ''} aria-label="Pilih ${esc(r.no)}"></td><td class="no">${sorot(r.no)}</td><td>${r.sh}<small>baris ${r.br}</small></td><td><b>${esc(tl(r.uic))}</b>${r.uic && !ff(r.uic) ? ' <span class="pill p-warn">bukan FF</span>' : ''}<small>${esc(r.kd)}</small></td><td>${sorot(r.ec)}<small>${sorot(r.jd)}, ${r.th}</small></td><td><button class="btn pri">Daftarkan</button></td></tr>`).join('')}</tbody></table>` : '<div style="text-align:center;padding:26px"><b>Tidak ada nomor dengan saringan ini</b></div>'}</div>
+   ${rs.length > n ? `<div class="row"><span class="mute sm">Menampilkan ${n} dari ${id(rs.length)}.</span><button class="btn" id="lagi">Tampilkan lagi</button></div>` : ''}
+   ${pilih.size ? `<div class="bar">${lb('1G')}<b>${id(pilih.size)} nomor dipilih</b>${sembunyi ? `<span>${id(sembunyi)} di antaranya di luar saringan</span>` : ''}<span class="sp"></span><button class="btn" id="bp">Batal pilih</button><button class="btn">Abaikan</button><button class="btn pri">Daftarkan ${id(pilih.size)}</button></div>` : ''}`;
+  if (fokus) { const q = $('#q'); q.focus(); q.setSelectionRange(fokus, fokus); }
+}
+const ant = $('#ant');
+ant.addEventListener('input', e => { if (e.target.id === 'q') { F.q = e.target.value; n = 8; gambar(e.target.selectionStart); } });
+ant.addEventListener('change', e => { const t = e.target;
+  if (t.id === 'bukan') { F.uic.clear(); if (t.checked) D.forEach(r => { if (r.uic && !ff(r.uic)) F.uic.add(r.uic); }); }
+  else if (t.dataset.f) t.checked ? F[t.dataset.f].add(t.value) : F[t.dataset.f].delete(t.value);
+  else if (t.dataset.p) t.checked ? pilih.add(+t.dataset.p) : pilih.delete(+t.dataset.p); else return;
+  const p = $('.pn', ant), y = p ? p.scrollTop : 0; gambar(); if ($('.pn', ant)) $('.pn', ant).scrollTop = y; });
+ant.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.b) { buka = buka === b.dataset.b ? '' : b.dataset.b; gambar(); e.stopPropagation(); }
+  else if (b.dataset.x) { Object.keys(NM).forEach(k => { if (b.dataset.x === k || b.dataset.x === 'semua') F[k].clear(); }); if (b.dataset.x === 'q' || b.dataset.x === 'semua') F.q = ''; n = 8; gambar(); }
+  else if (b.id === 'all') { const rs = D.filter(r => lolos(r)), m = rs.every(r => pilih.has(r.i)); rs.forEach(r => m ? pilih.delete(r.i) : pilih.add(r.i)); gambar(); }
+  else if (b.id === 'lagi') { n += 8; gambar(); } else if (b.id === 'bp') { pilih.clear(); gambar(); } });
+document.addEventListener('click', e => { if (buka && !e.composedPath().some(x => x.classList && x.classList.contains('fl'))) { buka = ''; gambar(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && buka) { buka = ''; gambar(); } });
+const kosong = () => { Object.keys(NM).forEach(k => F[k].clear()); F.q = ''; buka = ''; n = 8; };
+$('#c0').onclick = () => { kosong(); pilih.clear(); gambar(); };
+$('#c1').onclick = () => { kosong(); D.forEach(r => { if (r.uic && !ff(r.uic)) F.uic.add(r.uic); }); F.kd.add(KD[1]); gambar(); };
+$('#c2').onclick = () => { kosong(); F.q = [D[0].no, D[12].no.replace(/[./]/g, ' '), D[40].no, 'TEL.9999/LG.270/T3R/2022'].join('\n'); gambar(); };
+gambar();
+}
+</script>

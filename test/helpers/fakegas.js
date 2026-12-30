@@ -32,6 +32,7 @@ class Range {
     OPS.n++;
     if (this.r + this.nr - 1 > this.sh.maxRows) throw new Error(`Exception: Those rows are out of bounds (baris ${this.r + this.nr - 1} > ${this.sh.maxRows})`);
     if (v.length !== this.nr || v.some(row => row.length !== this.nc)) throw new Error(`Ukuran data ${v.length}x${v[0] && v[0].length} tidak sama dengan range ${this.nr}x${this.nc}`);
+    if (v.some(row => row.some(x => String(x).length > 50000))) throw new Error('Exception: Your input contains more than the maximum of 50000 characters in a single cell.');
     for (let i = 0; i < this.nr; i++) {
       const ri = this.r - 1 + i;
       this.sh.data[ri] = this.sh.data[ri] || [];

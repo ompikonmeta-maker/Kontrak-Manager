@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.16.0'
+VERSI = '5.16.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -163,6 +163,9 @@ langkah = r"""var F4=[
  ['Draft Ubah target (v5.16.0)','(1) Sheet unit → ⋮ → Ubah. Ganti nama target, lalu pindah menu. (2) Tunggu sinkron otomatis jalan (±15 menit), atau klik Cek. (3) Lanjutkan sampai <b>Simpan</b>. (4) Pilihan: sesudah membuat draft, minta Admin lain mengubah target yang sama, lalu Lanjutkan.','(1) Kartu bertulisan <b>Draft Ubah target</b>. (3) Tersimpan. Tidak ada lagi pesan "baru saja diubah orang lain". (4) Tertulis siapa yang mengubah dan kapan, dengan pilihan <b>Pakai yang terbaru</b> atau <b>Tetap pakai draft saya</b>.'],
  ['Hasil Cek per nomor (v5.16.0)','Sheet unit yang banyak nomor berulang. (1) Klik <b>Cek</b>. (2) Klik kartu <b>Nomor baru → Antrian</b>. (3) Klik tombol <b>… baris</b>. (4) Klik kartu <b>Sel akan ditulis</b>. (5) Lihat juga di laptop dan HP.','(1) Kartu menghitung nomor; jumlah baris sheet di bawahnya. Tulis kedua angkanya di laporan. (2) Satu nomor satu baris, kolom: Kontrak, Baris sheet, Hasil. (3) Nomor barisnya muncul di bawahnya. (4) Nomor yang isinya beda tetap terpisah. (5) Kolom Hasil terlihat utuh, tidak perlu digeser.'],
  ['Peran &amp; izin, UIC Upload (v5.16.0)','(1) Peran &amp; izin: ubah satu centang, <b>jangan simpan</b>, pindah menu, kembali. (2) Klik Batal. (3) Upload Excel satu kontrak uji <b>tanpa tanggal BAST</b>.','(1) Centangnya masih ada, tertulis <b>1 perubahan belum disimpan</b>. (2) Kembali seperti semula. (3) UIC kontrak itu <b>SO-FF</b>.'],
+ ['Cek sheet besar (v5.16.1)','Pakai sheet yang tadinya gagal "HTTP -1". (1) Sheet unit → <b>Cek</b>. (2) Buka <b>Rincian waktu</b> di hasilnya. (3) Lihat kartu <b>Nomor baru → Antrian</b>. (4) Klik Cek sekali lagi.','(1) Selesai tanpa pesan gagal. (2) Tulis semua angkanya di laporan, terutama <b>simpan hasil &amp; Antrian</b>. (3) Jumlah nomor dan baris masuk akal dibanding sheet. (4) Jumlah nomornya sama, tidak dobel di Antrian.'],
+ ['Sambungan putus saat Cek (v5.16.1)','(1) Klik <b>Cek</b>, lalu matikan internet laptop ±10 detik, nyalakan lagi. Jangan muat ulang halaman. (2) Jangan coba ini pada Update.','(1) Tertulis "sambungan sempat putus · mengambil hasilnya dari server…", lalu hasil Cek tetap muncul. Bila tidak muncul, pesannya menyebut apa yang harus dilakukan; kirim gambarnya.'],
+ ['Antrian panjang (v5.16.1)','(1) Buka <b>Antrian</b> yang isinya lebih dari 200 nomor. (2) Klik <b>Tampilkan 200 lagi</b>. (3) Bila memang perlu didaftarkan: centang lebih dari 200 nomor, <b>Daftarkan</b>.','(1) Terbuka cepat, tertulis "Menampilkan 200 dari …". (2) Bertambah 200. (3) Terdaftar semua; tidak ada pesan "Maksimal 200 nomor".'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

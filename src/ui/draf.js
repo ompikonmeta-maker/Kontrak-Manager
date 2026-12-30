@@ -188,18 +188,21 @@ function kolomHilang(W) {
 /* ---------------- 7 · hasil Cek: nomor kontrak yang sama cukup satu baris ---------------- */
 /** 640,641,…,672,701 → "640 sampai 672, dan 701" */
 function teksBaris(rs) {
-  const x = [...rs].map(Number).sort((a, b) => a - b), g = [];
+  const x = rs.rp ? [] : [...rs].map(Number).sort((a, b) => a - b), g = rs.rp || [];
   x.forEach(n => { const z = g[g.length - 1]; if (z && n === z[1] + 1) z[1] = n; else g.push([n, n]); });
   const s = []; g.forEach(([a, b]) => { if (b - a >= 2) s.push(a + ' sampai ' + b); else { s.push(String(a)); if (b > a) s.push(String(b)); } });
+  if (rs.lebih) return s.join(', ') + ', dan seterusnya (' + angka(rs.nb) + ' baris)';
   return s.length > 1 ? s.slice(0, -1).join(', ') + (s.length > 2 ? ',' : '') + ' dan ' + s[s.length - 1] : s[0] || '';
 }
 /** Baris dengan isi & hasil persis sama jadi satu (rs = semua nomor barisnya). Yang beda tetap terpisah. */
-function gabungBaris(rows, kunci) { const m = new Map(); rows.forEach(r => { const k = kunci(r), x = m.get(k); if (x) x.rs.push(r.r); else m.set(k, Object.assign({}, r, { rs: [r.r] })); }); return [...m.values()]; }
+/** v5.16.1: sheet besar sudah digabung server; rs-nya { nb: jumlah, rp: [[dari, sampai], …] }. */
+const jmlRs = rs => rs.rp ? rs.nb : rs.length;
+function gabungBaris(rows, kunci) { if (rows.some(r => r.rs && r.rs.rp)) return rows.map(r => r.rs ? r : Object.assign({}, r, { rs: [r.r] })); const m = new Map(); rows.forEach(r => { const k = kunci(r), x = m.get(k); if (x) x.rs.push(r.r); else m.set(k, Object.assign({}, r, { rs: [r.r] })); }); return [...m.values()]; }
 const kunciBaris = r => JSON.stringify([r.st, String(r.raw).trim(), r.kid, r.sel.map(c => [c.act, c.now, c.next, c.asli, c.why])]);
 const nomorBeda = rows => new Set(rows.map(r => SKD.normKey(r.raw))).size;
 const angka = n => Number(n).toLocaleString('id-ID');
-const selBaris = rs => rs.length < 2 ? esc(rs[0]) : `<button type="button" class="brsb" data-brs aria-expanded="false">${angka(rs.length)} baris <span aria-hidden="true">▾</span></button>`;
-const anakBaris = (rs, cols, ket) => rs.length < 2 ? '' : `<tr class="anak" hidden><td colspan="${cols}">Baris ${esc(teksBaris(rs))}${ket ? '. ' + ket : ''}</td></tr>`;
+const selBaris = rs => jmlRs(rs) < 2 ? esc(rs.rp ? rs.rp[0][0] : rs[0]) : `<button type="button" class="brsb" data-brs aria-expanded="false">${angka(jmlRs(rs))} baris <span aria-hidden="true">▾</span></button>`;
+const anakBaris = (rs, cols, ket) => jmlRs(rs) < 2 ? '' : `<tr class="anak" hidden><td colspan="${cols}">Baris ${esc(teksBaris(rs))}${ket ? '. ' + ket : ''}</td></tr>`;
 const gabungAlarm = list => gabungBaris(list, a => JSON.stringify([a.j, a.kid || '', a.txt]));
 const barisAlarm = a => a.r ? ' · baris ' + teksBaris(a.rs) : '';
 document.addEventListener('click', e => {

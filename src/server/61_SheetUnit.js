@@ -54,9 +54,9 @@ function notifSinkron_(id, r, galat) {
   if (r.tabBaru && r.tab !== r.tabBaru) Notif.kirim({ jenis: 'TAB_BERGANTI', kunci: 'TAB|' + id + '|' + r.tabBaru, untuk: admin, tid: id, judul: 'Tab baru di ' + t.Nama,
     pesan: 'Tab "' + r.tabBaru + '" terdeteksi. Klik "Pakai tab baru" di menu Sheet unit supaya SKM menulis ke tab itu.' });
   if (r.antrianBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'ANTRIAN|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.antrianBaru + ' nomor baru masuk Antrian',
-    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, samakan dengan kontrak lama, atau abaikan di menu Antrian.', data: { nk: (r.baru || []).map(function (x) { return SKD.normKey(x.raw); }) } });
+    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Daftarkan, samakan dengan kontrak lama, atau abaikan di menu Antrian.', data: nkNotif_(r.baru, id) });
   if (r.miripBaru) Notif.kirim({ jenis: 'ANTRIAN_BARU', kunci: 'MIRIP|' + id + '|' + Repo.sekarang(), untuk: Notif.izin('kontrak.daftar'), tid: id, judul: r.miripBaru + ' nomor mirip perlu dikonfirmasi',
-    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Nomor ini mirip nomor kontrak yang sudah ada (beda titik/garis miring/strip/spasi). Samakan atau Beda di menu Antrian.', data: { nk: (r.baru || []).filter(function (x) { return x.mirip; }).map(function (x) { return SKD.normKey(x.raw); }) } });
+    pesan: 'dari ' + t.Nama + ' · tab ' + r.tab + '. Nomor ini mirip nomor kontrak yang sudah ada (beda titik/garis miring/strip/spasi). Samakan atau Beda di menu Antrian.', data: nkNotif_((r.baru || []).filter(function (x) { return x.mirip; }), id) });
   tutupAntrian_();
 
   var c = targetLengkap_(id), tj = terjemahTarget_(c), filter = r.filter, teks = (filter ? filter.teks : ['FF']).map(function (x) { return String(x).toUpperCase(); });
@@ -87,7 +87,7 @@ function notifSinkron_(id, r, galat) {
     var tulis = {};
     if (aktif) (x0.sel || []).forEach(function (s) { tulis[s.field] = [s.now, s.next === undefined || s.next === null ? '' : s.next, s.act]; });
     else Object.keys(b0.sel || {}).forEach(function (f) { tulis[f] = [String(b0.sel[f].v || ''), '', x0.st]; });
-    du.push({ TargetID: id, Tab: r.tab, KontrakID: kid, NoKontrakNorm: SKD.normKey(x0.raw), Baris: g.rows.map(function (y) { return y.r; }).join(','),
+    du.push({ TargetID: id, Tab: r.tab, KontrakID: kid, NoKontrakNorm: SKD.normKey(x0.raw), Baris: teksNoBaris_(g.rows.map(function (y) { return y.r; })),
               Data: JSON.stringify({ b: b0.baca || {}, t: tulis, s: x0.st, h: huruf, no: x0.raw }), Waktu: now });
     if (aktif) {
       var open = k.StatusKontrak !== 'CLOSE' && !KD.bool(k.Arsip), pic = Notif.pic(k.PIC), lihat = {};
@@ -159,12 +159,15 @@ function notifSinkron_(id, r, galat) {
 }
 function labelFieldSrv_(f) { return f === 'NO_ORDER' ? 'SO/MI' : f === 'UPDATE_SI' ? 'UPDATE SI' : SKD.infoField(f)[1]; }
 
+/** Nomor untuk notif Antrian, sekali per nomor. Lebih dari 500 (satu sel maks 50.000 huruf): cukup dicatat targetnya. */
+function nkNotif_(list, id) { var u = {}; (list || []).forEach(function (x) { u[SKD.normKey(x.raw)] = 1; }); var k = Object.keys(u); return k.length > 500 ? { semua: id } : { nk: k }; }
 /** Notif "nomor baru masuk Antrian" selesai bila semua nomornya sudah diproses. */
 function tutupAntrian_() {
-  var baru = {}; Repo.semua('Antrian').forEach(function (a) { if (a.Status === 'BARU' || a.Status === 'MIRIP') baru[a.NoKontrakNorm] = 1; });
+  var baru = {}, perT = {}; Repo.semua('Antrian').forEach(function (a) { if (a.Status === 'BARU' || a.Status === 'MIRIP') { baru[a.NoKontrakNorm] = 1; perT[a.TargetID] = 1; } });
   Notif.selesai(function (n) {
     if (n.Jenis !== 'ANTRIAN_BARU') return false;
     var d = {}; try { d = JSON.parse(n.Data || '{}'); } catch (e) { d = {}; }
+    if (d.semua) return !perT[d.semua];
     return !(d.nk || []).some(function (nk) { return baru[nk]; });
   });
 }

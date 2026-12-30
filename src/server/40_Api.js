@@ -12,6 +12,21 @@ function doGet() {
 }
 
 function api(token, aksi, payload) {
+  var req = null, jwb = api2_(token, aksi, payload, function (u) { req = u; });
+  if (req) simpanHasil_(req, payload._req, jwb);
+  return jwb;
+}
+/**
+ * v5.16.1: Cek & Update bisa lama; bila sambungan browser putus, jawabannya hilang padahal server tetap selesai.
+ * Browser memberi nomor permintaan (_req); jawaban disimpan 15 menit di cache dan bisa diambil lagi (target.hasil).
+ */
+function kunciHasil_(u, req) { req = String(req || ''); return /^[a-z0-9]{8,40}$/.test(req) ? 'hsl:' + u + ':' + req : ''; }
+function simpanHasil_(u, req, jwb) { var k = kunciHasil_(u, req); if (k) try { Repo.cachePut(k, { mulai: Date.now(), jwb: jwb || null }, 900); } catch (e) { console.error('Hasil tidak disimpan: ' + e.message); } }
+function ambilHasil_(u, req) {
+  var k = kunciHasil_(u, req), x = k ? Repo.cacheGet(k) : null;
+  return !x ? { st: 'TIDAK_ADA' } : x.jwb ? { st: 'SELESAI', jwb: x.jwb } : { st: 'JALAN', umur: Date.now() - x.mulai };
+}
+function api2_(token, aksi, payload, catatReq) {
   try {
     var A = AKSI[aksi];
     Repo.label('aksi ' + aksi);
@@ -32,6 +47,7 @@ function api(token, aksi, payload) {
       Repo.tulisLog({ user: u.Username, aksi: 'IZIN_DITOLAK', entitas: 'api', id: aksi, catatan: A.izin + ' dibutuhkan', hasil: 'DITOLAK' });
       throw Repo.galat('IZIN_DITOLAK', 'Anda tidak punya izin untuk aksi ini (' + A.izin + '). Hubungi admin bila memerlukan akses.');
     }
+    if (A.hasil && payload && kunciHasil_(u.Username, payload._req)) { catatReq(u.Username); simpanHasil_(u.Username, payload._req, null); }
     var data = A.ubah ? Repo.kunci(function () {
       var d = A.fn(ctx);
       if (ctx._custBaru && ctx._custBaru.length) simpanCustomerBaru_(ctx);   // v5.9.0
