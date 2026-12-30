@@ -523,7 +523,7 @@ function bbRender(st) {
     ['SO/MI', KD.hidup(b.order).map(x => KD.teksOrder(x)).join(', ') || (KD.bool(k.SOBelum) ? 'belum terbit' : '')]].filter(x => KD.t(x[1]));
   m.innerHTML = `<div class="row bbtop"><b>${st.i + 1} dari ${st.q.length}</b><span class="muted">kontrak</span><span class="sp"></span><span class="muted">${st.isi} dilengkapi · ${st.lewat} dilewati</span><button type="button" class="btn sm ghost" id="bbKeluar">Keluar (Esc)</button></div>
    <div class="lbar" style="margin:6px 0 14px"><i style="width:${Math.max(3, pct)}%"></i></div>
-   <form class="bbw" id="bbForm" autocomplete="off"><div class="bbl">
+   <form class="bbw" id="bbForm" autocomplete="off"><div class="bbisi">
      <div class="mono muted" style="font-size:12.5px;overflow-wrap:anywhere">${esc(k.NoKontrak)} · ${esc(k.KontrakID)}</div><div class="bbn">${esc(custName(k))}</div><div class="muted" style="font-size:13px">${esc(k.JudulKontrak)}</div>
      <div class="row" style="gap:6px;margin:8px 0 4px">${KD.hidup(b.bast).length ? tahapPill(k.TahapKontrak) + ageChipK(b) : '<span class="pill p-dim">Belum ada BAST</span>'}</div>
      <div class="lbl" style="color:var(--warn);margin-top:10px">Masih kosong</div>${kol.map(fld).join('')}

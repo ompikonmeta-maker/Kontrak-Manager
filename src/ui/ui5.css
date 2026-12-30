@@ -584,7 +584,7 @@ h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 .bbm .opts .chipf,.bbm [data-sama]{border-style:solid}
 .bbm .bbtop{font-size:13px;gap:8px}
 .bbw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin:0}
-.bbw .bbl,.bbw .bbr{background:var(--soft);border-radius:var(--r);padding:16px}
+.bbw .bbisi,.bbw .bbr{background:var(--soft);border-radius:var(--r);padding:16px}
 .bbw .bbr{align-self:start}
 .bbw .bbn{font-size:19px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
 .bbw .kv{margin:4px 0 0}
