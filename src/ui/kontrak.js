@@ -104,6 +104,7 @@ const QUICK = [
   ['nopic', 'Tanpa PIC', b => !b.k.PIC],
   ['kurang', 'Data belum lengkap', b => KD.fieldKurang(b, D.cfg).length > 0],
   ['parsial', 'Parsial', b => KD.hidup(b.bast).length > 1 || KD.statusKontrak(b, D.ref).menunggu],
+  ['bastjalan', 'BAST berjalan', b => bastJalan(b).length > 0],   // v5.20.1: dari kartu BAST OPEN di Beranda
   ['noupd', 'Belum ada update detil', b => !KD.t(b.k.UpdateDetil)],
   // v5.10.0: kontrak saling terkait
   ['grup', 'BAKD / BAST Eksepsi', b => !!(KD.t(b.k.Grup) || ikutGrup(b.k))],
@@ -123,6 +124,12 @@ function lolosStatus(b, st) {
   if (KD.bool(b.k.Arsip)) return false;
   if (st === 'CLOSE') return b.k.StatusKontrak === 'CLOSE' || parsialJalan(b);   // parsial tampil di OPEN dan CLOSE
   return !st || b.k.StatusKontrak === st;
+}
+/** v5.20.1: kartu Beranda menghitung BAST / kendala / rupiah, daftar ini menghitung kontrak → jumlah yang sama ditulis di kaki daftar. */
+function jumlahIsi(rows) {
+  const f = S.kf, jm = fn => rows.reduce((a, b) => a + fn(b), 0).toLocaleString('id-ID');
+  const x = !rows.length ? '' : f.quick === 'bastjalan' ? jm(b => bastJalan(b).length) + ' BAST OPEN' : f.quick === 'kend' ? jm(b => KD.kendalaAktif(b).length) + ' kendala aktif' : S.ksort && S.ksort.k === 'nilai' ? 'total ' + rp(rows.reduce((a, b) => a + nilaiSekali(b), 0)) : '';
+  return x ? ` · <b>${x}</b>` : '';
 }
 /** v5.20.1: Kontrak › CLOSE bisa lebih besar dari Laporan. Bedanya ditulis, dan kontraknya bisa dibuka. */
 function catatanLaporan() {
@@ -274,7 +281,7 @@ function viewKontrak() {
      `<tr><td colspan="${(bolehPilih ? 7 : 6) + (kolSt ? 1 : 0)}">${kosong}</td></tr>`}
    </tbody></table></div>
    <div class="kcards">${tampil.map(b => { const k = b.k, stp = statusPill(b), tulisSt = !(f.st === 'OPEN' && k.StatusKontrak === 'OPEN' && !KD.bool(k.Arsip)); return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no" title="${esc(k.NoKontrak)}">${esc(potongTengah(k.NoKontrak, 30))}</span>${ageChipK(b)}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(kosongBlank(k.JudulKontrak))}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${kendChip(b)}${tulisSt ? stp : ''}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div></div>`; }).join('') || kosong}</div></div>
-   <div class="pf"><span class="tnum" id="kcount">${rows.length ? `${(H.dari + 1).toLocaleString('id-ID')}–${(H.dari + tampil.length).toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} kontrak` : '0 kontrak'}<span class="muted ksorttx"> · urut: ${esc(sortTeks())}</span></span><div class="pager">${pagerHtml(H.np)}</div></div>
+   <div class="pf"><span class="tnum" id="kcount">${rows.length ? `${(H.dari + 1).toLocaleString('id-ID')}–${(H.dari + tampil.length).toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} kontrak` : '0 kontrak'}${jumlahIsi(rows)}<span class="muted ksorttx"> · urut: ${esc(sortTeks())}</span></span><div class="pager">${pagerHtml(H.np)}</div></div>
   </div>
   ${diarsipCocok(S.kf.q.trim())}
   <div id="arsipSlot">${arsipSection()}</div>`;

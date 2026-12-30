@@ -255,6 +255,13 @@ mark{background:#f6e3a1;color:#13243a}
 .kpis{gap:var(--P)}
 .kpi{border:0;border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
 .kpi .t{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--ink)}
+/* v5.20.1: kartu angka Beranda = tombol */
+.kgo{position:absolute;inset:0;width:100%;border:0;background:none;border-radius:inherit;cursor:pointer;padding:0}
+.kgo:focus-visible{outline:2px solid var(--c2);outline-offset:-3px}
+.bkpis .kpi{transition:box-shadow .18s}.bkpis .kpi:has(.kgo:hover){box-shadow:var(--sh),0 0 0 1.5px var(--c2)}
+.kpi .kch{position:absolute;right:14px;top:26px;color:var(--mute);line-height:0;pointer-events:none;transition:transform .18s}.kpi:has(.kgo:hover) .kch{transform:translateX(3px);color:var(--c2)}
+.bkpis .kpi .t{padding-right:14px}.bkpis .kpi .tip{z-index:1}
+.bclose{cursor:pointer}
 .kpi .ic{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
 .kpi .ic svg.i{width:16px;height:16px}
 .kpi .v{margin-top:14px;font-size:clamp(24px,2.2vw,30px);font-weight:600;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}

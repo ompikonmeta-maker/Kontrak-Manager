@@ -20,6 +20,8 @@ function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSem
 /* ---------------- Dashboard (§10) ---------------- */
 /** v5.20.1: aturan sama dengan Laporan (lap.js). Kontrak BAST Eksepsi memakai BAST kelompoknya; nomor kelompok Eksepsi & kontrak yang ikut BAKD/preceding tidak dihitung dua kali. */
 const dihitungLap = b => KD.peranHitung([b.k])[b.k.KontrakID].dihitung;
+/** Nilai kontrak untuk dijumlahkan: anggota kelompok menyalin nilai kelompoknya, jadi yang dihitung hanya nomor kelompoknya. */
+const nilaiSekali = b => KD.t(b.k.IndukID) && kontrak(b.k.IndukID) ? 0 : Number(b.k.NilaiKontrak) || 0;
 const sertimAkhir = b => { const i = b.k.Ikut === 'EKSEPSI' ? kontrak(b.k.IndukID) : null; return KD.hidup((i || b).bast).map(x => String(x.TglSertimAR || '').slice(0, 10)).filter(Boolean).sort().pop() || ''; };
 const blnIni = () => (D.hariIni || hariIniStr()).slice(0, 7);
 /** Bulan Takeout kontrak CLOSE = bulan tanggal Sertim AR terakhir. '' bila belum CLOSE, tidak dihitung Laporan, atau tanggal Sertim kosong / belum tiba. */
@@ -107,7 +109,7 @@ function viewDash() {
   const AK = kontrakAktif().filter(mine), open = AK.filter(b => b.k.StatusKontrak === 'OPEN'), bulan = (D.hariIni || hariIniStr()).slice(0, 7);
   const bastOpen = AK.reduce((a, b) => a + bastJalan(b).length, 0);
   const nLebih = AK.filter(b => bastJalan(b).length > 1).length;   // v5.12.0 (1.4)
-  const nilai = open.reduce((a, b) => a + (Number(b.k.NilaiKontrak) || 0), 0);
+  const nilai = open.reduce((a, b) => a + nilaiSekali(b), 0);
   const kend = AK.reduce((a, b) => a + KD.kendalaAktif(b).length, 0), kendLama = AK.reduce((a, b) => a + KD.kendalaAktif(b).filter(x => (KD.hariSejak(x.Mulai, D.hariIni) || 0) > kendBatas()).length, 0);
   const closeN = AK.filter(b => bulanTakeout(b) === bulan).length;   // v5.9.0: bulan tanggal Sertim AR, bukan tanggal input
   const tanpaSertim = AK.filter(b => b.k.StatusKontrak === 'CLOSE' && dihitungLap(b) && !sertimAkhir(b)).length;
@@ -124,21 +126,22 @@ function viewDash() {
   // v5.14.0 (5K): Laporan tidak menghitung kontrak yang ikut kelompok / preceding dua kali
   const PH = KD.peranHitung(semuaKontrak().map(b => b.k)), ganda = open.filter(b => PH[b.k.KontrakID] && !PH[b.k.KontrakID].dihitung).length;
   const tipOpen = ganda && !S.dMine ? tip(`Di Laporan ${(open.length - ganda).toLocaleString('id-ID')}. ${ganda.toLocaleString('id-ID')} kontrak ikut BAKD, BAST Eksepsi, atau preceding, jadi di sana tidak dihitung dua kali.`) : '';
-  const kpi = (l, v, s, g, col, n, naikBaik) => `<div class="kpi"><div class="t"><span class="ic">${ic(g, 's')}</span>${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''} data-n="${n}" data-baik="${naikBaik ? 1 : -1}"><span class="vn">${v}</span></div><div class="s">${s}</div></div>`;
+  // v5.20.1: seluruh kartu bisa diklik (tombol transparan di atas kartu, ⓘ tetap di atasnya)
+  const kpi = (l, v, s, g, col, n, naikBaik, buka, ket) => `<div class="kpi"><button type="button" class="kgo" data-dkpi="${buka}" aria-label="${esc(ket)}: ${esc(v)}. Buka daftarnya"></button><span class="kch" aria-hidden="true">${ic('chevR', 's')}</span><div class="t"><span class="ic">${ic(g, 's')}</span>${l}</div><div class="v tnum" ${col ? `style="color:${col}"` : ''} data-n="${n}" data-baik="${naikBaik ? 1 : -1}"><span class="vn">${v}</span></div><div class="s">${s}</div></div>`;
   if (!S.dash7 && !S.dash7Memuat) setTimeout(() => muatDash7(false), 0);
   return `<div class="row1"><div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Lingkup">${[[false, 'Tim SI'], [true, 'Milik saya']].map(([v, l]) => `<button data-dmine="${v}" class="${S.dMine === v ? 'on' : ''}">${l}</button>`).join('')}</div>${tip(artiIstilah('FF', 'UIC'))}
     ${S.dMine && !S.me.alias ? '<span class="pill p-warn">Akun ini tidak punya Alias PIC</span>' : ''}</div></div>
   <div class="kpis bkpis" data-ling="${S.dMine ? 1 : 0}">
-   ${kpi('Kontrak OPEN' + tipOpen, open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc', '', open.length)}
-   ${kpi('BAST OPEN' + tip('Jumlah dokumen BAST/BAA yang belum selesai. Satu kontrak bisa punya lebih dari satu BAST (parsial, mis. per lokasi), jadi angka ini bisa lebih besar dari Kontrak OPEN.'), bastOpen.toLocaleString('id-ID'), nLebih ? nLebih.toLocaleString('id-ID') + ' kontrak punya lebih dari 1 BAST' : 'tiap kontrak punya 1 BAST', 'flag', '', bastOpen)}
-   ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart', '', nilai)}
-   ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'alert', kend ? 'var(--crit)' : '', kend)}
-   ${kpi('Close bulan ini' + tipClose, closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '', closeN, 1)}
+   ${kpi('Kontrak OPEN' + tipOpen, open.length.toLocaleString('id-ID'), `dari ${AK.length.toLocaleString('id-ID')} kontrak aktif`, 'doc', '', open.length, 0, 'open', 'Kontrak OPEN')}
+   ${kpi('BAST OPEN' + tip('Jumlah dokumen BAST/BAA yang belum selesai. Satu kontrak bisa punya lebih dari satu BAST (parsial, mis. per lokasi), jadi angka ini bisa lebih besar dari Kontrak OPEN.'), bastOpen.toLocaleString('id-ID'), nLebih ? nLebih.toLocaleString('id-ID') + ' kontrak punya lebih dari 1 BAST' : 'tiap kontrak punya 1 BAST', 'flag', '', bastOpen, 0, 'bast', 'BAST OPEN')}
+   ${kpi('Nilai kontrak OPEN', rpShort(nilai), `<span class="tnum">${rp(nilai)}</span>`, 'chart', '', nilai, 0, 'nilai', 'Nilai kontrak OPEN')}
+   ${kpi('Kendala aktif', kend.toLocaleString('id-ID'), `${kendLama} lebih dari ${kendBatas()} hari`, 'alert', kend ? 'var(--crit)' : '', kend, 0, 'kend', 'Kendala aktif')}
+   ${kpi('Close bulan ini' + tipClose, closeN.toLocaleString('id-ID'), new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) + ' · menurut tanggal Sertim AR', 'check', closeN ? 'var(--ok)' : '', closeN, 1, 'close', 'Close bulan ini')}
   </div>
   <div class="g2v">
    <div class="card"><div class="ch"><div><h3>Kontrak OPEN per tahap${tip('Dihitung per kontrak: satu kontrak = satu, di tahap BAST OPEN paling awal (di Tahap &amp; aturan dihitung per BAST, jadi angkanya bisa lebih besar). Klik batang untuk daftar kontraknya. "lewat" = BAST yang lewat batas umur di tahap itu. Takeout = kontrak yang tanggal Sertim AR-nya di bulan ini (bukan tanggal input).')}</h3></div>
      <div class="chips2"><button class="chipf" data-dku="${esc(KD.LABEL_TANPA_BAST)}">Belum ada BAST <b>${belum}</b></button><button class="chipf" data-dq="parsial">Menunggu BAST lanjutan <b>${sisa}</b></button></div></div>
-    ${tahapBars(AK)}<div class="only-hp bclose"><span>Close ${esc(new Date().toLocaleDateString('id-ID', { month: 'long' }))}</span><b class="tnum" ${closeN ? 'style="color:var(--ok)"' : ''}>${closeN.toLocaleString('id-ID')} kontrak</b></div></div>
+    ${tahapBars(AK)}<div class="only-hp bclose" data-dkpi="close" role="button" tabindex="0"><span>Close ${esc(new Date().toLocaleDateString('id-ID', { month: 'long' }))}</span><b class="tnum" ${closeN ? 'style="color:var(--ok)"' : ''}>${closeN.toLocaleString('id-ID')} kontrak</b></div></div>
    <div class="card"><div class="ch"><div><h3>Umur di tahap${tip('Kontrak OPEN yang punya BAST berjalan. ' + TIP_AGING + ' Kuning mulai ' + agingPersen() + '% dari batas tahap. Klik potong atau legenda untuk melihat kontraknya.')}</h3></div></div>${agingDonut(open)}</div>
   </div>
    <div class="g2w dcols">
@@ -194,6 +197,8 @@ function bindDash() {
   const $$c = s => document.querySelectorAll('#content ' + s);
   const pic = () => (S.dMine ? S.me.alias || '(akun ini)' : '');   // v5.20.1: akun tanpa alias → 0 kontrak, sama dengan angkanya
   $$c('[data-dmine]').forEach(b => b.onclick = () => { S.dMine = b.dataset.dmine === 'true'; segarkanTampilan(); });
+  const KARTU = { open: () => ({}), bast: () => ({ st: '', quick: 'bastjalan' }), nilai: () => { S.ksort = { k: 'nilai', d: -1 }; return {}; }, kend: () => ({ st: '', quick: 'kend' }), close: () => ({ st: 'CLOSE', bln: blnIni() }) };
+  $$c('[data-dkpi]').forEach(b => { b.onclick = () => goKontrak(Object.assign({ pic: pic() }, KARTU[b.dataset.dkpi]())); if (b.tagName !== 'BUTTON') b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; });
   $$c('[data-dq]').forEach(b => b.onclick = () => goKontrak({ quick: b.dataset.dq, pic: pic(), st: b.dataset.dq === 'verif' ? '' : 'OPEN' }));
   $$c('[data-dku]').forEach(b => { const fn = () => goKontrak({ ku: b.dataset.dku, pic: pic() }); b.onclick = fn; b.onkeydown = e => { if (e.key === 'Enter') fn(); }; });
   $$c('[data-dpic]').forEach(tr => tr.onclick = () => goKontrak({ pic: tr.dataset.dpic }));

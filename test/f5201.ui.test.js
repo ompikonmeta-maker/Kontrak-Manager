@@ -83,5 +83,22 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     await p.evaluate(b => goKontrak({ st: 'CLOSE', bln: b }), X.lalu); await p.click('#kreset'); assert.equal(await p.evaluate(() => S.kf.bln), '');
   });
 
+  await t.test('A2: kelima kartu angka bisa diklik & dibuka dengan keyboard, isi daftarnya cocok', async () => {
+    const beranda = async () => { await p.evaluate(() => { S.dMine = false; S.ksort = null; go('beranda'); }); await p.waitForSelector('.kgo[data-dkpi="open"]'); };
+    const angka = k => p.evaluate(k => +document.querySelector(`.kgo[data-dkpi="${k}"]`).closest('.kpi').querySelector('.v').dataset.n, k), kaki = () => p.textContent('#kcount');
+    for (const [k, st, cek] of [['open', 'OPEN'], ['bast', '', n => n + ' BAST OPEN'], ['kend', '', n => n + ' kendala aktif'], ['close', 'CLOSE'], ['nilai', 'OPEN', n => 'total Rp ' + n.toLocaleString('id-ID')]]) {
+      await beranda(); const n = await angka(k); assert.ok(n > 0, k + ' berisi');
+      const c = await p.evaluate(k => { const r = document.querySelector(`.kgo[data-dkpi="${k}"]`).closest('.kpi').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; }, k); await p.mouse.click(c[0], c[1]);   // tengah kartu, bukan hanya tombolnya
+      await p.waitForSelector('#kcount'); assert.equal(await p.evaluate(() => S.page + S.kf.st), 'kontrak' + st, k); const teks = (await kaki()).replace(/\u00a0/g, ' ');
+      if (cek) assert.ok(teks.includes(cek(n)), k + ': ' + teks); if (k !== 'nilai') assert.match(teks, new RegExp('dari ' + n + ' kontrak'), k);
+    }
+    await beranda(); await p.focus('.kgo[data-dkpi="kend"]'); await p.keyboard.press('Enter'); await p.waitForSelector('#kcount'); assert.equal(await p.evaluate(() => S.kf.quick), 'kend');
+    // ⓘ di dalam kartu tetap membuka penjelasan, tidak pindah halaman
+    await beranda(); await p.click('.bkpis .kpi:nth-child(2) .tip'); assert.equal(await p.evaluate(() => S.page), 'beranda'); assert.ok(await p.$('.tippop')); await p.keyboard.press('Escape');
+    assert.deepEqual(await p.evaluate(() => { const g = semuaKontrak().find(b => b.k.Grup === 'EKSEPSI'); return [nilaiSekali(g), ...semuaKontrak().filter(b => b.k.IndukID === g.k.KontrakID).map(nilaiSekali)]; }), [300000000, 0, 0], 'nilai kelompok dijumlahkan sekali');
+    // Milik saya: angka & daftar sama-sama disaring
+    await p.evaluate(() => { S.dMine = true; go('beranda'); }); await p.waitForSelector('.kgo'); const m = await angka('open'); await p.click('.kgo[data-dkpi="open"]', { position: { x: 60, y: 60 } }); await p.waitForSelector('#kcount'); assert.equal(await p.evaluate(() => terfilter().length), m); await p.evaluate(() => { S.dMine = false; });
+  });
+
   await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat, []));
 });
