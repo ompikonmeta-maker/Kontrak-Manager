@@ -168,5 +168,12 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     assert.equal(await hp.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   });
 
+  await t.test('v5.20.2: isi Kontrak masuk ke belakang kepala halaman saat digulir, panel Filter tetap di depan', async () => {
+    await p.evaluate(() => { S.sel.clear(); goKontrak({ quick: 'nopic' }); }); await p.waitForSelector('.ktools'); await p.evaluate(() => { S.kf.quick = ''; rerenderKontrak(); }); await p.waitForTimeout(300);
+    const timpa = []; for (let y = 0; y < 260; y += 13) { await p.evaluate(y => window.scrollTo(0, y), y); timpa.push(...await p.evaluate(() => { const t = document.querySelector('.top'), b = t.getBoundingClientRect(), o = []; for (let x = b.left + 5; x < b.right - 5; x += 23) for (let v = 4; v < b.bottom - 6; v += 9) { const e = document.elementFromPoint(x, v); if (e && !t.contains(e) && e.closest('#content')) o.push(scrollY); } return o; })); }
+    assert.deepEqual([...new Set(timpa)], []); await p.evaluate(() => window.scrollTo(0, 0)); await p.click('.fbtn'); await p.waitForSelector('.fpanel:not([hidden])');
+    assert.ok(await p.evaluate(() => { const f = document.querySelector('.fpanel'), r = f.getBoundingClientRect(); return [[.1, .1], [.5, .5], [.9, .9]].every(([a, b]) => f.contains(document.elementFromPoint(r.left + r.width * a, r.top + Math.min(r.height, innerHeight - r.top) * b))); })); await p.keyboard.press('Escape');
+  });
+
   await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat.concat(hp.galat), []));
 });

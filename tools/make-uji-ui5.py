@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.20.1'
+VERSI = '5.20.2'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -188,6 +188,7 @@ langkah = r"""var F4=[
  ['Layar tablet atau jendela sempit (v5.20.1)','Kecilkan jendela browser jadi kira-kira selebar tablet. (1) Buka Sheet unit. (2) Buka Perlu Perhatian.','(1) Tiap sheet jadi kartu; status dan tombol terbaca semua. (2) Nomor kontrak satu baris, tidak terpecah.'],
  ['Detail kontrak di HP (v5.20.1)','Di HP sungguhan: (1) buka satu kontrak OPEN. (2) Klik <b>Lihat 7 tahap</b>. (3) Lihat angka merah di lonceng dan menu Perhatian. (4) Lihat nilai di kartu Kontrak.','(1) Hanya satu penunjuk tahap, tidak perlu digeser ke samping. (2) Tujuh tahap turun ke bawah. (3) Ikonnya terlihat. (4) Rp 9.600.000 tertulis Rp 9,6 jt.'],
  ['Gabungkan dan Beres-beres (v5.20.1)','(1) Detail kontrak yang belum CLOSE → ⋮ → Arsipkan. Ketik nomor sembarang, lalu nomor kontrak lain. <b>Klik Tutup, jangan Gabungkan.</b> (2) Perlu Perhatian → Beres-beres data → Mulai.','(1) Tombol Gabungkan mati sampai nomornya ketemu, lalu nama tujuannya tampil. (2) Teks di kartu kiri tidak bergaris bawah.'],
+ ['Kepala halaman Kontrak saat digulir (v5.20.2)','Kontrak di laptop: pasang satu saringan (misalnya Sheet unit), lalu gulir daftar pelan-pelan. Buka juga panel <b>Filter</b>.','Kotak cari dan tombol masuk ke belakang judul, tidak menimpanya. Panel Filter tetap tampil utuh.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

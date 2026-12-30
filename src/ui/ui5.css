@@ -323,7 +323,8 @@ mark{background:#f6e3a1;color:#13243a}
 .ktabs button small{margin-left:5px;font-size:12.5px;background:var(--soft);border-radius:99px;padding:1px 7px;color:var(--mute)}
 .ktabs button.on{color:var(--ink)}
 .ktabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
-.ktools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:25}   /* v5.4.1: di atas bar "Centang kontrak…" (z 20) */
+.ktools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:25}
+@media (min-width:761px){.ktools{z-index:10}}   /* v5.20.2: di bawah kepala halaman (z 20); dulu 25, jadi kotak cari menimpa judul saat digulir */
 .ktools .search{flex:1 1 240px}
 .ktools .btn{min-height:44px}
 .fbtn .bdg{min-width:20px;height:20px;border-radius:99px;background:var(--c2);color:var(--c2ink);font-size:12.5px;font-weight:600;display:grid;place-items:center;padding:0 5px}

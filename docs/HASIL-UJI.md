@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.20.2 · kotak cari menimpa judul Kontrak (30 Des 2026)
+- Laporan pengguna (gambar: Kontrak dengan saringan Sheet unit, digulir sedikit). Terbukti di tiruan; 9 halaman lain dan HP diperiksa, bersih.
+- Tes otomatis: 337 lulus, 0 gagal.
+- Uji pengguna H147 — belum.
+
 ## v5.20.1 · perbaikan Bagian A (30 Des 2026)
 - Masukan pengguna: `SKM-analisa-UI-UX.md` Bagian A (A1–A7), lalu jawaban Bagian B dan "gas dengan build A".
 - Data asli tidak pernah dilihat. Penyebab selisih 2 kontrak di Close bulan ini (anggota BAST Eksepsi) adalah dugaan kuat dari kode; catatan baru di Kontrak › CLOSE menunjukkan alasan sebenarnya.

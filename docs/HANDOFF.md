@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.20.1, menunggu uji H1, H68–H146)
+# Serah terima SKM — status per 30 Des 2026 (v5.20.2, menunggu uji H1, H68–H147)
 
 ## 1. Posisi sekarang
+- **v5.20.2 (patch, 30 Des)**: `.ktools` di laptop z-index 10 (kepala halaman 20). Isi halaman jangan memakai z-index ≥ 20. Uji H147.
 - **v5.20.1 (patch, 30 Des)**: Bagian A telaah UI/UX, satu perbaikan per commit (A1–A7) supaya mudah dibatalkan. Aturan angka hanya di `bulanTakeout`, `bastJalan`, `nilaiSekali` (dashboard.js) dan `nAlarm` (sync.js); jangan menghitung sendiri di tempat lain. Tes `test/f5201.ui.test.js` (`FOTO=<folder>`). Uji H140–H146. Pengguna minta: uji di salinan, jangan ke versi tim sebelum disetujui.
 - **Berikutnya, Bagian B** (keputusan di SPEC.md): B2 backup, B4 warna tombol, B6 istilah → mockup dulu; B5 menu 10 → 7 paling akhir dengan mockup sendiri. B1, B3, B7 selesai tanpa perubahan.
 - **v5.20.0 (30 Des)**: Ubah target satu halaman, dari mockup rev 1 (https://claude.ai/artifact/Y8YyRGeZkvUyz8mTiYy77z, `mockup/ubah-target-rev1.html`). UI `src/ui/ubah.js`: `viewWizard`/`bindWizard` meneruskan ke `viewUbah`/`bindUbah` bila `W.edit`; `ubahan(W)` = satu-satunya daftar perubahan (hitungan, tanda Diubah, draft, halaman cek) dibanding `W.awal`; isian bersama di `bindIsianWz`, simpan di `simpanWz` (sync.js). Selagi mengetik hanya `segarUbah()`, jangan `renderWz` di `onchange` isian (klik pertama hilang; pakai `gambarNanti`). Server (60_Sync.js): `kolTulisBaru_` = catatan kolom sesudah diganti, dipakai pratinjau DAN simpan; `biar`/`jejakLama` di `SKD.rencana`; field semu `LAMA:<field>` = kolom lama yang dikosongkan. Tes `test/f520.test.js`, `test/f520.ui.test.js` (`FOTO=<folder>`). Uji H136–H139.
