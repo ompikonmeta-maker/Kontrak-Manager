@@ -150,7 +150,7 @@ function bindImport() {
   if ($i('#impSimpan')) $i('#impSimpan').onclick = () => {
     const H = hasilImportKlien(), n = H.filter(o => o.st === 'baru' || o.st === 'peringatan').length, closeN = H.filter(o => (o.st === 'baru' || o.st === 'peringatan') && T(o.tahap) && T(o.tahap).Penutup).length;
     const ref = Object.keys(I.refBaru).filter(k => I.refBaru[k]);
-    modal('Import data lama?', `<div><b>${n}</b> kontrak baru, langsung dipakai tanpa verifikasi${closeN ? `; ${closeN} berhenti di BAST Done (menunggu tanggal BAST)` : ''}.</div>${ref.length ? `<div class="muted" style="font-size:12.5px">Referensi baru ditambahkan: ${ref.map(esc).join(', ')}.</div>` : ''}<div class="muted" style="font-size:12px">Disimpan bertahap. Bila koneksi terputus, import file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
+    modal('Import data lama?', `<div><b>${n}</b> kontrak baru, langsung dipakai tanpa verifikasi${closeN ? `; ${closeN} berhenti di BAST Done (menunggu tanggal BAST)` : ''}.</div>${ref.length ? `<div class="muted" style="font-size:12.5px">Referensi baru ditambahkan: ${ref.map(esc).join(', ')}.</div>` : ''}<div class="muted" style="font-size:12px">SKM membuat backup dulu, lalu menyimpan bertahap. Bila koneksi terputus, import file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
       [{ l: 'Batal' }, { l: `Import ${n} kontrak`, pri: true, fn: d => simpanImport(d) }]);
   };
 }
@@ -161,6 +161,7 @@ async function simpanImport(d) {
   const maju = panelMaju(d, 'Mengimport data lama', kirim.length, 'baris'); let n = 0, ke = 0;
   const selesai = () => { hitungSemuaView(); R.gagal.sort((a, b) => a.baris - b.baris); I.hasil = R; I.step = 4; renderImport(); perbaruiBadge(); };
   try {
+    await maju.backup('Menyimpan kontrak');
     await kirimBertahap(kirim, IMP_BAGIAN, maju, async p => {
       const r = await call('import.simpan', { file: I.file, map: I.map, nilai: I.nilai, pic: I.pic, refBaru: I.refBaru, rows: p, bagian: ++ke });
       R.dibuat.push(...r.dibuat); R.dilewati += r.dilewati; R.gagal.push(...r.gagal); R.refBaru.push(...(r.refBaru || [])); n += p.length;
@@ -170,6 +171,7 @@ async function simpanImport(d) {
     selesai(); await maju.selesai();
     toast(`${angka(R.dibuat.length)} kontrak diimport.`);
   } catch (e) {
+    if (e.belumMulai) { if (e.kode !== 'SESI_HABIS') backupUploadGagal('Import', e, simpanImport); return; }
     R.henti = 1; kirim.slice(n).forEach(x => R.gagal.push({ baris: x.baris, no: String(x.r[I.map.no] || ''), err: ['Tidak tersimpan: ' + (e.pesan || e)] })); selesai();
     if (e.kode !== 'SESI_HABIS') modal('Import terhenti', `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div><div class="muted" style="font-size:12.5px">${angka(R.dibuat.length)} kontrak sudah tersimpan. Import file yang sama lagi untuk melanjutkan; yang sudah tersimpan terbaca "Sudah ada".</div>`, [{ l: 'Mengerti', pri: true }]);
   } finally { maju.henti(); }

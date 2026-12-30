@@ -102,10 +102,10 @@ test('UI F5: Laporan, Export xlsx, Backup & Pulihkan, Log export, notif laporan 
     await page.click('[data-go2="sistem"]'); await page.click('[data-systab="backup"]'); await page.waitForSelector('#bkSlot #bkJalan');
     assert.match(await page.textContent('#bkSlot'), /belum pernah/); assert.match(await page.textContent('#bkSlot'), /terpasang/);
     await page.click('#bkJalan'); await page.waitForSelector('.toast:has-text("Backup selesai")');
-    await page.waitForSelector('#bkSlot [data-bkpulih]'); assert.match(await page.textContent('#bkSlot'), /● OK/);
-    await page.selectOption('#bkHari', 'SABTU'); await page.fill('#bkSimpan', '5'); await page.click('#bkJadwal'); await page.waitForSelector('.toast:has-text("Jadwal backup disimpan")');
-    assert.equal(g.tab('Config').find(c => c.Key === 'BACKUP_HARI').Nilai, 'SABTU'); assert.equal(g.tab('Config').find(c => c.Key === 'BACKUP_SIMPAN').Nilai, '5');
-    await page.waitForSelector('#bkSlot:has-text("dari maks. 5")'); await page.$eval('#bkSlot', e => e.scrollIntoView()); await foto(page, 'backup');
+    await page.waitForSelector('#bkSlot [data-bkpulih]'); assert.match(await page.textContent('#bkSlot'), /● Aman/);
+    assert.equal(await page.locator('#bkHari').count(), 0); await page.fill('#bkSimpan', '5'); await page.click('#bkJadwal'); await page.waitForSelector('.toast:has-text("Jadwal backup disimpan")');
+    assert.equal(g.tab('Config').find(c => c.Key === 'BACKUP_SIMPAN').Nilai, '5');
+    await page.waitForSelector('#bkSlot:has-text("5 salinan terakhir")'); await page.$eval('#bkSlot', e => e.scrollIntoView()); await foto(page, 'backup');
     // pulihkan: tanpa ketik PULIHKAN → ditolak di jendela
     await page.click('#bkSlot [data-bkpulih]'); await page.waitForSelector('.modal #pkKonf');
     await page.click('.modal .btn.pri'); assert.match(await page.textContent('#pkErr'), /Ketik PULIHKAN/);

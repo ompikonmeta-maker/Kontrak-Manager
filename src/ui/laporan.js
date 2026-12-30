@@ -258,31 +258,31 @@ function bukaExportModal() {
 }
 
 /* ---------- Sistem › Backup ---------- */
-const JENIS_BACKUP = { OTOMATIS: ['p-dim', 'Otomatis'], MANUAL: ['p-acc', 'Manual'], SEBELUM_PULIH: ['p-warn', 'Sebelum pulih'] };
+const JENIS_BACKUP = { OTOMATIS: ['p-dim', 'Otomatis'], MANUAL: ['p-acc', 'Manual'], SEBELUM_UPLOAD: ['p-warn', 'Sebelum upload'], SEBELUM_PULIH: ['p-warn', 'Sebelum pulih'] };
 const urlSheet = id => 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(id);
 function viewBackup() {
   const B = S.backup;
   if (!B) return `<div class="card" style="grid-column:1/-1"><h2>${ic('db', 's')} Backup</h2><div class="muted" style="font-size:13px"><span class="bspin" style="color:var(--accent)"></span> Memuat info backup…</div></div>`;
-  const t = B.terakhir, a = B.atur, st = !t ? ['p-warn', 'belum pernah'] : t.ok ? ['p-ok', '● OK'] : ['p-crit', '● GAGAL'];
+  const t = B.terakhir, a = B.atur, st = !t ? ['p-warn', 'belum pernah'] : t.ok ? ['p-ok', '● Aman'] : ['p-crit', '● Gagal'];
   return `<div class="card" style="grid-column:1/-1;${t && !t.ok ? 'border-color:var(--crit)' : ''}" id="bkCard"><h2>${ic('db', 's')} Backup database <span class="pill ${st[0]}">${st[1]}</span></h2>
    <div class="grid g2">
     <div style="display:flex;flex-direction:column;gap:12px"><dl class="kv" style="font-size:13px">
-      <dt>Terakhir</dt><dd>${t ? `${esc(wkt(t.waktu))} · ${t.jenis === 'MANUAL' ? 'manual' : 'otomatis'}${t.oleh ? ' · ' + esc(t.oleh) : ''}${t.ok ? ' · <span class="mono" style="font-size:12.5px">' + esc(t.nama) + '</span>' : `<div style="color:var(--crit);font-size:12.5px">${esc(t.pesan || '')}</div>`}` : '<span class="muted">belum pernah</span>'}</dd>
+      <dt>Terakhir</dt><dd>${t ? `${esc(wkt(t.waktu))} · ${esc((JENIS_BACKUP[t.jenis] || ['', t.jenis])[1].toLowerCase())}${t.oleh ? ' · ' + esc(t.oleh) : ''}${t.ok ? ' · <span class="mono" style="font-size:12.5px">' + esc(t.nama) + '</span>' : `<div style="color:var(--crit);font-size:12.5px">${esc(t.pesan || '')}</div>`}` : '<span class="muted">belum pernah</span>'}</dd>
       <dt>Berikutnya</dt><dd>${esc(B.berikutnya)}</dd>
-      <dt>Pemicu harian</dt><dd>${B.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tiap hari ±' + String(a.jam).padStart(2, '0') + '.00: backup (hari ' + esc(B.labelHari) + '), backup tahunan, laporan tahunan</span>' : B.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan setup di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
+      <dt>Pemicu harian</dt><dd>${B.pemicu ? '<span class="pill p-ok">terpasang</span> <span class="muted" style="font-size:12px">tiap hari ±' + String(a.jam).padStart(2, '0') + '.00: backup, backup tahunan, laporan tahunan</span>' : B.pemicu === null ? '<span class="pill p-crit">izin belum lengkap</span> <span class="muted" style="font-size:12px">jalankan setup di editor</span>' : '<span class="pill p-warn">belum terpasang</span>'}</dd>
       <dt>Folder Drive</dt><dd><span class="mono">si_SKM › Backup</span> · milik akun FF · tidak dibagikan</dd>
-      <dt>Disimpan</dt><dd>${a.simpan} salinan terakhir (manual ikut dihitung)</dd>
+      <dt>Disimpan</dt><dd>${a.simpan} salinan terakhir (manual ikut dihitung), ditambah ${a.simpanUpload} salinan sebelum upload</dd>
       ${B.pulih ? `<dt>Pulih terakhir</dt><dd>${esc(wkt(B.pulih.waktu))} dari <span class="mono" style="font-size:12.5px">${esc(B.pulih.dari)}</span> oleh ${esc(B.pulih.oleh)}</dd>` : ''}</dl>
      <div class="row"><button class="btn pri sm" id="bkJalan">${ic('db', 's')}Backup sekarang</button>${B.folderUrl ? `<a class="btn sm" href="${esc(B.folderUrl)}" target="_blank" rel="noopener">${ic('link', 's')}Buka folder</a>` : ''}${B.pemicu ? '' : '<button class="btn sm" id="bkPemicu">Pasang pemicu</button>'}</div>
-     ${t && !t.ok ? `<div class="note crit">${ic('warn', 's')}<span class="tx">Backup terakhir gagal. Admin mendapat notifikasi; backup otomatis dicoba lagi 1 jam kemudian. Bisa juga klik <b>Backup sekarang</b>.</span></div>` : ''}</div>
+     ${t && !t.ok ? `<div class="note crit">${ic('warn', 's')}<span class="tx">Backup terakhir gagal. Admin mendapat notifikasi.${t.jenis === 'OTOMATIS' ? ' Dicoba lagi otomatis 1 jam kemudian.' : ''} Bisa juga klik <b>Backup sekarang</b>.</span></div>` : ''}</div>
     <div style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">Jadwal</div>
-     <div class="grid g2" style="gap:14px"><label class="of"><span>Hari</span><select class="inp" id="bkHari">${opsi(B.pilihanHari.map(h => [h.kode, h.label]), a.hari)}</select></label>
-      <label class="of"><span>Jam</span><select class="inp" id="bkJam">${opsi(Array.from({ length: 24 }, (_, i) => [String(i), String(i).padStart(2, '0') + '.00–' + String(i + 1).padStart(2, '0') + '.00']), String(a.jam))}</select></label></div>
-     <label class="of"><span>Simpan berapa salinan</span><input class="inp tnum" id="bkSimpan" type="number" min="3" max="30" value="${a.simpan}"><small>3–30. Lebih dari ini → salinan paling lama ke Sampah Drive (bisa dipulihkan 30 hari).</small></label>
+     <div class="grid g2" style="gap:14px">
+      <label class="of"><span>Setiap hari, jam</span><select class="inp" id="bkJam">${opsi(Array.from({ length: 24 }, (_, i) => [String(i), String(i).padStart(2, '0') + '.00–' + String(i + 1).padStart(2, '0') + '.00']), String(a.jam))}</select></label>
+     <label class="of"><span>Simpan berapa salinan</span><input class="inp tnum" id="bkSimpan" type="number" min="3" max="30" value="${a.simpan}"><small>3–30. Lebih dari ini → salinan paling lama ke Sampah Drive (bisa dipulihkan 30 hari).</small></label></div>
      <div class="row"><span class="sp"></span><button class="btn sm" id="bkJadwal">Simpan jadwal</button></div>
      <div class="muted" style="font-size:12px">File arsip &amp; log tahun lalu dibackup <b>sekali</b> ke <span class="mono">si_SKM › Backup › Tahunan</span> (log: awal Januari; arsip: setelah arsip tahun itu lengkap). Tidak ikut dihapus.</div></div>
    </div>
-   <div class="eyebrow" style="margin:18px 0 8px">Daftar salinan <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">· ${B.daftar.length} dari maks. ${a.simpan}</span></div>
+   <div class="eyebrow" style="margin:18px 0 8px">Daftar salinan <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">· ${B.daftar.length} salinan</span></div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>File</th><th class="num">Kontrak</th><th></th></tr></thead><tbody>
     ${B.daftar.map(b => { const j = JENIS_BACKUP[b.jenis] || ['p-dim', b.jenis]; return `<tr><td class="tnum" style="white-space:nowrap">${esc(wkt(b.waktu))}</td><td><span class="pill ${j[0]}">${j[1]}</span></td><td>${esc(b.oleh === 'otomatis' || b.oleh === 'sistem' ? 'pemicu' : b.oleh)}</td><td class="mono" style="font-size:12.5px">${esc(b.nama)}</td><td class="num">${b.kontrak !== undefined ? nf(b.kontrak) : '—'}</td>
       <td style="white-space:nowrap"><a class="btn sm" href="${urlSheet(b.id)}" target="_blank" rel="noopener">Buka</a> <button class="btn sm" data-bkpulih="${esc(b.id)}">Pulihkan…</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:18px">Belum ada salinan. Klik <b>Backup sekarang</b>.</td></tr>'}
@@ -303,7 +303,7 @@ function bindBackup() {
   if ($c('#bkPemicu')) $c('#bkPemicu').onclick = async () => { const b = $c('#bkPemicu'); busy(b, true); try { const r = await call('backup.pemicu'); toast(r.dipasang ? 'Pemicu harian terpasang.' : 'Pemicu sudah ada.'); ganti(r.info); } catch (e) { busy(b, false); modalGagal(e); } };
   $c('#bkJadwal').onclick = async () => {
     const b = $c('#bkJadwal'); busy(b, true);
-    try { const r = await call('backup.jadwal', { hari: $c('#bkHari').value, jam: $c('#bkJam').value, simpan: $c('#bkSimpan').value }); toast(r.berubah ? 'Jadwal backup disimpan.' : 'Tidak ada perubahan.'); ganti(r.info); }
+    try { const r = await call('backup.jadwal', { jam: $c('#bkJam').value, simpan: $c('#bkSimpan').value }); toast(r.berubah ? 'Jadwal backup disimpan.' : 'Tidak ada perubahan.'); ganti(r.info); }
     catch (e) { busy(b, false); modalGagal(e); }
   };
   document.querySelectorAll('#bkSlot [data-bkpulih]').forEach(b => b.onclick = () => pulihkanModal(S.backup.daftar.find(x => x.id === b.dataset.bkpulih)));

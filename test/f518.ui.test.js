@@ -55,3 +55,16 @@ test('Import data lama: progres sama, semua masuk; gagal di kiriman pertama tida
     await page.waitForSelector('.udone'); await page.waitForFunction(() => /117 kontrak diimport/.test((document.querySelector('.toast') || {}).textContent || '')); assert.equal(g.tab('Kontrak').length, 120); assert.equal(await page.evaluate(() => semuaKontrak().length), 120); assert.deepEqual(x.errors, []);
   } finally { await x.browser.close(); }
 });
+
+test('v5.21.0: backup sekali sebelum upload; backup gagal = upload belum dimulai, data tidak berubah, Coba lagi melanjutkan', { skip: !chromium, timeout: 120000 }, async () => {
+  const x = await buka(1), { page, g } = x, asli = g.ctx.AKSI['backup.sebelumUpload'].fn; let n = 0, gagal = true;
+  g.ctx.AKSI['backup.sebelumUpload'].fn = c => { n++; if (gagal) throw g.ctx.Repo.galat('BACKUP', 'Kuota Drive penuh'); return asli(c); };
+  try {
+    await page.evaluate(() => { resetUpload(); go('upload'); }); await page.setInputFiles('#upFile', x.file(aoaUp(60))); await page.waitForSelector('#upSave:not([disabled])'); await page.click('#upSave'); assert.match(await page.textContent('.modal'), /membuat backup dulu/); await page.click('.modal [data-a="1"]');
+    await page.waitForFunction(() => /Upload belum dimulai/.test(document.querySelector('#overlay-root').textContent)); const teks = await page.textContent('.scrim:not(.closing) .modal'); assert.match(teks, /Data Anda tidak berubah/); assert.match(teks, /Kuota Drive penuh/);
+    assert.equal(x.kirim.length, 0); assert.equal(g.tab('Kontrak').length, 1); assert.equal(await page.evaluate(() => [S.up.step, document.getElementById('root').inert].join()), '3,false', 'halaman hasil periksa tetap'); await x.foto('b-gagal');
+    gagal = false; x.tunggu = 600; await page.waitForFunction(() => document.querySelectorAll('.scrim').length === 1); await page.click('.modal .btn.pri'); await page.waitForSelector('.mjs .ok'); await page.waitForTimeout(300); await x.foto('b-jalan');
+    assert.match(await page.textContent('.mjs'), /Membuat backup.*Menyimpan kontrak/s); await page.waitForSelector('.udone', { timeout: 20000 });
+    assert.equal(n, 2, 'satu gagal + satu berhasil, bukan per kiriman'); assert.ok(x.kirim.length > 1); assert.equal(g.tab('Kontrak').length, 60); assert.deepEqual(x.errors, []);
+  } finally { await x.browser.close(); }
+});

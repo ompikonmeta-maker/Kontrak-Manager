@@ -806,12 +806,25 @@ function panelMaju(d, judul, total, satuan) {
   };
   const jam = setInterval(() => { if (d.isConnected) gambar(); else clearInterval(jam); }, 80); gambar();
   return {
+    /** v5.21.0 · Upload Excel / Import: backup dulu, sekali. Gagal → galat bertanda belumMulai, tidak ada kontrak yang dikirim. */
+    async backup(langkah2) {
+      const s = document.createElement('div'); s.className = 'mjs'; $n.parentNode.before(s);
+      const tahap = (a, b) => { s.innerHTML = [['Membuat backup', a], [langkah2, b]].map(([l, k]) => `<div class="${k}"><i>${k === 'ok' ? '✓' : ''}</i><span>${l}</span></div>`).join(''); };
+      p.classList.add('bk'); tahap('jalan', ''); $t.textContent = 'Membuat backup dulu. Belum ada data yang berubah.';
+      try { await call('backup.sebelumUpload'); S.backup = null; } catch (e) { e.belumMulai = 1; throw e; }
+      p.classList.remove('bk'); tahap('ok', 'jalan'); $t.textContent = 'Kiriman pertama sedang diproses…'; this.beres = () => tahap('ok', 'ok');
+    },
     /** Satu kiriman berisi n mulai; est = perkiraan lamanya (ms); sisa = perkiraan sampai semuanya selesai (ms, 0 = belum tahu). */
     mulai(x, perkiraan, sisa) { n = x; est = Math.max(800, perkiraan); t0 = Date.now(); akhir = sisa ? t0 + sisa : 0; },
     dijawab(x) { done += x; n = 0; $b.setAttribute('aria-valuenow', done); gambar(); },
-    async selesai() { clearInterval(jam); n = 0; tampil = done; frac = 1; $n.textContent = angka(done); $i.style.width = '100%'; $a.style.transform = 'translateY(22px)'; p.classList.add('ok'); $t.textContent = 'Selesai'; await new Promise(r => setTimeout(r, 700)); },
+    async selesai() { clearInterval(jam); n = 0; tampil = done; frac = 1; $n.textContent = angka(done); $i.style.width = '100%'; $a.style.transform = 'translateY(22px)'; p.classList.add('ok'); $t.textContent = 'Selesai'; if (this.beres) this.beres(); await new Promise(r => setTimeout(r, 700)); },
     henti() { clearInterval(jam); d.classList.remove('jalan'); document.getElementById('root').inert = false; }
   };
+}
+/** v5.21.0: backup sebelum upload gagal → jelaskan data tidak berubah, bisa dicoba lagi di jendela yang sama. */
+function backupUploadGagal(apa, e, ulang) {
+  modal(`${apa} belum dimulai`, `<div class="note crit">${ic('warn', 's')}<span class="tx"><b>Backup gagal, jadi ${apa.toLowerCase()} belum dimulai.</b> Data Anda tidak berubah.</span></div><div class="muted" style="font-size:12.5px">Penyebab: ${esc(e.pesan || String(e))}</div>`,
+    [{ l: 'Tutup' }, { l: 'Coba lagi', pri: true, fn: ulang }]);
 }
 window.addEventListener('beforeunload', e => { if (document.querySelector('.scrim.jalan')) { e.preventDefault(); e.returnValue = ''; } });
 /** v5.18.0: kirim banyak item bertahap. Kiriman pertama kecil supaya angkanya cepat bergerak, berikutnya menyesuaikan kecepatan server.

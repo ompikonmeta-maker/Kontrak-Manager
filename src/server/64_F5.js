@@ -1,10 +1,9 @@
 /**
- * F5 · Export xlsx (kontrak, laporan, Log), Laporan pengurusan kontrak, Backup mingguan/manual + pulihkan.
+ * F5 · Export xlsx (kontrak, laporan, Log), Laporan pengurusan kontrak, Backup harian/manual/sebelum upload + pulihkan.
  * Excel dibuat lewat Google Sheet sementara lalu diekspor (xlsxDari_, D18). Backup = salinan file SKM_DB di folder Drive si_SKM › Backup.
- * Pemicu harian "tugasHarian" (±02.00 WIB): backup mingguan, backup file log/arsip tahun lalu, laporan tahunan otomatis (Januari).
+ * Pemicu harian "tugasHarian" (±02.00 WIB): backup harian, backup file log/arsip tahun lalu, laporan tahunan otomatis (Januari).
  */
-var HARI_ = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
-var LABEL_HARI_ = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+var SIMPAN_UPLOAD_ = 5;   // v5.21.0: salinan "Sebelum upload" dihitung terpisah dari BACKUP_SIMPAN
 
 // ---------------------------------------------------------------- xlsx: tulis tab
 /** Tulis tab {nama, aoa, lebar, angka:[indeks kolom ber-format ribuan]} ke file sementara. */
@@ -185,25 +184,38 @@ function folderBackup_(kunci, nama, induk) {
 }
 function daftarBackup_() { try { return JSON.parse(Repo.meta('BACKUP_DAFTAR') || '[]'); } catch (e) { return []; } }
 function aturBackup_() {
-  var h = String(Repo.config('BACKUP_HARI', 'MINGGU')).toUpperCase(), j = Domain.num(Repo.config('BACKUP_JAM', '2'), 2);
-  return { hari: HARI_.indexOf(h) >= 0 ? h : 'MINGGU', jam: Math.max(0, Math.min(23, j)), simpan: Math.max(3, Math.min(30, Domain.num(Repo.config('BACKUP_SIMPAN', '8'), 8))) };
+  var j = Domain.num(Repo.config('BACKUP_JAM', '2'), 2);   // v5.21.0: setiap hari (dulu mingguan, BACKUP_HARI)
+  return { jam: Math.max(0, Math.min(23, j)), simpan: Math.max(3, Math.min(30, Domain.num(Repo.config('BACKUP_SIMPAN', '14'), 14))), simpanUpload: SIMPAN_UPLOAD_ };
+}
+/** Pisahkan daftar (terbaru dulu) menjadi yang disimpan dan yang dibuang: "Sebelum upload" punya jatah sendiri. */
+function batasiBackup_(daftar, simpan) {
+  var n = 0, u = 0, x = { tetap: [], buang: [] };
+  daftar.forEach(function (b) { (((b.jenis === 'SEBELUM_UPLOAD') ? ++u <= SIMPAN_UPLOAD_ : ++n <= simpan) ? x.tetap : x.buang).push(b); });
+  return x;
+}
+var NAMA_BACKUP_ = { MANUAL: 'manual', OTOMATIS: 'otomatis', SEBELUM_UPLOAD: 'sebelum upload' };
+/** v5.21.0 (skema 15) · backup mingguan → harian; jumlah salinan yang masih di bawah 14 dinaikkan. */
+function migrasiF521_(catatan, oleh) {
+  if (Repo.cari('Config', 'BACKUP_HARI')) { Repo.hapus('Config', 'BACKUP_HARI'); catatan.push('Backup otomatis: mingguan → setiap hari'); }
+  var c = Repo.cari('Config', 'BACKUP_SIMPAN');
+  if (c && Domain.num(c.Nilai, 0) < 14) { Repo.ubah('Config', 'BACKUP_SIMPAN', { Nilai: '14' }, oleh); catatan.push('Salinan backup disimpan: ' + c.Nilai + ' → 14'); }
 }
 /**
- * Salin SKM_DB ke folder si_SKM › Backup. jenis: OTOMATIS | MANUAL. Salinan melebihi BACKUP_SIMPAN → yang paling lama ke Sampah Drive.
+ * Salin SKM_DB ke folder si_SKM › Backup. jenis: OTOMATIS | MANUAL | SEBELUM_UPLOAD. Salinan melebihi batas → yang paling lama ke Sampah Drive.
  * Dipanggil di dalam Repo.kunci (tidak ada yang menulis saat disalin).
  */
 function backupJalankan_(jenis, oleh) {
   var folder = folderBackup_('BACKUP_FOLDER', 'Backup'), w = Repo.sekarang();
-  var nama = 'SKM_DB_' + stamp_() + (jenis === 'MANUAL' ? '_manual' : '');
+  var nama = 'SKM_DB_' + stamp_() + ({ MANUAL: '_manual', SEBELUM_UPLOAD: '_sebelum_upload' }[jenis] || '');
   var file = DriveApp.getFileById(Repo.idDb()).makeCopy(nama, folder);
   var daftar = daftarBackup_();
   daftar.unshift({ id: file.getId(), nama: nama, waktu: w, jenis: jenis, oleh: oleh, kontrak: Repo.semua('Indeks').length });
-  var simpan = aturBackup_().simpan, buang = daftar.slice(simpan);
+  var bagi = batasiBackup_(daftar, aturBackup_().simpan), buang = bagi.buang;
   buang.forEach(function (b) { try { DriveApp.getFileById(b.id).setTrashed(true); } catch (e) { /* sudah hilang */ } });
-  daftar = daftar.slice(0, simpan);
+  daftar = bagi.tetap;
   Repo.setMeta('BACKUP_DAFTAR', JSON.stringify(daftar));
   Repo.setMeta('BACKUP_TERAKHIR', JSON.stringify({ waktu: w, jenis: jenis, ok: true, nama: nama, oleh: oleh }));
-  Repo.tulisLog({ user: oleh, aksi: 'BACKUP', entitas: 'Backup', id: nama, catatan: (jenis === 'MANUAL' ? 'manual' : 'otomatis') + (buang.length ? ' · ' + buang.length + ' salinan lama ke Sampah' : '') });
+  Repo.tulisLog({ user: oleh, aksi: 'BACKUP', entitas: 'Backup', id: nama, catatan: NAMA_BACKUP_[jenis] + (buang.length ? ' · ' + buang.length + ' salinan lama ke Sampah' : '') });
   Notif.selesai(function (r) { return r.Jenis === 'BACKUP_GAGAL'; }, 'OTOMATIS'); Notif.simpan();
   return daftar[0];
 }
@@ -213,7 +225,7 @@ function backupGagal_(jenis, oleh, e) {
     Repo.setMeta('BACKUP_TERAKHIR', JSON.stringify({ waktu: Repo.sekarang(), jenis: jenis, ok: false, pesan: pesan, oleh: oleh }));
     Repo.tulisLog({ user: oleh, aksi: 'BACKUP', entitas: 'Backup', id: '—', catatan: pesan, hasil: 'GAGAL' });
     Notif.kirim({ jenis: 'BACKUP_GAGAL', kunci: 'BACKUP_GAGAL', untuk: Notif.izin('user.kelola'), perbarui: true, judul: 'Backup database gagal',
-      pesan: 'Backup ' + (jenis === 'MANUAL' ? 'manual' : 'otomatis') + ' gagal: ' + pesan + '. ' + (jenis === 'MANUAL' ? 'Coba lagi dari halaman Sistem.' : 'Dicoba lagi otomatis 1 jam lagi; bisa juga Backup sekarang di halaman Sistem.') });
+      pesan: 'Backup ' + NAMA_BACKUP_[jenis] + ' gagal: ' + pesan + '. ' + (jenis === 'MANUAL' ? 'Coba lagi dari halaman Sistem.' : jenis === 'SEBELUM_UPLOAD' ? 'Upload dibatalkan, data tidak berubah.' : 'Dicoba lagi otomatis 1 jam lagi; bisa juga Backup sekarang di halaman Sistem.') });
     Notif.simpan();
   } catch (x) { console.error('Catat gagal backup: ' + x.message); }
   return pesan;
@@ -227,23 +239,24 @@ function pasangPemicuHarian_(ganti) {
   ScriptApp.newTrigger('tugasHarian').timeBased().atHour(aturBackup_().jam).everyDays(1).create();
   return true;
 }
+/** Sudah ada backup otomatis yang berhasil hari ini? Dilihat dari daftar, karena backup terakhir bisa berjenis lain. */
+function backupHariIni_() {
+  var h = Utilities.formatDate(new Date(), APP.TZ, 'yyyy-MM-dd');
+  return daftarBackup_().some(function (b) { return b.jenis === 'OTOMATIS' && String(b.waktu).slice(0, 10) === h; });
+}
 function infoBackup_() {
   var a = aturBackup_(), t = null; try { t = JSON.parse(Repo.meta('BACKUP_TERAKHIR') || 'null'); } catch (e) { t = null; }
   var pem = null; try { pem = pemicuHarian_().length > 0; } catch (e) { pem = null; }
   var folderUrl = ''; try { var id = Repo.meta('BACKUP_FOLDER'); if (id) folderUrl = 'https://drive.google.com/drive/folders/' + id; } catch (e) { folderUrl = ''; }
   var tahunan = []; try { tahunan = JSON.parse(Repo.meta('BACKUP_TAHUNAN') || '[]'); } catch (e) { tahunan = []; }
-  // perkiraan berikutnya: hari BACKUP_HARI terdekat (WIB) pada jam BACKUP_JAM
-  var now = new Date(Date.now() + 7 * 3600000), target = HARI_.indexOf(a.hari), selisih = (target - now.getUTCDay() + 7) % 7;
-  var hariIni = Utilities.formatDate(new Date(), APP.TZ, 'yyyy-MM-dd');
-  if (selisih === 0 && (now.getUTCHours() > a.jam || (t && t.ok && t.jenis === 'OTOMATIS' && String(t.waktu).slice(0, 10) === hariIni))) selisih = 7;
-  var nx = new Date(now.getTime() + selisih * 864e5), berikut = LABEL_HARI_[target] + ' ' + KD.tglTampil(nx.toISOString().slice(0, 10)) + ' ±' + ('0' + a.jam).slice(-2) + '.00';
+  // perkiraan berikutnya (WIB): hari ini bila jamnya belum lewat, selain itu besok
+  var berikut = (new Date(Date.now() + 7 * 3600000).getUTCHours() > a.jam || backupHariIni_() ? 'Besok' : 'Hari ini') + ', sekitar pukul ' + ('0' + a.jam).slice(-2) + '.00';
   var pulih = null; try { pulih = JSON.parse(Repo.meta('BACKUP_PULIH') || 'null'); } catch (e) { pulih = null; }
   var laporan = Repo.semua('_Meta').filter(function (m) { return /^LAPORAN_TAHUNAN_\d{4}$/.test(m.Key); }).map(function (m) {
     var x = {}; try { x = JSON.parse(m.Nilai || '{}'); } catch (e) { x = {}; }
     return { tahun: m.Key.slice(-4), waktu: x.waktu || '', nama: x.nama || '', url: x.id ? 'https://docs.google.com/spreadsheets/d/' + x.id : '' };
   }).sort(function (x, y) { return x.tahun < y.tahun ? 1 : -1; });
-  return { atur: a, labelHari: LABEL_HARI_[HARI_.indexOf(a.hari)], terakhir: t, daftar: daftarBackup_(), pemicu: pem, folderUrl: folderUrl, tahunan: tahunan, berikutnya: berikut, pulih: pulih, laporanTahunan: laporan,
-           pilihanHari: HARI_.map(function (h, i) { return { kode: h, label: LABEL_HARI_[i] }; }) };
+  return { atur: a, terakhir: t, daftar: daftarBackup_(), pemicu: pem, folderUrl: folderUrl, tahunan: tahunan, berikutnya: berikut, pulih: pulih, laporanTahunan: laporan };
 }
 
 AKSI['backup.info'] = { izin: 'user.kelola', fn: function () { return infoBackup_(); } };
@@ -251,12 +264,16 @@ AKSI['backup.jalankan'] = { izin: 'user.kelola', ubah: true, fn: function (ctx) 
   try { var b = backupJalankan_('MANUAL', ctx.user.Username); return { backup: b, info: infoBackup_() }; }
   catch (e) { if (e.kode) throw e; var p = backupGagal_('MANUAL', ctx.user.Username, e); throw Repo.galat('BACKUP', 'Backup gagal: ' + p); }
 } };
+/** v5.21.0 · dipanggil browser sekali sebelum kiriman pertama Upload Excel / Import data lama. Gagal → upload tidak dimulai. */
+AKSI['backup.sebelumUpload'] = { izin: 'kontrak.import', ubah: true, fn: function (ctx) {
+  try { return { waktu: backupJalankan_('SEBELUM_UPLOAD', ctx.user.Username).waktu }; }
+  catch (e) { throw Repo.galat('BACKUP', backupGagal_('SEBELUM_UPLOAD', ctx.user.Username, e)); }
+} };
 AKSI['backup.jadwal'] = { izin: 'user.kelola', ubah: true, fn: function (ctx) {
-  var p = ctx.payload || {}, hari = String(p.hari || '').toUpperCase(), jam = String(p.jam), simpan = String(p.simpan), lama = aturBackup_(), ubah = [];
-  wajib_(HARI_.indexOf(hari) >= 0, 'Pilih hari backup.');
+  var p = ctx.payload || {}, jam = String(p.jam), simpan = String(p.simpan), lama = aturBackup_(), ubah = [];
   wajib_(/^\d{1,2}$/.test(jam) && +jam >= 0 && +jam <= 23, 'Jam backup 0–23.');
   wajib_(/^\d{1,2}$/.test(simpan) && +simpan >= 3 && +simpan <= 30, 'Jumlah salinan 3–30.');
-  [['BACKUP_HARI', hari, lama.hari], ['BACKUP_JAM', String(+jam), String(lama.jam)], ['BACKUP_SIMPAN', String(+simpan), String(lama.simpan)]].forEach(function (x) {
+  [['BACKUP_JAM', String(+jam), String(lama.jam)], ['BACKUP_SIMPAN', String(+simpan), String(lama.simpan)]].forEach(function (x) {
     if (x[1] === x[2]) return;
     Repo.ubah('Config', x[0], { Nilai: x[1] }, ctx.user.Username); catat_(ctx, 'UBAH_CONFIG', 'Config', x[0], 'jadwal backup', '', 'Nilai', x[2], x[1]); ubah.push(x[0]);
   });
@@ -287,7 +304,7 @@ AKSI['backup.pulihkan'] = { izin: 'user.kelola', ubah: true, fn: function (ctx) 
   daftar.unshift({ id: lamaId, nama: namaLama, waktu: w, jenis: 'SEBELUM_PULIH', oleh: oleh });
   Repo.gantiDatabase(baru.getId());
   simpanMeta.forEach(function (m) { if (m[0] !== 'BACKUP_DAFTAR') Repo.setMeta(m[0], m[1]); });
-  Repo.setMeta('BACKUP_DAFTAR', JSON.stringify(daftar.slice(0, aturBackup_().simpan + 1)));
+  Repo.setMeta('BACKUP_DAFTAR', JSON.stringify(batasiBackup_(daftar, aturBackup_().simpan + 1).tetap));
   Repo.setMeta('BACKUP_PULIH', JSON.stringify({ waktu: w, dari: b.nama, oleh: oleh, lama: namaLama }));
   var props = PropertiesService.getScriptProperties();
   props.setProperty('SKEMA_TERPASANG', String(Domain.num(Repo.meta('SKEMA_VERSI'), 0)));   // salinan lama → migrasi berjalan lagi saat dibuka
@@ -339,11 +356,9 @@ function tugasHarian() {
   Repo.label('tugas harian (backup / laporan tahunan)');
   if (!Repo.siap()) return null;
   try { Repo.pastikanMigrasi(); } catch (e) { console.error('Migrasi: ' + e.message); }
-  var out = { waktu: Repo.sekarang() }, a = aturBackup_(), now = new Date(Date.now() + 7 * 3600000), hari = Utilities.formatDate(new Date(), APP.TZ, 'yyyy-MM-dd');
+  var out = { waktu: Repo.sekarang() }, now = new Date(Date.now() + 7 * 3600000);
   try {
-    var t = null; try { t = JSON.parse(Repo.meta('BACKUP_TERAKHIR') || 'null'); } catch (e) { t = null; }
-    var sudahHariIni = t && t.ok && t.jenis === 'OTOMATIS' && String(t.waktu).slice(0, 10) === hari;
-    if (HARI_[now.getUTCDay()] === a.hari && !sudahHariIni) {
+    if (!backupHariIni_()) {   // v5.21.0: setiap hari
       try { out.backup = Repo.kunci(function () { return backupJalankan_('OTOMATIS', 'pemicu').nama; }, 60000); }
       catch (e) {
         out.backupGagal = Repo.kunci(function () { return backupGagal_('OTOMATIS', 'pemicu', e); });

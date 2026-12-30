@@ -183,29 +183,27 @@ test('backup manual & otomatis: salinan di SKM_Backup, maks BACKUP_SIMPAN, jadwa
   buat(g, t, 'KL.0001/2026');
   assert.ok(g.triggers.some(x => x.fn === 'tugasHarian' && x.jam === 2 && x.hariN === 1), 'pemicu harian dipasang setup()');
   let info = ok(g.api(t, 'backup.info', {}));
-  assert.equal(info.daftar.length, 0); assert.equal(info.atur.hari, 'MINGGU'); assert.equal(info.atur.simpan, 8); assert.equal(info.pemicu, true); assert.match(info.berikutnya, /^Minggu /);
+  assert.equal(info.daftar.length, 0); assert.equal(info.atur.simpan, 14); assert.equal(info.atur.simpanUpload, 5); assert.equal(info.pemicu, true); assert.match(info.berikutnya, /^(Besok|Hari ini), sekitar pukul 02\.00$/);
   const b = ok(g.api(t, 'backup.jalankan', {})).backup;
   assert.match(b.nama, /^SKM_DB_.*_manual$/); assert.equal(b.jenis, 'MANUAL'); assert.equal(b.oleh, 'admin');
   const salin = g.files[b.id]; assert.ok(salin.getSheetByName('Kontrak').data.length >= 2, 'isi SKM_DB tersalin');
   const folder = g.tab('_Meta').find(m => m.Key === 'BACKUP_FOLDER').Nilai; assert.equal(g.drive[folder].name, 'Backup'); assert.equal(g.drive[b.id].folder, folder);
-  for (let i = 0; i < 9; i++) { g.clock.tambah(60000); ok(g.api(t, 'backup.jalankan', {})); }   // 9 menit: sesi masih berlaku
+  for (let i = 0; i < 15; i++) { g.clock.tambah(30000); ok(g.api(t, 'backup.jalankan', {})); }   // 7,5 menit: sesi masih berlaku
   info = ok(g.api(t, 'backup.info', {}));
-  assert.equal(info.daftar.length, 8); assert.equal(Object.keys(g.drive).filter(id => g.drive[id].folder === folder && g.drive[id].trashed).length, 2, '2 salinan paling lama ke Sampah');
-  assert.ok(g.tab('Log').filter(l => l.Aksi === 'BACKUP').length === 10);
+  assert.equal(info.daftar.length, 14); assert.equal(Object.keys(g.drive).filter(id => g.drive[id].folder === folder && g.drive[id].trashed).length, 2, '2 salinan paling lama ke Sampah');
+  assert.ok(g.tab('Log').filter(l => l.Aksi === 'BACKUP').length === 16);
   // jadwal
-  ok(g.api(t, 'backup.jadwal', { hari: 'SABTU', jam: 3, simpan: 5 }));
+  ok(g.api(t, 'backup.jadwal', { jam: 3, simpan: 5 }));
   assert.ok(g.triggers.filter(x => x.fn === 'tugasHarian').length === 1 && g.triggers.find(x => x.fn === 'tugasHarian').jam === 3);
-  assert.equal(g.api(t, 'backup.jadwal', { hari: 'X', jam: 3, simpan: 5 }).kode, 'VALIDASI');
-  assert.equal(g.api(t, 'backup.jadwal', { hari: 'SABTU', jam: 3, simpan: 2 }).kode, 'VALIDASI');
+  assert.equal(g.api(t, 'backup.jadwal', { jam: 24, simpan: 5 }).kode, 'VALIDASI');
+  assert.equal(g.api(t, 'backup.jadwal', { jam: 3, simpan: 2 }).kode, 'VALIDASI');
   ok(g.api(t, 'backup.jalankan', {})); assert.equal(ok(g.api(t, 'backup.info', {})).daftar.length, 5);
   // gagal → kartu merah + notif admin; berhasil lagi → notif selesai
   opts.driveGagal = 'Kuota Drive penuh';
   const r = g.api(t, 'backup.jalankan', {}); assert.equal(r.ok, false); assert.match(r.pesan, /Kuota Drive penuh/);
   info = ok(g.api(t, 'backup.info', {})); assert.equal(info.terakhir.ok, false);
   assert.ok(ok(g.api(t, 'notif.list', {})).list.some(n => n.Jenis === 'BACKUP_GAGAL'));
-  // otomatis: tugasHarian pada hari backup → gagal → pemicu coba ulang 1 jam
-  const hariWib = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'][new Date(g.clock.now() + 7 * 3600000).getUTCDay()];
-  ok(g.api(t, 'backup.jadwal', { hari: hariWib, jam: 3, simpan: 5 }));
+  // otomatis: tugasHarian setiap hari → gagal → pemicu coba ulang 1 jam
   g.baru(); g.ctx.tugasHarian();
   assert.ok(g.triggers.some(x => x.fn === 'backupUlang' && x.ms === 3600000));
   delete opts.driveGagal;
@@ -262,8 +260,8 @@ test('laporan tahunan otomatis (Drive SKM_Laporan + notif admin, sekali) & backu
 test('migrasi skema 10: Config BACKUP_* ditambah, pemicu harian dipasang; config.simpan memvalidasi BACKUP_*', () => {
   const { g, t } = siapkan();
   const cfg = Object.fromEntries(g.tab('Config').map(c => [c.Key, c.Nilai]));
-  assert.equal(cfg.BACKUP_HARI, 'MINGGU'); assert.equal(cfg.BACKUP_JAM, '2'); assert.equal(cfg.BACKUP_SIMPAN, '8');
-  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '14');
+  assert.equal(cfg.BACKUP_HARI, undefined); assert.equal(cfg.BACKUP_JAM, '2'); assert.equal(cfg.BACKUP_SIMPAN, '14');
+  assert.equal(g.tab('_Meta').find(m => m.Key === 'SKEMA_VERSI').Nilai, '15');
   assert.equal(g.api(t, 'config.simpan', { key: 'BACKUP_HARI', nilai: 'Libur' }).kode, 'VALIDASI');
   assert.equal(g.api(t, 'config.simpan', { key: 'BACKUP_SIMPAN', nilai: '99' }).kode, 'VALIDASI');
   ok(g.api(t, 'config.simpan', { key: 'BACKUP_JAM', nilai: '4' }));

@@ -687,13 +687,14 @@ var Repo = (function () {
     if (!meta('F4B_DATA')) { if (typeof migrasiF4b_ === 'function') migrasiF4b_(catatan); setMeta('F4B_DATA', sekarang()); }
     if (!meta('F4B2_DATA')) { if (typeof migrasiF4b2_ === 'function') migrasiF4b2_(catatan, oleh); setMeta('F4B2_DATA', sekarang()); }
     if (!meta('F4B3_DATA')) { if (typeof migrasiF4b3_ === 'function') migrasiF4b3_(catatan, oleh); setMeta('F4B3_DATA', sekarang()); }
-    // F5 · pemicu harian (backup mingguan, backup tahunan, laporan tahunan otomatis)
-    if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup mingguan, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
+    // F5 · pemicu harian (backup harian, backup tahunan, laporan tahunan otomatis)
+    if (!meta('F5_DATA')) { if (typeof pasangPemicuHarian_ === 'function') { try { if (pasangPemicuHarian_(false)) catatan.push('Pemicu harian dipasang (backup harian, laporan tahunan)'); } catch (e) { catatan.push('Pemicu harian belum bisa dipasang: ' + e.message); } } setMeta('F5_DATA', sekarang()); }
     if (!meta('F510_DATA')) { if (typeof migrasiF510_ === 'function') migrasiF510_(catatan, oleh); setMeta('F510_DATA', sekarang()); }
     if (!meta('F59_DATA')) { if (typeof migrasiF59_ === 'function') migrasiF59_(catatan, oleh); setMeta('F59_DATA', sekarang()); }
     if (!meta('F519_DATA')) { if (typeof migrasiF519_ === 'function') migrasiF519_(catatan, oleh); setMeta('F519_DATA', sekarang()); }
     if (!meta('SO_ANGKA')) { if (typeof migrasiSOAngka_ === 'function') migrasiSOAngka_(catatan, oleh); setMeta('SO_ANGKA', sekarang()); }
     if (!meta('UIC_BASTDONE')) { if (typeof migrasiUicBastDone_ === 'function') migrasiUicBastDone_(catatan, oleh); setMeta('UIC_BASTDONE', sekarang()); }
+    if (!meta('F521_DATA')) { if (typeof migrasiF521_ === 'function') migrasiF521_(catatan, oleh); setMeta('F521_DATA', sekarang()); }
     if (!meta('F4B1_DATA')) { if (typeof migrasiF4b1_ === 'function') migrasiF4b1_(catatan); setMeta('F4B1_DATA', sekarang()); }
     if (!meta('LABEL_TANPA_BAST')) { if (typeof hitungUlang_ === 'function' && semua('Kontrak').length) { var nL = hitungUlang_(); if (nL) catatan.push(nL + ' kontrak: UPDATE SI dihitung ulang (label "' + KD.LABEL_TANPA_BAST + '")'); } setMeta('LABEL_TANPA_BAST', sekarang()); }
     var dari = Domain.num(meta('SKEMA_VERSI'), 0);

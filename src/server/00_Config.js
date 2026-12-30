@@ -8,9 +8,9 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.20.2',
+  VERSI: '5.21.0',
   FASE: 'UI5',
-  SKEMA: 14,                // versi skema database yang dibutuhkan kode ini
+  SKEMA: 15,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB',
   NAMA_FOLDER: 'si_SKM'     // v5.6.0: semua file SKM (database, log, arsip, backup, laporan) di folder ini
@@ -63,9 +63,8 @@ var CONFIG_AWAL = [
   ['SINKRON_OTOMATIS', 'TRUE', 'Sinkron otomatis ke sheet unit tiap 15 menit (F4b)'],
   ['SINKRON_JAM', '07:00-20:00', 'Jam aktif sinkron otomatis (WIB); di luar jam ini tidak ada yang dijalankan'],
   ['SINKRON_HARI', 'SETIAP', 'Hari sinkron otomatis: SETIAP (setiap hari) atau KERJA (Senin–Jumat)'],
-  ['BACKUP_HARI', 'MINGGU', 'Hari backup otomatis mingguan (MINGGU … SABTU)'],
-  ['BACKUP_JAM', '2', 'Jam backup otomatis & tugas harian (0–23 WIB)'],
-  ['BACKUP_SIMPAN', '8', 'Jumlah salinan backup yang disimpan; yang lebih lama ke Sampah Drive'],
+  ['BACKUP_JAM', '2', 'Jam backup harian & tugas harian (0–23 WIB)'],
+  ['BACKUP_SIMPAN', '14', 'Jumlah salinan backup yang disimpan; yang lebih lama ke Sampah Drive'],
   ['CEK_SAJA_HARI', '2', 'Sheet unit baru mulai dengan mode Cek saja selama … hari, lalu admin diingatkan untuk ganti ke Update']
 ];
 

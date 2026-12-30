@@ -188,7 +188,7 @@ function bindUpload() {
   if ($u('#upLap')) $u('#upLap').onclick = unduhLaporanUpload;
   if ($u('#upSave')) $u('#upSave').onclick = () => {
     const R = ringkasUpload(), n = R.baru + R.warn + R.upd;
-    modal('Simpan hasil upload?', `<div>${R.baru + R.warn} kontrak baru${R.upd ? `, ${R.upd} kontrak diperbarui` : ''}, ${R.soOk} SO/MI.${R.err ? ` <b>${R.err}</b> baris error tidak disimpan.` : ''}</div><div class="muted" style="font-size:12px">Disimpan bertahap. Bila koneksi terputus di tengah, upload file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
+    modal('Simpan hasil upload?', `<div>${R.baru + R.warn} kontrak baru${R.upd ? `, ${R.upd} kontrak diperbarui` : ''}, ${R.soOk} SO/MI.${R.err ? ` <b>${R.err}</b> baris error tidak disimpan.` : ''}</div><div class="muted" style="font-size:12px">SKM membuat backup dulu, lalu menyimpan bertahap. Bila koneksi terputus di tengah, upload file yang sama lagi: yang sudah tersimpan terbaca "Sudah ada".</div>`,
       [{ l: 'Batal' }, { l: `Simpan ${n} kontrak`, pri: true, fn: d => simpanUpload(d) }]);
   };
 }
@@ -199,6 +199,7 @@ async function simpanUpload(d) {
   const maju = panelMaju(d, 'Menyimpan hasil upload', kirim.length, 'baris'); let n = 0, ke = 0;
   const selesai = () => { hitungSemuaView(); H.gagal.sort((a, b) => a.baris - b.baris); U.hasil = H; U.step = 4; renderUpload(); };
   try {
+    await maju.backup('Menyimpan kontrak');
     await kirimBertahap(kirim, BAGIAN, maju, async p => {
       const nos = new Set(p.map(r => KD.normKey(r.no))), so = U.soRaw.filter(s => nos.has(KD.normKey(s.no)));
       const r = await call('upload.simpan', { mode: U.mode, file: U.file, rows: p, so, bagian: ++ke });
@@ -208,6 +209,7 @@ async function simpanUpload(d) {
     selesai(); await maju.selesai();
     toast(`${angka(H.dibuat.length)} kontrak dibuat${H.diperbarui.length ? ', ' + angka(H.diperbarui.length) + ' diperbarui' : ''}.`);
   } catch (e) {
+    if (e.belumMulai) { if (e.kode !== 'SESI_HABIS') backupUploadGagal('Upload', e, simpanUpload); return; }
     H.henti = 1; kirim.slice(n).forEach(x => H.gagal.push({ baris: x.baris, no: x.no, err: ['Tidak tersimpan: ' + (e.pesan || e)] })); selesai();
     if (e.kode !== 'SESI_HABIS') modal('Upload terhenti', `<div class="note crit">${ic('warn', 's')}<span class="tx">${esc(e.pesan || String(e))}</span></div><div class="muted" style="font-size:12.5px">${angka(H.dibuat.length + H.diperbarui.length)} kontrak sudah tersimpan. Upload file yang sama lagi untuk melanjutkan; yang sudah tersimpan terbaca "Sudah ada".</div>`, [{ l: 'Mengerti', pri: true }]);
   } finally { maju.henti(); }

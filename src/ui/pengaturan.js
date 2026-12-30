@@ -134,7 +134,6 @@ function setRef() {
 }
 /* v5.5.0 (Mockup UI4 9B/9D): Config dikelompokkan, isian sesuai jenis, tersimpan otomatis, nilai salah ditolak sebelum dikirim. */
 const FIELD_WAJIB_OPS = [['Customer', 'Customer'], ['EndCustomer', 'End customer'], ['NilaiKontrak', 'Nilai'], ['OrderInternal', 'SO/MI'], ['TahunProject', 'Tahun'], ['Segment', 'Segment'], ['Populasi', 'Populasi'], ['JumlahLokasi', 'Jumlah lokasi'], ['PIC', 'PIC']];
-const HARI_OPS = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'].map(h => [h, h.charAt(0) + h.slice(1).toLowerCase()]);
 const CFG_GRUP = [
   ['aging', 'Umur di tahap', [['AGING_MENDEKATI_PERSEN', 'Mendekati batas mulai', 'persen dari batas tahap / kendala (warna kuning)', 'num', 50, 95, '%'],
     ['KENDALA_BATAS_HARI', 'Batas kendala', 'hari sebelum kendala aktif masuk Perlu Perhatian', 'num', 1, 365, 'hari'],
@@ -145,8 +144,8 @@ const CFG_GRUP = [
   ['sinkron', 'Sinkron', [['SINKRON_OTOMATIS', 'Sinkron otomatis', 'tiap 15 menit ke sheet unit', 'bool'], ['SINKRON_JAM', 'Jam aktif', 'WIB, mis. 07:00-20:00', 'text'],
     ['SINKRON_HARI', 'Hari sinkron', '', 'sel', [['SETIAP', 'Setiap hari'], ['KERJA', 'Senin–Jumat']]], ['KONFIRMASI_TAB_BARU', 'Tab bulan baru dikonfirmasi admin', 'sebelum ditulis ke sheet', 'bool'],
     ['CEK_SAJA_HARI', 'Sheet baru mulai "Cek saja"', 'lalu admin diingatkan ganti ke Update', 'num', 0, 60, 'hari'], ['SINKRON_KLIEN_DETIK', 'Tarik perubahan tim', 'browser mengambil perubahan anggota lain', 'num', 15, 300, 'detik']]],
-  ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak CLOSE', 'num', 30, 3650, 'hari'], ['BACKUP_HARI', 'Hari backup mingguan', '', 'sel', HARI_OPS],
-    ['BACKUP_JAM', 'Jam backup & tugas harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan']]],
+  ['arsip', 'Arsip & backup', [['ARSIP_SETELAH_HARI', 'Pindah ke arsip setelah', 'kontrak CLOSE', 'num', 30, 3650, 'hari'], 
+    ['BACKUP_JAM', 'Jam backup harian', 'WIB', 'num', 0, 23, 'jam'], ['BACKUP_SIMPAN', 'Salinan backup disimpan', 'yang lebih lama ke Sampah Drive', 'num', 3, 30, 'salinan']]],
   ['aman', 'Keamanan', [['SESI_JAM', 'Sesi berakhir setelah', 'tanpa aktivitas', 'num', 1, 6, 'jam'], ['LOGIN_GAGAL_MAKS', 'Batas salah password', 'sebelum akun dikunci', 'num', 3, 20, 'kali'],
     ['KUNCI_MENIT', 'Lama akun terkunci', '', 'num', 1, 1440, 'menit'], ['PASSWORD_MIN', 'Panjang minimal password', '', 'num', 6, 64, 'huruf']]],
   ['tampil', 'Tampilan', [['APP_NAMA', 'Nama aplikasi', '', 'text']]]
