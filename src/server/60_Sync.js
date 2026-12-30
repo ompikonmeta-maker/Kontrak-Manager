@@ -417,13 +417,28 @@ function catatHasil_(id, patch, logRow, cek, galat) {
   });
   Repo.feedTambah({ muatRef: true });
 }
-function alarmSingkat_(a) { return JSON.stringify((a || []).slice(0, 20).map(function (x) { return { j: x.j, r: x.r || '', kid: x.kid || '', txt: String(x.txt).slice(0, 300) }; })); }
+/**
+ * v5.20.1: semua alarm disimpan (dulu 20 pertama saja, jadi sisanya tidak pernah tampil di Perlu Perhatian).
+ * Dibatasi hanya oleh ukuran: ±60.000 huruf dibagi jumlah sheet, supaya tab Target tetap muat di cache (100 KB) dan di satu sel (50.000 huruf).
+ * Yang tidak muat dicatat jumlahnya di butir terakhir {j: 'SISA', n}.
+ */
+function alarmSingkat_(a) {
+  a = a || []; var maks = Math.max(10000, Math.min(30000, Math.floor(60000 / Math.max(1, Repo.semua('Target').length)))), pj = 60, out = [];
+  for (var i = 0; i < a.length; i++) {
+    var x = a[i], s = JSON.stringify({ j: x.j, r: x.r || '', kid: x.kid || '', txt: String(x.txt).slice(0, 300) });
+    if (pj + s.length + 1 > maks) break;
+    out.push(s); pj += s.length + 1;
+  }
+  if (out.length < a.length) out.push(JSON.stringify({ j: 'SISA', n: a.length - out.length }));
+  return '[' + out.join(',') + ']';
+}
 function daftarTargetKlien_(lengkap) {
   var auto = null; try { auto = JSON.parse(PropertiesService.getScriptProperties().getProperty('AUTO_TERAKHIR') || 'null'); } catch (e) { auto = null; }
   return Repo.semua('Target').map(function (t) {
     var o = { TargetID: t.TargetID, Nama: t.Nama, ModeTab: t.ModeTab, TabNama: t.TabNama, Tab: t.TabTerakhirDipakai, TabBaru: t.TabBaru, Aktif: Domain.bool(t.Aktif),
               TerakhirCek: t.TerakhirCek, TerakhirUpdate: t.TerakhirUpdate, StatusTerakhir: t.StatusTerakhir, PesanTerakhir: t.PesanTerakhir, Otomatis: t.Otomatis || 'CEK', TerakhirOtomatis: t.TerakhirOtomatis, SpreadsheetID: t.SpreadsheetID || '', alarm: [] };   // v5.11.1: SpreadsheetID untuk tombol Buka sheet
     try { o.alarm = JSON.parse(t.AlarmTerakhir || '[]'); } catch (e) { o.alarm = []; }
+    var ak = o.alarm[o.alarm.length - 1], sisa = ak && ak.j === 'SISA' ? Number(o.alarm.pop().n) || 0 : 0; o.nAlarm = o.alarm.length + sisa;   // v5.20.1: satu angka alarm untuk semua halaman
     // v5.2.1: putaran otomatis terakhir yang melihat sheet ini (LEWAT = tidak ada perubahan, jadi tidak dicek ulang)
     var a = auto && auto.waktu ? (auto.sheet || []).filter(function (s) { return s.id === t.TargetID; })[0] : null;
     if (a) { o.DilihatOtomatis = auto.waktu; o.HasilOtomatis = a.st; }

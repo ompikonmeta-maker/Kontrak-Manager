@@ -63,5 +63,18 @@ test('v5.20.1 · Bagian A', { timeout: 240000 }, async t => {
     assert.equal(r.kode, 'MASIH_DIPAKAI'); assert.match(r.pesan, /3 BAST OPEN \(1 di kontrak yang diarsipkan atau ikut kelompok\)/);
   });
 
+  await t.test('A5: jumlah alarm sama di semua tempat, tidak ada yang hilang', async () => {
+    const a = X.g.tab('Target')[0]; assert.match(a.PesanTerakhir, new RegExp(NA + ' alarm')); assert.equal(JSON.parse(a.AlarmTerakhir).length, NA, 'semua alarm tersimpan');
+    await p.evaluate(() => go('beranda')); await p.waitForSelector('[data-pgrp="sync"]'); assert.equal(await p.textContent('[data-pgrp="sync"] .qn'), String(NA));
+    await p.evaluate(() => go('perhatian')); await p.waitForSelector('[data-grp="sync"] .gh .pill'); assert.equal(await p.textContent('[data-grp="sync"] .gh .pill'), String(NA));
+    await p.evaluate(() => go('gsheet')); await p.waitForSelector('[data-galarm]'); assert.match(await p.textContent('[data-galarm]'), new RegExp('^' + NA + ' alarm')); assert.match(await p.textContent('[id^=galm-]'), new RegExp('Alarm terakhir · ' + NA));
+    assert.doesNotMatch(await p.textContent('#content'), /tidak ada yang perlu dicek/);
+    // sangat banyak alarm: yang tidak muat disebut jumlahnya, angka tetap utuh, ukuran aman
+    const banyak = X.g.ctx.alarmSingkat_(Array.from({ length: 4000 }, (_, i) => ({ j: 'DIUBAH_LUAR', r: i + 2, kid: 'K-' + String(i).padStart(6, '0'), txt: 'x'.repeat(200) }))); assert.ok(banyak.length <= 30000, String(banyak.length));
+    const l = JSON.parse(banyak), s = l.pop(); assert.equal(s.j, 'SISA'); assert.equal(l.length + s.n, 4000);
+    const asli = await p.evaluate(() => { const t = D.targets[0], a = t.nAlarm; t.nAlarm = a + 500; go('perhatian'); return a; }); await p.waitForSelector('[data-grp="sync"]'); assert.equal(await p.textContent('[data-grp="sync"] .gh .pill'), String(asli + 500));
+    await p.click('[data-more="sync"]'); assert.match(await p.textContent('[data-grp="sync"]'), /Masih ada 500 alarm lain/); await p.evaluate(n => { D.targets[0].nAlarm = n; S.ppLebih = {}; }, asli);
+  });
+
   await t.test('tidak ada galat di layar', () => assert.deepEqual(p.galat, []));
 });

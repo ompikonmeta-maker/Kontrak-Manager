@@ -88,7 +88,7 @@ function kartuTindakan(open) {
   return `<div class="card tindak"><div class="ch"><div><h3>Perlu tindakan</h3></div><button class="lnk" data-go2="perhatian">Buka Perlu Perhatian ${ic('chevR', 's')}</button></div>
    <div class="lgkp"><div class="row" style="gap:6px"><span>Kontrak OPEN dengan data lengkap${tip('Lengkap = semua kolom wajib terisi (Customer, End customer, Nilai, SO/MI, Tahun, dll. sesuai Pengaturan) dan sudah ada PIC.')}</span><span class="sp"></span><b class="tnum">${L.toLocaleString('id-ID')}</b><span class="muted">dari ${open.length.toLocaleString('id-ID')}</span></div>
     <div class="lbar"><i style="width:${pct}%"></i></div>${can('kontrak.update') && L < open.length ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : ''}</div>
-   ${G.length ? `<ul class="ql">${G.map(g => `<li data-pgrp="${g.id}" role="button" tabindex="0"><span class="gdot ${g.c}"></span><div><b>${esc(g.l)}</b></div><span class="qn tnum">${g.rows.length.toLocaleString('id-ID')}</span></li>`).join('')}</ul>`
+   ${G.length ? `<ul class="ql">${G.map(g => `<li data-pgrp="${g.id}" role="button" tabindex="0"><span class="gdot ${g.c}"></span><div><b>${esc(g.l)}</b></div><span class="qn tnum">${nGrup(g)}</span></li>`).join('')}</ul>`
     : `<div class="okline" style="padding:10px 0">${ic('check', 's')}Semua beres. Tidak ada yang perlu ditindaklanjuti.</div>`}</div>`;
 }
 /** Buka Perlu Perhatian di grup tertentu (grup dibuka bila tadinya dilipat). */
@@ -241,7 +241,7 @@ function perhatianGrup(milikSaya) {
     { id: 'aging', l: 'BAST lewat batas umur di tahap', c: 'crit', rows: pp('aging').map(baris) },
     { id: 'kend', l: `Kendala aktif lebih dari ${kendBatas()} hari`, c: 'crit', rows: pp('kend').map(baris) },
     // v5.5.0 (3F): judul baris = kontrak (nomor + pelanggan); kode alarm jadi kalimat
-    { id: 'sync', l: 'Sheet unit: perlu dicek', c: 'crit', rows: milikSaya ? [] : syncPerhatianItems().map(y => { const b = y.a.kid && kontrak(y.a.kid), rinci = rinciAlarm(y.a), lok = esc(y.t.Nama) + (y.a.r ? ' baris ' + esc(y.a.r) : '') + (rinci ? ': ' + esc(rinci) : '');
+    { id: 'sync', l: 'Sheet unit: perlu dicek', c: 'crit', n: milikSaya ? 0 : (D.targets || []).filter(t => t.Aktif).reduce((a, t) => a + nAlarm(t.TargetID), 0), rows: milikSaya ? [] : syncPerhatianItems().map(y => { if (y.sisa) return { kid: '', gs: 1, sisa: 1, no: y.t.Nama, cust: '', pic: '', txt: esc(y.a.txt), a: y.a }; const b = y.a.kid && kontrak(y.a.kid), rinci = rinciAlarm(y.a), lok = esc(y.t.Nama) + (y.a.r ? ' baris ' + esc(y.a.r) : '') + (rinci ? ': ' + esc(rinci) : '');
       return b ? { kid: y.a.kid, no: b.k.NoKontrak, cust: custName(b.k), pic: b.k.PIC, txt: `${esc(kalAlarm(y.a.j))} (${lok})`, a: y.a } : { kid: '', gs: 1, no: y.t.Nama, cust: kalAlarm(y.a.j), pic: '', txt: esc(y.a.txt), a: y.a }; }) },
     { id: 'pic', l: 'Kontrak tanpa PIC', c: 'warn', rows: can('pic.atur') ? pp('pic').map(x => Object.assign(baris(x), { txt: esc(x.b.k.JudulKontrak || '') || '<span class="bd">Judul belum diisi</span>' })) : null },
     { id: 'sertim', l: 'Sertim ada, tanggal BAST kosong', c: 'warn', rows: pp('sertim').map(baris) },
@@ -255,6 +255,7 @@ function perhatianGrup(milikSaya) {
   ];
   return G.filter(g => g.rows !== null || g.id === 'berubah' || g.id === 'dilengkapi').filter(g => g.id !== 'pic' || can('pic.atur'));
 }
+const nGrup = g => (g.n ?? g.rows.length).toLocaleString('id-ID');   // v5.20.1: grup alarm memakai jumlah dari server
 /** Jumlah kontrak (unik) yang perlu ditindaklanjuti; target error tanpa kontrak dihitung per target. */
 function hitungPerhatian(G) { const set = new Set(); G.forEach(g => (g.rows || []).forEach(r => { if (r.kids) r.kids.forEach(x => set.add(x)); else set.add(r.kid || 'T:' + r.no); })); return set.size; }
 function jumlahPerhatian() { if (!D.siap || !S.me) return 0; siapkanLingkup(); return hitungPerhatian(perhatianGrup(S.pMine)); }
@@ -309,7 +310,7 @@ function viewPerhatian() {
     const shut = S.ux['l:pp-' + g.id] === 1, semua = S.ppLebih[g.id], rows = semua ? g.rows : g.rows.slice(0, PP_LIMA), cek = g.id === 'dilengkapi' && can('kontrak.update');
     const lnk = PP_SEMUA[g.id] ? `<button class="btn sm ghost" data-pall="${g.id}">Lihat di Kontrak</button>` : '';
     const atas = g.id === 'lengkap' && can('kontrak.update') ? `<button class="btn sm ton" data-beres="1">${ic('edit', 's')}Beres-beres data</button>` : g.id === 'pic' && can('pic.atur') && g.rows.length > 1 ? `<button class="btn sm ton" data-psekaligus="1">${ic('users', 's')}Atur PIC sekaligus</button>` : '';
-    return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${g.rows.length}</span>${g.id === 'mirip' ? `<span class="muted mrn">nama · ${new Set(g.rows.flatMap(r => r.kids)).size} kontrak</span>` : ''}</button><span class="sp"></span>${atas}${lnk}</div>
+    return `<section class="grp ${shut ? 'shut' : ''}" data-grp="${g.id}"><div class="gh"><button class="gt" data-tog="${g.id}" aria-expanded="${!shut}"><span class="chev">${ic('chevD', 's')}</span><span class="gdot ${g.c}"></span><h3>${esc(g.l)}</h3><span class="pill p-dim tnum">${nGrup(g)}</span>${g.id === 'mirip' ? `<span class="muted mrn">nama · ${new Set(g.rows.flatMap(r => r.kids)).size} kontrak</span>` : ''}</button><span class="sp"></span>${atas}${lnk}</div>
      <div class="gb">${cek ? `<div class="row" style="padding:4px 4px 8px"><label class="row" style="gap:6px;font-size:12.5px"><input type="checkbox" class="chk" id="pdlAll">Pilih semua</label><span class="sp"></span><button class="btn sm pri" id="pdlSalin" disabled>Salin ke SKM (0 dicentang)</button></div>` : ''}
       ${rows.map(r => g.id === 'mirip' ? barisMirip(r.m, kunciPP(g, r)) : `<div class="attn pr" data-key="${esc(kunciPP(g, r))}" ${r.kid ? `data-pk="${esc(r.kid)}"` : 'data-gs="1"'} tabindex="0" role="button"><span class="bar ${g.c}"></span>${cek ? `<input type="checkbox" class="chk" data-pdl="${r.i}" aria-label="Pilih">` : ''}
         <div class="pm"><span class="nol"><span class="mono">${esc(r.no)}</span></span><b title="${esc(r.cust)}">${esc(r.cust)}</b></div><div class="pt">${r.txt}</div>

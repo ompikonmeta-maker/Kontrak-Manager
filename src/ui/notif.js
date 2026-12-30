@@ -288,7 +288,9 @@ function otomatisKartu(G) {
   const o = G.otomatis || {}, t = o.terakhir, kelola = can('target.kelola');
   const berikut = (() => { if (!o.aktif) return 'mati'; if (!t || !t.waktu) return '±15 menit lagi'; const d = new Date(t.waktu.replace(' ', 'T')); d.setMinutes(d.getMinutes() + 15); return '±' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })();
   // v5.12.0 (3.4): paling banyak dua info; angka lengkap di title
-  const ringkas = t ? (t.catatan ? t.catatan : t.diupdate ? `${t.diupdate} sheet diperbarui · ${t.sel || 0} sel` : t.dicek ? 'tidak ada perubahan' : 'tidak ada yang perlu dicek') : 'belum pernah jalan';
+  // v5.20.1: menyebut hasil putarannya saja. Dulu "tidak ada yang perlu dicek" terbaca seolah tidak ada alarm.
+  const gagalN = t ? (t.sheet || []).filter(x => x.st === 'GAGAL').length : 0;
+  const ringkas = t ? (t.catatan ? t.catatan : gagalN ? `${gagalN} sheet gagal dibaca` : t.diupdate ? `${t.diupdate} sheet diperbarui · ${t.sel || 0} sel` : t.dicek ? `${t.dicek} sheet dicek` : (t.sheet || []).length ? 'tidak ada sheet yang berubah' : 'tidak ada sheet yang ikut') : 'belum pernah jalan';
   const ringkasLengkap = t && !t.catatan ? `${t.dicek || 0} sheet dicek, ${t.diupdate || 0} diperbarui, ${t.sel || 0} sel${t.ms ? ', ' + dtk(t.ms) : ''}` : '';
   // v5.0.4: tata letak rapi & teks dipersingkat — kepala (judul, saklar, tombol), baris status, lalu 3 kolom sama lebar
   const brk = o.aktif && o.dalamJam ? berikut : o.aktif ? 'saat jam aktif' : '—';

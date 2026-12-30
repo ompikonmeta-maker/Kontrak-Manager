@@ -63,7 +63,9 @@ const pesanGs = s => String(s || '').replace(/(^|: )([A-Z]+(?:_[A-Z]+)+)\b/g, (m
 /** Rincian pendek alarm: nilai yang tertulis di sheet / nilai SKM (diambil dari teks server). */
 const rinciAlarm = a => { const m = /tertulis "([^"]*)"/.exec(a.txt || '') || /Nilai SKM "([^"]*)"/.exec(a.txt || '') || /→ "([^"]*)"/.exec(a.txt || ''); return m ? m[1] : ''; };
 const jmlAlarm = id => ((D.targets || []).find(x => x.TargetID === id) || {}).alarm || [];
-const statusPillGs = t => { const n = jmlAlarm(t.TargetID).length;
+/** v5.20.1: jumlah alarm satu sheet dari server = angka di Hasil terakhir, Status, Perlu Perhatian, dan Beranda. */
+const nAlarm = id => { const t = (D.targets || []).find(x => x.TargetID === id) || {}; return t.nAlarm ?? (t.alarm || []).length; };
+const statusPillGs = t => { const n = nAlarm(t.TargetID);
   if ((t.StatusTerakhir === 'PERINGATAN' || t.StatusTerakhir === 'ALARM') && n) return `<button type="button" class="pill ${t.StatusTerakhir === 'ALARM' ? 'p-crit' : 'p-warn'} galm" data-galarm="${esc(t.TargetID)}" title="Lihat daftar alarm sheet ini">${ic('warn', 's')}${n} alarm ›</button>`; const m = { OK: ['p-ok', 'OK'], PERINGATAN: ['p-warn', 'Ada alarm'], ALARM: ['p-crit', 'Perlu dicek'], ERROR: ['p-crit', 'Error'], BARU: ['p-dim', 'Belum dicek'] }[t.StatusTerakhir] || ['p-dim', t.StatusTerakhir || '—']; return `<span class="pill ${m[0]}">${m[1]}</span>`; };
 const waktuPendek = w => w ? wkt(w) : '—';   // v5.5.0: satu format waktu (3A)
 
@@ -79,7 +81,8 @@ function syncKartu() {
 }
 function syncPerhatianItems() {
   const it = [];
-  (D.targets || []).filter(t => t.Aktif).forEach(t => (t.alarm || []).forEach(a => it.push({ t, a })));
+  (D.targets || []).filter(t => t.Aktif).forEach(t => { const l = t.alarm || [], sisa = nAlarm(t.TargetID) - l.length; l.forEach((a, i) => it.push({ t, a, i }));
+    if (sisa > 0) it.push({ t, sisa, a: { j: 'SISA', txt: `Masih ada ${sisa.toLocaleString('id-ID')} alarm lain. Klik Cek di Sheet unit untuk melihat semuanya.` } }); });
   return it;
 }
 /** v5.13.1: nomor BAKD / Eksepsi (induk) wajar tidak ada di sheet unit; yang ditulis kontrak di dalamnya. Dulu disuruh "aliaskan". */
@@ -133,7 +136,7 @@ function daftarTarget(G) {
   const alarmN = ts.filter(t => t.Aktif && t.StatusTerakhir && t.StatusTerakhir !== 'OK').length, upd = ts.map(t => t.TerakhirUpdate || '').sort().pop();
   const sib = M && M.jalan;
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px">
-   <div class="row"><b>${ts.length} sheet unit</b><span class="muted" style="font-size:12.5px">${alarmN ? `· ${alarmN} ada alarm ` : ''}· terakhir menulis ${esc(waktuPendek(upd))}</span><span class="sp"></span>
+   <div class="row"><b>${ts.length} sheet unit</b><span class="muted" style="font-size:12.5px">${alarmN ? `· ${alarmN} sheet perlu dicek ` : ''}· terakhir menulis ${esc(waktuPendek(upd))}</span><span class="sp"></span>
     ${bolehJalan && ts.length > 1 ? `<button class="btn sm" id="gsCekSemua" ${sib ? 'disabled' : ''}>${ic('eye', 's')}Cek semua</button><button class="btn sm pri" id="gsUpdSemua" ${sib ? 'disabled' : ''}>${ic('up2', 's')}Update semua</button>` : ''}</div>
    ${M ? massalHtml(G, M) : ''}
    <div class="tbl-wrap tgw"><table class="t tg"><thead><tr><th style="width:22px"></th><th>Sheet unit</th><th class="hp-x ktab">Tab</th><th>Kolom filter FF</th><th>Otomatis</th><th class="hp-x ktul">Terakhir menulis</th><th class="hp-x">Hasil terakhir</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
@@ -185,9 +188,11 @@ function kartuTarget(t) {
      ${t.kolom.filter(k => KD.bool(k.Terjemah)).map(k => `<div><span class="pill p-vio" style="font-size:12.5px">Diterjemahkan</span> ${esc(labelField(k.Field))}: ${(t.nilai || []).filter(x => x.Field === k.Field && x.NilaiSheet).length} nilai</div>`).join('')}
      ${t.kolom.map(k => `<div${k.Arah === 'BACA' ? ' class="muted"' : ''}><span class="pill ${k.Arah === 'TULIS' ? 'p-acc' : k.Arah === 'KUNCI' ? 'p-warn' : 'p-dim'}" style="font-size:12.5px">${ARAH_KAL[k.Arah] || esc(k.Arah)}</span> ${esc(labelField(k.Field))} ${k.Arah === 'BACA' ? '←' : k.Arah === 'TULIS' ? '→' : '·'} <b>${esc(k.JudulHeader)}</b>${res && res.huruf && res.huruf[k.Field] ? ` <span class="mono dim">· ${res.huruf[k.Field]}</span>` : k.KolomTerakhir ? ` <span class="mono dim">· ${esc(k.KolomTerakhir)}</span>` : ''}</div>`).join('')}</div></div></div>
    ${t.TabBaru ? `<div class="note warn">${ic('warn', 's')}<span class="tx" style="flex:1"><b>${esc(kalAlarm('TAB_BERGANTI'))}</b> · Tab baru <b class="mono">${esc(t.TabBaru)}</b> terdeteksi (sekarang <span class="mono">${esc(t.Tab)}</span>). Update ditahan sampai dikonfirmasi. Saat dipakai, nilai yang sudah ada di tab baru dianggap titik awal.</span>${bolehUbah ? `<button class="btn sm pri" data-gtab="${t.TargetID}">Pakai tab baru</button>` : ''}</div>` : ''}
-   ${res ? hasilCekHtml(t, res, f) : jmlAlarm(t.TargetID).length ? `<div id="galm-${esc(t.TargetID)}" style="display:flex;flex-direction:column;gap:6px"><b>Alarm terakhir</b>${jmlAlarm(t.TargetID).slice(0, 30).map(a => { const b = a.kid && kontrak(a.kid); return `<div class="note ${a.j === 'DIUBAH_LUAR' || a.j === 'PINDAH_UIC' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx" style="flex:1"><b>${esc(kalAlarm(a.j))}</b>${b ? ' · ' + esc(b.k.NoKontrak) : ''}${a.r ? ' · baris ' + esc(a.r) : ''} · ${esc(a.txt)}</span>${urlFileSheet(t) ? tombolSheet(t) : ''}</div>`; }).join('')}</div>` : ''}
+   ${res ? hasilCekHtml(t, res, f) : jmlAlarm(t.TargetID).length ? `<div id="galm-${esc(t.TargetID)}" style="display:flex;flex-direction:column;gap:6px"><b>Alarm terakhir · ${nAlarm(t.TargetID).toLocaleString('id-ID')}</b>${jmlAlarm(t.TargetID).slice(0, S.gsAlm[t.TargetID] || 30).map(a => { const b = a.kid && kontrak(a.kid); return `<div class="note ${a.j === 'DIUBAH_LUAR' || a.j === 'PINDAH_UIC' ? 'warn' : 'crit'}">${ic('warn', 's')}<span class="tx" style="flex:1"><b>${esc(kalAlarm(a.j))}</b>${b ? ' · ' + esc(b.k.NoKontrak) : ''}${a.r ? ' · baris ' + esc(a.r) : ''} · ${esc(a.txt)}</span>${urlFileSheet(t) ? tombolSheet(t) : ''}</div>`; }).join('')}
+    ${(() => { const ada = jmlAlarm(t.TargetID).length, tampil = Math.min(ada, S.gsAlm[t.TargetID] || 30), sisa = nAlarm(t.TargetID) - ada; return (ada > tampil ? `<button type="button" class="btn sm ghost" data-galmlagi="${esc(t.TargetID)}">Lihat ${(ada - tampil).toLocaleString('id-ID')} lagi</button>` : '') + (sisa > 0 && ada <= tampil ? `<div class="muted" style="font-size:12.5px">Masih ada ${sisa.toLocaleString('id-ID')} alarm lain. Klik <b>Cek</b> untuk melihat semuanya.</div>` : ''); })()}</div>` : ''}
   </div>`;
 }
+S.gsAlm = {};   // v5.20.1: berapa alarm yang ditampilkan per sheet (bawaan 30)
 /* v5.11.0: kelompok hasil Cek / Update: nomor baru → alarm → ditulis → tidak perlu */
 const GS_ALARM = ['LUAR', 'FORMULA', 'MULTI', 'TANPA_ATURAN', 'TANPA_TERJEMAH'];
 const kelGs = st => st === 'BARU' ? 'baru' : GS_ALARM.includes(st) ? 'alarm' : st === 'TULIS' ? 'tulis' : 'sama';
@@ -251,6 +256,7 @@ function bindGsheet() {
   $$g('[data-gtes]').forEach(b => b.onclick = () => jalan(b.dataset.gtes, 'tes', async () => { const i = await call('target.tes', { id: b.dataset.gtes });
     modal('Tes koneksi berhasil', `<dl class="kv"><dt>File</dt><dd>${esc(i.nama)}</dd><dt>Script penerima</dt><dd>v${i.versi}${i.versi < i.versiTerbaru ? ` <span class="pill p-warn">versi terbaru v${i.versiTerbaru}</span>` : ' · terbaru'}</dd><dt>Pencatat edit</dt><dd>${i.pencatat ? 'terpasang' : '<span style="color:var(--warn)">belum dipasang (minta pemilik menjalankan fungsi skmPasang)</span>'}</dd><dt>Tab</dt><dd>${i.tabs.map(x => esc(x.nama)).join(', ')}</dd></dl>`, [{ l: 'Tutup', pri: true }]); }));
   const bukaBaris = id => { S.gsBuka = id; store.set('skm-gs-buka', id); };
+  $$g('[data-galmlagi]').forEach(b => b.onclick = () => { S.gsAlm[b.dataset.galmlagi] = 1e6; renderGs(); });
   $$g('[data-galarm]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.galarm; bukaBaris(id); if (S.gsCek[id]) S.gsF[id] = 'alarm'; renderGs();
     setTimeout(() => { const el = document.getElementById('galm-' + id) || document.querySelector(`#content tr.grow[data-grow="${id}"]`); if (el) el.scrollIntoView({ block: 'start', behavior: REDUCED ? 'auto' : 'smooth' }); }, 60); });
   $$g('[data-gcek]').forEach(b => b.onclick = () => { bukaBaris(b.dataset.gcek); jalan(b.dataset.gcek, 'cek', async () => { S.gsCek[b.dataset.gcek] = await callTahan('target.cek', { id: b.dataset.gcek }); S.gsF[b.dataset.gcek] = fAwalGs(S.gsCek[b.dataset.gcek]); toast('Cek saja selesai. Tidak ada yang ditulis.'); }); });
