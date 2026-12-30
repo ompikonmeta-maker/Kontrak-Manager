@@ -609,7 +609,7 @@ function dProses(b, ro) {
     const ci = tl.findIndex(t => t.Kode === x.KodeTahap), cur = T(x.KodeTahap) || {}, key = x.BASTID, close = KD.bastClose(x, D.ref);
     const w = `calc((100% - 100% / ${n}) * ${(Math.max(ci, 0) / Math.max(n - 1, 1)).toFixed(4)})`, from = S.prog[key] || '0px', h = KD.hariSejak(x.TglTahapMulai, D.hariIni);
     const dk = (D.ref.dokTagih.find(d => d.Kode === x.DokTagih) || {}).Label || '';
-    return `<div class="bast">
+    return `<div class="bast${S.ostBuka === x.BASTID ? ' full' : ''}">
      <div class="bast-h"><b title="${esc(x.BASTID)}">${esc(namaBast(x.BASTID))}</b><span class="pill ${x.DokTagih === 'BAA' ? 'p-vio' : 'p-dim'}" title="${esc(dk)}">${esc(x.DokTagih)}</span>${close ? '<span class="pill p-ok"><span class="dot"></span>CLOSE</span>' : '<span class="pill p-dim">OPEN</span>'}${Number(x.Siklus) > 1 ? `<span class="pill p-warn">Siklus ${esc(x.Siklus)} · reopen</span>` : ''}${par ? `<span class="pill p-info">${x.CakupanLokasi !== '' ? esc(x.CakupanLokasi) + ' lokasi' : basts.length === 1 ? 'semua lokasi' : 'lokasi belum diisi'}</span>` : ''}<span class="sp"></span>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="muted" style="font-size:12px">${close ? 'close ' + esc(tglId(x.TglTahapMulai)) : 'di tahap ini · batas ' + (cur.BatasAgingHari || 14) + ' hari'}</span>${ro ? '' : `<button class="btn sm" data-editb="${esc(x.BASTID)}">${ic('edit', 's')}Ubah</button>`}</div>
      <div class="otrack" style="--half:calc(100% / ${n} / 2)"><div class="rail"></div><div class="prog" data-key="${esc(key)}" data-w="${w}" style="width:${from}"></div>
       ${tl.map((t, i) => { const kunci = !close && ((kunciP && i !== ci) || sertimTerkunci(x, t));   // v5.9.0: Sertim AR terkunci sampai BAST Done bertanggal
@@ -618,7 +618,7 @@ function dProses(b, ro) {
      ${!ro && !close && !kunciP && tl.some(t => sertimTerkunci(x, t)) ? `<div class="kunciNote">${ic('lock', 's')}<span>${esc(KD.PESAN_BAST_DULU)}</span>${KD.sertimTunda(x, D.ref) ? `<button class="btn sm pri" data-isibast="${esc(x.BASTID)}">Isi tanggal BAST</button>` : ''}</div>` : ''}
      <div class="ostm only-hp"><div class="row" style="gap:6px"><span class="muted" style="font-size:12.5px">Tahap ${ci + 1} dari ${n}</span><span class="sp"></span><span class="muted" style="font-size:12.5px">batas ${cur.BatasAgingHari || 14} hari</span></div>
       <div class="ostbar"><i style="width:${(n > 1 ? ci / (n - 1) * 100 : 100).toFixed(1)}%"></i></div>
-      <div class="row" style="gap:8px"><b>${esc(cur.Label || x.KodeTahap)}</b>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="sp"></span><button type="button" class="btn sm ghost" data-ostall="${esc(x.BASTID)}">Lihat ${n} tahap</button></div></div>
+      <div class="row" style="gap:8px"><b>${esc(cur.Label || x.KodeTahap)}</b>${close ? '' : ageChip(h, cur.BatasAgingHari)}<span class="sp"></span><button type="button" class="btn sm ghost" data-ostall="${esc(x.BASTID)}" aria-expanded="${S.ostBuka === x.BASTID}">${S.ostBuka === x.BASTID ? 'Tutup daftar tahap' : `Lihat ${n} tahap`}</button></div></div>
      ${tglBastHtml(x, ro)}${kendalaDiBast(b, x, ro)}
     </div>`;
   }).join('') : `<div class="note info">${ic('doc', 's')}<span class="tx">Kontrak ini belum punya BAST. Tambahkan BAST/BAA untuk mulai memproses.</span></div>`;
@@ -756,7 +756,7 @@ function bindDrawer(b, ro, lama) {
   $d('#dclose').onclick = $d('#dscrim').onclick = () => closeDrawer();
   if (!lama) muatPosisi(kid);
   // v5.5.0 (11D): HP · ringkasan stepper → buka daftar semua tahap
-  $$d('[data-ostall]').forEach(x => x.onclick = () => { const bx = x.closest('.bast'), on = !bx.classList.contains('full'); bx.classList.toggle('full', on); x.textContent = on ? 'Tutup daftar tahap' : 'Lihat ' + bx.querySelectorAll('.ost').length + ' tahap'; });
+  $$d('[data-ostall]').forEach(x => x.onclick = () => { const bx = x.closest('.bast'), on = !bx.classList.contains('full'); bx.classList.toggle('full', on); S.ostBuka = on ? x.dataset.ostall : ''; x.setAttribute('aria-expanded', on); x.textContent = on ? 'Tutup daftar tahap' : 'Lihat ' + bx.querySelectorAll('.ost').length + ' tahap'; });
   // v5.5.0 (5C): chip kelengkapan → gulir ke kotaknya + garis oranye
   $$d('[data-lk]').forEach(x => x.onclick = () => { const f = x.dataset.lk, el = f === 'PIC' ? $d('#dpic') : $d(`[data-fld="${f}"]`);
     if (!el) { if (!ro) openKontrakForm(b, true); return; }

@@ -614,7 +614,15 @@ details.arti summary{cursor:pointer;font-weight:600;font-size:15px}
 .printonly{display:none}
 @media print{.printonly{display:inline-flex}details.arti:not([open]) dl{display:block}}
 .pushrow.main{display:grid}   /* v5.4.0: bentrok dengan kelas tata letak .main */
-@media (max-width:760px){.bast{overflow-x:auto}.bast .otrack{min-width:540px}}
+/* v5.20.1: di HP cukup ringkasan "Tahap 6 dari 7"; daftar lengkap turun ke bawah lewat tombol Lihat 7 tahap (dulu dua-duanya tampil dan harus digeser) */
+@media (max-width:760px){
+  .bast .otrack{display:none}
+  .bast.full .otrack{display:flex;flex-direction:column;overflow:visible;gap:2px;padding:0}
+  .bast.full .otrack>.rail,.bast.full .otrack>.prog{display:none}
+  .bast.full .ost{flex-direction:row;gap:12px;min-height:46px;padding:4px 6px;border-radius:12px;text-align:left;font-size:14px}
+  .bast.full .ost .d{flex:none;margin:0;width:32px;height:32px}
+  .bast.full .ost .l{text-align:left;font-size:14px}
+}
 /* 8B · tab Sheet unit di HP: kartu */
 .hpv{display:none}
 @media (max-width:760px){
