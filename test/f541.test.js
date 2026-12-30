@@ -92,10 +92,10 @@ test('UI v5.4.1: menu samping (v5.6.1: buka dengan klik logo), panel Filter di a
     await page.waitForSelector('.loadov', { state: 'detached', timeout: 15000 }).catch(() => {});
     const terbuka = () => page.$eval('#side', s => s.classList.contains('open'));
     const r = await page.$eval('#rail', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + 200 }; });
-    // v5.6.1: hover tidak membuka; nama lengkap muncul di samping ikon; label pendek di bawah ikon
+    // v5.6.1: hover tidak membuka; label pendek di bawah ikon. v5.20.1: label melayang dihapus (menutupi isi halaman)
     await page.hover('[data-go="pengaturan"]'); await page.waitForTimeout(400);
     assert.equal(await terbuka(), false, 'hover tidak membuka');
-    assert.equal(await page.$eval('#railTip', t => !t.hidden && t.textContent), 'Tahap & aturan');
+    assert.equal(await page.$('#railTip'), null); assert.equal(await page.getAttribute('[data-go="pengaturan"]', 'aria-label'), 'Tahap & aturan');
     assert.equal(await page.$eval('[data-go="beranda"] .sl', e => e.textContent), 'Beranda');
     assert.ok(await page.$eval('[data-go="pengaturan"] svg', e => !e.innerHTML.includes('circle cx="12" cy="12" r="3"')), 'ikon Tahap & aturan bukan bentuk matahari');
     // klik logo membuka; isi bergeser; klik menu → pindah halaman dan menu menutup
