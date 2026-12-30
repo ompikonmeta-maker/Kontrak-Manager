@@ -1475,3 +1475,11 @@ mark.cr{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
 .sorot{outline:3px solid var(--teal);outline-offset:2px;border-radius:12px;animation:sorot 1.1s ease-in-out 2}
 @keyframes sorot{50%{outline-color:transparent}}
 @media (prefers-reduced-motion:reduce){.sorot{animation:none}}
+/* v5.20.1: Perlu Perhatian di tablet: nomor kontrak satu baris penuh, keterangan & PIC di bawahnya */
+.grp .gb{container:grp/inline-size}
+@container grp (max-width:900px){
+  .grp .pr{grid-template-columns:4px auto minmax(0,1fr) auto;grid-template-areas:"bar ck pm pa" "bar ck pt pa" "bar ck pp pa";row-gap:3px}
+  .grp .pr .bar{height:auto;align-self:stretch}
+  .grp .pr .pp:empty{display:none}
+}
+@container grp (max-width:560px){.grp .pr{grid-template-areas:"bar ck pm pa" "bar ck pt pt" "bar ck pp pp"}}
