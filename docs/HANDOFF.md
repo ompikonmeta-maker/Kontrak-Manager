@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.18.0, menunggu uji H1, H68–H130)
+# Serah terima SKM — status per 30 Des 2026 (v5.18.1, menunggu uji H1, H68–H131)
 
 ## 1. Posisi sekarang
+- **v5.18.1 (patch, 30 Des)**: panel Bagi rata (`bulkPicHtml`, `.bbagi`). Tes `test/f5181.ui.test.js`. Uji H131.
 - **v5.18.0 (30 Des)**: progres Upload & Import. Pekerjaan bertahap berikutnya: pakai `panelMaju` + `kirimBertahap` (sync.js). Tes `test/f518.ui.test.js`. Uji H130.
 - **v5.17.3 (patch, 30 Des)**: filter Sheet unit di daftar Kontrak (`cocokSheet`, `opsiSheet`, `segarFilterSheet` di kontrak.js; `kontrakPerSheet_` di 61_SheetUnit.js). Tes `test/f5173.ui.test.js`. Uji H129.
 - **v5.17.2 (patch, 30 Des)**: `panelMaju` (sync.js) = progres pekerjaan bertahap; pakai ini untuk proses panjang berikutnya. Uji H128.

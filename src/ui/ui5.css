@@ -548,15 +548,25 @@ h1 .tip{width:20px;height:20px;font-size:12px;line-height:17px}
 .ksorttx{font-size:12.5px}
 #kqMore svg{width:14px;height:14px;vertical-align:-2px}
 .bulk .bmode{flex:none}
-.bulk .brata{display:inline-flex;gap:6px;flex-wrap:wrap}
-.bulk .bprev{font-size:12.5px}
+.bbagi{flex:1 1 100%;display:flex;flex-direction:column;gap:9px;padding:10px 0 8px;border-block:1px solid color-mix(in srgb,var(--c2ink) 22%,transparent)}
+.bbk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13.5px}
+.bbl{background:none;border:0;padding:4px 2px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bbl:disabled{opacity:.45;cursor:default;text-decoration:none}
+.brata{display:flex;gap:7px;flex-wrap:wrap}
+.bpic{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px 0 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c2ink) 45%,transparent);background:none;color:inherit;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.bpic i{width:17px;height:17px;flex:none;border-radius:5px;border:1.5px solid currentColor;display:grid;place-items:center}
+.bpic i svg{width:13px;height:13px;stroke-width:3}
+.bpic.on{background:var(--card);border-color:var(--card);color:var(--ink)}
+.bpic.on i{background:var(--c2);border-color:var(--c2);color:var(--c2ink)}
+.bpic:hover{border-color:currentColor}
+.bbagi button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.bbn{font-size:12.5px}
 .bulk.top:not(.idle){border-radius:22px;flex-wrap:wrap;row-gap:8px}
 .bulk.top:not(.idle) .seg{background:rgba(255,255,255,.12)}
 .bulk.top:not(.idle) .seg button{color:inherit;opacity:.85}
 .bulk.top:not(.idle) .seg button.on{background:var(--card);color:var(--ink);box-shadow:none;opacity:1}
 .bulk.top:not(.idle) .chipf{background:color-mix(in srgb,var(--c2ink) 12%,transparent);color:inherit;border-color:transparent}
 .bulk.top:not(.idle) .chipf.on{background:var(--card);color:var(--ink)}
-.bulk.top:not(.idle) .bprev{color:inherit;opacity:.85}
 /* Beres-beres data (7A–7B) */
 .bbm{width:min(880px,100%);gap:12px}
 .bbm h3{margin:0;display:flex;align-items:center;gap:4px}

@@ -322,7 +322,8 @@ function bindKontrak() {
   if ($c('#kselAll')) $c('#kselAll').onchange = e => { halamanKontrak(terfilter()).tampil.forEach(b => e.target.checked ? S.sel.add(b.k.KontrakID) : S.sel.delete(b.k.KontrakID)); rerenderKontrak(); };
   if ($c('#bulkClr')) $c('#bulkClr').onclick = () => { S.sel.clear(); rerenderKontrak(); };
   $$c('[data-bmode]').forEach(b => b.onclick = () => { S.bulkMode = b.dataset.bmode; rerenderKontrak(); });
-  $$c('[data-brata]').forEach(b => b.onclick = () => { const x = S.bulkTanpa || (S.bulkTanpa = new Set()), p = b.dataset.brata; x.has(p) ? x.delete(p) : x.add(p); rerenderKontrak(); });
+  $$c('[data-brata]').forEach(b => b.onclick = () => { const x = S.bulkTanpa || (S.bulkTanpa = new Set()), p = b.dataset.brata; x.has(p) ? x.delete(p) : x.add(p); rerenderKontrak(); const e = [...document.querySelectorAll('#content [data-brata]')].find(y => y.dataset.brata === p); if (e) e.focus({ preventScroll: true }); });
+  $$c('[data-bsemua]').forEach(b => b.onclick = () => { S.bulkTanpa = new Set(b.dataset.bsemua === '1' ? [] : picList()); rerenderKontrak(); });
   if ($c('#bulkGo')) $c('#bulkGo').onclick = () => {
     let peta;
     if (S.bulkMode === 'rata') { peta = bagiRata(selAktif()); if (!peta) { toast('Pilih minimal satu PIC.', true); return; } }
@@ -356,9 +357,12 @@ function bulkPicHtml() {
   const rata = S.bulkMode === 'rata', tanpa = S.bulkTanpa || new Set(), beban = bebanPic();
   let isi;
   if (rata) {
-    const peta = bagiRata(selAktif()) || {}, n = {}; Object.keys(peta).forEach(id => { n[peta[id]] = (n[peta[id]] || 0) + 1; });
-    isi = `<span class="brata">${picList().map(p => `<button type="button" class="chipf ${tanpa.has(p) ? '' : 'on'}" data-brata="${esc(p)}" aria-pressed="${!tanpa.has(p)}" title="Beban OPEN sekarang: ${beban[p]}">${esc(p)} <b>${beban[p]}</b></button>`).join('')}</span>
-     <span class="muted bprev">${Object.keys(n).length ? 'Hasil: ' + picList().filter(p => n[p]).map(p => `${esc(p)} +${n[p]}`).join(' · ') : 'Pilih minimal satu PIC'}</span>`;
+    // v5.18.1: yang ikut dibagi terlihat sebagai kotak centang; angka = kontrak OPEN sekarang → sesudah dibagi (dulu hanya chip tanpa petunjuk + kalimat "Hasil: …")
+    const ids = selAktif(), peta = bagiRata(ids) || {}, nanti = { ...beban }, ps = picList(), ikut = ps.filter(p => !tanpa.has(p)).length;
+    ids.forEach(id => { const k = kontrak(id).k, p = peta[id]; if (!p || k.StatusKontrak === 'CLOSE') return; if (nanti[k.PIC] !== undefined) nanti[k.PIC]--; nanti[p]++; });
+    isi = `<div class="bbagi" role="group" aria-label="Dibagi rata ke siapa saja"><div class="bbk"><b>Dibagi ke ${ikut === ps.length ? 'semua PIC (' + ikut + ')' : ikut + ' dari ' + ps.length + ' PIC'}</b><span>Klik nama untuk ikut atau tidak ikut.</span><button type="button" class="bbl" data-bsemua="1" ${ikut === ps.length ? 'disabled' : ''}>Pilih semua</button><button type="button" class="bbl" data-bsemua="0" ${ikut ? '' : 'disabled'}>Kosongkan</button></div>
+     <div class="brata">${ps.map(p => { const on = !tanpa.has(p), ubah = ikut && nanti[p] !== beban[p]; return `<button type="button" class="bpic ${on ? 'on' : ''}" data-brata="${esc(p)}" role="checkbox" aria-checked="${on}" aria-label="${esc(p)}, sekarang ${beban[p]} kontrak OPEN${ubah ? ', sesudah dibagi ' + nanti[p] : ''}"><i>${on ? ic('check', 's') : ''}</i>${esc(p)} <span class="tnum">${beban[p]}${ubah ? ` → <b>${nanti[p]}</b>` : ''}</span></button>`; }).join('')}</div>
+     <div class="bbn">${ikut ? 'Angka = kontrak OPEN sekarang → sesudah dibagi. Yang paling sedikit dapat lebih dulu.' : 'Belum ada yang dipilih. Klik minimal satu nama.'}</div></div>`;
   } else isi = `<select class="inp" id="bulkPic" aria-label="PIC untuk kontrak terpilih">${opsi(picList().concat([['__none', '(Tanpa PIC)']]), '', 'Pilih PIC…')}</select>`;
   return `<span class="seg bmode" role="group" aria-label="Cara atur PIC"><button type="button" data-bmode="satu" class="${rata ? '' : 'on'}">Satu PIC</button><button type="button" data-bmode="rata" class="${rata ? 'on' : ''}" title="PIC dengan kontrak OPEN paling sedikit dapat lebih dulu">Bagi rata</button></span>${isi}<button class="btn pri sm" id="bulkGo">Terapkan PIC</button>`;
 }

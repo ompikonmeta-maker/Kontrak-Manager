@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.18.0</div><h1>Panduan uji v5 (tampilan baru)</h1>
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.18.1</div><h1>Panduan uji v5 (tampilan baru)</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -87,7 +87,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 
 <script>
 var F4=[
- ['Pasang v5.18.0','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya. Lalu buka Sistem › Log.','Log setup: … <span class="mono">Selesai (aplikasi v5.18.0, skema v13)</span>. Di Log MIGRASI_SKEMA tertulis <b>Kendala baru "BAST Preceding"</b>; Tahap &amp; aturan › Kendala punya baris <b>BAST Preceding</b>. Tidak ada error merah. Di Log ada baris <b>MIGRASI_SKEMA</b> yang menyebut <b>nama customer baku</b>. Di file database muncul tab <b>Customer</b>. Script penerima tidak disentuh.'],
+ ['Pasang v5.18.1','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya. Lalu buka Sistem › Log.','Log setup: … <span class="mono">Selesai (aplikasi v5.18.1, skema v13)</span>. Di Log MIGRASI_SKEMA tertulis <b>Kendala baru "BAST Preceding"</b>; Tahap &amp; aturan › Kendala punya baris <b>BAST Preceding</b>. Tidak ada error merah. Di Log ada baris <b>MIGRASI_SKEMA</b> yang menyebut <b>nama customer baku</b>. Di file database muncul tab <b>Customer</b>. Script penerima tidak disentuh.'],
  ['Login tongkat (v5.7.0)','Laptop, belum login. Nyalakan suara laptop. (1) Lihat halaman tanpa menyentuh apa pun. (2) <b>Ayunkan tongkat</b>: tekan tombol mouse di tongkat lalu geser cepat (atau klik sekali). (3) Klik tongkat lagi. (4) Nyalakan lagi.','(1) Latar <b>selalu gelap</b> (walau akun memakai tema terang). Tongkat kayu di kiri, ujungnya berpendar redup, <b>tanpa tulisan petunjuk</b> (dihapus di v5.14.0); form belum tampil. Kanan atas: ikon <b>kucing</b> (ganti mode) &amp; <b>speaker</b>. (2) Tongkat menyala, ruangan terang, bunyi <b>Lumos</b>, tulisan "Lumos" tipis lalu <b>buyar seperti debu</b>, form muncul dari ujung tongkat. (3) Bunyi <b>Nox</b>, gelap lagi, form hilang. (4) Form muncul lagi. Speaker: matikan → tanpa suara; pilihan diingat setelah muat ulang.'],
  ['Login salah (tongkat)','Tongkat menyala. Masukkan password salah → Masuk.','Ujung tongkat <b>memercik api kecil</b> + bunyi percikan, pesan kuning di atas kotak, garis kotak password <b>merah</b>, kursor kembali ke password. Ketik lagi → pesan hilang. Batas login gagal tetap berlaku seperti dulu.'],
  ['Berhasil masuk (tongkat) + sapaan (v5.7.2)','Login dengan password benar. Ulangi dengan akun MASTER dan akun Viewer bila ada.','Tongkat terangkat, cahaya dari ujungnya <b>memenuhi layar sampai putih</b>, lalu memudar ke <b>layar logo</b> dengan <b>tema akun</b> (terang/gelap sesuai pilihan akun). <b>v5.7.2</b>: di atas tulisan memuat ada <b>Halo, [Nama lengkap]!</b> Judul Beranda: <b>Selamat …, Admin [Alias]</b> (akun Admin), <b>MASTER [Alias]</b> (akun MASTER), <b>Senior</b> (akun Viewer). Akun tanpa Alias PIC memakai nama. Lalu lalu logo terbang ke kiri atas seperti dulu. Catat lamanya (detik). Setelah masuk, laptop tidak lagi bekerja keras (kipas tidak berputar terus).'],
@@ -218,6 +218,7 @@ var F4=[
  ['Progres saat mendaftarkan (v5.17.2)','Pilih lebih dari 30 nomor yang memang mau didaftarkan → <b>Daftarkan</b>. Lihat jendelanya sampai selesai. Selama jalan, klik di luar jendela.','Logo terisi pelan-pelan, batang maju, angka naik bertahap (10 dulu, lalu makin banyak), dan tertulis kira-kira berapa lama lagi. Klik di luar tidak menutup jendela. Tulis jumlah nomor dan lamanya.'],
  ['Filter Sheet unit di Kontrak (v5.17.3)','Kontrak → <b>Filter</b> → <b>Sheet unit</b>. (1) Pilih satu sheet, mis. DATA 368M. (2) Buka satu kontrak dari hasilnya → tab <b>Sheet unit</b>. (3) Pilih <b>(Tidak ada di sheet mana pun)</b>, cari satu nomornya di Google Sheet asli.','(1) Daftar tinggal kontrak yang ada di sheet itu; chip menyebut nama sheetnya. (2) Sheet itu tertulis di sana. (3) Nomornya memang tidak ada di sheet yang terhubung. Tulis jumlah di (1) dan (3).'],
  ['Progres Upload dan Import (v5.18.0)','Pakai file yang memang mau disimpan, sebaiknya lebih dari 30 baris. (1) Upload Excel → <b>Simpan</b>. (2) Selama jalan, klik di luar jendela. (3) Bila ada data lama yang mau dimasukkan: Import data lama → <b>Import</b>.','(1) Logo terisi, angka baris naik bertahap, ada perkiraan sisa waktu, lalu hasilnya tampil. (2) Jendela tidak tertutup. (3) Tampilannya sama. Tulis jumlah baris dan lamanya.'],
+ ['Bagi rata: pilih orangnya (v5.18.1)','Kontrak → centang beberapa kontrak yang memang mau dibagi → <b>Bagi rata</b>. (1) Klik satu nama. (2) Klik <b>Kosongkan</b>, lalu centang 3 nama saja. (3) <b>Terapkan PIC</b>. Salah? Klik <b>Batalkan</b> di pesan.','(1) Centang nama itu hilang dan angkanya tidak bertambah. (2) Hanya 3 nama yang angkanya berubah (sekarang → sesudah). (3) Kontraknya terbagi hanya ke 3 orang itu.'],
 ];
 var KEY='skm-uji-ui5';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
@@ -254,10 +255,10 @@ function report(){
   var ok=[],cek=[];
   [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM v5.18.0','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM v5.18.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM v5.18.0'];
+  var lines=['Laporan uji SKM v5.18.1'];
   [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

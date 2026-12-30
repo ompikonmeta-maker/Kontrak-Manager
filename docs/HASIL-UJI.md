@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.18.1 · Bagi rata ke siapa saja (30 Des 2026)
+- Masukan pengguna (gambar bar 321 kontrak dipilih): tidak terlihat bahwa orangnya bisa dipilih. Fiturnya sudah ada, tampilannya diperjelas.
+- Tes otomatis: 301 lulus, 0 gagal.
+- Uji pengguna H131 — belum.
+
 ## v5.18.0 · progres Upload & Import (30 Des 2026)
 - Pengguna: "boleh / build" (jawaban atas tawaran memasang progres di Upload dan Import).
 - Tes otomatis: 300 lulus, 0 gagal.

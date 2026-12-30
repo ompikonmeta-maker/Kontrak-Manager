@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.18.0'
+VERSI = '5.18.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -172,6 +172,7 @@ langkah = r"""var F4=[
  ['Progres saat mendaftarkan (v5.17.2)','Pilih lebih dari 30 nomor yang memang mau didaftarkan → <b>Daftarkan</b>. Lihat jendelanya sampai selesai. Selama jalan, klik di luar jendela.','Logo terisi pelan-pelan, batang maju, angka naik bertahap (10 dulu, lalu makin banyak), dan tertulis kira-kira berapa lama lagi. Klik di luar tidak menutup jendela. Tulis jumlah nomor dan lamanya.'],
  ['Filter Sheet unit di Kontrak (v5.17.3)','Kontrak → <b>Filter</b> → <b>Sheet unit</b>. (1) Pilih satu sheet, mis. DATA 368M. (2) Buka satu kontrak dari hasilnya → tab <b>Sheet unit</b>. (3) Pilih <b>(Tidak ada di sheet mana pun)</b>, cari satu nomornya di Google Sheet asli.','(1) Daftar tinggal kontrak yang ada di sheet itu; chip menyebut nama sheetnya. (2) Sheet itu tertulis di sana. (3) Nomornya memang tidak ada di sheet yang terhubung. Tulis jumlah di (1) dan (3).'],
  ['Progres Upload dan Import (v5.18.0)','Pakai file yang memang mau disimpan, sebaiknya lebih dari 30 baris. (1) Upload Excel → <b>Simpan</b>. (2) Selama jalan, klik di luar jendela. (3) Bila ada data lama yang mau dimasukkan: Import data lama → <b>Import</b>.','(1) Logo terisi, angka baris naik bertahap, ada perkiraan sisa waktu, lalu hasilnya tampil. (2) Jendela tidak tertutup. (3) Tampilannya sama. Tulis jumlah baris dan lamanya.'],
+ ['Bagi rata: pilih orangnya (v5.18.1)','Kontrak → centang beberapa kontrak yang memang mau dibagi → <b>Bagi rata</b>. (1) Klik satu nama. (2) Klik <b>Kosongkan</b>, lalu centang 3 nama saja. (3) <b>Terapkan PIC</b>. Salah? Klik <b>Batalkan</b> di pesan.','(1) Centang nama itu hilang dan angkanya tidak bertambah. (2) Hanya 3 nama yang angkanya berubah (sekarang → sesudah). (3) Kontraknya terbagi hanya ke 3 orang itu.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi
