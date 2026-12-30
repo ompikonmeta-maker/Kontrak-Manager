@@ -251,7 +251,7 @@ const PAGES = {
   laporan: { title: () => 'Laporan', crumb: 'Pengurusan kontrak per periode', izin: 'export' },
   antrian: { title: () => 'Antrian', crumb: 'Kontrak baru dari sheet unit', izin: 'kontrak.lihat', info: 'antrian' },
   gsheet: { title: () => 'Sheet unit', crumb: 'Google Sheet milik unit · Cek saja & Update', izin: 'sinkron.jalankan', ket: 'Setiap sheet unit memasang script penerima SKM sekali, oleh pemilik sheetnya. SKM hanya menulis kolom milik FF yang dipetakan, mengikuti judul kolom (bukan hurufnya), dan membatalkan seluruh tab bila judul atau urutan baris berubah.' },
-  wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Sheet unit · wizard', izin: 'target.kelola', nav: 'gsheet' },
+  wizard: { title: () => S.wz && S.wz.edit ? 'Ubah target' : 'Tambah target', crumb: 'Sheet unit', izin: 'target.kelola', nav: 'gsheet' },
   log: { title: () => 'Log audit', crumb: 'Siapa melakukan apa, dan kapan', izin: 'log.semua', nav: 'sistem' }
 };
 const SOON = [];

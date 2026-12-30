@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.19.1, menunggu uji H1, H68–H135)
+# Serah terima SKM — status per 30 Des 2026 (v5.20.0, menunggu uji H1, H68–H139)
 
 ## 1. Posisi sekarang
+- **v5.20.0 (30 Des)**: Ubah target satu halaman, dari mockup rev 1 (https://claude.ai/artifact/Y8YyRGeZkvUyz8mTiYy77z, `mockup/ubah-target-rev1.html`). UI `src/ui/ubah.js`: `viewWizard`/`bindWizard` meneruskan ke `viewUbah`/`bindUbah` bila `W.edit`; `ubahan(W)` = satu-satunya daftar perubahan (hitungan, tanda Diubah, draft, halaman cek) dibanding `W.awal`; isian bersama di `bindIsianWz`, simpan di `simpanWz` (sync.js). Selagi mengetik hanya `segarUbah()`, jangan `renderWz` di `onchange` isian (klik pertama hilang; pakai `gambarNanti`). Server (60_Sync.js): `kolTulisBaru_` = catatan kolom sesudah diganti, dipakai pratinjau DAN simpan; `biar`/`jejakLama` di `SKD.rencana`; field semu `LAMA:<field>` = kolom lama yang dikosongkan. Tes `test/f520.test.js`, `test/f520.ui.test.js` (`FOTO=<folder>`). Uji H136–H139.
 - **v5.19.1 (patch, 30 Des)**: kolom tujuan sheet unit diganti → diikuti (`kolomJejak_`, Script Properties `KOLTULIS_<id>`), baris baru kontrak lama diisi. Tes `test/f5191.test.js`. Uji H135.
 - **v5.19.0 (30 Des, skema 14)**: nama customer mirip: satu keputusan per nama, diingat (Customer.Ke); server `src/server/66_Customer.js`, UI `src/ui/customer.js`, mockup `mockup/nama-mirip-rev1.html`. Tes `test/f519.test.js`, `test/f519.ui.test.js`. Uji H132–H134.
 - **v5.18.1 (patch, 30 Des)**: panel Bagi rata (`bulkPicHtml`, `.bbagi`). Tes `test/f5181.ui.test.js`. Uji H131.

@@ -10,7 +10,7 @@ function bacaDraf_(teks) { try { var x = JSON.parse(teks || 'null'); return x &&
 /** Sisa hari sebelum terhapus sendiri; 0 atau kurang = kedaluwarsa. */
 function sisaDraf_(x) { return Math.ceil(DRAF_HARI_ - (Date.now() - Number(x.p || 0)) / 864e5); }
 /** Untuk kartu di halaman Sheet unit: tanpa kode rahasia dan tanpa isian lain. */
-function ringkasDraf_(id, x) { return { id: id === 'BARU' ? '' : id, nama: String((x.d.t || {}).Nama || ''), step: Number(x.d.step) || 1, waktu: x.w || '', sisa: sisaDraf_(x) }; }
+function ringkasDraf_(id, x) { return { id: id === 'BARU' ? '' : id, nama: String((x.d.t || {}).Nama || ''), step: Number(x.d.step) || 1, ubah: (Array.isArray(x.d.ubah) ? x.d.ubah : []).slice(0, 12).map(function (s) { return String(s).slice(0, 60); }), waktu: x.w || '', sisa: sisaDraf_(x) }; }
 function drafSaya_(user) {
   var awal = awalanDraf_(user), p = PropertiesService.getScriptProperties().getProperties(), out = [];
   Object.keys(p).forEach(function (k) {

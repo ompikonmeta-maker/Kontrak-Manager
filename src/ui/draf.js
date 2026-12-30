@@ -7,14 +7,14 @@ const kunciW = W => W.edit || 'BARU', namaDraf = n => n || 'Target tanpa nama';
 const pilahIsi = (o, ok) => Object.keys(o).filter(k => ok(o[k])).sort().reduce((x, k) => { x[k] = o[k]; return x; }, {});
 /** Yang disimpan: isian saja. Hasil Tes koneksi, judul kolom, dan hasil Cek dibaca ulang saat dilanjutkan. */
 function isiDraf(W) {
-  return { step: W.tuju || W.step, sidik: W.sidik || '', rahasia: W.rahasia, hdrRow: W.hdrRow, jalankanUpdate: !!W.jalankanUpdate, filterOn: !!W.filterOn, t: pilahIsi(W.t, v => v !== undefined),
+  return { step: W.tuju || W.step, ubah: W.edit && W.awal ? ubahan(W).map(x => x.d) : undefined, sidik: W.sidik || '', rahasia: W.rahasia, hdrRow: W.hdrRow, jalankanUpdate: !!W.jalankanUpdate, filterOn: !!W.filterOn, t: pilahIsi(W.t, v => v !== undefined),
     map: pilahIsi(W.map, Boolean), info: W.info, terjemah: pilahIsi(W.terjemah, Boolean), nilai: pilahIsi(Object.keys(W.nilai).reduce((o, f) => { o[f] = pilahIsi(W.nilai[f] || {}, Boolean); return o; }, {}), v => Object.keys(v).length) };
 }
-const intiDraf = W => { const d = isiDraf(W); delete d.step; delete d.sidik; return JSON.stringify(d); };
-const drafBerisi = W => intiDraf(W) !== W.isiAwal;
+const intiDraf = W => { const d = isiDraf(W); delete d.step; delete d.sidik; delete d.ubah; return JSON.stringify(d); };
+const drafBerisi = W => W.edit && W.awal ? ubahan(W).length > 0 : intiDraf(W) !== W.isiAwal;
 /** Semua draft akun ini: dari server + yang belum terkirim di tab ini. */
 function daftarDraf() {
-  const lokal = Object.keys(DRAF_LOKAL).map(k => { const W = DRAF_LOKAL[k]; return { id: W.edit, nama: W.t.Nama, step: W.tuju || W.step, waktu: '', sisa: 30, lokal: true }; });
+  const lokal = Object.keys(DRAF_LOKAL).map(k => { const W = DRAF_LOKAL[k]; return { id: W.edit, nama: W.t.Nama, step: W.tuju || W.step, ubah: W.edit && W.awal ? ubahan(W).map(x => x.d) : [], waktu: '', sisa: 30, lokal: true }; });
   return lokal.concat(S.draf.filter(x => !DRAF_LOKAL[x.id || 'BARU'])).sort((a, b) => (a.id ? 1 : 0) - (b.id ? 1 : 0));
 }
 const cariDraf = id => daftarDraf().find(x => x.id === (id || ''));
@@ -90,8 +90,8 @@ function kartuDrafHtml() {
   if (!can('target.kelola')) return '';
   return daftarDraf().map(d => `<div class="draf"><div class="nm"><b>${esc(namaDraf(d.nama))}</b> <span class="pill p-acc">Draft ${d.id ? 'Ubah' : 'Tambah'} target</span></div>
     <div class="bt"><button class="btn ghost" data-dbuang="${esc(d.id)}">Buang</button><button class="btn pri" data-dlanjut="${esc(d.id)}">Lanjutkan</button></div>
-    <div class="ket">Berhenti di langkah ${d.step} dari 5: <b>${esc(LANGKAH_WZ[d.step - 1])}</b><br>${d.lokal ? '<b class="wrn">Belum tersimpan di server, dicoba lagi. Jangan tutup tab ini.</b>' : 'Disimpan ' + esc(wkt(d.waktu).replace(/^[HK]/, c => c.toLowerCase()))}${!d.lokal && d.sisa <= 3 ? `<br><b class="wrn">Terhapus sendiri ${d.sisa} hari lagi. Klik Lanjutkan untuk memperpanjang.</b>` : ''}
-     <div class="maju" aria-hidden="true">${LANGKAH_WZ.map((x, i) => `<i class="${i < d.step ? 'p' : ''}"></i>`).join('')}</div></div></div>`).join('');
+    <div class="ket">${d.id ? ketUbah(d) : `Berhenti di langkah ${d.step} dari 5: <b>${esc(LANGKAH_WZ[d.step - 1])}</b><br>`}${d.lokal ? '<b class="wrn">Belum tersimpan di server, dicoba lagi. Jangan tutup tab ini.</b>' : 'Disimpan ' + esc(wkt(d.waktu).replace(/^[HK]/, c => c.toLowerCase()))}${!d.lokal && d.sisa <= 3 ? `<br><b class="wrn">Terhapus sendiri ${d.sisa} hari lagi. Klik Lanjutkan untuk memperpanjang.</b>` : ''}
+     ${d.id ? '' : `<div class="maju" aria-hidden="true">${LANGKAH_WZ.map((x, i) => `<i class="${i < d.step ? 'p' : ''}"></i>`).join('')}</div>`}</div></div>`).join('');
 }
 function bindKartuDraf() {
   document.querySelectorAll('#kartuDraf [data-dlanjut]').forEach(b => b.onclick = () => lanjutDraf(b.dataset.dlanjut));
@@ -103,7 +103,7 @@ function tanyaBuangDraf(id, nama) {
 }
 /** Masih ada draft untuk hal yang sama: lanjutkan, atau buang lalu mulai baru. */
 function tanyaAdaDraf(t, d) {
-  modal('Masih ada draft yang belum selesai', `<div><b>${esc(namaDraf(d.nama))}</b> berhenti di langkah ${d.step}: ${esc(LANGKAH_WZ[d.step - 1])}. Kalau mulai baru, draft itu dibuang.</div>`,
+  modal('Masih ada draft yang belum selesai', `<div><b>${esc(namaDraf(d.nama))}</b> ${d.id ? 'punya perubahan yang belum disimpan' + ((d.ubah || []).length ? ': ' + esc(d.ubah.join(', ')) : '') : `berhenti di langkah ${d.step}: ${esc(LANGKAH_WZ[d.step - 1])}`}. Kalau mulai baru, draft itu dibuang.</div>`,
     [{ l: 'Mulai baru', cls: 'danger', fn: async () => { try { await drafBuang(d.id); bukaWizard(t, true); } catch (e) { modalGagal(e); return false; } } }, { l: 'Lanjutkan draft', pri: true, fn: () => { lanjutDraf(d.id); } }]);
 }
 function batalWizard() {
@@ -116,7 +116,7 @@ function batalWizard() {
 
 /* ---------------- lanjutkan ---------------- */
 function terapkanDraf(W, d) {
-  Object.assign(W.t, d.t || {}); W.rahasia = d.rahasia || ''; W.hdrRow = Number(d.hdrRow) || 0; W.jalankanUpdate = !!d.jalankanUpdate; W.filterOn = !!d.filterOn;
+  Object.assign(W.t, d.t || {}); W.rahasia = d.rahasia || ''; W.hdrRow = Number(d.hdrRow) || W.hdrRow || 0; if (!W.edit) W.jalankanUpdate = !!d.jalankanUpdate; W.filterOn = !!d.filterOn;
   W.map = Object.assign({}, d.map); W.info = (d.info || []).map(x => x.slice()); W.terjemah = Object.assign({}, d.terjemah); W.nilai = JSON.parse(JSON.stringify(d.nilai || {}));
 }
 async function lanjutDraf(id) {
@@ -142,16 +142,17 @@ function drafBeda(W) {
 function bedaHtml(W) {
   const t = (S.gs && S.gs.targets.find(x => x.TargetID === W.edit)) || {}, b = W.beda;
   return `<div class="note warn">${ic('warn', 's')}<span class="tx"><b>${esc(t.Nama || W.t.Nama)}</b> diubah ${b.oleh ? esc(b.oleh === S.me.username ? 'dari akun Anda' : namaUser(b.oleh)) + ' ' + esc(wkt(b.waktu).replace(/^[HK]/, c => c.toLowerCase())) : 'orang lain'}, sesudah draft ini dibuat.</span></div>
-   <div class="muted" style="font-size:13px"><b>Pakai yang terbaru</b> membuang draft ini. <b>Tetap pakai draft saya</b> menimpa perubahan itu, tapi baru saat disimpan di langkah 5.</div>
+   <div class="muted" style="font-size:13px"><b>Pakai yang terbaru</b> membuang draft ini. <b>Tetap pakai draft saya</b> menimpa perubahan itu, tapi baru saat Anda klik Simpan perubahan.</div>
    <div class="row"><span class="sp"></span><button class="btn" id="wBaru">Pakai yang terbaru</button><button class="btn pri" id="wTetap">Tetap pakai draft saya</button></div>`;
 }
 function bindBeda(W) {
   const a = document.getElementById('wBaru'), b = document.getElementById('wTetap'), t = S.gs.targets.find(x => x.TargetID === W.edit);
   if (a) a.onclick = async () => { busy(a, true, 'Membuang draft…'); try { await drafBuang(W.edit); bukaWizard(t, true); } catch (e) { busy(a, false); modalGagal(e); } };
-  if (b) b.onclick = () => { W.beda = null; W.sidik = t.Sidik; W.version = t.Version; pulihkanDraf(W); };
+  if (b) b.onclick = () => { W.beda = null; W.sidik = t.Sidik; W.version = t.Version; awalUbah(W, t); pulihkanDraf(W); };
 }
 /** Baca ulang koneksi & judul kolom (bisa berubah selama ditinggal), lalu berhenti di langkah terakhir. tesSudah: Tes koneksi baru saja berhasil. */
 async function pulihkanDraf(W, tesSudah) {
+  if (W.edit) { W.baca = ''; W.tuju = 0; W.step = 1; W.hal = 'isi'; W.pulih = null; muatUbah(W); return; }   // v5.20.0: Ubah target satu halaman
   const tuju = W.tuju || W.step, masih = () => S.wz === W;
   W.pulih = null; W.baca = 'Membaca ulang sheet unit'; if (!masih()) return; W.step = tuju; renderWz();
   try {

@@ -1362,3 +1362,68 @@ mark.cr{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
 .mj.ok .mjb i::after{display:none}
 .mj.ok .mjk{visibility:hidden}
 @media (max-width:480px){.mj{gap:14px}.mjl{width:68px;height:62px}.mjn b{font-size:28px}}
+
+/* ================= v5.20.0 · Ubah target satu halaman ================= */
+.ubt{display:flex;flex-direction:column;gap:12px;max-width:980px;container:ubt/inline-size}
+.ukep{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.ukep h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.ubg{background:var(--card);border-radius:var(--r);padding:14px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.ubg.on{box-shadow:inset 0 0 0 2px var(--c2)}
+.uh{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+.uj{font-size:15px;font-weight:600}
+.uj .pill{margin-left:4px;white-space:nowrap}
+.uj .p-warn{background:var(--warnbg);color:var(--warn)}
+.uv{font-size:13.5px;line-height:1.5;color:var(--mute);overflow-wrap:anywhere}
+.uv b{color:var(--ink);font-weight:600}
+.uis{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ukol{display:grid;grid-template-columns:210px minmax(0,1fr);gap:6px 16px;align-items:center;font-size:14px}
+.ukol b{font-weight:600}
+.ukol small{grid-column:2;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ukol small .btn{margin-left:10px}
+.ukol.satu{grid-template-columns:minmax(0,1fr)}
+.ukol.satu small{grid-column:1}
+.ukode{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
+.ukode:has(.of){align-items:flex-end}
+.ukode code{font-size:14px;overflow-wrap:anywhere;background:var(--soft);padding:6px 12px;border-radius:10px}
+.ulain{align-self:flex-start;white-space:normal;text-align:left}
+.usub{display:flex;flex-direction:column;gap:14px;padding:16px;background:var(--soft);border-radius:16px}
+.ukaki{position:sticky;bottom:10px;z-index:4;background:var(--card);border-radius:var(--r);padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.16)}
+.uk{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}
+.uk .wdraf{margin:0;min-height:0}
+.usal{color:var(--crit);font-weight:600}
+.ubaca{display:flex;gap:16px;align-items:center;justify-content:center;min-height:180px}
+.ubaca .bspin{width:24px;height:24px;color:var(--c2)}
+.ubr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;font-size:14px;align-items:baseline}
+.ubr s{color:var(--mute);overflow-wrap:anywhere}
+.ubr b{overflow-wrap:anywhere;font-weight:600}
+.utl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.utl div{background:var(--soft);border-radius:14px;padding:11px 14px;font-size:13px;color:var(--mute)}
+.utl b{display:block;font-size:24px;line-height:1.25;color:var(--ink);font-weight:600}
+.utl .w{background:var(--warnbg);color:var(--warn)}
+.utl .w b{color:var(--warn)}
+.ufs{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ufs legend{padding:0 0 8px;font-weight:600;font-size:14px}
+.urad{display:flex;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);cursor:pointer;font-size:14px;align-items:flex-start}
+.urad.on{border-color:var(--c2);background:var(--c2soft)}
+.urad input{width:20px;height:20px;accent-color:var(--c2);flex:none;margin:1px 0 0}
+.urad b,.urad span span{display:block}
+.urad span span{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.ucb{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.ucb .chk{flex:none;margin-top:1px}
+.ucb .muted{display:block;font-size:13px}
+.ucb.uk{flex-wrap:nowrap;gap:10px;flex:1 1 280px}
+@container ubt (max-width:620px){
+  .ubg{padding:14px}
+  .uh{grid-template-columns:minmax(0,1fr) auto}
+  .uh .uv{grid-column:1/-1;grid-row:2}
+  .ukol{grid-template-columns:minmax(0,1fr)}
+  .ukol small{grid-column:1}
+  .ukaki .btn{flex:1 1 auto;justify-content:center;min-height:44px}
+  .ukaki .uk{flex:1 1 100%}
+  .ukaki .sp,.ukaki .ucb .muted{display:none}
+  .ubr{grid-template-columns:auto minmax(0,1fr)}
+  .ubr>span:first-child,.ubr s{grid-column:1/-1}
+  .utl{grid-template-columns:minmax(0,1fr);gap:8px}
+  .utl div{display:flex;gap:10px;align-items:baseline}
+}
+@media screen and (max-width:760px){.ukaki{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}

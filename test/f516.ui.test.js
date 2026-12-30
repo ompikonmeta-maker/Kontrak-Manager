@@ -121,23 +121,23 @@ test('Ubah target: Cek otomatis di antaranya tidak membuat simpan ditolak; diuba
   try {
     await masuk(page, 'admin', 'Rahasia2026'); await ke(page, 'gsheet'); await page.waitForSelector('#gsAdd'); await tunggu(page, () => S.gs && S.gs.targets.length === 1);
     const ubah = () => page.evaluate(() => bukaWizard(S.gs.targets[0]));
-    await ubah(); await page.waitForSelector('#wNama'); await page.waitForTimeout(700); assert.equal(prop(x, 'DRAF_admin|' + x.id), null, 'tanpa perubahan bukan draft');
+    const kon = async () => { await page.waitForSelector('#uCek'); if (!await page.$('#wNama')) await page.click('#uBuka-kon'); await page.waitForSelector('#wNama'); };
+    await ubah(); await kon(); await page.waitForTimeout(700); assert.equal(prop(x, 'DRAF_admin|' + x.id), null, 'tanpa perubahan bukan draft');
     await page.fill('#wNama', 'Revass draft'); await page.click('[data-go="kontrak"]'); await tunggu(page, () => /Draft Ubah target tersimpan/.test((document.querySelector('.toast') || {}).textContent || '')); const k = 'DRAF_admin|' + x.id; assert.ok(prop(x, k));
     x.g.api(x.t2, 'target.cek', { id: x.id });
     const p = JSON.parse(prop(x, k)); p.p = Date.now() - 27.5 * 864e5; x.g.ctx.PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(p));
     await ke(page, 'gsheet'); await tunggu(page, () => /Terhapus sendiri 3 hari lagi\. Klik Lanjutkan untuk memperpanjang\./.test((document.querySelector('#kartuDraf') || {}).textContent || '')); assert.match(await page.textContent('#kartuDraf'), /Draft Ubah target/); await foto(page, 'h-3hari');
-    await page.click('[data-dlanjut]'); await tunggu(page, () => S.wz && S.wz.pulih); assert.equal(await page.$eval('#wNama', e => e.value), 'Revass draft', 'sinkron saja tidak dianggap diubah orang');
+    await page.click('[data-dlanjut]'); await kon(); assert.equal(await page.$eval('#wNama', e => e.value), 'Revass draft', 'sinkron saja tidak dianggap diubah orang');
     await ke(page, 'gsheet'); await kartu(page); await tunggu(page, () => !drafBelum());
     assert.ok(x.g.api(x.t2, 'target.simpan', { target: { ...x.T, TargetID: x.id, Nama: 'Revass Ani' }, kolom: x.K }).ok);
     await page.click('[data-dlanjut]'); await page.waitForSelector('#wTetap'); await tunggu(page, () => /diubah Ani/.test(document.querySelector('#content').textContent)); await foto(page, 'i-beda');
-    await page.click('#wTetap'); await page.waitForSelector('#wNama'); assert.equal(await page.$eval('#wNama', e => e.value), 'Revass draft');
-    await page.click('#wTes'); await tunggu(page, () => !document.querySelector('#wNext').disabled); await page.click('#wNext'); await page.click('#wNext'); await page.waitForSelector('[data-wmap="KUNCI"]'); await page.click('#wNext'); await page.waitForSelector('.ghas');
+    await page.click('#wTetap'); await kon(); assert.equal(await page.$eval('#wNama', e => e.value), 'Revass draft'); await tunggu(page, () => S.wz.header); await page.click('#uBuka-bar'); await page.click('#wzFOn'); await page.selectOption('#wzFKol', 'NAMA CUSTOMER'); await page.fill('#wzFTeks', 'PT'); await page.click('#uCek'); await page.waitForSelector('#uSimpan');
     x.g.api(x.t2, 'target.cek', { id: x.id });   // sinkron jalan lagi tepat sebelum disimpan
-    await page.click('#wNext'); await tunggu(page, () => S.wz.step === 5); await page.click('#wNext'); await tunggu(page, () => S.page === 'gsheet' && S.gs && S.gs.targets[0].Nama === 'Revass draft'); assert.equal(prop(x, k), null);
+    await page.click('#uSimpan'); await tunggu(page, () => S.page === 'gsheet' && S.gs && S.gs.targets[0].Nama === 'Revass draft' && !Object.keys(S.gsSibuk).length); assert.equal(prop(x, k), null);
     // Pakai yang terbaru
-    await ubah(); await page.waitForSelector('#wNama'); await page.fill('#wNama', 'X'); await ke(page, 'gsheet'); await kartu(page); await tunggu(page, () => !drafBelum());
+    await ubah(); await kon(); await page.fill('#wNama', 'X'); await ke(page, 'gsheet'); await kartu(page); await tunggu(page, () => !drafBelum());
     assert.ok(x.g.api(x.t2, 'target.simpan', { target: { ...x.T, TargetID: x.id, Nama: 'Terbaru' }, kolom: x.K }).ok);
-    await page.click('[data-dlanjut]'); await page.waitForSelector('#wBaru'); await page.click('#wBaru'); await tunggu(page, () => (document.querySelector('#wNama') || {}).value === 'Terbaru'); assert.equal(prop(x, k), null);
+    await page.click('[data-dlanjut]'); await page.waitForSelector('#wBaru'); await page.click('#wBaru'); await tunggu(page, () => /Ubah Terbaru/.test(document.querySelector('#content').textContent)); assert.equal(prop(x, k), null);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

@@ -48,7 +48,7 @@ function buildUi() {
       `@font-face{font-family:"SKM Sapaan";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${b64('carlito-sapaan.woff2')}) format("woff2")}`]).join('\n');
   html = html.split('/*FONTS*/').join(fonts);
   html = html.split('/*SHARED*/').join(sharedCode);
-  html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'terkait.js', 'upload.js', 'pengaturan.js', 'customer.js', 'dashboard.js', 'import.js', 'sync.js', 'draf.js', 'notif.js', 'tur.js', 'laporan.js', 'gerak.js', 'kucing-tinta.js', 'pentas-tinta.js', 'suara-kucing.js', 'tongkat.js', 'piknik.js', 'suara-piknik.js', 'piknik-login.js', 'login.js'].map(read).join('\n'));
+  html = html.split('/*F2*/').join(['data.js', 'xlsx.js', 'kontrak.js', 'terkait.js', 'upload.js', 'pengaturan.js', 'customer.js', 'dashboard.js', 'import.js', 'sync.js', 'draf.js', 'ubah.js', 'notif.js', 'tur.js', 'laporan.js', 'gerak.js', 'kucing-tinta.js', 'pentas-tinta.js', 'suara-kucing.js', 'tongkat.js', 'piknik.js', 'suara-piknik.js', 'piknik-login.js', 'login.js'].map(read).join('\n'));
   html = html.split('/*PIKNIK_KECIL*/{}').join(JSON.stringify(PIKNIK.kecil));
   // v5.7.0: rekaman kucing login (CC0, base64) — disalin apa adanya dari file, tidak diformat ulang
   html = html.split('<!--REKAMAN-->').join(read('rekaman-kucing.html'));

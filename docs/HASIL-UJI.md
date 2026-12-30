@@ -815,6 +815,12 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.20.0 · Ubah target satu halaman (30 Des 2026)
+- Pertanyaan pengguna: Ubah target mulai dari awal dan kode rahasia tampak hilang, bug atau kesepakatan? Bukan dua-duanya: kode tetap tersimpan, tapi alurnya merepotkan. Mockup rev 1 → "setuju q1 q2 build" (Q1 isi lain di kolom baru: Biarkan; Q2 pilihan mengosongkan kolom lama, awalnya tidak dicentang).
+- Ditemukan saat menguji: sakelar filter FF tidak menyala bila kolom UIC belum dipasangkan (bug lama, diperbaiki); sheet nonaktif aktif lagi setelah diubah (diperbaiki).
+- Tes otomatis: 325 lulus, 0 gagal.
+- Uji pengguna H136–H139 — belum.
+
 ## v5.19.1 · kolom tujuan diganti diikuti (30 Des 2026)
 - Laporan pengguna (gambar hasil Update 19 nomor · 49 baris "Diubah di luar SKM", dan sheet dengan teks di BE DETAIL FULLFILLMENT, bukan BF UPDATE SI). Pengguna memastikan: kolomnya memang diganti di Ubah target. Bug SKM, terbukti di tiruan sheet. Ditemukan juga: baris baru untuk kontrak lama tidak pernah diisi.
 - Tes otomatis: 311 lulus, 0 gagal.

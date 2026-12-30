@@ -38,6 +38,7 @@ var SKD = (function () {
   function infoField(f) {
     if (f.indexOf('TGL_TAHAP:') === 0) return ['TULIS', 'Tanggal masuk tahap ' + f.slice(10), [], 1];
     if (f.indexOf('INFO:') === 0) return ['BACA', 'Info · ' + f.slice(5), []];
+    if (f.indexOf('LAMA:') === 0) return ['BACA', infoField(f.slice(5))[1].replace(/ \(.*/, '') + ' · kolom lama', []];   // v5.20.0: kolom tujuan sebelum diganti (hanya untuk dikosongkan)
     var x = FIELD.filter(function (r) { return r[0] === f; })[0];
     return x ? [x[1], x[2], x[3], x[4] || 0] : ['BACA', f, []];
   }
@@ -204,11 +205,12 @@ var SKD = (function () {
    * Rencana Cek saja / Update untuk satu tab (§8.1, §8.5).
    * o: {baris: [{r, kunci, sel: {field: {v, formula}}}], tulis: [field...], cari(normKey) → {status: AKTIF|ARSIP|DIARSIPKAN, bundle?} | null,
    *     jejak: {'normKey|field': nilai}, ref, riwayat, fmtTgl, hariIni ('yyyy-MM-dd'),
-   *     terjemah: {field: {nilaiSKM: nilaiSheet}} (F4a.1), luar: [{r, kunci, fv}] baris di luar filter}
+   *     terjemah: {field: {nilaiSKM: nilaiSheet}} (F4a.1), luar: [{r, kunci, fv}] baris di luar filter,
+   *     biar: {field: 1} (v5.20.0) = kolom tujuan baru, isi orang lain dibiarkan; jejakLama = tulisan SKM di kolom/tab lama (bukan isi orang lain)}
    * Hasil: {rows: [{r, raw, kid, st, sel: [{field, now, next, act, why}]}], tulis: [{r, field, v, kid, nk, now}], alarm: [...], n: {...}}
    */
   function rencana(o) {
-    var out = { rows: [], tulis: [], alarm: [], pindahNk: {}, n: { baris: 0, cocok: 0, tulis: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
+    var out = { rows: [], tulis: [], alarm: [], biar: [], pindahNk: {}, n: { baris: 0, cocok: 0, tulis: 0, tulisKosong: 0, biar: 0, sama: 0, selesai: 0, luar: 0, formula: 0, baru: 0, multi: 0, arsip: 0, verif: 0, terjemah: 0, tidakAda: 0, barisTidakAda: 0, diluarFilter: (o.luar || []).length } };
     // kontrak yang masih punya baris milik FF di sheet ini (mis. periode tagih lain) tidak dianggap pindah unit
     // v5.19.1: jumlah baris & sel kosong per kontrak sekarang → baris baru untuk kontrak lama (sel kosongnya belum pernah ditulis, bukan dikosongkan orang)
     var diFF = {}, kosong = {};
@@ -272,6 +274,10 @@ var SKD = (function () {
         else if (next === undefined) { c.act = 'TANPA_TERJEMAH'; out.n.terjemah++; out.alarm.push({ j: 'TANPA_TERJEMAH', r: b.r, kid: row.kid, txt: 'Nilai SKM "' + asli + '" belum punya terjemahan untuk ' + infoField(f)[1] + ' di sheet ini. Tidak ditulis; tambahkan di Pemetaan › Terjemahan nilai.' }); }
         else if (next === null) { c.act = 'TANPA_ATURAN'; out.alarm.push({ j: 'TANPA_ATURAN', r: b.r, kid: row.kid, txt: k.NoKontrak + ': tidak ada aturan Nilai Push yang cocok; ' + infoField(f)[1] + ' tidak ditulis.' }); }
         else if (cur.formula) { c.act = 'FORMULA'; out.n.formula++; out.alarm.push({ j: 'FORMULA', r: b.r, kid: row.kid, txt: 'Sel ' + infoField(f)[1] + ' baris ' + b.r + ' berisi rumus. Tidak ditimpa.' }); }
+        else if ((o.biar || {})[f] && !pindah && now && now !== next && now !== (o.jejakLama || {})[nkK + '|' + f]) {   // v5.20.0: pilihan "Biarkan" saat kolom/tab tujuan diganti
+          c.act = 'LUAR'; c.biar = 1; out.n.luar++; out.n.biar++; out.biar.push({ r: b.r, nk: nkK, field: f, v: next, now: now, kid: row.kid, no: k.NoKontrak });
+          out.alarm.push({ j: 'DIUBAH_LUAR', r: b.r, kid: row.kid, txt: infoField(f)[1] + ' ' + k.NoKontrak + ': kolom tujuan baru sudah berisi "' + now + '" (SKM: "' + next + '"). Dibiarkan sampai status di SKM berubah.' });
+        }
         else if ((close || arsip) && jj !== undefined && jj === now && jj === next) c.act = arsip ? 'ARSIP_DITULIS' : 'SELESAI';
         else if (jj !== undefined && now !== jj && next === jj && !baru) { c.act = 'LUAR'; out.n.luar++; out.alarm.push({ j: 'DIUBAH_LUAR', r: b.r, kid: row.kid, txt: infoField(f)[1] + ' ' + k.NoKontrak + ' diubah di luar SKM: "' + jj + '" → "' + now + '". Tidak ditimpa sampai status di SKM berubah.' }); }
         else if (now === next) c.act = 'SAMA';
@@ -280,7 +286,7 @@ var SKD = (function () {
       });
       var adaTulis = row.sel.some(function (c) { return c.act === 'TULIS'; });
       if (adaTgl && !pindah) { var cur2 = (b.sel || {}).TGL_UPDATE || {}, nowT = t(cur2.v); row.sel.push({ field: 'TGL_UPDATE', now: nowT, next: adaTulis && !cur2.formula ? fmtTanggal(o.hariIni, o.fmtTgl) : nowT, act: adaTulis && !cur2.formula ? 'TULIS' : 'SAMA' }); }
-      row.sel.forEach(function (c) { if (c.act === 'TULIS') out.tulis.push({ r: b.r, field: c.field, v: c.next, now: c.now, kid: row.kid, nk: nkK, no: k.NoKontrak, raw: raw }); });
+      row.sel.forEach(function (c) { if (c.act === 'TULIS' && !c.now) out.n.tulisKosong++; if (c.act === 'TULIS') out.tulis.push({ r: b.r, field: c.field, v: c.next, now: c.now, kid: row.kid, nk: nkK, no: k.NoKontrak, raw: raw }); });
       var acts = row.sel.map(function (c) { return c.act; });
       row.st = acts.indexOf('TULIS') >= 0 ? 'TULIS' : acts.indexOf('TANPA_TERJEMAH') >= 0 ? 'TANPA_TERJEMAH' : acts.indexOf('LUAR') >= 0 ? 'LUAR' : acts.indexOf('FORMULA') >= 0 ? 'FORMULA' : acts.indexOf('TANPA_ATURAN') >= 0 ? 'TANPA_ATURAN' : acts.indexOf('TIDAK_ADA') >= 0 ? 'TIDAK_ADA' : acts.indexOf('SELESAI') >= 0 ? 'SELESAI' : acts.indexOf('ARSIP_DITULIS') >= 0 ? 'ARSIP_DITULIS' : 'SAMA';
       if (row.st === 'SAMA') out.n.sama++; if (row.st === 'TIDAK_ADA') out.n.barisTidakAda++; if (row.st === 'SELESAI' || row.st === 'ARSIP_DITULIS') out.n.selesai++;
