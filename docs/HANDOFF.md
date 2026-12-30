@@ -1,6 +1,7 @@
 # Serah terima SKM — status per 30 Des 2026 (v5.20.2, menunggu uji H1, H68–H147)
 
 ## 1. Posisi sekarang
+- **Mockup Bagian B rev 1 (30 Des)**: `mockup/bagian-b-rev1.html` (warna tombol, backup harian, kata). Menunggu jawaban Q1–Q5 dan "build". Menu 10→7 paling akhir.
 - **v5.20.2 (patch, 30 Des)**: `.ktools` di laptop z-index 10 (kepala halaman 20). Isi halaman jangan memakai z-index ≥ 20. Uji H147.
 - **v5.20.1 (patch, 30 Des)**: Bagian A telaah UI/UX, satu perbaikan per commit (A1–A7) supaya mudah dibatalkan. Aturan angka hanya di `bulanTakeout`, `bastJalan`, `nilaiSekali` (dashboard.js) dan `nAlarm` (sync.js); jangan menghitung sendiri di tempat lain. Tes `test/f5201.ui.test.js` (`FOTO=<folder>`). Uji H140–H146. Pengguna minta: uji di salinan, jangan ke versi tim sebelum disetujui.
 - **Berikutnya, Bagian B** (keputusan di SPEC.md): B2 backup, B4 warna tombol, B6 istilah → mockup dulu; B5 menu 10 → 7 paling akhir dengan mockup sendiri. B1, B3, B7 selesai tanpa perubahan.

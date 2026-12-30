@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Bagian B</title>
+<meta name="claude:search" content="Mockup SKM Bagian B rev 1: warna tombol baru, backup harian, dan kata yang lebih mudah. Tombol Sekarang dan Usul membandingkan tampilan lama dan baru. Ada simulasi backup sebelum Upload Excel, tabel kalimat pengganti, dan pertanyaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: alat kerja harian tim FF (gaya SKM v5)
+   IDEA satu sakelar: layar yang sama, sekarang dan usul
+   PICTURE tiruan layar Kontrak dan Sheet unit
+   COLOUR alas abu SKM, kartu putih, hijau tua; merah hanya untuk tindakan berisiko
+   TYPE Poppins
+   LAYOUT tiruan selebar halaman, tiga dialog sejajar, lalu backup, kata, pertanyaan */
+:root{color-scheme:light;--out:#D9DFE3;--bg:#E4E8EB;--card:#FFFFFF;--soft:#EEF1F3;--line:#DDE3E6;--line2:#C9D2D6;--fg:#24393C;--mute:#5E6F73;--c2:#155E63;--c2ink:#fff;--c2soft:#DCEBEC;--acc:#C94127;--accink:#fff;--ok:#1E7A4E;--okbg:#DCF1E4;--warn:#8A5200;--warnbg:#FCEBC7;--crit:#B42318;--critbg:#FBDDD9;--dim:#24393C66}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--accink:#1A0610;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF8A7E;--critbg:#45211F;--dim:#080C16AA}}
+:root[data-theme=dark]{color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--acc:#FF3D8B;--accink:#1A0610;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF8A7E;--critbg:#45211F;--dim:#080C16AA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:26px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:34px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:13.5px}
+.num{display:inline-grid;place-items:center;background:var(--c2);color:var(--c2ink);font-weight:700;border-radius:10px;min-width:36px;height:36px;padding:0 8px;flex:none}
+.lb{display:inline-block;background:var(--fg);color:var(--card);font-weight:700;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;margin-right:7px;flex:none}
+.head{display:flex;gap:12px;align-items:center}
+section{display:flex;flex-direction:column;gap:14px}
+.dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.isi{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.st{background:var(--bg);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ket{font-size:13.5px;color:var(--mute)}
+.ket b{color:var(--fg)}
+.jd{font-weight:600;display:flex;align-items:baseline}
+.notes{background:var(--card);border-radius:22px;padding:18px 20px;font-size:14px}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+/* komponen SKM */
+.card{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+button,input,select{font:inherit}
+.btn{min-height:38px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:6px 16px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.bahaya{color:var(--crit)}
+.btn.teks{border-color:transparent;background:none}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--c2) 55%,transparent);outline-offset:2px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-dim{background:var(--soft);color:var(--mute)}.p-c2{background:var(--c2soft);color:var(--c2)}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 14px;font-size:13.5px;background:var(--c2soft)}
+.note .tx{flex:1}
+.note.ok{background:var(--okbg)}.note.warn{background:var(--warnbg)}.note.crit{background:var(--critbg)}
+.note i{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:var(--c2)}
+.note.ok i{background:var(--ok)}.note.warn i{background:var(--warn)}.note.crit i{background:var(--crit)}
+.of{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute)}
+.inp{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--fg);padding:8px 12px;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:99px;background:var(--soft);color:var(--mute);font-size:13px;font-weight:600}
+.steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-style:normal}
+.steps .on{background:var(--c2soft);color:var(--c2)}.steps .on i{background:var(--c2);color:var(--c2ink)}
+.steps .done i{background:var(--ok);color:var(--card)}
+.simpan{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);white-space:nowrap}
+.simpan i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.simpan.jalan i{background:none;border:2px solid var(--c2);border-right-color:transparent;width:12px;height:12px;animation:putar .8s linear infinite}
+.simpan.gagal{color:var(--crit)}.simpan.gagal i{background:var(--crit)}
+@keyframes putar{to{transform:rotate(1turn)}}
+.muter{width:18px;height:18px;border-radius:50%;border:3px solid var(--c2);border-right-color:transparent;animation:putar .8s linear infinite;flex:none}
+.draf{background:var(--card);border-radius:18px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;box-shadow:inset 0 0 0 2px var(--c2)}
+.draf .nm{font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.draf .bt{display:flex;gap:8px;grid-row:1/3;grid-column:2;flex-wrap:wrap}
+.maju{display:flex;gap:4px;margin-top:6px;max-width:260px}
+.maju i{height:6px;flex:1;border-radius:9px;background:var(--line2)}.maju i.p{background:var(--c2)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line2)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.dlg{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;box-shadow:0 10px 30px #0003}
+.dlg h3{margin:0;font-size:18px;line-height:1.3}
+.dlg .row{justify-content:flex-end}
+.redup{background:var(--dim);border-radius:18px;padding:22px 16px;display:grid;place-items:center;flex:1}
+
+.btn{min-height:40px}
+.btn.kc{min-height:34px;padding:4px 13px;font-size:13px}
+.btn.dua2{background:var(--c2);border-color:var(--c2);color:var(--c2ink)}
+.btn.risk,.btn.riskp{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.btn.arsip{background:var(--critbg);border-color:transparent;color:var(--crit)}
+.btn.tutup{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.usul .btn.pri{background:var(--c2);border-color:var(--c2);color:var(--c2ink)}
+.usul .btn.dua2{background:var(--c2soft);border-color:transparent;color:var(--c2)}
+.usul .btn.risk,.usul .btn.arsip{background:var(--critbg);border-color:transparent;color:var(--crit);font-weight:600}
+.usul .btn.riskp{background:var(--crit);border-color:var(--crit);color:var(--card)}
+.usul .btn.tutup{background:var(--card);border-color:var(--line2);color:var(--fg);font-weight:500}
+.btn.pri:hover,.btn.dua2:hover,.btn.risk:hover,.btn.riskp:hover,.btn.arsip:hover{filter:brightness(1.06)}
+.btn.mati{opacity:.45;cursor:default}
+.pilih{display:inline-flex;gap:4px;background:var(--card);border-radius:99px;padding:4px;width:max-content;max-width:100%}
+.pilih button{border:0;background:none;color:var(--mute);border-radius:99px;padding:8px 20px;font-weight:600;cursor:pointer;min-height:44px}
+.pilih button[aria-pressed=true]{background:var(--c2);color:var(--c2ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--out);padding-block:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.app{background:var(--bg);border-radius:22px;padding:16px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:start}
+.rail{background:var(--card);border-radius:26px;padding:12px 6px;display:grid;gap:4px;font-size:13px;font-weight:600;text-align:center}
+.rail span{padding:9px 2px;border-radius:12px;overflow-wrap:anywhere}
+.rail .on{background:var(--c2);color:var(--c2ink)}
+.isiapp{display:flex;flex-direction:column;gap:12px}
+.isiapp h3{margin:0;font-size:21px;line-height:1.2}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line2);font-size:14px;font-weight:600;flex-wrap:wrap}
+.tabs span{padding:4px 2px 9px;color:var(--mute)}.tabs .on{color:var(--fg);box-shadow:inset 0 -3px var(--c2)}
+.cari{flex:1 1 200px;border-radius:99px;background:var(--soft);padding:9px 16px;color:var(--mute);font-size:14px}
+.usul .L,.U{display:none!important}.usul .U{display:revert!important}
+.tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dlg{box-shadow:none;max-width:none;padding:16px;border-radius:18px;height:100%}
+.dlg .row{margin-top:auto}
+.kiri{display:flex;flex-direction:column;gap:7px}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0}
+.lama{color:var(--mute)}.baru{font-weight:600}
+.prog{height:8px;border-radius:9px;background:var(--line2);overflow:hidden}.prog i{display:block;height:100%;background:var(--c2);border-radius:9px;transition:width .3s}
+.langkah{display:grid;gap:10px;font-size:14px}.langkah div{display:flex;gap:10px;align-items:center}
+.langkah i{width:22px;height:22px;border-radius:50%;flex:none;background:var(--line2);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--card);font-weight:700}
+.langkah .ok i{background:var(--ok)}.langkah .now i{background:none;border:3px solid var(--c2);border-right-color:transparent;animation:putar .8s linear infinite}.langkah .bad i{background:var(--crit)}
+.hp{max-width:380px;background:var(--bg);border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.q ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}.q li{background:var(--card);border-radius:18px;padding:14px 18px}
+.nw{white-space:nowrap}
+.tnum td{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.isi,.tiga,.dua{grid-template-columns:minmax(0,1fr)}.dlg{height:auto}}
+@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr);padding:12px}.rail{display:flex;overflow-x:auto;border-radius:16px;padding:6px}.rail span{flex:none;padding:7px 11px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px"><h1>Warna tombol, backup, dan kata yang lebih mudah</h1>
+<p class="mute" style="max-width:760px">Mockup Bagian B, rev 1. Datanya contoh. Belum ada yang berubah di aplikasi.</p></header>
+
+<section id="W" class="usul"><div class="head"><span class="num">1</span><h2>Warna tombol</h2></div>
+<div class="bar"><div class="pilih" role="group" aria-label="Bandingkan"><button data-m="lama" aria-pressed="false">Sekarang</button><button data-m="usul" aria-pressed="true">Usul</button></div><span class="ket" id="ketm"></span></div>
+<div class="app"><div class="rail"><span class="">Beranda</span><span class="on">Kontrak</span><span class="">Perhatian</span><span class=""><span class=L style=padding:0>Antrian</span><span class=U style=padding:0>Antrean</span></span><span class="">Laporan</span><span class="">Sheet unit</span></div><div class="isiapp"><h3><span class="lb">1A</span>Kontrak</h3><div class="card">
+<div class="tabs"><span class="on"><span class="L">OPEN</span><span class="U">Open</span> 412</span><span><span class="L">CLOSE</span><span class="U">Closed</span> 134</span><span>Semua 546</span><span>Diarsipkan 20</span></div>
+<div class="row"><span class="cari">Cari nomor, SO/MI, pelanggan</span><button class="btn">Filter</button><button class="btn pri">Tambah kontrak</button><button class="btn">Upload Excel</button><button class="btn"><span class="L">Export</span><span class="U">Unduh</span></button></div>
+<div class="row" style="background:var(--soft);border-radius:14px;padding:10px 12px"><b class="sm"><span class="lb">1B</span>2 kontrak dicentang</b><span class="sp"></span><button class="btn kc pri">Terapkan PIC</button><button class="btn kc dua2">Unduh pilihan</button><button class="btn kc arsip">Arsipkan…</button><button class="btn kc risk">Gabungkan…</button></div></div></div></div>
+<div class="app"><div class="rail"><span class="">Beranda</span><span class="">Kontrak</span><span class="">Perhatian</span><span class=""><span class=L style=padding:0>Antrian</span><span class=U style=padding:0>Antrean</span></span><span class="">Laporan</span><span class="on">Sheet unit</span></div><div class="isiapp"><div class="row"><h3><span class="lb">1C</span>Sheet unit</h3><span class="sp"></span><button class="btn pri">Tambah target</button></div>
+<div class="card"><div class="row"><b>2 sheet unit</b><span class="sp"></span><button class="btn kc"><span class="L">Cek semua</span><span class="U">Cek semua dulu</span></button><button class="btn kc risk"><span class="L">Update semua</span><span class="U">Tulis ke semua sheet</span></button></div>
+<div class="row" style="border-top:1px solid var(--line);padding-top:12px"><div style="flex:1 1 200px"><b>Unit Contoh A</b><div class="ket"><span class="L">480 baris cocok · 3 sel akan ditulis · 12 alarm</span><span class="U">480 baris cocok dengan SKM. 3 sel akan ditulis. 12 perlu dicek.</span></div></div><button class="btn kc">Buka sheet</button><button class="btn kc"><span class="L">Cek</span><span class="U">Cek dulu</span></button><button class="btn kc risk"><span class="L">Update</span><span class="U">Tulis ke sheet</span></button></div>
+<div class="row" style="border-top:1px solid var(--line);padding-top:12px"><div style="flex:1 1 200px"><b>Unit Contoh B</b><div class="ket"><span class="L">66 baris cocok · 0 sel akan ditulis · 0 alarm</span><span class="U">66 baris cocok dengan SKM. Tidak ada yang perlu ditulis.</span></div></div><button class="btn kc">Buka sheet</button><button class="btn kc"><span class="L">Cek</span><span class="U">Cek dulu</span></button><button class="btn kc risk"><span class="L">Update</span><span class="U">Tulis ke sheet</span></button></div></div></div></div>
+<div class="tiga">
+<div class="kiri"><p class="jd"><span class="lb">1D</span>Konfirmasi berisiko</p><div class="dlg"><h3>Arsipkan 2 kontrak?</h3><p class="sm">Kontrak pindah ke tab Diarsipkan. Bisa dikembalikan.</p><div class="row"><button class="btn">Batal</button><button class="btn riskp">Arsipkan</button></div></div></div>
+<div class="kiri"><p class="jd"><span class="lb">1E</span>Konfirmasi biasa</p><div class="dlg"><h3>Simpan perubahan?</h3><p class="sm">3 isian berubah di kontrak ini.</p><div class="row"><button class="btn">Batal</button><button class="btn pri">Simpan perubahan</button></div></div></div>
+<div class="kiri"><p class="jd"><span class="lb">1F</span>Hanya menutup</p><div class="dlg"><h3>Ringkasan pagi</h3><p class="sm">4 kontrak lewat batas hari. 11 belum punya PIC.</p><div class="row"><button class="btn tutup">Tutup</button></div></div></div></div>
+<div class="notes"><p class="jd" style="margin-bottom:10px"><span class="lb">1G</span>Aturan warnanya</p><div class="scroll"><table class="stack"><thead><tr><th>Jenis</th><th>Contoh warna</th><th>Dipakai untuk</th></tr></thead><tbody class="usul">
+<tr><td data-l="Jenis"><span>Utama</span></td><td data-l="Warna"><span><button class="btn kc pri">Hijau tua</button></span></td><td data-l="Dipakai"><span>Tambah kontrak, Simpan, Mulai, Lanjut, Daftarkan, Backup sekarang</span></td></tr>
+<tr><td data-l="Jenis"><span>Kedua</span></td><td data-l="Warna"><span><button class="btn kc dua2">Hijau muda</button></span></td><td data-l="Dipakai"><span>Unduh xlsx di Laporan, tombol kedua di baris centang</span></td></tr>
+<tr><td data-l="Jenis"><span>Pendukung</span></td><td data-l="Warna"><span><button class="btn kc">Putih</button></span></td><td data-l="Dipakai"><span>Filter, Cek dulu, Batal, Tutup</span></td></tr>
+<tr><td data-l="Jenis"><span>Berisiko, langkah awal</span></td><td data-l="Warna"><span><button class="btn kc risk">Merah muda</button></span></td><td data-l="Dipakai"><span>Tulis ke sheet, Gabungkan, Arsipkan, Pulihkan, Hapus pengguna, Buang draft</span></td></tr>
+<tr><td data-l="Jenis"><span>Berisiko, langkah akhir</span></td><td data-l="Warna"><span><button class="btn kc riskp">Merah</button></span></td><td data-l="Dipakai"><span>Tombol terakhir di jendela konfirmasi tindakan di atas</span></td></tr>
+</tbody></table></div><p class="ket" style="margin-top:12px">Tanda terlambat, gagal, dan angka di lonceng tetap merah. Itu tanda, bukan tombol. Logo tetap. Di HP dan tema gelap aturannya sama; di tema gelap hijau tua menjadi hijau mint.</p></div></section>
+
+<section class="usul"><div class="head"><span class="num">2</span><h2>Backup harian</h2></div>
+<div class="isi"><div class="st"><div class="card"><div class="row"><b style="font-size:17px"><span class="lb">2A</span>Backup database</b><span class="pill p-ok">Aman</span></div>
+<dl><dt>Terakhir</dt><dd>Hari ini 09.14, sebelum upload, 546 kontrak</dd><dt>Berikutnya</dt><dd>Besok, sekitar pukul 02.00</dd><dt>Disimpan</dt><dd>14 salinan terakhir, ditambah 5 salinan sebelum upload</dd><dt>Folder</dt><dd>si_SKM › Backup di Google Drive</dd></dl>
+<div class="row"><button class="btn pri">Backup sekarang</button><button class="btn">Buka folder</button></div></div>
+<div class="card"><b><span class="lb">2B</span>Jadwal</b><div class="g2"><label class="of">Setiap hari, jam<select class="inp" id="jam"><option>02.00–03.00</option><option>03.00–04.00</option><option>22.00–23.00</option></select></label><label class="of">Simpan berapa salinan<input class="inp" id="slm" type="number" min="3" max="30" value="14"></label></div><div class="row"><span class="sp"></span><button class="btn">Simpan jadwal</button></div></div>
+<div class="card"><b><span class="lb">2C</span>Daftar salinan</b><table class="stack tnum"><thead><tr><th>Waktu</th><th>Jenis</th><th>Oleh</th><th>Kontrak</th><th></th></tr></thead><tbody><tr><td data-l="Waktu"><span><span class="nw">30/12 09.14</span></span></td><td data-l="Jenis"><span><span class="pill p-warn">Sebelum upload</span></span></td><td data-l="Oleh"><span>omPik</span></td><td data-l="Kontrak"><span>546</span></td><td data-l="Aksi"><span><button class="btn kc">Buka</button> <button class="btn kc risk">Pulihkan…</button></span></td></tr><tr><td data-l="Waktu"><span><span class="nw">30/12 02.07</span></span></td><td data-l="Jenis"><span><span class="pill p-ok">Otomatis</span></span></td><td data-l="Oleh"><span>jadwal</span></td><td data-l="Kontrak"><span>546</span></td><td data-l="Aksi"><span><button class="btn kc">Buka</button> <button class="btn kc risk">Pulihkan…</button></span></td></tr><tr><td data-l="Waktu"><span><span class="nw">29/12 02.04</span></span></td><td data-l="Jenis"><span><span class="pill p-ok">Otomatis</span></span></td><td data-l="Oleh"><span>jadwal</span></td><td data-l="Kontrak"><span>541</span></td><td data-l="Aksi"><span><button class="btn kc">Buka</button> <button class="btn kc risk">Pulihkan…</button></span></td></tr><tr><td data-l="Waktu"><span><span class="nw">28/12 16.30</span></span></td><td data-l="Jenis"><span><span class="pill p-c2">Manual</span></span></td><td data-l="Oleh"><span>omPik</span></td><td data-l="Kontrak"><span>538</span></td><td data-l="Aksi"><span><button class="btn kc">Buka</button> <button class="btn kc risk">Pulihkan…</button></span></td></tr><tr><td data-l="Waktu"><span><span class="nw">28/12 02.06</span></span></td><td data-l="Jenis"><span><span class="pill p-ok">Otomatis</span></span></td><td data-l="Oleh"><span>jadwal</span></td><td data-l="Kontrak"><span>530</span></td><td data-l="Aksi"><span><button class="btn kc">Buka</button> <button class="btn kc risk">Pulihkan…</button></span></td></tr></tbody></table></div></div>
+<div class="kiri" style="gap:14px"><div class="notes"><ul><li><span class="lb">2B</span>Pilihan hari hilang, karena sekarang setiap hari. Jam dan jumlah tetap bisa diganti.</li><li><span class="lb">2C</span>Jenis baru: <b>Sebelum upload</b>.</li><li>Kalau backup malam gagal, dicoba lagi 1 jam kemudian. Admin tetap mendapat lonceng.</li><li>Pulihkan tetap minta mengetik PULIHKAN.</li></ul></div>
+<div class="st"><p class="jd"><span class="lb">2D</span>Saat Upload Excel (coba klik)</p><div class="card"><b>Simpan 21 kontrak dari Excel</b><div class="langkah" id="lk"></div><div class="prog" id="pg" hidden><i style="width:0"></i></div><p class="ket" id="lkt" aria-live="polite"></p><div class="row"><button class="btn pri" id="up">Simpan 21 kontrak</button><button class="btn" id="upg">Contoh backup gagal</button></div></div>
+<p class="ket">Backup dibuat sekali di awal, bukan setiap bagian. Import data lama juga begitu. Lama backup belum saya ukur di data Anda.</p></div></div></div></section>
+
+<section><div class="head"><span class="num">3</span><h2>Kata dan kalimat</h2></div>
+<div class="tiga"><div class="card"><p><span class="lb">3A</span><span class="lama">CLOSE</span> menjadi <b>Closed</b></p><p class="ket">Di tab, label, dan penjelasan. OPEN ikut ditulis <b>Open</b> supaya serasi.</p></div>
+<div class="card"><p><span class="lb">3B</span><span class="lama">Antrian</span> menjadi <b>Antrean</b></p><p class="ket">Di menu, judul halaman, lonceng, dan pesan.</p></div>
+<div class="card"><p><span class="lb">3C</span><b>Takeout</b> tetap</p><p class="ket">Sesuai jawaban Anda.</p></div></div>
+<div class="note"><i></i><span class="tx"><span class="lb">3D</span><b>Yang tidak berubah:</b> isi database dan kolom Status di file Excel hasil unduh tetap CLOSE, supaya rumus yang sudah ada tidak rusak. Tulisan SKM di sheet unit juga tidak berubah.</span></div>
+<div class="notes"><p class="jd" style="margin-bottom:10px"><span class="lb">3E</span>Kalimat pengganti</p><table class="stack"><thead><tr><th style="width:18%">Tempat</th><th style="width:39%">Sekarang</th><th>Usul</th></tr></thead><tbody><tr><td data-l="Tempat"><span><b>Lonceng</b></span></td><td data-l="Sekarang"><span><span class="lama">UPDATE SI diubah di luar SKM · pelaku tidak tercatat. Sel tidak ditimpa sampai status kontrak di SKM berubah.</span></span></td><td data-l="Usul"><span><span class="baru">Ada yang mengubah kolom UPDATE SI langsung di sheet. SKM tidak menimpanya. Cek dan pilih mana yang benar.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Info PIC</b></span></td><td data-l="Sekarang"><span><span class="lama">MASTER yang mengubah kontrak ber-PIC otomatis jadi PIC-nya.</span></span></td><td data-l="Usul"><span><span class="baru">Kalau Anda mengubah kontrak ini, Anda otomatis menjadi PIC-nya. Bisa dibatalkan dalam 8 detik.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Info Tampil di sheet unit</b></span></td><td data-l="Sekarang"><span><span class="lama">Pratinjau. UPDATE SI = Kendala; Update detil bila ada kendala, selain itu Tahap BAST …</span></span></td><td data-l="Usul"><span><span class="baru">Beginilah tulisan yang akan muncul di sheet unit. Kalau ada kendala, kendalanya ditulis lebih dulu.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Info Kendala</b></span></td><td data-l="Sekarang"><span><span class="lama">Satu kendala prioritas. Selesai → pilih kendala berikutnya bila masih ada.</span></span></td><td data-l="Usul"><span><span class="baru">Pilih satu kendala yang paling menghambat. Setelah selesai, baru pilih yang berikutnya.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Hasil di Sheet unit</b></span></td><td data-l="Sekarang"><span><span class="lama">957 baris cocok · 0 sel akan ditulis · 51 alarm</span></span></td><td data-l="Usul"><span><span class="baru">957 baris cocok dengan SKM. 51 perlu dicek.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Antrean kosong</b></span></td><td data-l="Sekarang"><span><span class="lama">Nomor muncul di sini bila Cek saja / Update menemukan nomor milik FF yang belum ada di SKM.</span></span></td><td data-l="Usul"><span><span class="baru">Belum ada kontrak baru. Kontrak baru dari sheet unit akan muncul di sini.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Perlu Perhatian</b></span></td><td data-l="Sekarang"><span><span class="lama">Kontrak muncul di sini setelah melewati batas hari di tahapnya.</span></span></td><td data-l="Usul"><span><span class="baru">Kontrak muncul di sini bila terlambat, datanya kurang, atau berbeda dengan sheet unit.</span></span></td></tr><tr><td data-l="Tempat"><span><b>Keluar dari Beres-beres</b></span></td><td data-l="Sekarang"><span><span class="lama">Dihentikan. 12 dilengkapi · 0 dilewati · sisa 328 kontrak.</span></span></td><td data-l="Usul"><span><span class="baru">12 kontrak sudah lengkap. Sisanya bisa dilanjutkan nanti. (Belum mengisi apa-apa: langsung tutup, tanpa jendela.)</span></span></td></tr><tr><td data-l="Tempat"><span><b>Laporan, menunggu</b></span></td><td data-l="Sekarang"><span><span class="lama">Menghitung laporan… 5 dtk</span></span></td><td data-l="Usul"><span><span class="baru">Sedang menghitung laporan (5 detik). Anda bisa membuka halaman lain dulu.</span></span></td></tr></tbody></table>
+<p class="ket" style="margin-top:12px">Dua kalimat saya ubah sedikit dari file Anda supaya tepat. Lonceng: “mengubah”, karena tidak selalu dikosongkan. Hasil Sheet unit: “baris cocok”, karena cocok berarti nomornya ketemu, bukan berarti isinya sudah sama.</p></div></section>
+
+<section class="q"><div class="head"><span class="num">4</span><h2>Pertanyaan</h2></div><ol>
+<li><span class="lb">Q1</span><b>Merah dua tingkat (1G): merah muda di daftar, merah penuh di konfirmasi?</b><br><span class="mute">Usul saya: ya. Halaman Sheet unit punya banyak tombol berisiko. Kalau semua merah penuh, tandanya tidak terasa lagi.</span></li>
+<li><span class="lb">Q2</span><b>Salinan “Sebelum upload” dihitung terpisah, simpan 5 (2A)?</b><br><span class="mute">Usul saya: ya. Kalau digabung, upload berkali-kali dalam sehari bisa membuang salinan harian.</span></li>
+<li><span class="lb">Q3</span><b>Kalau backup sebelum upload gagal, upload dibatalkan (2D)?</b><br><span class="mute">Usul saya: ya. Data tidak berubah, dan Anda bisa mencoba lagi.</span></li>
+<li><span class="lb">Q4</span><b>Nama tombol Sheet unit: Cek jadi “Cek dulu”, Update jadi “Tulis ke sheet” (1C)?</b><br><span class="mute">Usul saya: ya. Lebih jelas bahwa tombol itu menulis ke sheet unit lain.</span></li>
+<li><span class="lb">Q5</span><b>Kata lain ikut dirapikan: customer jadi Pelanggan, user jadi Pengguna, Export jadi Unduh?</b><br><span class="mute">Usul saya: ya, di layar saja. Judul kolom Excel dan template upload tetap, supaya file lama masih terbaca.</span></li>
+</ol><p class="sm mute">Kalau dibuat: yang diganti Code.gs. Di database, jadwal backup lama (Minggu, 8 salinan) diganti otomatis menjadi harian, 14 salinan. Script penerima v4 tetap. Menu 10 jadi 7 menyusul, paling akhir.</p></section>
+</div>
+<script>
+{const W=document.getElementById('W'),$=s=>document.querySelector(s);
+const ket={lama:'Hampir semua tombol merah, termasuk Tutup.',usul:'Merah hanya untuk tindakan berisiko.'};
+const pasang=m=>{W.classList.toggle('usul',m==='usul');document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('#ketm').textContent=ket[m];};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>pasang(b.dataset.m));pasang('usul');
+const lk=$('#lk'),t=$('#lkt'),pg=$('#pg');let jam=0;
+const gambar=(a,b)=>{lk.innerHTML=[['Membuat backup',a],['Menyimpan kontrak',b]].map(([x,s])=>`<div class="${s}"><i>${s==='ok'?'✓':s==='bad'?'!':''}</i><span>${x}</span></div>`).join('');};
+const awal=()=>{gambar('','');t.textContent='Backup dibuat otomatis sebelum data disimpan.';pg.hidden=true;$('#up').textContent='Simpan 21 kontrak';};
+const mulai=gagal=>{clearInterval(jam);gambar('now','');pg.hidden=true;t.textContent='Membuat backup dulu. Belum ada data yang berubah.';
+ jam=setTimeout(()=>{if(gagal){gambar('bad','');t.textContent='Backup gagal, jadi upload belum dimulai. Data Anda tidak berubah.';$('#up').textContent='Coba lagi';return;}
+  gambar('ok','now');pg.hidden=false;let n=0;jam=setInterval(()=>{n=Math.min(21,n+3);pg.firstElementChild.style.width=n/21*100+'%';t.textContent=n+' dari 21 kontrak tersimpan.';if(n===21){clearInterval(jam);gambar('ok','ok');t.textContent='21 kontrak tersimpan. Salinan sebelum upload ada di Sistem › Backup.';$('#up').textContent='Ulangi contoh';}},260);},1500);};
+$('#up').onclick=()=>mulai(false);$('#upg').onclick=()=>mulai(true);awal();}
+</script></body></html>
