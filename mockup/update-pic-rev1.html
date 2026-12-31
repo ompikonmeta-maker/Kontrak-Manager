@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup Update PIC</title>
+<meta name="claude:search" content="Mockup SKM Update PIC rev 1: kolom Terakhir diubah yang tidak tertutup pembagian PIC, tanda PIC belum update, filter, dan rekap update per PIC yang bisa diklik. Ada sakelar Sekarang dan Usul, contoh kartu HP, dan pertanyaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: alat kerja harian tim FF (gaya SKM v5)
+   IDEA satu layar Kontrak yang menjawab "siapa yang belum update"
+   PICTURE rekap per PIC yang bisa diklik, di atas tabelnya
+   COLOUR alas abu SKM, kartu putih, hijau tua; merah untuk belum update
+   TYPE Poppins
+   LAYOUT tiruan layar selebar halaman, lalu arti tulisan + HP, lalu aturan hitung, lalu pertanyaan */
+:root{color-scheme:light;--out:#D9DFE3;--bg:#E4E8EB;--card:#FFFFFF;--soft:#EEF1F3;--line:#DDE3E6;--line2:#C9D2D6;--fg:#24393C;--mute:#56676B;--c2:#155E63;--c2ink:#fff;--c2soft:#DCEBEC;--ok:#1E7A4E;--okbg:#DCF1E4;--warn:#8A5200;--warnbg:#FCEBC7;--crit:#B42318;--critbg:#FBDDD9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF8A7E;--critbg:#45211F}}
+:root[data-theme=dark]{color-scheme:dark;--out:#0F1524;--bg:#141B2D;--card:#1D2640;--soft:#242E4C;--line:#2C3757;--line2:#3A4668;--fg:#E8ECF5;--mute:#A3AECB;--c2:#8EE3C8;--c2ink:#0F1626;--c2soft:#1E3B43;--ok:#B6E388;--okbg:#26371F;--warn:#FFC857;--warnbg:#3D3216;--crit:#FF8A7E;--critbg:#45211F}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--out);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:26px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:34px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:0;letter-spacing:-.01em}
+p{margin:0}
+b{font-weight:600}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--c2) 55%,transparent);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px}
+.mute{color:var(--mute)}
+.sm{font-size:13.5px}
+.head{display:flex;gap:12px;align-items:center}
+.num{display:inline-grid;place-items:center;background:var(--c2);color:var(--c2ink);font-weight:700;border-radius:10px;min-width:36px;height:36px;padding:0 8px;flex:none}
+.lb{display:inline-block;background:var(--fg);color:var(--card);font-weight:700;font-size:13px;line-height:1.5;border-radius:7px;padding:1px 7px;flex:none}
+.atas{display:flex;gap:16px 28px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.atas>div:first-child{max-width:680px;display:flex;flex-direction:column;gap:8px}
+.pilih{display:inline-flex;align-items:center;gap:8px}
+.seg{display:inline-flex;gap:4px;background:var(--card);border-radius:99px;padding:4px}
+.seg button{border:0;background:none;color:var(--mute);border-radius:99px;min-height:44px;padding:0 20px;font-weight:600;cursor:pointer}
+.seg [aria-pressed=true]{background:var(--c2);color:var(--c2ink)}
+.layar{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{min-height:44px;border:1px solid var(--line2);border-radius:99px;background:none;padding:0 14px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip b{color:var(--mute);margin-left:3px}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed=true],.chip[aria-expanded=true]{background:var(--c2);border-color:var(--c2);color:var(--c2ink)}
+.chip[aria-pressed=true] b{color:inherit}
+.tag{min-height:36px;border:0;border-radius:99px;background:var(--c2soft);color:var(--c2);padding:0 13px;font-size:13.5px;font-weight:500;cursor:pointer}
+.fd{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
+.fd select{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--soft);color:var(--fg);padding:0 12px;font-size:16px}
+.rekap{background:var(--soft);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.rekap .jd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.tn{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.rekap td{padding:4px 8px}
+.rekap th:not(:first-child),.rekap td:not(:first-child){text-align:center}
+.rekap td:last-child,.rekap th:last-child{text-align:right}
+.ag{min-width:52px;min-height:44px;border:0;background:none;padding:0;cursor:pointer;display:inline-grid;place-items:center}
+.ag i{font-style:normal;font-weight:600;min-width:44px;border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.ag:hover i{box-shadow:0 0 0 2px currentColor}
+.ag[aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--fg)}
+.k0 i{background:var(--okbg);color:var(--ok)}.k1 i{background:var(--c2soft);color:var(--c2)}.k2 i{background:var(--warnbg);color:var(--warn)}.k3 i{background:var(--critbg);color:var(--crit)}
+.nol{color:var(--mute)}
+.nm{border:0;background:none;padding:0;min-height:44px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.nm:hover{text-decoration:underline}
+.av{width:28px;height:28px;border-radius:50%;background:var(--c2soft);color:var(--c2);display:inline-grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+.pic{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--c2soft);color:var(--c2)}
+.sub{display:block;font-size:13px;color:var(--mute)}
+.no{font-weight:600;overflow-wrap:anywhere}
+.up{line-height:1.5}
+.up span{display:block;white-space:nowrap}
+.bl{color:var(--crit);font-weight:600}
+.lm{color:var(--warn);font-weight:600}
+.kosong{text-align:center;padding:26px;color:var(--mute)}
+.dua{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.arti td:first-child{width:46px;vertical-align:top;padding-top:12px}
+.arti td{vertical-align:top}
+.arti td:nth-child(2){width:200px}
+.hp{background:var(--bg);border-radius:30px;padding:16px 14px;width:100%;max-width:370px;justify-self:center;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 7px var(--fg);padding:24px 20px}
+.kc{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13.5px}
+.kc>.lebar{grid-column:1/-1}
+.kc .bar{gap:6px}
+.hitung{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+ol li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline}
+ol li .mute{grid-column:2}
+@media(max-width:860px){.dua,.hitung{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .layar,.panel{padding:16px 14px}
+ .tk thead{display:none}
+ .tk tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px;border-bottom:1px solid var(--line)}
+ .tk td{border:0;padding:0}
+ .tk td:nth-child(1){grid-area:1/1}.tk td:nth-child(4){grid-area:1/2}.tk td:nth-child(2){grid-area:2/1}.tk td:nth-child(3){grid-area:2/2;text-align:right}.tk td:nth-child(5){grid-area:3/1/4/3}
+ .tk td:nth-child(5) .up span{white-space:normal}
+ .tk td.kosong{grid-area:1/1/2/3;padding:20px}
+ .rekap{padding:12px 8px}
+ .rekap table{font-size:13px}
+ .rekap th{white-space:normal;padding:6px 2px;line-height:1.25;vertical-align:bottom}
+ .rekap td{padding:2px}
+ .rekap .av,.rekap th:last-child,.rekap td:last-child{display:none}
+ .ag{min-width:44px}.ag i{min-width:36px;padding:4px 6px}
+ .arti td:nth-child(2){width:46%}
+}
+</style></head><body><div class="wrap">
+<header class="atas"><div><h1>Siapa yang belum update?</h1><p class="mute">Mockup Update PIC, <b>rev 1</b>. Pembagian PIC oleh admin tidak lagi menutupi update teman. Klik nama atau angkanya untuk mencoba. Semua data di sini contoh.</p></div>
+<div class="pilih"><span class="lb">1A</span><div class="seg" role="group" aria-label="Bandingkan"><button data-m="lama">Sekarang</button><button data-m="usul">Usul</button></div></div></header>
+
+<section><div class="head"><span class="num">1</span><h2>Halaman Kontrak</h2></div>
+<div class="layar">
+ <div class="bar"><button class="chip" aria-pressed="false" tabindex="-1">Lewat batas umur <b>2</b></button><button class="chip" aria-pressed="false" tabindex="-1">Ada kendala <b>1</b></button>
+  <span class="lb u">1B</span><button class="chip u" id="cb" aria-pressed="false">PIC belum update <b id="cbn"></b></button>
+  <span class="lb u">1C</span><button class="chip u" id="cr" aria-expanded="true" aria-controls="rekap">Rekap per PIC</button></div>
+ <div class="bar"><span class="tag" style="display:inline-flex;align-items:center;cursor:default">Sheet unit: DATA CONTOH</span><span id="tags" class="bar"></span></div>
+ <div class="rekap u" id="rekap"><div class="jd"><span class="lb">1D</span><b>Update terakhir oleh PIC-nya sendiri</b><span class="mute sm">mengikuti filter: DATA CONTOH</span></div>
+  <table><thead><tr><th>PIC</th><th>Kontrak</th><th>Hari ini</th><th>1–7 hari</th><th>Lebih dari 7 hari</th><th>Belum update</th><th>Update terakhir</th></tr></thead><tbody id="rb"></tbody></table></div>
+ <div class="bar u"><span class="lb">1E</span><label class="fd" for="fu">Filter baru, Update PIC <select id="fu"><option value="">Semua</option><option value="0">Hari ini</option><option value="1">1–7 hari</option><option value="2">Lebih dari 7 hari</option><option value="3">Belum update</option></select></label></div>
+ <table class="tk"><thead><tr><th>Kontrak</th><th>Tahap</th><th>PIC</th><th class="r">Nilai</th><th><span class="lb">1F</span> Terakhir diubah</th></tr></thead><tbody id="tb"></tbody></table>
+ <p class="mute sm" id="jml"></p>
+</div></section>
+
+<section><div class="head"><span class="num">2</span><h2>Arti tulisan di kolom, dan tampilan HP</h2></div><div class="dua">
+<div class="panel"><table class="arti"><tbody id="arti"></tbody></table></div>
+<div class="hp" aria-label="Contoh di HP"><div><span class="lb">2F</span> <span class="mute sm">Kartu di HP</span></div><div id="hp" style="display:contents"></div></div></div></section>
+
+<section><div class="head"><span class="num">3</span><h2>Apa yang dihitung</h2></div><div class="hitung">
+<div class="panel"><p><span class="lb">3A</span> <b>Dihitung sebagai update PIC</b></p><p class="sm mute">Dilakukan dengan akun PIC kontrak itu, di SKM.</p><ul><li>Tahap dan tanggal BAST</li><li>Kendala dan Update detil</li><li>SO/MI</li><li>Data kontrak, misalnya nilai atau judul</li></ul></div>
+<div class="panel"><p><span class="lb">3B</span> <b>Tidak dihitung</b></p><ul><li><b>Pembagian PIC</b> oleh admin, satu atau banyak. Tetap tercatat di Riwayat.</li><li>Perubahan oleh admin atau teman lain. Namanya tetap tampil di kolom, tapi bukan update PIC.</li><li>Isian langsung di Google Sheet, karena tidak lewat SKM.</li></ul></div></div></section>
+
+<section><div class="head"><span class="num">4</span><h2>Pertanyaan</h2></div><div class="panel"><ol>
+<li><span class="lb">Q1</span><b>Rekap per PIC (1D) ikut dibuat?</b><span class="mute">Usul saya: ya. Anda tidak perlu ganti filter PIC satu per satu.</span></li>
+<li><span class="lb">Q2</span><b>Kontrak baru dipindah ke Andi, dan Andi belum mengubah apa pun. Ditulis “PIC belum update”, walau PIC lama pernah update?</b><span class="mute">Usul saya: ya. Nama PIC lama tetap terlihat sebagai pengubah terakhir (2D).</span></li>
+<li><span class="lb">Q3</span><b>Batas “lama” 7 hari?</b><span class="mute">Usul saya: ya. Bisa diganti kalau tim update lebih jarang.</span></li>
+<li><span class="lb">Q4</span><b>Rekap hanya untuk yang punya izin Atur PIC?</b><span class="mute">Usul saya: ya. PIC lain tetap melihat tanda di kontraknya sendiri.</span></li></ol>
+<p class="sm mute">Kalau dibuat: yang diganti Code.gs, lalu jalankan setup(). Database tambah kolom otomatis, dan update lama diisi dari Log yang masih ada. Script penerima tetap v4.</p></div></section>
+</div>
+<script>
+{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* no, pelanggan, tahap, pic, nilai, terakhir diubah [teks, oleh], update PIC [umur hari, teks] | null, pindah dari, waktu admin membagi PIC */
+const D=[
+['KL.011/HK.810/2026','PT Samudra Contoh','BAST Done','Andi','142.605.840',['Hari ini 09:12','Andi'],[0,'Hari ini 09:12'],'','17:10'],
+['KL.015/HK.810/2026','PT Rimba Contoh','Kompulir Eviden','Andi','88.693.614',['29 Des, 15:40','Bela'],null,'','17:11'],
+['KL.019/HK.810/2026','Bank Contoh Timur','Drafting','Andi','93.972.238',['12 Des, 10:05','Andi'],[19,'12 Des, 10:05'],'','17:13'],
+['KL.012/HK.810/2026','PT Langit Contoh','BAST Done','Bela','249.557.538',['Hari ini 08:31','Bela'],[0,'Hari ini 08:31'],'Dimas','17:10'],
+['KL.016/HK.810/2026','PT Karang Contoh','BAST Done','Bela','121.099.848',['Kemarin 11:20','Admin'],[3,'28 Des, 14:02'],'','17:12'],
+['KL.020/HK.810/2026','PT Pesisir Contoh','Drafting','Bela','73.529.851',['27 Des, 09:47','Bela'],[4,'27 Des, 09:47'],'','17:14'],
+['KL.013/HK.810/2026','RS Contoh Sehat','Kompulir Eviden','Citra','54.990.248',['Hari ini 10:02','Citra'],[0,'Hari ini 10:02'],'','17:11'],
+['KL.017/HK.810/2026','PT Bukit Contoh','BAST Done','Citra','19.759.699',['26 Des, 16:15','Citra'],[5,'26 Des, 16:15'],'','17:12'],
+['KL.014/HK.810/2026','PT Danau Contoh','Drafting','Dimas','25.200.000',['24 Des, 13:30','Admin'],null,'','17:11'],
+['KL.018/HK.810/2026','PT Angin Contoh','Kompulir Eviden','Dimas','16.800.000',['24 Des, 13:32','Admin'],null,'','17:13'],
+['KL.021/HK.810/2026','PT Ombak Contoh','BAST Done','Dimas','9.600.000',['15 Des, 08:55','Dimas'],[16,'15 Des, 08:55'],'','17:14']];
+const kel=d=>!d[6]?3:d[6][0]===0?0:d[6][0]<=7?1:2,NK=['Hari ini','1–7 hari','Lebih dari 7 hari','Belum update'],PIC=['Andi','Bela','Citra','Dimas'];
+let S={m:'usul',pic:'',u:''};
+const isi=d=>{const [w,o]=d[5],p=d[3],pd=d[7]?`<span class="sub">PIC ${d[7]} → ${p}</span>`:'';
+ if(S.m==='lama')return `<div class="up"><span class="tn">Kemarin ${d[8]}</span><span class="sub">Admin</span></div>`;
+ return `<div class="up"><span class="tn">${w}</span>${o===p&&d[7]?`<span class="sub">${d[7]} → ${p}</span>`:`<span class="sub">${o}</span>${pd}`}${!d[6]?'<span class="bl">PIC belum update</span>':o!==p?`<span class="sub">PIC update ${d[6][1]}</span>`:d[6][0]>7?`<span class="lm">${d[6][0]} hari lalu</span>`:''}</div>`;};
+const pic=p=>`<span class="pic"><span class="av">${p[0]}</span>${p}</span>`;
+const gambar=()=>{const us=S.m==='usul',L=D.filter(d=>(!S.pic||d[3]===S.pic)&&(S.u===''||kel(d)===+S.u));
+ $$('.u').forEach(e=>e.hidden=!us);$('#rekap').hidden=!us||$('#cr').getAttribute('aria-expanded')!=='true';
+ $$('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
+ $('#cbn').textContent=D.filter(d=>(!S.pic||d[3]===S.pic)&&kel(d)===3).length;$('#cb').setAttribute('aria-pressed',S.u==='3');$('#fu').value=S.u;
+ $('#rb').innerHTML=PIC.map(p=>{const l=D.filter(d=>d[3]===p),t=l.filter(d=>d[6]).sort((a,b)=>a[6][0]-b[6][0])[0];
+  return `<tr><td><button class="nm" data-p="${p}" data-u=""><span class="av">${p[0]}</span>${p}</button></td><td class="tn">${l.length}</td>${[0,1,2,3].map(k=>{const n=l.filter(d=>kel(d)===k).length;return `<td>${n?`<button class="ag k${k}" data-p="${p}" data-u="${k}" aria-pressed="${S.pic===p&&S.u===String(k)}" aria-label="${p}, ${NK[k]}: ${n} kontrak"><i>${n}</i></button>`:'<span class="nol">0</span>'}</td>`;}).join('')}<td class="tn">${t?t[6][1]:'<span class="bl">Belum ada</span>'}</td></tr>`;}).join('');
+ $('#tags').innerHTML=[S.pic&&['pic','PIC: '+S.pic],S.u!==''&&['u','Update PIC: '+NK[S.u]]].filter(Boolean).map(([k,t])=>`<button class="tag" data-x="${k}" aria-label="Hapus filter ${t}">${t} ✕</button>`).join('');
+ $('#tb').innerHTML=L.map(d=>`<tr><td><span class="no">${d[0]}</span><span class="sub">${d[1]}</span></td><td><span class="pill">${d[2]}</span></td><td>${pic(d[3])}</td><td class="r tn">Rp ${d[4]}</td><td>${isi(d)}</td></tr>`).join('')||'<tr><td colspan="5" class="kosong">Tidak ada kontrak dengan pilihan ini.</td></tr>';
+ $('#jml').textContent=L.length+' dari '+D.length+' kontrak'+(us?'':'. Semua tertulis Admin karena pembagian PIC kemarin sore dianggap perubahan terakhir.');};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){S={m:b.dataset.m,pic:'',u:''};}
+ else if(b.dataset.x)S[b.dataset.x]='';
+ else if(b.id==='cb')S.u=S.u==='3'?'':'3';
+ else if(b.id==='cr')b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true');
+ else if(b.dataset.p){const sama=S.pic===b.dataset.p&&S.u===b.dataset.u;S.pic=sama?'':b.dataset.p;S.u=sama?'':b.dataset.u;}
+ else return;const f=b.dataset.p?`[data-p="${b.dataset.p}"][data-u="${b.dataset.u}"]`:'';gambar();if(f){const n=$('#rb '+f);if(n)n.focus({preventScroll:true});}});
+$('#fu').onchange=e=>{S.u=e.target.value;gambar();};
+gambar();
+const A=[['2A',0,'Terakhir diubah oleh PIC-nya sendiri. Beres.'],['2B',3,''],['2C',4,'Terakhir diubah admin. Baris bawah menulis kapan PIC-nya sendiri update.'],['2D',1,'Diubah orang lain, dan PIC-nya belum pernah mengubah kontrak ini.'],['2E',2,'PIC pernah update, tapi sudah lebih dari 7 hari.']];
+A[1][2]='PIC berpindah dari Dimas ke Bela karena Bela mengubah kontrak ini. Sama seperti v5.21.1.';
+$('#arti').innerHTML=A.map(([l,i,t])=>`<tr><td><span class="lb">${l}</span></td><td>${isi(D[i])}</td><td>${t}</td></tr>`).join('');
+$('#hp').innerHTML=[0,1,4].map(i=>{const d=D[i],o=d[5][1]!==d[3];return `<div class="kc"><span class="no">${d[0]}</span><span class="tn">Rp ${d[4].split('.')[0]},${d[4].split('.')[1][0]} jt</span><span class="lebar sub">${d[1]}</span><span class="lebar bar"><span class="pill">${d[2]}</span><span>${d[3]}</span></span><span class="lebar sub">Diubah ${d[5][0].replace('Hari','hari').replace('Kemarin','kemarin')} · ${d[5][1]}</span>${!d[6]?'<span class="lebar bl">PIC belum update</span>':o?`<span class="lebar sub">PIC update ${d[6][1]}</span>`:''}</div>`;}).join('');}
+</script></body></html>
