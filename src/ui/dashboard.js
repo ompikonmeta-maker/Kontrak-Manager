@@ -12,7 +12,7 @@ const batasTahap = kode => Number((T(kode) || {}).BatasAgingHari) || 14;
 /** v5.20.1: BAST berjalan yang dihitung di Beranda, Kontrak, dan Aturan. Kontrak yang ikut kelompok diwakili BAST kelompoknya, jadi sisa BAST miliknya sendiri tidak dihitung. */
 const bastJalan = b => KD.t(b.k.IndukID) ? [] : KD.bastOpen(b, D.ref);
 const kendBatas = () => Number(D.cfg.KENDALA_BATAS_HARI) || 14;
-const bastLewat = b => KD.bastOpen(b, D.ref).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
+const bastLewat = b => bastJalan(b).filter(x => { const h = hariTahap(x); return h !== null && h > batasTahap(x.KodeTahap); });
 const PARSIAL_IMPORT = 'BAST parsial (dari data lama)';
 const parsialImport = b => KD.hidup(b.bast).some(x => String(x.Keterangan).indexOf(PARSIAL_IMPORT) === 0);
 function goKontrak(patch) { patch = Object.assign({}, patch); if (patch.pilihSemua) S.kPilihNopic = 1; delete patch.pilihSemua; Object.assign(S.kf, { q: '', st: 'OPEN', quick: '', sheet: '', tahap: '', ku: '', pic: '', pop: '', seg: '', cust: '', uic: '', kend: '', bln: '' }, patch); S.kpg = 1; go('kontrak'); }
@@ -70,7 +70,7 @@ function timTabel() {
   const team = pics.map(p => {
     const mine = open.filter(b => b.k.PIC === p), ag = { fresh: 0, stale: 0, cold: 0 };
     mine.forEach(b => { const k = kelasKontrak(b); if (k) ag[k]++; });
-    return { p, open: mine.length, kend: mine.reduce((a, b) => a + KD.kendalaAktif(b).length, 0), lewat: mine.filter(b => bastLewat(b).length).length, ag, u: per[p] };
+    return { p, open: mine.length, kend: mine.reduce((a, b) => a + KD.kendalaAktif(b).length, 0), lewat: mine.filter(b => kelasKontrak(b) === 'cold').length, ag, u: per[p] };
   });
   const noPic = S.dMine ? 0 : open.filter(b => !b.k.PIC).length;
   const upd = t => !r7 ? '<span class="bspin" style="width:12px;height:12px;color:var(--accent)"></span>' : !t.u ? '<span class="dim">0</span>'

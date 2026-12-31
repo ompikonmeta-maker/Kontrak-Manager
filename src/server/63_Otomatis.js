@@ -101,12 +101,13 @@ function scanHarian_(paksa) {
     Object.keys(m).forEach(function (kid) {
       var b = m[kid], k = b.k; if (KD.bool(k.Arsip) || k.StatusKontrak === 'CLOSE') return;
       var pic = Notif.pic(k.PIC), cust = k.EndCustomer || k.NamaPelanggan || k.JudulKontrak || '';
-      KD.bastOpen(b, ref).forEach(function (x) {
+      var ikut = !!KD.t(k.IndukID);   // v5.21.3: umur BAST & kendala kontrak yang ikut kelompok / preceding sudah diwakili induknya
+      if (!ikut) KD.bastOpen(b, ref).forEach(function (x) {
         var h = KD.hariSejak(x.TglTahapMulai, hari), t = ref.T[x.KodeTahap], bt = t ? t.BatasAgingHari : 14;
         if (h !== null && h > bt && pic.length) tambah({ jenis: 'PERLU_PERHATIAN', kunci: 'PP|' + kid + '|AGING|' + x.BASTID + '|' + x.KodeTahap, untuk: pic, kid: kid, judul: 'Kontrak Anda masuk Perlu Perhatian',
           pesan: k.NoKontrak + ' · ' + cust + ' · ' + x.BASTID + ' di ' + (t ? t.Label : x.KodeTahap) + ' ' + h + ' hari (batas ' + bt + ').' });
       });
-      KD.kendalaAktif(b).forEach(function (x) {
+      if (!ikut) KD.kendalaAktif(b).forEach(function (x) {
         var h = KD.hariSejak(x.Mulai, hari) || 0, kj = ref.KD[x.Jenis];
         if (h > kendBatas && pic.length) tambah({ jenis: 'PERLU_PERHATIAN', kunci: 'PP|' + kid + '|KEND|' + x.KendalaID, untuk: pic, kid: kid, judul: 'Kontrak Anda masuk Perlu Perhatian',
           pesan: k.NoKontrak + ' · ' + cust + ' · kendala ' + (kj ? kj.Label : x.Jenis) + ' aktif ' + h + ' hari (batas ' + kendBatas + ').' });

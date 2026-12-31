@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.21.3 · Kontrak ikut preceding masih tertulis Open (31 Des 2026)
+- Laporan pengguna (gambar): TEL.1224-0077 (preceding) Closed, EX TEL.1224-0077 tertulis Takeout, UIC AR, 0 hari, tetapi Open.
+- Diulang di tiruan: baris yang sama persis muncul bila kontrak EX ditautkan ke preceding yang sudah Closed. Di database statusnya sudah CLOSE; hanya label dan umurnya yang salah. Diperbaiki.
+- Data asli tidak dilihat, jadi kaitan kedua kontrak itu disimpulkan dari gambar (tahap Takeout dan UIC AR tersalin dari preceding). Menunggu uji H156.
+
 ## v5.21.2 · Terakhir diubah tidak tertutup pembagian PIC (31 Des 2026)
 - Laporan pengguna (gambar, saring PIC Unggul + DATA 368M): "semuanya update yg dilakukan oleh admin RD! kenapa PIC unggul ini tidak keliatan updatenya??" Penyebab di kode: pembagian PIC oleh admin dihitung sebagai perubahan terakhir. Diulang di tiruan. Data aslinya tidak terlihat dari sini, jadi belum pasti semua baris di gambar karena ini.
 - Mockup rev 1 (rekap, filter): "terlalu ribet". Rev 2 (kolom Update PIC): "tetap di last update aja ini, tidak perlu ada kolom baru update PIC". Perubahan nilai oleh admin tetap terlihat, PIC tidak jadi admin.

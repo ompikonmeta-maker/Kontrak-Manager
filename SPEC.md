@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.74 · 31 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.75 · 31 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.21.3** (31 Des, patch, laporan pengguna: preceding sudah Closed, kontrak EX-nya masih tertulis Open) · **Label kontrak yang ikut induk = status induknya**. Data (`Kontrak.StatusKontrak`) sudah benar sejak v5.10.0; label di layar dihitung ulang dari BAST milik kontrak itu sendiri yang berhenti. Sekarang `KD.statusKontrak` memakai status tersimpan bila `IndukID` terisi; umur (`agingInfo`, `agingKontrak`) memakai BAST induk (`bastUmur`); `hitungBast` dan `bastLewat` = 0 untuk pengikut (angka "lewat batas" Beranda dan Tim per PIC, label parsial). Pemeriksaan pagi tidak menagih umur BAST dan kendala milik pengikut (sudah diwakili induk, sama dengan halaman Perlu Perhatian). Skema tetap 17, script penerima tidak berubah.
 
 **v5.21.2** (31 Des, patch; pengguna: "tetap di last update aja, tidak perlu ada kolom baru update PIC") · **Terakhir diubah tidak lagi tertutup pembagian PIC**. **Skema 17**: Kontrak + `UbahAkhir` = "akun~waktu~apa", ditulis `KD.jalankan` bila `KD.apaUbah(log)` tidak kosong. Tidak dihitung: ATUR_PIC (satu, massal, lewat form), verifikasi, isian otomatis yang ikut. Dihitung: data kontrak, tahap, BAST, SO/MI, kendala, UIC, arsip, adendum, masuk/keluar kelompok, siapa pun pengubahnya (termasuk ADMIN; PIC tidak berubah jadi ADMIN, `picAmbil`). Tampil lewat `KD.ubahAkhir(k, induk)`: kosong → waktu dan nama pembuat kontrak ("dibuat …"); kontrak terkait ikut perubahan induknya. Tooltip menulis apa yang diubah. PIC yang diatur manual mengosongkan `PicPindah`. `UpdatedAt`/`UpdatedBy` tetap seperti dulu (sinkron, konflik, Laporan). Migrasi `F5212_DATA`: hanya kontrak yang UpdatedAt-nya dari ATUR_PIC yang dicari lagi di Log (paling lama 12 bulan / 150 detik), lainnya disalin dari UpdatedAt. Mockup `update-pic-rev1/rev2` (kolom Update PIC, rekap) **ditolak**. Script penerima v4 dan Export tidak berubah.
 

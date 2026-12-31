@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.21.2'
+VERSI = '5.21.3'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -197,6 +197,7 @@ langkah = r"""var F4=[
  ['Backup sebelum upload (v5.21.0)','<b>Di salinan percobaan.</b> Upload satu file Excel berisi beberapa kontrak contoh, lalu simpan. Catat berapa lama langkah backup-nya. Sesudahnya buka Sistem → Backup.','Langkah 1 membuat backup, langkah 2 menyimpan kontrak. Di Backup ada salinan berjenis <b>Sebelum upload</b>.'],
  ['Terakhir diubah di tabel Kontrak (v5.21.1)','(1) Kontrak: lihat kolom paling kanan, <b>Terakhir diubah</b>. (2) Klik judul kolomnya, lalu klik sekali lagi. (3) <b>Di salinan percobaan:</b> login sebagai PIC lain (bukan ADMIN), ubah satu kontrak milik PIC lain.','(1) Ada tanggal, jam, dan nama pengubah. (2) Klik pertama terbaru di atas, klik kedua terlama di atas. (3) Di bawah jamnya tertulis PIC lama → PIC baru, misalnya Akhmad → Nadya.'],
  ['Update teman terlihat (v5.21.2)','(1) Kontrak → Filter: pilih Sheet unit DATA 368M dan satu PIC. Lihat kolom Terakhir diubah. (2) <b>Di salinan percobaan:</b> minta PIC mengubah satu kontraknya, lalu admin menunjuk PIC lain dan mengembalikannya. (3) Admin mengubah nilai kontrak itu.','(1) Tertulis nama orang yang terakhir mengubah, bukan admin yang membagi PIC. Tertulis "dibuat …" bila memang belum pernah diubah. (2) Nama dan jam update PIC tetap. (3) Tertulis nama admin dan jam sekarang, PIC-nya tetap orang yang sama.'],
+ ['Kontrak ikut preceding ikut Closed (v5.21.3)','(1) Kontrak → tab <b>Semua</b>, cari TEL.1224-0077. Lihat kolom Umur dan Status kedua barisnya. (2) Buka kontrak <b>EX TEL.1224-0077…</b>, lihat label di bawah namanya. (3) Kontrak → tab <b>Closed</b>, cari nomor yang sama.','(1) Dua-duanya tertulis <b>Closed</b>, umurnya "—". (2) Tertulis <b>Closed</b> dan "ikut preceding TEL.1224-0077…". Kalau tulisan "ikut preceding" tidak ada, berarti belum dikaitkan: kirim screenshot-nya. (3) Dua-duanya ada di tab Closed.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

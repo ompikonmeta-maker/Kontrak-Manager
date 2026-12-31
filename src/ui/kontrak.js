@@ -48,18 +48,20 @@ function statusPill(b) {
 }
 function custPill(k) { const j = jc(k); return `<span class="pill ${j === 'DIRECT' ? 'p-dim' : j === 'INDIRECT' ? 'p-vio' : 'p-warn'}">${KD.LABEL_JC[j]}</span>`; }
 function avatarPic(n, sm) { return n ? `<span class="av ${sm ? 'sm' : ''}">${esc(String(n)[0].toUpperCase())}</span>` : `<span class="av none ${sm ? 'sm' : ''}">?</span>`; }
-function bottleneck(b) {
-  const o = KD.bastOpen(b, D.ref);
+function bottleneck(b, l) {
+  const o = l || KD.bastOpen(b, D.ref);
   o.sort((x, y) => (T(x.KodeTahap) || { Urutan: 999 }).Urutan - (T(y.KodeTahap) || { Urutan: 999 }).Urutan);
   return o[0] || null;
 }
-function agingKontrak(b) { const x = bottleneck(b); return x ? KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()) : null; }
+/** v5.21.3: BAST yang dihitung umurnya. Kontrak yang ikut kelompok / preceding memakai BAST induknya. */
+const bastUmur = b => { const i = KD.t(b.k.IndukID) ? kontrak(b.k.IndukID) : b; return i ? KD.bastOpen(i, D.ref) : []; };
+function agingKontrak(b) { const x = bottleneck(b, bastUmur(b)); return x ? KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()) : null; }
 function ageChip(h, batas) { if (h === null || h === undefined) return '<span class="dim">—</span>'; const bk = kelasAging(h, batas);   // v5.5.0: satu skala dari batas tahap
   return `<span class="age a-${bk}" title="${LABEL_AGING[bk]}: ${h} hari di tahap sekarang (batas ${Number(batas) || 14} hari). Umur terus bertambah.">${h} hari</span>`; }
 /** v5.5.0 · aging kontrak = BAST OPEN yang paling dekat/lewat batas tahapnya (dipakai tabel, kartu HP, donut, Tim per PIC). */
 function agingInfo(b) {
   let best = null;
-  KD.bastOpen(b, D.ref).forEach(x => { const h = KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()); if (h === null) return; const bt = Number((T(x.KodeTahap) || {}).BatasAgingHari) || 14, r = h / bt; if (!best || r > best.r) best = { h, batas: bt, r, x }; });
+  bastUmur(b).forEach(x => { const h = KD.hariSejak(x.TglTahapMulai, D.hariIni || hariIniStr()); if (h === null) return; const bt = Number((T(x.KodeTahap) || {}).BatasAgingHari) || 14, r = h / bt; if (!best || r > best.r) best = { h, batas: bt, r, x }; });
   if (best) best.kelas = kelasAging(best.h, best.batas);
   return best;
 }
@@ -116,7 +118,7 @@ const QUICK = [
   ['tanpasertim', 'Closed tanpa tanggal Sertim AR', b => b.k.StatusKontrak === 'CLOSE' && dihitungLap(b) && !sertimAkhir(b)]
 ];
 /** Jumlah BAST close & total (BAST yang dihapus tidak dihitung). */
-function hitungBast(b) { const l = KD.hidup(b.bast); return { n: l.length, close: l.filter(x => KD.bastClose(x, D.ref)).length }; }
+function hitungBast(b) { const l = KD.t(b.k.IndukID) ? [] : KD.hidup(b.bast); return { n: l.length, close: l.filter(x => KD.bastClose(x, D.ref)).length }; }
 /** Parsial berjalan: kontrak masih OPEN tetapi sudah ada BAST yang close (C10). */
 const parsialJalan = b => { const h = hitungBast(b); return b.k.StatusKontrak === 'OPEN' && h.close > 0; };
 function lolosStatus(b, st) {

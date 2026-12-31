@@ -168,6 +168,8 @@ var KD = (function () {
     return b.reduce(function (a, x) { return a + num(x.CakupanLokasi, 0); }, 0);
   }
   function statusKontrak(bundle, ref) {
+    // v5.21.3: kontrak yang ikut kelompok / preceding memakai status induknya (tersimpan di Kontrak), bukan BAST miliknya sendiri yang berhenti
+    if (t(bundle.k.IndukID)) return { status: s(bundle.k.StatusKontrak) === 'CLOSE' ? 'CLOSE' : 'OPEN', menunggu: false, sisa: s(bundle.k.SisaLokasi) };
     var b = hidup(bundle.bast), lok = t(bundle.k.JumlahLokasi), tot = cakupan(bundle);
     var semuaClose = b.length > 0 && b.every(function (x) { return bastClose(x, ref); });
     var sisa = lok === '' ? '' : Math.max(0, num(lok) - tot);
