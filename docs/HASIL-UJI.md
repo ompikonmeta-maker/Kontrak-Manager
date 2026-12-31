@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.21.2 · Terakhir diubah tidak tertutup pembagian PIC (31 Des 2026)
+- Laporan pengguna (gambar, saring PIC Unggul + DATA 368M): "semuanya update yg dilakukan oleh admin RD! kenapa PIC unggul ini tidak keliatan updatenya??" Penyebab di kode: pembagian PIC oleh admin dihitung sebagai perubahan terakhir. Diulang di tiruan. Data aslinya tidak terlihat dari sini, jadi belum pasti semua baris di gambar karena ini.
+- Mockup rev 1 (rekap, filter): "terlalu ribet". Rev 2 (kolom Update PIC): "tetap di last update aja ini, tidak perlu ada kolom baru update PIC". Perubahan nilai oleh admin tetap terlihat, PIC tidak jadi admin.
+- Uji pengguna H155 — belum.
+
 ## v5.21.1 · Terakhir diubah di tabel Kontrak (31 Des 2026)
 - Masukan pengguna (gambar halaman Kontrak, data asli 544 kontrak): "tambahkan informasi last update di table kontrak ini juga". Susulan: "posisi last update dibuat di kolom paling kanan aja, dan untuk PIC yang ada di bawah tanggal dan jam update juga ditulis perubahan pic nya klo pic awal nya berubah diupdate oleh PIC yg baru". Dibuat langsung sebagai patch.
 - Diukur di tiruan: 8 lebar layar × menu biasa/terkunci, tabel tidak pernah keluar kotaknya. 359 tes lulus. Belum dicoba di akun Google asli.

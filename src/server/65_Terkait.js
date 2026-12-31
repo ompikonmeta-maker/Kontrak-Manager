@@ -22,7 +22,8 @@ function pengikut_(kid) {
   return Repo.besarCari('Kontrak', 'IndukID', kid).map(bersih_).filter(function (k) { return KD.t(k.IndukID) === kid; });
 }
 /** Tulis satu baris Kontrak hasil ubah langsung (bukan lewat KD.jalankan) + Indeks bila perlu. */
-function tulisKontrak_(lama, k, ctx) {
+function tulisKontrak_(lama, k, ctx, apa) {
+  if (apa) k.UbahAkhir = KD.tulisUbahAkhir(ctx.user.Username, Repo.sekarang(), apa);
   k.UpdatedAt = Repo.sekarang(); k.UpdatedBy = ctx.user.Username; k.Version = String(Domain.num(k.Version, 0) + 1);
   Repo.besarTulis('Kontrak', k);
   if (!lama || KOL_INDEKS_.some(function (c) { return String(lama[c] || '') !== String(k[c] || ''); })) Repo.besarTulis('Indeks', barisIndeks_(k, 'AKTIF'));
@@ -74,7 +75,7 @@ function jadikanPengikut_(b, indukB, jenis, ctx, ref, catatan) {
   var lama = bersih_(b.k), k = b.k;
   k.IndukID = indukB.k.KontrakID; k.Ikut = jenis; if (jenis !== 'PRECEDING') k.KodeGrup = indukB.k.KodeGrup;
   var o = KD.turunanIkut(k, indukB, ref); for (var c in o) k[c] = o[c];
-  tulisKontrak_(lama, k, ctx);
+  tulisKontrak_(lama, k, ctx, 'Kelompok kontrak');
   Repo.tulisLog({ user: ctx.user.Username, aksi: jenis === 'PRECEDING' ? 'TAUT_PRECEDING' : 'GABUNG_GRUP', entitas: 'Kontrak', id: k.KontrakID, field: jenis === 'PRECEDING' ? 'Preceding' : KD.LABEL_GRUP[jenis],
     lama: '', baru: jenis === 'PRECEDING' ? indukB.k.NoKontrak : indukB.k.KodeGrup, catatan: catatan || '' });
   return k;
@@ -149,7 +150,7 @@ AKSI['grup.atur'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
       }
       k.IndukID = ''; k.Ikut = ''; k.KodeGrup = '';
       KD.terapkanTurunan(b, ref, c.now);
-      tulisKontrak_(lama, k, ctx);
+      tulisKontrak_(lama, k, ctx, 'Kelompok kontrak');
       Repo.tulisLog({ user: c.user, aksi: 'KELUAR_GRUP', entitas: 'Kontrak', id: k.KontrakID, field: 'Ikut', lama: dari, baru: '', catatan: KD.t(p.catatan) });
       bundles.push(b);
     });
@@ -284,4 +285,43 @@ function migrasiF5211_(catatan) {
   if (!n) return;
   Repo.besarTulisKolom('Kontrak', 'PicPindah', blok); Repo.lupakan('Kontrak');
   catatan.push(n + ' kontrak: perpindahan PIC terakhir diisi dari Log');
+}
+
+/**
+ * v5.21.2 · migrasi sekali (skema 17): isi UbahAkhir. Hanya kontrak yang UpdatedAt-nya berasal dari pembagian PIC (ATUR_PIC di Log) yang diganti
+ * dengan perubahan terakhir sebelumnya dari Log; tidak ada → kosong (= tampil saat dibuat). Selain itu isinya sama dengan UpdatedAt/UpdatedBy.
+ * Log dibaca dari bulan terbaru, paling lama 12 bulan / BATAS_BACA_LOG_ detik. Hanya kolom UbahAkhir yang ditulis.
+ */
+var BATAS_BACA_LOG_ = 150;
+function migrasiF5212_(catatan) {
+  var rows = Repo.semua('Kontrak'); if (!rows.length) return;
+  var mulai = Date.now(), per = {}, kid = {}, isi = {}, pic = {}, maks = 1, blok = [], n = 0, sisa = [];
+  var detik = function (x) { return new Date(String(x).replace(' ', 'T') + 'Z').getTime() / 1000; };
+  rows.forEach(function (r) { maks = Math.max(maks, r._row); per[r._row] = r; kid[r.KontrakID] = r; });
+  Repo.daftarBulanLog().slice(0, 12).forEach(function (ym) {
+    if ((Date.now() - mulai) / 1000 > BATAS_BACA_LOG_) { sisa.push(ym); return; }
+    var logs, baru = {};
+    try { logs = Repo.logBulan(ym); } catch (e) { sisa.push(ym); return; }
+    logs.forEach(function (l) {
+      var id = (/^K-\d+/.exec(String(l.EntitasID || '')) || [])[0], u = l.Username, a = l.Aksi, w = String(l.Timestamp);
+      if (!id || !kid[id] || (l.Hasil && l.Hasil !== 'BERHASIL')) return;
+      if (a === 'ATUR_PIC') { if (!pic[id] || w > pic[id]) pic[id] = w; return; }
+      // BAST & kendala yang terbentuk bersama kontrak baru (import, upload) bukan perubahan
+      if (a === 'BUAT_KONTRAK') { baru[id] = u; return; }
+      if (baru[id] === u) { if (a === 'BUAT_BAST' && /^dibuat bersama kontrak/.test(l.Catatan)) return; delete baru[id]; if (a === 'BUKA_KENDALA') return; }
+      var apa = KD.apaUbah([{ aksi: a, field: l.Field, catatan: l.Catatan }]);
+      if (apa && u && u !== 'sistem' && (!isi[id] || w > isi[id][1])) isi[id] = [u, w, apa];
+    });
+  });
+  for (var i = 2; i <= maks; i++) {
+    var r = per[i], x = r ? KD.t(r.UbahAkhir) : '';
+    if (r && !x) {
+      var id = r.KontrakID, g = isi[id], olehPic = [pic[id], r.IndukID && pic[r.IndukID]].some(function (w) { if (!w) return false; var j = detik(w) - detik(r.UpdatedAt); return j >= -5 && j <= 300; });   // Log massal ditulis beberapa saat sesudah UpdatedAt; pengikut ikut PIC induknya
+      if (olehPic) { x = g ? KD.tulisUbahAkhir(g[0], g[1], g[2]) : ''; n++; }
+      else if (r.UpdatedAt && (r.UpdatedAt !== r.CreatedAt || r.UpdatedBy !== r.CreatedBy || g)) x = KD.tulisUbahAkhir(r.UpdatedBy, r.UpdatedAt, g && g[0] === r.UpdatedBy && Math.abs(detik(g[1]) - detik(r.UpdatedAt)) <= 300 ? g[2] : '');
+    }
+    blok.push([x]);
+  }
+  Repo.besarTulisKolom('Kontrak', 'UbahAkhir', blok); Repo.lupakan('Kontrak');
+  catatan.push(n + ' kontrak: Terakhir diubah tidak lagi memakai waktu pembagian PIC' + (sisa.length ? ' (Log belum terbaca: ' + sisa.join(', ') + ')' : ''));
 }

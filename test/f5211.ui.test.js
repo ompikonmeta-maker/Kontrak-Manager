@@ -28,7 +28,7 @@ test('v5.21.1 · Terakhir diubah di tabel Kontrak', { timeout: 150000 }, async t
     const baris = kid => p.textContent(`tr[data-k="${kid}"] .ktb`);
     await t.test('kolom memuat waktu dan nama pengubah, sama dengan data server', async () => {
       const r = g.tab('Kontrak').find(x => x.KontrakID === id[2]);
-      assert.equal((await baris(id[2])).trim(), await p.evaluate(([u, w]) => wkt(u) + namaUser(w), [r.UpdatedAt, r.UpdatedBy])); assert.match(await baris(id[2]), /\d\d:\d\d(omPik|Admin)/);
+      assert.equal((await baris(id[2])).trim(), await p.evaluate(([u, w]) => wkt(u) + 'dibuat ' + namaUser(w), [r.CreatedAt, r.CreatedBy])); assert.match(await baris(id[2]), /\d\d:\d\ddibuat (omPik|Admin)/);
       await foto(p, 'k1720');
     });
     await t.test('urut: klik pertama terbaru dulu, klik lagi terlama dulu', async () => {
@@ -44,6 +44,11 @@ test('v5.21.1 · Terakhir diubah di tabel Kontrak', { timeout: 150000 }, async t
       assert.deepEqual(await segar(), ['omPik → Nadya']); await foto(p, 'kpic');
       kerja(X.t, 'kontrak.ubah', { f: { JudulKontrak: 'diubah admin' } }); assert.deepEqual(await segar(), ['omPik', 'PIC omPik → Nadya']);
       kerja(X.t, 'kontrak.pic', { PIC: 'omPik' }); assert.deepEqual(await segar(), ['omPik']);
+      // v5.21.2: update teman tidak tertutup pembagian PIC oleh admin; perubahan nilai oleh admin tetap terlihat, PIC tetap
+      kerja(X.nadya, 'kontrak.ubah', { f: { JudulKontrak: 'dari Nadya' } }); const w = () => p.textContent(`tr[data-k="${id[4]}"] .ktb .tnum`); assert.deepEqual(await segar(), ['Nadya']); const jam = await w();
+      await new Promise(r => setTimeout(r, 1100)); kerja(X.t, 'kontrak.pic', { PIC: 'Nadya' }); assert.deepEqual(await segar(), ['Nadya']); assert.equal(await w(), jam); await foto(p, 'kbagi');
+      kerja(X.t, 'kontrak.ubah', { f: { NilaiKontrak: '777' }, ambil: true }); assert.deepEqual(await segar(), ['omPik']); assert.match(await p.getAttribute(`tr[data-k="${id[4]}"] .ktb`, 'title'), / · Nilai$/);
+      assert.equal(g.tab('Kontrak').find(x => x.KontrakID === id[4]).PIC, 'Nadya'); /* PIC tidak jadi admin */ await foto(p, 'knilai'); kerja(X.t, 'kontrak.pic', { PIC: 'omPik' });
       kerja(X.nadya, 'kontrak.ubah', { f: { JudulKontrak: 'lagi' }, ambil: true });
     });
     await t.test('mengubah kontrak memperbarui kolomnya', async () => {
@@ -67,6 +72,6 @@ test('v5.21.1 · Terakhir diubah di tabel Kontrak', { timeout: 150000 }, async t
     });
     assert.deepEqual(p.galat, []);
     const h = await buka(g, br, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    await t.test('HP: kartu menulis "Diubah … · nama"', async () => { assert.match(await h.textContent('.kcards .kc .kcu'), /^Diubah .+\d\d:\d\d · \S+/); assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await foto(h, 'khp'); assert.deepEqual(h.galat, []); });
+    await t.test('HP: kartu menulis "Diubah … · nama"', async () => { assert.match((await h.$$eval('.kcards .kc .kcu', l => l.map(e => e.textContent))).join('|'), /Dibuat .+\d\d:\d\d · \S+/); assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await foto(h, 'khp'); assert.deepEqual(h.galat, []); });
   } finally { await br.close(); }
 });

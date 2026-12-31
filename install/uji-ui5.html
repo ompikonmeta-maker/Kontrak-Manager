@@ -57,7 +57,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 </style>
 
 <div class="wrap">
- <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.21.1</div><h1>Panduan uji v5 (tampilan baru)</h1>
+ <div><div class="eyebrow">Status-Kontrak Manager · tampilan baru v5.21.2</div><h1>Panduan uji v5 (tampilan baru)</h1>
   <p class="muted">Ikuti langkah dari atas ke bawah. Setiap langkah punya <b>hasil yang diharapkan</b>; tandai <b>OK</b> atau <b>Gagal</b> dan isi catatan bila perlu. Di akhir, klik <b>Salin laporan</b> lalu tempel di chat. Centang Anda tersimpan di browser ini saja.</p></div>
 
  <div class="card"><h2>Persiapan</h2>
@@ -87,7 +87,7 @@ pre{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);font-variant-ligatur
 
 <script>
 var F4=[
- ['Pasang v5.21.1','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya. Lalu buka Sistem › Log.','Log setup: … <span class="mono">Selesai (aplikasi v5.21.1, skema v13)</span>. Di Log MIGRASI_SKEMA tertulis <b>Kendala baru "BAST Preceding"</b>; Tahap &amp; aturan › Kendala punya baris <b>BAST Preceding</b>. Tidak ada error merah. Di Log ada baris <b>MIGRASI_SKEMA</b> yang menyebut <b>nama customer baku</b>. Di file database muncul tab <b>Customer</b>. Script penerima tidak disentuh.'],
+ ['Pasang v5.21.2','Buka halaman pasang <b>①</b>, pilih <b>Update project yang sudah ada</b>, ikuti 5 langkahnya. Lalu buka Sistem › Log.','Log setup: … <span class="mono">Selesai (aplikasi v5.21.2, skema v13)</span>. Di Log MIGRASI_SKEMA tertulis <b>Kendala baru "BAST Preceding"</b>; Tahap &amp; aturan › Kendala punya baris <b>BAST Preceding</b>. Tidak ada error merah. Di Log ada baris <b>MIGRASI_SKEMA</b> yang menyebut <b>nama customer baku</b>. Di file database muncul tab <b>Customer</b>. Script penerima tidak disentuh.'],
  ['Login tongkat (v5.7.0)','Laptop, belum login. Nyalakan suara laptop. (1) Lihat halaman tanpa menyentuh apa pun. (2) <b>Ayunkan tongkat</b>: tekan tombol mouse di tongkat lalu geser cepat (atau klik sekali). (3) Klik tongkat lagi. (4) Nyalakan lagi.','(1) Latar <b>selalu gelap</b> (walau akun memakai tema terang). Tongkat kayu di kiri, ujungnya berpendar redup, <b>tanpa tulisan petunjuk</b> (dihapus di v5.14.0); form belum tampil. Kanan atas: ikon <b>kucing</b> (ganti mode) &amp; <b>speaker</b>. (2) Tongkat menyala, ruangan terang, bunyi <b>Lumos</b>, tulisan "Lumos" tipis lalu <b>buyar seperti debu</b>, form muncul dari ujung tongkat. (3) Bunyi <b>Nox</b>, gelap lagi, form hilang. (4) Form muncul lagi. Speaker: matikan → tanpa suara; pilihan diingat setelah muat ulang.'],
  ['Login salah (tongkat)','Tongkat menyala. Masukkan password salah → Masuk.','Ujung tongkat <b>memercik api kecil</b> + bunyi percikan, pesan kuning di atas kotak, garis kotak password <b>merah</b>, kursor kembali ke password. Ketik lagi → pesan hilang. Batas login gagal tetap berlaku seperti dulu.'],
  ['Berhasil masuk (tongkat) + sapaan (v5.7.2)','Login dengan password benar. Ulangi dengan akun MASTER dan akun Viewer bila ada.','Tongkat terangkat, cahaya dari ujungnya <b>memenuhi layar sampai putih</b>, lalu memudar ke <b>layar logo</b> dengan <b>tema akun</b> (terang/gelap sesuai pilihan akun). <b>v5.7.2</b>: di atas tulisan memuat ada <b>Halo, [Nama lengkap]!</b> Judul Beranda: <b>Selamat …, Admin [Alias]</b> (akun Admin), <b>MASTER [Alias]</b> (akun MASTER), <b>Senior</b> (akun Viewer). Akun tanpa Alias PIC memakai nama. Lalu lalu logo terbang ke kiri atas seperti dulu. Catat lamanya (detik). Setelah masuk, laptop tidak lagi bekerja keras (kipas tidak berputar terus).'],
@@ -242,6 +242,7 @@ var F4=[
  ['Backup setiap hari (v5.21.0)','(1) Sistem → Backup: lihat jadwalnya. (2) Biarkan satu malam, buka lagi besoknya.','(1) Tertulis setiap hari dan simpan 14 salinan. Tidak ada lagi pilihan hari. (2) Ada satu salinan baru berjenis Otomatis.'],
  ['Backup sebelum upload (v5.21.0)','<b>Di salinan percobaan.</b> Upload satu file Excel berisi beberapa kontrak contoh, lalu simpan. Catat berapa lama langkah backup-nya. Sesudahnya buka Sistem → Backup.','Langkah 1 membuat backup, langkah 2 menyimpan kontrak. Di Backup ada salinan berjenis <b>Sebelum upload</b>.'],
  ['Terakhir diubah di tabel Kontrak (v5.21.1)','(1) Kontrak: lihat kolom paling kanan, <b>Terakhir diubah</b>. (2) Klik judul kolomnya, lalu klik sekali lagi. (3) <b>Di salinan percobaan:</b> login sebagai PIC lain (bukan ADMIN), ubah satu kontrak milik PIC lain.','(1) Ada tanggal, jam, dan nama pengubah. (2) Klik pertama terbaru di atas, klik kedua terlama di atas. (3) Di bawah jamnya tertulis PIC lama → PIC baru, misalnya Akhmad → Nadya.'],
+ ['Update teman terlihat (v5.21.2)','(1) Kontrak → Filter: pilih Sheet unit DATA 368M dan satu PIC. Lihat kolom Terakhir diubah. (2) <b>Di salinan percobaan:</b> minta PIC mengubah satu kontraknya, lalu admin menunjuk PIC lain dan mengembalikannya. (3) Admin mengubah nilai kontrak itu.','(1) Tertulis nama orang yang terakhir mengubah, bukan admin yang membagi PIC. Tertulis "dibuat …" bila memang belum pernah diubah. (2) Nama dan jam update PIC tetap. (3) Tertulis nama admin dan jam sekarang, PIC-nya tetap orang yang sama.'],
 ];
 var KEY='skm-uji-ui5';
 var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){st={};}
@@ -278,10 +279,10 @@ function report(){
   var ok=[],cek=[];
   [['H','UI5',F4]].forEach(function(x){x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{},l=x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:'');(kelompok(k)?cek:ok).push([kelompok(k),i,l]);});});
   cek.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
-  return ['Laporan uji SKM v5.21.1','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
+  return ['Laporan uji SKM v5.21.2','','[Sudah OK]'].concat(ok.map(function(x){return x[2];}),cek.length?['','[Perlu dicek: gagal / ada catatan / belum]']:[],cek.map(function(x){return x[2];})).join('\n');
 }
 function reportLama(){
-  var lines=['Laporan uji SKM v5.21.1'];
+  var lines=['Laporan uji SKM v5.21.2'];
   [['H','UI5',F4]].forEach(function(x){lines.push('','['+x[1]+']');x[2].forEach(function(s,i){var k=x[0]+'-'+(i+1),e=st[k]||{};lines.push(x[0]+(i+1)+' '+s[0].replace(/&amp;/g,'&')+': '+(e.v||'belum')+(e.n?' — '+e.n:''));});});
   return lines.join('\n');
 }

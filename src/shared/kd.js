@@ -448,6 +448,35 @@ var KD = (function () {
     var x = s(k && k.PicPindah).split(' → '), pic = t(k && k.PIC);
     return x.length === 2 && x[0] && pic && x[1] === pic ? { lama: x[0], baru: x[1] } : null;
   }
+  /**
+   * v5.21.2 · Kontrak.UbahAkhir = "akun~waktu~apa": perubahan terakhir yang BUKAN pembagian PIC (kolom Terakhir diubah). Kosong = belum pernah diubah sejak dibuat.
+   * apaUbah: daftar Log satu operasi → "Nilai, Judul"; '' = tidak dihitung (atur PIC, verifikasi, isian otomatis yang ikut).
+   */
+  function apaUbah(logs) {
+    var ada = [];
+    (logs || []).forEach(function (l) {
+      var a = s(l.aksi), x = '';
+      if (/^(otomatis|migrasi|dikosongkan)/.test(s(l.catatan))) return;
+      if (a === 'UBAH_KONTRAK') x = s(l.field) === LABEL.SOBelum ? 'SO/MI' : s(l.field) || 'Data kontrak';
+      else if (a === 'UPDATE_DETIL') x = LABEL.UpdateDetil;
+      else if (a === 'ATUR_UIC') x = 'UIC';
+      else if (a === 'UBAH_TAHAP' || a === 'REOPEN') x = 'Tahap';
+      else if (/_(BAST|DOKTAGIH)$/.test(a)) x = 'BAST';
+      else if (/_KENDALA$/.test(a)) x = 'Kendala';
+      else if (/_ORDER$/.test(a)) x = 'SO/MI';
+      else if (a === 'ADENDUM' || a === 'TAMBAH_ALIAS') x = LABEL.NoKontrak;
+      else if (a === 'ARSIP_KONTRAK') x = 'Arsip';
+      if (x && ada.indexOf(x) < 0) ada.push(x);
+    });
+    return ada.slice(0, 3).join(', ') + (ada.length > 3 ? ', …' : '');
+  }
+  function tulisUbahAkhir(user, waktu, apa) { return [user, waktu, apa].map(function (x) { return s(x).replace(/~/g, ' '); }).join('~'); }
+  /** { user, waktu, apa, buat }: perubahan terakhir selain pembagian PIC; belum pernah → saat kontrak dibuat (buat: true). indukK: kontrak yang memegang BAST-nya (kontrak terkait) ikut dihitung. */
+  function ubahAkhir(k, indukK) {
+    var baca = function (x) { var p = s(x && x.UbahAkhir).split('~'); return p[0] && p[1] ? { user: p[0], waktu: p[1], apa: s(p[2]), buat: false } : null; }, a = baca(k), b = baca(indukK);
+    if (b && (!a || b.waktu > a.waktu)) a = b;
+    return a || { user: s(k && k.CreatedBy), waktu: s(k && k.CreatedAt), apa: '', buat: true };
+  }
   function catatBantu(bundle, ctx) { var pic = t(bundle.k.PIC); return pic && ctx.alias !== pic ? 'bantu (PIC ' + pic + ')' : ''; }
 
   /**
@@ -512,7 +541,7 @@ var KD = (function () {
       cekIzin(ctx, 'kontrak.update');
       var p = rapikanKontrak(data.f || {}), grupAng = s(k.Ikut) === 'BAKD' || s(k.Ikut) === 'EKSEPSI';
       if (grupAng) { ['NilaiKontrak', 'PIC'].forEach(function (c) { if (c in p && s(p[c]) !== s(k[c])) throw galat('IKUT_INDUK', (c === 'PIC' ? 'PIC' : 'Nilai') + ' kontrak ini ikut ' + LABEL_IKUT[s(k.Ikut)] + ' ' + s(k.KodeGrup) + '. Ubah di sana.'); }); }
-      if ('PIC' in p && p.PIC !== s(k.PIC)) { cekIzin(ctx, 'pic.atur'); out.picManual = true; }
+      if ('PIC' in p && p.PIC !== s(k.PIC)) { cekIzin(ctx, 'pic.atur'); out.picManual = true; k.PicPindah = ''; }
       // v5.10.0: adendum = nomor baru jadi No. kontrak, nomor lama disimpan sebagai alias (ADMIN & PIC kontrak)
       var noAdd = t(data.adendum);
       if (noAdd) {
@@ -540,7 +569,7 @@ var KD = (function () {
       cekIzin(ctx, 'pic.atur');
       if (s(k.Ikut) === 'BAKD' || s(k.Ikut) === 'EKSEPSI') throw galat('IKUT_INDUK', 'PIC ' + k.NoKontrak + ' ikut ' + LABEL_IKUT[s(k.Ikut)] + ' ' + s(k.KodeGrup) + '. Atur PIC di sana.');
       var pic = t(data.PIC);
-      if (pic === s(k.PIC)) out.kosong = true; else { lg('ATUR_PIC', 'Kontrak', k.KontrakID, 'PIC', k.PIC, pic, data.massal ? 'atur PIC massal' : ''); k.PIC = pic; }
+      if (pic === s(k.PIC)) out.kosong = true; else { lg('ATUR_PIC', 'Kontrak', k.KontrakID, 'PIC', k.PIC, pic, data.massal ? 'atur PIC massal' : ''); k.PIC = pic; k.PicPindah = ''; }
     } else if (op === 'kontrak.arsip') {
       cekIzin(ctx, 'kontrak.arsip');
       // F4b.2: alasan Selesai / Dobel / Batal (+ catatan; wajib untuk Dobel/Batal). Pemanggil lama: hanya teks alasan.
@@ -758,6 +787,8 @@ var KD = (function () {
     else if (stLama === 'CLOSE' && stBaru === 'OPEN' && t(b.k.UIC) === 'AR') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', 'AR', 'SO-FF', 'otomatis: kontrak dibuka lagi'); b.k.UIC = 'SO-FF'; out.kosong = false; }
     // v5.15.3: BAST Done tanpa UIC (mis. dari Upload/Import) → SO-FF. Kendala aktif & kontrak pengikut tidak disentuh.
     if (uicBastDone(b.k, b.kend.some(function (x) { return x.Status === 'AKTIF'; }))) { if (op !== 'kontrak.buat') { lg('ATUR_UIC', 'Kontrak', b.k.KontrakID, 'UIC', '', 'SO-FF', 'otomatis: BAST Done'); out.kosong = false; } b.k.UIC = 'SO-FF'; }
+    var apa = out.kosong || op === 'kontrak.buat' ? '' : apaUbah(out.log);   // v5.21.2: atur PIC tidak menggeser "Terakhir diubah"
+    if (apa) b.k.UbahAkhir = tulisUbahAkhir(ctx.user, ctx.now, apa);
     if (!out.kosong) { b.k.UpdatedAt = ctx.now; b.k.UpdatedBy = ctx.user; b.k.Version = s(num(b.k.Version) + 1); }
     return out;
   }
@@ -1050,7 +1081,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicBastDone: uicBastDone, picAmbil: picAmbil, picPindah: picPindah, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicBastDone: uicBastDone, picAmbil: picAmbil, picPindah: picPindah, apaUbah: apaUbah, tulisUbahAkhir: tulisUbahAkhir, ubahAkhir: ubahAkhir, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, kataBaku: kataBaku, angkaBeda: angkaBeda, kolBaku: kolBaku, pasangBaku: pasangBaku, segarMirip: segarMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
     LABEL_GRUP: LABEL_GRUP, LABEL_IKUT: LABEL_IKUT, KENDALA_PRECEDING: KENDALA_PRECEDING, awalanSI: awalanSI, turunanIkut: turunanIkut, adendumKe: adendumKe, peranHitung: peranHitung,

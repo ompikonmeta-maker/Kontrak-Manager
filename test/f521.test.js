@@ -44,7 +44,7 @@ test('migrasi skema 15: BACKUP_HARI dibuang, 8 → 14; pilihan di atas 14 tetap'
     const { g, t } = siapkan(), R = g.ctx.Repo;
     R.tambah('Config', { Key: 'BACKUP_HARI', Nilai: 'MINGGU', Keterangan: 'x' }); R.ubah('Config', 'BACKUP_SIMPAN', { Nilai: lama }); R.ubah('_Meta', 'F521_DATA', { Nilai: '' });
     g.props.SKEMA_TERPASANG = '14'; R.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '14' }); g.baru(); g.ctx.doGet({ parameter: {} });
-    assert.equal(g.props.SKEMA_TERPASANG, '16'); const c = Object.fromEntries(g.tab('Config').map(x => [x.Key, x.Nilai]));
+    assert.equal(g.props.SKEMA_TERPASANG, '17'); const c = Object.fromEntries(g.tab('Config').map(x => [x.Key, x.Nilai]));
     assert.equal(c.BACKUP_HARI, undefined); assert.equal(c.BACKUP_SIMPAN, baru); assert.ok(g.tab('Log').some(l => l.Aksi === 'MIGRASI_SKEMA' && /mingguan → setiap hari/.test(l.Catatan)));
     ok(g.api(t, 'backup.info', {}));
   }

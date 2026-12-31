@@ -82,7 +82,7 @@ test('migrasi skema 14: beda angka beres sendiri, "Pakai" lama diingat, "Pakai" 
   set('R3a', r1, ''); set('R3b', '', 'pel:' + r1); set('R3c', '', 'pel:' + r1); set('R2a', '', 'pel:' + r1); set('B2', bs, ''); set('B3', '', 'pel:' + bs);
   R.gantiSemua('Customer', g.tab('Customer').filter(c => [r1, bs, K(g, 'J1').CustID].includes(c.CustID)).map(c => Object.assign({}, c, { Ke: '' }))); R.ubah('_Meta', 'F519_DATA', { Nilai: '' });
   g.props.SKEMA_TERPASANG = '13'; R.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '13' }); R.lupakan('Kontrak'); g.ctx.doGet({ parameter: {} });
-  assert.equal(g.props.SKEMA_TERPASANG, '16');
+  assert.equal(g.props.SKEMA_TERPASANG, '17');
   const r3 = K(g, 'R3b').CustID; assert.ok(r3 && r3 !== r1); assert.equal(K(g, 'R3c').CustID, r3); assert.ok(K(g, 'R2a').CustID && K(g, 'R2a').CustID !== r3); assert.equal(K(g, 'R3a').CustID, r1, 'salah klik tidak dipisah otomatis');
   assert.equal(K(g, 'B3').CustID, bs, 'keputusan Pakai lama berlaku untuk yang menunggu'); assert.match(K(g, 'J2').CustMirip, /^pel:/, 'yang memang perlu ditanya tetap menunggu');
   assert.deepEqual(g.tab('Customer').filter(c => c.Ke).map(c => c.Nama), [BSI2]); assert.ok(g.tab('Log').some(l => l.Aksi === 'MIGRASI_SKEMA' && /1 tulisan ditandai Cek lagi/.test(l.Catatan)), g.tab('Log').map(l => l.Catatan).join('\n'));
