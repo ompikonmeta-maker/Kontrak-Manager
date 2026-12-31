@@ -815,6 +815,13 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.22.1 · Kotak bawaan Chrome diganti jendela SKM (31 Des 2026)
+- Laporan pengguna (gambar: form Ubah kontrak v5.22.0 sudah terpasang, ✕ ditekan): "ini kenapa ada bahasa robot seperti ini di atas?" Penyebab: `confirm()` di dalam bingkai Apps Script. Ditemukan 8 tempat, semua diganti.
+- Ditemukan saat menguji: jendela apa pun muncul di belakang form kontrak (z-index 60 di bawah 61). Diperbaiki.
+- Gambar yang sama menunjukkan dua centang di form tampil di akun Google asli. Hasil simpannya belum dilaporkan.
+- Tes otomatis: 382 lulus (76 berkas). Satu tes klik (f5201 A7) gagal saat semua berkas berjalan bersamaan, lalu lulus 3 kali saat dijalankan sendiri.
+- Uji pengguna H162 — belum.
+
 ## v5.22.0 · Ganti kontrak (31 Des 2026)
 - Masukan pengguna: "ada kondisi kontrak awalnya cancel dan ganti menggunakan kontrak lain … kita akan menulis kontrak benarnya menggunakan kontrak apa tanpa menghapus kontrak yg cancel itu", dua centang di bawah nomor; sheet unit hanya kenal nomor awal, jadi barisnya harus berisi "kontrak pengganti [no]" / "kontrak adendum [no]". EX tidak perlu dikhususkan, tidak ada menu tambahan. Mockup rev 4: "Build sesuai usul", "semua Q saya jawab ya".
 - Tes otomatis: 378 lulus, 0 gagal (75 berkas). Tiga tes lama disesuaikan karena kolom baru dan centang baru di form. Sheet unit dan script penerima dijalankan sebagai tiruan.

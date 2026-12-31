@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 31 Des 2026 (v5.22.0, menunggu uji H1, H68–H161)
+# Serah terima SKM — status per 31 Des 2026 (v5.22.1, menunggu uji H1, H68–H162)
 
 ## 1. Posisi sekarang
+- **v5.22.1 (31 Des, patch)**: jangan memakai `confirm/alert/prompt` di `src/ui` (dijaga tes `test/f5221.ui.test.js`); pakai `await tanya(...)`. Uji H162.
 - **v5.22.0 (31 Des, skema 18)**: Ganti kontrak (rincian SPEC). Server `gantiKontrak_` (65_Terkait.js), sinkron `stArsip` di `indeksSync_` (hit `.ganti` = KontrakID pengganti, `.bundle` = gabungan nomor awal + isi pengganti, jangan ditulis ke database). UI `terkait.js`: `penggantiDari`, `digantikan`, `asalGanti`, `akhirGanti`, `centangNomor`. Tes `test/f522.test.js`, `test/f522.ui.test.js` (`FOTO=<awalan>`). Uji H157–H161. EX tidak khusus, tidak ada menu baru (keputusan pengguna).
 - **v5.21.3 (31 Des, patch)**: label status & umur kontrak pengikut (`IndukID` terisi) ikut induknya. Kode UI baru yang menghitung dari `b.bast`: ingat pengikut masih menyimpan BAST lama yang berhenti; pakai `KD.statusKontrak`, `bastUmur`, `bastJalan`. Tes `test/f5213.ui.test.js`. Uji H156. Nomor berawalan EX tidak dibuat khusus dan tidak ada menu baru (keputusan pengguna); EX ditautkan lewat kendala BAST Preceding seperti biasa.
 - **v5.21.2 (31 Des, skema 17)**: Terakhir diubah = `Kontrak.UbahAkhir` lewat `KD.ubahAkhir`, bukan lagi `UpdatedAt` (pembagian PIC tidak dihitung). Aksi Log baru yang mengubah kontrak → tambahkan ke `KD.apaUbah`. Pengguna tidak mau kolom Update PIC, rekap, atau filter baru. Tes `test/f5212.test.js`. Uji H155.

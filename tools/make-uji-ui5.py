@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.22.0'
+VERSI = '5.22.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -203,6 +203,7 @@ langkah = r"""var F4=[
  ['Ganti kontrak di sheet unit (v5.22.0)','<b>Di salinan percobaan, dengan sheet unit contoh</b> yang berisi nomor awal. (1) Sheet unit → Cek dulu, lalu Tulis ke sheet. (2) Pindahkan tahap kontrak pengganti, Tulis ke sheet lagi.','(1) Baris nomor awal: <b>Kontrak pengganti [nomor baru] tahap …</b>. UIC-nya UIC kontrak pengganti, bukan COMM. (2) Tahap di baris itu ikut berubah.'],
  ['Ganti nomor dari Antrean (v5.22.0)','<b>Di salinan percobaan.</b> Antrean → ⋮ di satu nomor → <b>Ini kontrak lama, ganti nomor</b>. Pilih kontraknya, centang salah satu, Simpan.','Ada dua centang yang sama. Tanpa centang = hanya beda penulisan, seperti dulu. Sesudah disimpan nomor itu hilang dari Antrean.'],
  ['Salah pilih Ganti kontrak (v5.22.0)','<b>Di salinan percobaan.</b> Buka kontrak awal yang sudah cancel → <b>Buka lagi</b> (atau Kembalikan dari arsip). Lalu Laporan tahun ini, sebelum dan sesudahnya.','Kontrak awal aktif lagi, kaitannya lepas, kontrak pengganti tetap ada. Di Laporan: selama diganti, kontrak awal dihitung Cancel dan nilainya tidak ikut nilai Open.'],
+ ['Pertanyaan belum disimpan (v5.22.1)','(1) Buka satu kontrak → <b>Ubah</b> di kartu Data kontrak. Ketik apa saja di No. kontrak baru, lalu klik ✕. (2) Klik <b>Lanjut mengisi</b>. (3) Klik ✕ lagi, lalu <b>Buang perubahan</b>.','(1) Muncul jendela SKM "Buang perubahan?" di depan form, tanpa alamat Google yang panjang. (2) Form tetap terbuka, ketikan masih ada. (3) Form tertutup, kontrak tidak berubah.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

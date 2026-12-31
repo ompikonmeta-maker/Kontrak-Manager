@@ -1142,11 +1142,11 @@ function closeKForm() { const r = document.getElementById('kform-root'); if (r) 
 function goyang(el) { if (!el) return; el.classList.remove('goyang'); void el.offsetWidth; el.classList.add('goyang'); toast('Klik Batal atau ✕ untuk menutup. Isian tidak hilang bila diklik di luar.'); }
 const isiKForm = F => JSON.stringify(F);
 /** Tutup form kontrak: konfirmasi bila isian berubah; isian kontrak BARU yang belum disimpan diingat untuk dibuka lagi (C12). */
-function tutupKFormTanya() {
+async function tutupKFormTanya() {
   const F = S.kfm; if (!F) { closeKForm(); return; }
   const berubah = isiKForm(F) !== S.kfmAwal;
   if (berubah && !S.kfmOrig) { S.kfmDraft = KD.salin(F); closeKForm(); toast('Isian kontrak baru disimpan sementara. Klik Tambah kontrak untuk melanjutkan.'); return; }
-  if (berubah && !confirm('Perubahan data kontrak belum disimpan. Tutup dan buang perubahan?')) return;
+  if (berubah && !(await tanya('Buang perubahan?', 'Perubahan data kontrak ini belum disimpan.', 'Buang perubahan', 'Lanjut mengisi'))) return;
   closeKForm();
 }
 function dupeLokal(no) {

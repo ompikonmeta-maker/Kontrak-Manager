@@ -1,7 +1,9 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.76 · 31 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.77 · 31 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.22.1** (31 Des, patch, laporan pengguna: "kenapa ada bahasa robot seperti ini di atas?") · **Tidak ada lagi kotak `confirm()` bawaan Chrome** (Chrome selalu menulis "An embedded page at n-….googleusercontent.com says" di atasnya, tidak bisa dimatikan). Pengganti: `tanya(judul, teks, ya, tidak)` → Promise (app.js), dipakai di form kontrak, `modal()` berisi isian, Tahap & aturan, dan Keluar. Tombol aman jadi fokus awal, Esc / klik di luar = tidak. `modal()` menerima fungsi `tutup` sebagai argumen ke-4. `#kform-root~.scrim` z-index 62: jendela di depan form kontrak (dulu pesan gagal pun tertutup form). Yang tetap milik browser: peringatan saat tab ditutup / dimuat ulang (`beforeunload`). Skema tetap 18, script penerima tetap v4.
 
 **v5.22.0** (31 Des, minor; mockup rev 4 https://claude.ai/artifact/DboECBWZuSvjVBXt8Pipqk, salinan `mockup/ganti-kontrak-rev4.html`; Q1, Q2, Q4, Q7 = ya; tanpa penanganan khusus EX dan tanpa menu baru) · **Ganti kontrak**. **Skema 18**: Kontrak + `PenggantiID` (di kontrak awal, KontrakID penggantinya; terisi hanya selama kontrak awal diarsipkan).
 - Form Ubah kontrak: "No. kontrak baru" + dua centang (satu aktif): **Ganti kontrak** (kontrak awal cancel, diganti kontrak lain) dan **Adendum kontrak** (seperti v5.10.0). Tampil hanya untuk ADMIN dan PIC kontrak itu.

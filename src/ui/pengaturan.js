@@ -200,9 +200,9 @@ async function simpanConfig(key, v, el) {
 /** v4.7.1: kontrak (juga yang diarsipkan) dengan kendala aktif jenis tertentu → [[bundle, kendala]]. */
 function kontrakDenganKendala(kode) { const out = []; semuaKontrak().forEach(b => KD.kendalaAktif(b).forEach(kd => { if (kd.Jenis === kode) out.push([b, kd]); })); return out; }
 function lihatKendalaDiKontrak(kode) {
-  const pergi = () => goKontrak({ kend: kode, st: '' });
-  if (dirtySet() && draftBelumLengkap() && !confirm('Baris baru yang belum lengkap akan dibuang. Lanjut ke menu Kontrak?')) return false;
-  S.set.draft = null; pergi();
+  const pergi = () => { S.set.draft = null; goKontrak({ kend: kode, st: '' }); };
+  if (dirtySet() && draftBelumLengkap()) return tanya('Buang baris baru?', 'Baris baru yang belum lengkap akan dibuang sebelum pindah ke menu Kontrak.', 'Buang dan pindah', 'Lanjut mengisi').then(y => y ? pergi() : false);
+  pergi();
 }
 function rerenderSet() {
   const c = document.getElementById('content'); if (!c || S.page !== 'pengaturan') return;
@@ -216,7 +216,7 @@ function bindPengaturan() {
   if (!D.siap) { muatData(false).then(rerenderSet).catch(gagal); return; }
   // v5.5.0: pindah tab → perubahan yang lengkap disimpan dulu; baris baru yang belum lengkap ditanyakan
   const pindah = async fn => {
-    if (dirtySet()) { if (draftBelumLengkap()) { if (!confirm('Baris baru yang belum lengkap akan dibuang. Lanjut?')) return; } else { clearTimeout(setT); if (!(await simpanPengaturan())) return; } }
+    if (dirtySet()) { if (draftBelumLengkap()) { if (!(await tanya('Buang baris baru?', 'Baris baru yang belum lengkap akan dibuang.', 'Buang baris', 'Lanjut mengisi'))) return; } else { clearTimeout(setT); if (!(await simpanPengaturan())) return; } }
     S.set.st = ''; fn(); S.set.draft = null; rerenderSet();
   };
   $$p('[data-stab]').forEach(b => b.onclick = () => pindah(() => { S.set.tab = b.dataset.stab; }));

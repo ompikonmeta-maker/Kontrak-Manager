@@ -181,13 +181,14 @@ function sesiHabis(pesan) {
 }
 
 async function keluar() {
-  if (D.antre.length && !confirm(D.antre.length + ' perubahan belum tersimpan akan hilang. Tetap keluar?')) return;
-  if (S.roleDraft && !confirm('Centang di Peran & izin belum disimpan dan akan hilang. Tetap keluar?')) return;
+  const yakin = teks => tanya('Tetap keluar?', teks, 'Tetap keluar', 'Batal');
+  if (D.antre.length && !(await yakin(D.antre.length + ' perubahan belum tersimpan dan akan hilang.'))) return;
+  if (S.roleDraft && !(await yakin('Centang di Peran & izin belum disimpan dan akan hilang.'))) return;
   if (drafBelum()) {   // v5.16.0: draft dikirim dulu selagi masih masuk
     const W = S.wz || Object.values(DRAF_LOKAL)[0], me = S.me;
     const ok = await Promise.race([drafKirim(W), new Promise(r => setTimeout(r, 10000))]);
     if (S.me !== me) return;
-    if (!ok && drafBelum() && !confirm('Draft sheet unit belum tersimpan dan akan hilang. Tetap keluar?')) return;
+    if (!ok && drafBelum() && !(await yakin('Draft sheet unit belum tersimpan dan akan hilang.'))) return;
   }
   call('logout').catch(() => {}); resetData(); S.notif = null; S.notifSeq = -1; S.notifBuka = false; renderNotif(); S.su = {}; S.sr = null; S.ada = null; S.adaTeks = ''; S.me = null; S.token = null; store.set('skm-token', null); S.loginErr = null; go('login');
 }
@@ -996,21 +997,32 @@ function viewDenied(pesan) {
 }
 
 /* ---------------- modal & toast ---------------- */
-function modal(title, body, acts) {
+/** v5.22.1 · pertanyaan ya/tidak dengan jendela SKM (pengganti confirm() bawaan Chrome, yang selalu menulis alamat Google di atasnya).
+ * Hasil Promise: true hanya bila tombol `ya` diklik; Esc, klik di luar, atau tombol `tidak` = false dan kursor kembali ke tempat semula. */
+function tanya(judul, teks, ya, tidak) {
+  return new Promise(jawab => {
+    const asal = document.activeElement; let hasil = false;
+    modal(esc(judul), `<div class="muted">${esc(teks)}</div>`, [{ l: esc(tidak || 'Batal'), cls: 'jtidak' }, { l: esc(ya), cls: 'danger', fn: () => { hasil = true; } }],
+      () => { jawab(hasil); if (!hasil && asal && asal.isConnected && asal !== document.body) asal.focus({ preventScroll: true }); });
+    setTimeout(() => { const b = document.querySelector('#overlay-root .scrim:last-child .jtidak'); if (b) b.focus(); }, 30);
+  });
+}
+const buangIsian = () => tanya('Buang isian?', 'Isian di jendela ini belum disimpan.', 'Buang isian', 'Lanjut mengisi');
+function modal(title, body, acts, tutup) {
   const d = document.createElement('div'); d.className = 'scrim';
   // v5.21.0 (B4): bhy = tindakan berisiko (merah penuh); tombol yang hanya menutup = putih, tetap jadi fokus awal
   d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3>${body}<div class="acts">${acts.map((a, i) => `<button class="btn ${a.pri ? 'pri' + (a.bhy ? ' bhy' : !a.fn && /^(Tutup|Mengerti|Selesai)$/.test(a.l) ? ' polos' : '') : a.cls === 'danger' ? 'danger bhy' : a.cls || ''}" data-a="${i}">${a.l}</button>`).join('')}</div></div>`;
   document.getElementById('overlay-root').appendChild(d);
-  const close = () => { d.classList.add('closing'); setTimeout(() => d.remove(), 200); };
+  const close = () => { d.classList.add('closing'); setTimeout(() => d.remove(), 200); if (tutup) { const f = tutup; tutup = null; f(); } };
   // jendela berisi isian: klik di luar tidak menutup; Esc/Batal minta konfirmasi bila isian sudah diubah (C12)
   const isian = () => [...d.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([data-bebas]),select:not([data-bebas]),textarea')].map(x => x.value).join('\u0001');
   const awal = isian(), adaIsian = !!d.querySelector('input:not([data-bebas]),select:not([data-bebas]),textarea'), berubah = () => adaIsian && isian() !== awal;
-  d._close = () => { if (d.classList.contains('jalan')) return; if (berubah() && !confirm('Isian di jendela ini belum disimpan. Tutup dan buang isian?')) return; close(); };
+  d._close = async () => { if (d.classList.contains('jalan')) return; if (berubah() && !(await buangIsian())) return; close(); };
   d.addEventListener('click', e => {
     if (e.target === d) { if (adaIsian || d.classList.contains('jalan')) { const m = d.querySelector('.modal'); m.classList.remove('goyang'); void m.offsetWidth; m.classList.add('goyang'); } else close(); return; }
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = acts[+b.dataset.a];
-    if (!a.fn && !a.pri && berubah() && !confirm('Isian di jendela ini belum disimpan. Tutup dan buang isian?')) return;
+    if (!a.fn && !a.pri && berubah()) { d._close(); return; }
     if (d.classList.contains('sibuk')) return;   // sedang memproses: klik berulang diabaikan
     const r = a.fn ? a.fn(d) : undefined;
     // fn yang mengembalikan Promise: tombol berputar ("Memproses…") dan jendela menunggu sampai selesai (F4b.2 v4.6.1)
