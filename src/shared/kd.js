@@ -270,7 +270,7 @@ var KD = (function () {
       o.KendalaUmum = awalanSI('PRECEDING', ik.NoKontrak, p); o.KendalaDetil = p.detil;
     } else {
       o.KendalaUmum = s(ik.KendalaUmum); o.KendalaDetil = s(ik.KendalaDetil);   // BAKD: induk sudah berawalan; Eksepsi: biasa
-      o.NilaiKontrak = s(ik.NilaiKontrak); o.PIC = s(ik.PIC) || s(k.PIC); o.KodeGrup = s(ik.KodeGrup);
+      o.NilaiKontrak = s(ik.NilaiKontrak); o.PIC = s(ik.PIC) || s(k.PIC); o.PicPindah = s((t(ik.PIC) ? ik : k).PicPindah); o.KodeGrup = s(ik.KodeGrup);
     }
     return o;
   }
@@ -442,6 +442,11 @@ var KD = (function () {
     if (!al || s(ctx.role).toUpperCase() === 'ADMIN' || pic === al) return '';
     if (!pic && !punya(ctx, 'pic.atur')) return '';
     return al;
+  }
+  /** v5.21.1: perpindahan PIC otomatis terakhir { lama, baru }, hanya bila PIC sekarang masih hasil perpindahan itu; selain itu null. */
+  function picPindah(k) {
+    var x = s(k && k.PicPindah).split(' → '), pic = t(k && k.PIC);
+    return x.length === 2 && x[0] && pic && x[1] === pic ? { lama: x[0], baru: x[1] } : null;
   }
   function catatBantu(bundle, ctx) { var pic = t(bundle.k.PIC); return pic && ctx.alias !== pic ? 'bantu (PIC ' + pic + ')' : ''; }
 
@@ -743,7 +748,7 @@ var KD = (function () {
     if (data.ambil && OP_AMBIL[op] && !out.kosong && !out.picManual) {
       var picB = picAmbil(b.k, ctx);
       if (picB) { out.log.push({ aksi: 'PIC_OTOMATIS', entitas: 'Kontrak', id: b.k.KontrakID, field: 'PIC', lama: s(b.k.PIC), baru: picB, catatan: 'otomatis: ' + (t(ctx.nama) || ctx.user) + ' mengubah kontrak' });
-                  out.picLama = s(b.k.PIC); out.picBaru = picB; b.k.PIC = picB; }
+                  out.picLama = s(b.k.PIC); out.picBaru = picB; b.k.PicPindah = t(b.k.PIC) ? t(b.k.PIC) + ' → ' + picB : ''; b.k.PIC = picB; }
     }
     var stLama = op === 'kontrak.buat' ? '' : s(bundleLama && bundleLama.k && bundleLama.k.StatusKontrak);
     terapkanTurunan(b, ctx.ref, ctx.now);
@@ -1045,7 +1050,7 @@ var KD = (function () {
     s: s, t: t, bool: bool, num: num, salin: salin, galat: galat, normKey: normKey, normCust: normCust, jenisCustomer: jenisCustomer, LABEL_JC: LABEL_JC,
     dokDefault: dokDefault, siapkanRef: siapkanRef, tahapPertama: tahapPertama, penutup: penutup, bastClose: bastClose, hidup: hidup, cakupan: cakupan,
     statusKontrak: statusKontrak, tahapKontrak: tahapKontrak, bastOpen: bastOpen, hariSejak: hariSejak, bucket: bucket, kendalaAktif: kendalaAktif,
-    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicBastDone: uicBastDone, picAmbil: picAmbil, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
+    evalPush: evalPush, updateSI: updateSI, jenisArsip: jenisArsip, arsipTulis: arsipTulis, arsipBukaPic: arsipBukaPic, uicBastDone: uicBastDone, picAmbil: picAmbil, picPindah: picPindah, uicKendala: uicKendala, LABEL_ARSIP: LABEL_ARSIP, tglTampil: tglTampil, tglIsi: tglIsi, teksOrder: teksOrder, angkaOrder: angkaOrder, tanpaAwalan: tanpaAwalan, KODE_BAST_DONE: KODE_BAST_DONE, LABEL_TANPA_BAST: LABEL_TANPA_BAST, kendalaUtama: kendalaUtama, FIELD_WAJIB_AWAL: FIELD_WAJIB_AWAL, celahAturan: celahAturan, turunan: turunan, terapkanTurunan: terapkanTurunan, KOL_TURUNAN: KOL_TURUNAN, fieldKurang: fieldKurang,
     bacaRupiah: bacaRupiah, bacaTanggal: bacaTanggal, tebakJenisDok: tebakJenisDok, FIELD_KONTRAK: FIELD_KONTRAK, LABEL: LABEL,
     jalankan: jalankan, normBaku: normBaku, skorMirip: skorMirip, bakuMirip: bakuMirip, siapkanCustomer: siapkanCustomer, bacaMirip: bacaMirip, kataBaku: kataBaku, angkaBeda: angkaBeda, kolBaku: kolBaku, pasangBaku: pasangBaku, segarMirip: segarMirip, namaBaku: namaBaku, aturBaku: aturBaku, BATAS_MIRIP: BATAS_MIRIP,
     LABEL_GRUP: LABEL_GRUP, LABEL_IKUT: LABEL_IKUT, KENDALA_PRECEDING: KENDALA_PRECEDING, awalanSI: awalanSI, turunanIkut: turunanIkut, adendumKe: adendumKe, peranHitung: peranHitung,

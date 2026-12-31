@@ -264,3 +264,24 @@ function migrasiUicBastDone_(catatan, oleh) {
   log.forEach(function (x) { try { Repo.tulisLog(x); } catch (e) {} });
   catatan.push(log.length + ' kontrak BAST Done: UIC kosong diisi SO-FF');
 }
+
+/**
+ * v5.21.1 · migrasi sekali (skema 16): isi PicPindah dari Log (PIC_OTOMATIS) tiga bulan terakhir, hanya bila PIC sekarang masih hasil perpindahan itu.
+ * Hanya kolom PicPindah yang ditulis: UpdatedAt, UpdatedBy, dan Version tidak berubah. Log tidak terbaca → kolomnya kosong, terisi mulai perpindahan berikutnya.
+ */
+function migrasiF5211_(catatan) {
+  var rows = Repo.semua('Kontrak'); if (!rows.length) return;
+  var akhir = {}, per = {}, kid = {}, maks = 1, blok = [], n = 0;
+  try {
+    Repo.daftarBulanLog().slice(0, 3).reverse().forEach(function (ym) { Repo.logBulan(ym).forEach(function (l) { if (l.Aksi === 'PIC_OTOMATIS' && KD.t(l.NilaiLama)) akhir[l.EntitasID] = KD.t(l.NilaiLama) + ' → ' + KD.t(l.NilaiBaru); }); });
+  } catch (e) { catatan.push('Riwayat perpindahan PIC tidak terbaca dari Log: ' + e.message); return; }
+  rows.forEach(function (r) { maks = Math.max(maks, r._row); per[r._row] = r; kid[r.KontrakID] = r; });
+  for (var i = 2; i <= maks; i++) {
+    var r = per[i], x = r ? KD.t(r.PicPindah) : '';
+    if (r && !x) { x = akhir[r.KontrakID] || (KD.t(r.IndukID) && kid[r.IndukID] && akhir[r.IndukID]) || ''; if (!KD.picPindah({ PIC: r.PIC, PicPindah: x })) x = ''; if (x) n++; }
+    blok.push([x]);
+  }
+  if (!n) return;
+  Repo.besarTulisKolom('Kontrak', 'PicPindah', blok); Repo.lupakan('Kontrak');
+  catatan.push(n + ' kontrak: perpindahan PIC terakhir diisi dari Log');
+}

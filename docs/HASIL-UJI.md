@@ -815,6 +815,11 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.21.1 · Terakhir diubah di tabel Kontrak (31 Des 2026)
+- Masukan pengguna (gambar halaman Kontrak, data asli 544 kontrak): "tambahkan informasi last update di table kontrak ini juga". Susulan: "posisi last update dibuat di kolom paling kanan aja, dan untuk PIC yang ada di bawah tanggal dan jam update juga ditulis perubahan pic nya klo pic awal nya berubah diupdate oleh PIC yg baru". Dibuat langsung sebagai patch.
+- Diukur di tiruan: 8 lebar layar × menu biasa/terkunci, tabel tidak pernah keluar kotaknya. 359 tes lulus. Belum dicoba di akun Google asli.
+- Uji pengguna H154: belum.
+
 ## v5.21.0 · Bagian B: backup harian, warna tombol, kata (30 Des 2026)
 - Jawaban pengguna atas mockup rev 1: "semua setuju kecuali Q5. build".
 - Ditemukan saat menguji: nama tombol yang lebih panjang membuat tabel Sheet unit tergeser di 1280 px dan mepet di HP (diperbaiki sebelum rilis). Kalimat ⓘ PIC yang disetujui tidak benar untuk ADMIN, jadi disesuaikan per akun.

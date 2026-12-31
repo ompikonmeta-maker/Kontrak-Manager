@@ -1,6 +1,7 @@
-# Serah terima SKM — status per 30 Des 2026 (v5.21.0, menunggu uji H1, H68–H153)
+# Serah terima SKM — status per 31 Des 2026 (v5.21.1, menunggu uji H1, H68–H154)
 
 ## 1. Posisi sekarang
+- **v5.21.1 (31 Des, skema 16)**: kolom Terakhir diubah di tabel Kontrak + `PicPindah` (rincian SPEC). Menambah kolom di tabel itu: ukur dulu dengan `UKUR=1 node --test test/f5211.ui.test.js`.
 - **v5.21.0 (30 Des, skema 15)**: Bagian B, satu perbaikan per commit (rincian SPEC). Aturan yang mudah terlanggar: teks layar memakai Open/Closed/Antrean, tetapi nilai data, kunci `antrian`, dan tab `Antrian` tidak diganti; tombol berisiko di daftar = `danger`, di konfirmasi terakhir = `{pri:true, bhy:1}` atau `cls:'danger'` di `modal()`; ringkasan sinkron jadi kalimat hanya di `pesanGs`. Tes `test/f521.test.js`, `test/f521.ui.test.js` (termasuk pemindai kata lama di semua halaman). Uji H148–H153. Lama backup sebelum upload belum diukur di data asli.
 - **Berikutnya**: B5 menu 10 → 7, mockup dulu.
 - **v5.20.2 (patch, 30 Des)**: `.ktools` di laptop z-index 10 (kepala halaman 20). Isi halaman jangan memakai z-index ≥ 20. Uji H147.

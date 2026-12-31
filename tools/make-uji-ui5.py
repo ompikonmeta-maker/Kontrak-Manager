@@ -4,7 +4,7 @@ import os, subprocess
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 subprocess.run(['python3', R + 'tools/make-uji-f5.py'], check=True, capture_output=True)
 s = open(R + 'install/uji-f5.html', encoding='utf-8').read()
-VERSI = '5.21.0'
+VERSI = '5.21.1'
 INSTALL = 'https://claude.ai/artifact/G4HZJn9f57z4YFPTBop5Ph'
 MOCK = 'https://claude.ai/artifact/HvscyqCWX3BdDFWsUthFVW'
 
@@ -195,6 +195,7 @@ langkah = r"""var F4=[
  ['Kalimat baru (v5.21.0)','(1) Arahkan ke ⓘ di samping PIC, Kendala, dan Tampil di sheet unit. (2) Perlu Perhatian → Beres-beres data → Mulai → Keluar, tanpa mengisi. (3) Buka Laporan.','(1) Kalimatnya pendek dan jelas. (2) Langsung tertutup, tanpa jendela "Dihentikan". (3) Selama menunggu tertulis "Sedang menghitung laporan (… detik)."'],
  ['Backup setiap hari (v5.21.0)','(1) Sistem → Backup: lihat jadwalnya. (2) Biarkan satu malam, buka lagi besoknya.','(1) Tertulis setiap hari dan simpan 14 salinan. Tidak ada lagi pilihan hari. (2) Ada satu salinan baru berjenis Otomatis.'],
  ['Backup sebelum upload (v5.21.0)','<b>Di salinan percobaan.</b> Upload satu file Excel berisi beberapa kontrak contoh, lalu simpan. Catat berapa lama langkah backup-nya. Sesudahnya buka Sistem → Backup.','Langkah 1 membuat backup, langkah 2 menyimpan kontrak. Di Backup ada salinan berjenis <b>Sebelum upload</b>.'],
+ ['Terakhir diubah di tabel Kontrak (v5.21.1)','(1) Kontrak: lihat kolom paling kanan, <b>Terakhir diubah</b>. (2) Klik judul kolomnya, lalu klik sekali lagi. (3) <b>Di salinan percobaan:</b> login sebagai PIC lain (bukan ADMIN), ubah satu kontrak milik PIC lain.','(1) Ada tanggal, jam, dan nama pengubah. (2) Klik pertama terbaru di atas, klik kedua terlama di atas. (3) Di bawah jamnya tertulis PIC lama → PIC baru, misalnya Akhmad → Nadya.'],
 ];
 """
 s = s[:i] + langkah.replace('@VERSI@', VERSI) + s[j:]   # H1 selalu ikut versi

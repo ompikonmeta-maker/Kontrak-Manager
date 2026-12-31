@@ -169,17 +169,26 @@ function terfilter() {
 }
 /* v5.4.0 (6B): urutan terlihat & bisa diganti lewat judul kolom. Bawaan: Aging, terlama dulu. */
 const SORT_K = { no: ['Kontrak', 1, b => String(b.k.NoKontrak).toLowerCase()], tahap: ['Tahap', 1, b => (T(b.k.TahapKontrak) || {}).Urutan === undefined ? 999 : Number(T(b.k.TahapKontrak).Urutan)],
-  pic: ['PIC', 1, b => b.k.PIC ? String(b.k.PIC).toLowerCase() : '\uffff'], hari: ['Umur di tahap', -1, b => { const h = agingKontrak(b); return h === null || h === undefined ? -1 : h; }], nilai: ['Nilai', -1, b => Number(b.k.NilaiKontrak) || 0] };
+  pic: ['PIC', 1, b => b.k.PIC ? String(b.k.PIC).toLowerCase() : '\uffff'], hari: ['Umur di tahap', -1, b => { const h = agingKontrak(b); return h === null || h === undefined ? -1 : h; }], nilai: ['Nilai', -1, b => Number(b.k.NilaiKontrak) || 0],
+  ubah: ['Terakhir diubah', -1, b => String(b.k.UpdatedAt || '')] };   // v5.21.1
 function urutKontrak(a, b) {
   const s = S.ksort && SORT_K[S.ksort.k] ? S.ksort : { k: 'hari', d: -1 }, fn = SORT_K[s.k][2], x = fn(a), y = fn(b);
   if (x < y) return -s.d; if (x > y) return s.d;
   return a.k.UpdatedAt < b.k.UpdatedAt ? 1 : a.k.UpdatedAt > b.k.UpdatedAt ? -1 : 0;
 }
-function sortTeks() { const s = S.ksort && SORT_K[S.ksort.k] ? S.ksort : { k: 'hari', d: -1 }, n = SORT_K[s.k][0]; return n + ', ' + (s.k === 'hari' ? (s.d < 0 ? 'terlama dulu' : 'terbaru dulu') : s.k === 'nilai' ? (s.d < 0 ? 'terbesar dulu' : 'terkecil dulu') : s.d > 0 ? 'A → Z' : 'Z → A'); }
+function sortTeks() { const s = S.ksort && SORT_K[S.ksort.k] ? S.ksort : { k: 'hari', d: -1 }, n = SORT_K[s.k][0]; return n + ', ' + (s.k === 'ubah' ? (s.d < 0 ? 'terbaru dulu' : 'terlama dulu') : s.k === 'hari' ? (s.d < 0 ? 'terlama dulu' : 'terbaru dulu') : s.k === 'nilai' ? (s.d < 0 ? 'terbesar dulu' : 'terkecil dulu') : s.d > 0 ? 'A → Z' : 'Z → A'); }
 function thSort(k, cls) {
   const s = S.ksort && SORT_K[S.ksort.k] ? S.ksort : { k: 'hari', d: -1 }, on = s.k === k;
-  return `<th${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (s.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="ths ${on ? 'on' : ''}" data-ksort="${k}">${SORT_K[k][0]} <span class="ar">${on ? (s.d > 0 ? '↑' : '↓') : '↕'}</span></button>${k === 'hari' ? tip(TIP_AGING) : ''}</th>`;
+  return `<th${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (s.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="ths ${on ? 'on' : ''}" data-ksort="${k}">${SORT_K[k][0]} <span class="ar">${on ? (s.d > 0 ? '↑' : '↓') : '↕'}</span></button>${k === 'hari' ? tip(TIP_AGING) : k === 'ubah' ? tip(TIP_UBAH) : ''}</th>`;
 }
+/* v5.21.1: kapan & oleh siapa kontrak terakhir diubah (Kontrak.UpdatedAt/UpdatedBy: naik pada setiap perubahan kontrak, BAST, order, atau kendala di SKM). */
+const TIP_UBAH = 'Perubahan terakhir di SKM pada kontrak ini, termasuk BAST, SO/MI, kendala, dan PIC. Tanda panah: PIC lama → PIC baru, bila PIC berpindah karena PIC baru mengubah kontrak ini. Perubahan di sheet unit tidak dihitung.';
+/** Baris di bawah waktu: nama pengubah; PIC berpindah → "Akhmad → Nadya" (bila pengubah terakhir orang lain, namanya tetap ditulis). */
+function olehUbah(k) {
+  const n = k.UpdatedBy ? namaUser(k.UpdatedBy) : '', p = KD.picPindah(k), pp = p ? p.lama + ' → ' + p.baru : '';
+  return !p ? [n] : n === p.baru || !n ? [pp] : [n, 'PIC ' + pp];
+}
+const selUbah = k => `<td class="ktb" title="${esc(k.UpdatedAt || '')}"><span class="tnum">${esc(wkt(k.UpdatedAt))}</span>${olehUbah(k).filter(Boolean).map(x => `<span class="sub" title="${esc(x)}">${esc(x)}</span>`).join('')}</td>`;
 function aliasHit(b) {
   const a = aliasCocok(b, S.kf.q.trim()); if (!a) return '';
   return `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(a.NoAsli, S.kf.q.trim())}</span> · ${SUMBER_ALIAS[a.Sumber] || a.Sumber} ${esc(wkt(a.CreatedAt))} oleh ${esc(namaUser(a.CreatedBy))}</span></span>`;
@@ -266,7 +275,7 @@ function viewKontrak() {
    <div class="qk">${QUICK.filter(x => (QUICK_UTAMA.indexOf(x[0]) >= 0 || f.quick === x[0]) && (x[0] !== 'nopic' || can('pic.atur'))).sort((a, c) => (QUICK_UTAMA.indexOf(a[0]) + 1 || 9) - (QUICK_UTAMA.indexOf(c[0]) + 1 || 9)).map(([k, l, fn]) => `<button class="chipf ${f.quick === k ? 'on' : ''}" data-kq="${k}" aria-pressed="${f.quick === k}">${l} <b>${base.filter(fn).length}</b></button>`).join('')}<button class="chipf" id="kqMore" aria-haspopup="menu">Lainnya ${ic('chevD', 's')}</button></div>
    ${adaFilter ? `<div class="af">${aktifF.map(k => `<button class="afc" data-krm="${k}" title="Hapus filter ini">${KF_LABEL[k]}: ${esc(kfNilaiLabel(k, f[k]))} ${ic('x', 's')}</button>`).join('')}<button class="btn sm ghost" id="kreset">Reset filter</button></div>` : ''}
    ${(f.quick === 'nopic' || f.pic === '__none') && can('pic.atur') ? `<div class="note info npic" style="font-size:12.5px">${ic('info', 's')}<span class="tx"><b>${base.filter(b => !b.k.PIC).length.toLocaleString('id-ID')} kontrak belum ber-PIC.</b> Tidak terlihat oleh MASTER tanpa izin Atur PIC dan VIEWER. Centang, lalu <b>Terapkan PIC</b> supaya muncul di PIC-nya.</span>${rows.some(b => !b.k.PIC && !KD.bool(b.k.Arsip)) ? `<button class="btn sm pri" id="kPilihNopic" style="flex:none">Pilih semua tanpa PIC (${rows.filter(b => !b.k.PIC && !KD.bool(b.k.Arsip)).length})</button>` : ''}</div>` : ''}
-   <div class="ktk"><div class="tbl-wrap kt-wrap"><table class="t"><thead><tr>${bolehPilih ? `<th style="width:30px"><span class="row" style="gap:2px;flex-wrap:nowrap"><input type="checkbox" class="chk" id="kselAll" aria-label="Pilih semua di halaman ini">${tip('Centang kontrak untuk atur PIC / UIC sekaligus. Bar aksi muncul setelah ada yang dicentang.')}</span></th>` : ''}${thSort('no')}${thSort('tahap')}${thSort('pic')}<th class="ktu">UIC</th>${thSort('hari')}${thSort('nilai', 'num')}${kolSt ? '<th>Status</th>' : ''}</tr></thead><tbody>
+   <div class="ktk"><div class="tbl-wrap kt-wrap"><table class="t"><thead><tr>${bolehPilih ? `<th style="width:30px"><span class="row" style="gap:2px;flex-wrap:nowrap"><input type="checkbox" class="chk" id="kselAll" aria-label="Pilih semua di halaman ini">${tip('Centang kontrak untuk atur PIC / UIC sekaligus. Bar aksi muncul setelah ada yang dicentang.')}</span></th>` : ''}${thSort('no')}${thSort('tahap')}${thSort('pic')}<th class="ktu">UIC</th>${thSort('hari')}${thSort('nilai', 'num')}${kolSt ? '<th>Status</th>' : ''}${thSort('ubah', 'ktb')}</tr></thead><tbody>
    ${tampil.map(b => { const k = b.k, j = jc(k), pending = D.antre.some(a => a.kid === k.KontrakID);
      return `<tr class="click ${S.drawer === k.KontrakID ? 'sel' : ''} ${D.flash[k.KontrakID] && Date.now() - D.flash[k.KontrakID] < 4000 ? 'flash' : ''}" data-k="${esc(k.KontrakID)}">
      ${bolehPilih ? `<td><input type="checkbox" class="chk rowchk" data-id="${esc(k.KontrakID)}" ${S.sel.has(k.KontrakID) ? 'checked' : ''} aria-label="Pilih ${esc(k.KontrakID)}"></td>` : ''}
@@ -274,10 +283,10 @@ function viewKontrak() {
      <td>${tahapSel(b)}${kendChip(b, 1)}</td>
      <td><div class="row" style="flex-wrap:nowrap;gap:6px">${avatarPic(k.PIC, 1)}<span>${k.PIC ? esc(k.PIC) : '<span class="bd">Belum ada</span>'}</span></div></td><td class="ktu" style="font-size:12px">${esc(k.UIC) || '<span class="dim">—</span>'}</td>
      <td>${ageChipK(b)}</td><td class="num"${k.NilaiKontrak === '' || k.NilaiKontrak == null ? ' title="Belum diisi"' : ''}>${rp(k.NilaiKontrak)}</td>
-     ${kolSt ? `<td><div class="row" style="flex-wrap:nowrap;gap:4px">${statusPill(b)}</div></td>` : ''}</tr>`; }).join('') ||
-     `<tr><td colspan="${(bolehPilih ? 7 : 6) + (kolSt ? 1 : 0)}">${kosong}</td></tr>`}
+     ${kolSt ? `<td><div class="row" style="flex-wrap:nowrap;gap:4px">${statusPill(b)}</div></td>` : ''}${selUbah(k)}</tr>`; }).join('') ||
+     `<tr><td colspan="${(bolehPilih ? 8 : 7) + (kolSt ? 1 : 0)}">${kosong}</td></tr>`}
    </tbody></table></div>
-   <div class="kcards">${tampil.map(b => { const k = b.k, stp = statusPill(b), tulisSt = !(f.st === 'OPEN' && k.StatusKontrak === 'OPEN' && !KD.bool(k.Arsip)); return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no" title="${esc(k.NoKontrak)}">${esc(potongTengah(k.NoKontrak, 30))}</span>${ageChipK(b)}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(kosongBlank(k.JudulKontrak))}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${kendChip(b)}${tulisSt ? stp : ''}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div></div>`; }).join('') || kosong}</div></div>
+   <div class="kcards">${tampil.map(b => { const k = b.k, stp = statusPill(b), tulisSt = !(f.st === 'OPEN' && k.StatusKontrak === 'OPEN' && !KD.bool(k.Arsip)); return `<div class="kc ${S.drawer === k.KontrakID ? 'sel' : ''}" data-kc="${esc(k.KontrakID)}" role="button" tabindex="0"><span class="no" title="${esc(k.NoKontrak)}">${esc(potongTengah(k.NoKontrak, 30))}</span>${ageChipK(b)}<span class="sb"><b style="color:var(--fg);font-weight:500">${esc(custName(k))}</b> · ${esc(kosongBlank(k.JudulKontrak))}</span><div class="ft2">${tahapPill(k.TahapKontrak)}${kendChip(b)}${tulisSt ? stp : ''}<span class="pill p-dim">${k.PIC ? esc(k.PIC) : 'Tanpa PIC'}</span><span class="sp"></span><b class="tnum" style="font-size:12px">${rpShort(Number(k.NilaiKontrak) || 0)}</b></div>${k.UpdatedAt ? `<div class="kcu">Diubah ${esc(wkt(k.UpdatedAt).replace(/^[HK](?=ari ini|emarin)/, c => c.toLowerCase()))}${olehUbah(k).filter(Boolean).map(x => ' · ' + esc(x)).join('')}</div>` : ''}</div>`; }).join('') || kosong}</div></div>
    <div class="pf"><span class="tnum" id="kcount">${rows.length ? `${(H.dari + 1).toLocaleString('id-ID')}–${(H.dari + tampil.length).toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} kontrak` : '0 kontrak'}${jumlahIsi(rows)}<span class="muted ksorttx"> · urut: ${esc(sortTeks())}</span></span><div class="pager">${pagerHtml(H.np)}</div></div>
    ${bolehPilih && S.sel.size ? `<div class="bulk kbk"><b class="tnum">${S.sel.size + ' kontrak dipilih'}</b><span class="sp"></span>
     ${S.sel.size ? `${selArsip().length ? `<button class="btn pri sm" id="bulkRestore">${ic('sync', 's')}Kembalikan ke aktif (${selArsip().length})</button>` : ''}${!selAktif().length ? '' : `${can('pic.atur') ? bulkPicHtml() : ''}
