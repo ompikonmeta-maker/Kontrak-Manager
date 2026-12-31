@@ -41,7 +41,7 @@ function hitungView(kid) {
   });
   if (b) D.view[kid] = ada ? b : D.base[kid]; else delete D.view[kid];
 }
-function hitungSemuaView() { D.view = {}; Object.keys(D.base).forEach(k => { D.view[k] = D.base[k]; }); new Set(D.antre.map(a => a.kid)).forEach(hitungView); }
+function hitungSemuaView() { D.ganti = null; D.view = {}; Object.keys(D.base).forEach(k => { D.view[k] = D.base[k]; }); new Set(D.antre.map(a => a.kid)).forEach(hitungView); }
 const semuaKontrak = () => Object.values(D.view);
 const idAsli = kid => D.petaTemp[kid] || kid;
 const kontrak = kid => D.view[kid] || D.view[D.petaTemp[kid]] || null;

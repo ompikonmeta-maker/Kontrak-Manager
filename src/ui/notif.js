@@ -171,7 +171,7 @@ function dSheet(b) {
           <td><span class="pill ${st[0]}">${st[1]}</span>${pel ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(pel)}</div>` : ''}</td></tr>`; }).join(''); }).join('')}
     ${tidakAda.map(t => { const z = luarFFdi(x, t.TargetID); return `<tr><td><b>${esc(t.Nama)}</b></td><td colspan="5" class="muted">${z ? ketLuarFF(z) : 'belum ditemukan di sheet ini' + (t.TerakhirCek ? '' : ' (belum pernah dicek)')}</td></tr>`; }).join('')}</tbody></table></div>${posHp(x, tidakAda)}`
     : (x.luarFF || []).length ? (x.luarFF || []).map(z => `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
-    : indukSaja(kid) ? catatanInduk(kid)
+    : indukSaja(kid) ? catatanInduk(kid) : asalGanti(kid).length ? catatanGanti(kid)
     : `<div class="note warn" style="font-size:12.5px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit mana pun (dari Cek terakhir). Biasanya karena penulisan nomornya berbeda (samakan dari Antrean), atau sheet belum dicek.</span></div>`;
   const adaLuar = x.posisi.some(p => Object.keys(p.d.t || {}).some(f => p.d.t[f][2] === 'LUAR'));
   // data kontrak dari sheet

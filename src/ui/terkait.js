@@ -12,7 +12,51 @@ const baruPreceding = k => k.SumberAwal === 'PRECEDING' && KD.hariSejak(k.Create
 /** BAKD yang belum punya No. BAKD Perikatan: BAST terkunci. */
 const bakdTanpaNomor = k => k.Grup === 'BAKD' && !KD.adaPerikatan(k) && !KD.bool(k.Arsip);
 /** UPDATE SI yang tampil di sheet unit: induk BAKD & kontrak terkait memakai nilai tersimpan (berawalan "BAST diproses dengan BAKD …"). */
-function siTampil(b) { const k = b.k; return KD.t(k.Grup) || KD.t(k.IndukID) ? KD.t(k.KendalaUmum) + (KD.t(k.KendalaDetil) ? '; ' + KD.t(k.KendalaDetil) : '') : KD.updateSI(b, D.ref); }
+function siTampil(b) { const k = b.k; if (KD.bool(k.Arsip) && KD.t(k.PenggantiID)) return siGanti(b); return KD.t(k.Grup) || KD.t(k.IndukID) ? KD.t(k.KendalaUmum) + (KD.t(k.KendalaDetil) ? '; ' + KD.t(k.KendalaDetil) : '') : KD.updateSI(b, D.ref); }
+
+/* ---------- v5.22.0 · Ganti kontrak: kontrak awal cancel, diganti kontrak lain (Kontrak.PenggantiID) ---------- */
+const penggantiDari = b => (b && KD.bool(b.k.Arsip) && KD.t(b.k.PenggantiID) ? kontrak(b.k.PenggantiID) : null);
+/** Kontrak yang digantikan kontrak ini. Indeks dibuat sekali per muat data; kaitan yang sudah dilepas tidak ikut. */
+function digantikan(kid) {
+  if (!D.ganti) { D.ganti = {}; semuaKontrak().forEach(b => { if (KD.t(b.k.PenggantiID)) (D.ganti[b.k.PenggantiID] = D.ganti[b.k.PenggantiID] || []).push(b.k.KontrakID); }); }
+  return (D.ganti[kid] || []).map(kontrak).filter(b => b && KD.bool(b.k.Arsip) && b.k.PenggantiID === kid);
+}
+/** Semua kontrak awal di belakang kontrak ini (juga pengganti dari pengganti). */
+function asalGanti(kid, lihat) { lihat = lihat || {}; if (lihat[kid]) return []; lihat[kid] = 1; return digantikan(kid).reduce((o, b) => o.concat(b, asalGanti(b.k.KontrakID, lihat)), []); }
+/** Kontrak pengganti yang terakhir (pengganti bisa diganti lagi); kontrak biasa = kontrak itu sendiri. */
+function akhirGanti(b) { let r = b; const lihat = {}; while (penggantiDari(r) && !lihat[r.k.KontrakID]) { lihat[r.k.KontrakID] = 1; r = penggantiDari(r); } return r; }
+/** UPDATE SI di baris sheet nomor awal: mengikuti kontrak pengganti yang terakhir. */
+function siGanti(b) {
+  const r = akhirGanti(b); if (r === b) return KD.updateSI(b, D.ref);
+  const g = KD.salin(r); g.k.KendalaUmum = ''; const awal = SKD.siNomor('GANTI', g), kend = r.k.StatusKontrak !== 'CLOSE' && KD.kendalaAktif(r).length;
+  return awal + (KD.t(r.k.IndukID) ? ', ' : kend ? ' kendala ' : ' tahap ') + siTampil(r);
+}
+const tautK = b => `<button type="button" class="golink mono" data-bukak="${esc(b.k.KontrakID)}">${esc(b.k.NoKontrak)}</button>`;
+/** Pita di kepala detail: kontrak awal ↔ kontrak pengganti, bisa diklik. */
+function gantiBanner(b) {
+  const p = penggantiDari(b), l = digantikan(b.k.KontrakID), o = [];
+  if (KD.bool(b.k.Arsip) && KD.t(b.k.PenggantiID)) o.push(`<div class="note warn" id="dGanti" style="margin-top:12px">${ic('link', 's')}<span class="tx"><b>Cancel. Diganti dengan kontrak ${p ? tautK(p) : esc(b.k.PenggantiID)}</b>. Riwayat, BAST dan SO/MI kontrak ini tetap tersimpan. ${p ? 'Baris nomor ini di sheet unit terus diisi, mengikuti kontrak penggantinya.' : 'Kontrak penggantinya sudah masuk arsip tahunan.'}</span></div>`);
+  if (l.length) o.push(`<div class="note info" id="dMenggantikan" style="margin-top:12px">${ic('link', 's')}<span class="tx">Menggantikan kontrak ${l.map(tautK).join(', ')} (cancel).</span></div>`);
+  return o.join('');
+}
+const catatanGanti = kid => `<div class="note info" style="font-size:12.5px">${ic('info', 's')}<span class="tx">Nomor ini belum ada di sheet unit. Sheet masih memakai nomor awal <b>${esc(asalGanti(kid).map(b => b.k.NoKontrak).join(', '))}</b>; baris itu yang diisi, mengikuti kontrak ini.</span></div>`;
+/** Dua centang Ganti kontrak / Adendum kontrak; hanya satu yang aktif. id = awalan id kotaknya. */
+function centangNomor(id, pilih, kunci) {
+  const x = (j, l, s) => `<label class="cekn"><input type="checkbox" class="chk" id="${id}${j}" data-jn="${j}" ${pilih === j ? 'checked' : ''} ${j === 'GANTI' && kunci ? 'disabled' : ''}><span><b>${l}</b><small>${j === 'GANTI' && kunci ? esc(kunci) : s}</small></span></label>`;
+  return `<div class="ceknomor" role="group" aria-label="Jenis nomor baru">${x('GANTI', 'Ganti kontrak', 'Kontrak awal cancel, diganti kontrak lain. Kontrak awal tidak dihapus.')}${x('ADENDUM', 'Adendum kontrak', 'Kontrak yang sama, nomornya berubah karena amandemen.')}</div>`;
+}
+function ikatCentang(root, fn) { const l = [...root.querySelectorAll('[data-jn]')]; l.forEach(c => { c.onchange = () => { if (c.checked) l.forEach(o => { if (o !== c) o.checked = false; }); fn(c.checked ? c.dataset.jn : ''); }; }); }
+/** Kenapa kontrak ini belum bisa diganti ('' = bisa). Server memeriksa lagi. */
+function kunciGanti(k) {
+  return k.StatusKontrak === 'CLOSE' ? 'Kontrak ini sudah Closed, jadi tidak bisa diganti.' : KD.t(k.Grup) ? 'Ini nomor kelompok, bukan kontrak.' : KD.t(k.IndukID) ? `Kontrak ini ikut ${k.Ikut === 'PRECEDING' ? 'kontrak preceding' : namaGrup(k)}. Keluarkan dulu, baru diganti.` : '';
+}
+/** Kirim ke server; hasil = kontrak awal (cancel) + kontrak pengganti. */
+async function kirimGanti(kid, no) {
+  const lama = kontrak(kid).k.NoKontrak, r = await call('ganti.atur', { kid, no });
+  terimaHasilGrup(r); delete S.updDraft[kid]; delete S.posisi[kid]; delete S.riw[kid];
+  toast(r.dibuat ? `${lama} diganti ${r.baru.k.NoKontrak}. Kontrak baru dibuat, BAST mulai dari tahap awal.` : `${lama} diganti ${r.baru.k.NoKontrak}, yang sudah ada di SKM.`);
+  return r;
+}
 
 function chipTerkait(b) {
   const k = b.k, o = [];
@@ -154,7 +198,7 @@ function bindTerkait(root, b, ro) {
 }
 
 /* ---------- form Tambah / Ubah kontrak ---------- */
-/** Tambah kontrak: "BAKD / BAST Eksepsi (opsional)". Ubah kontrak: "No. kontrak adendum (baru)". */
+/** Tambah kontrak: "BAKD / BAST Eksepsi (opsional)". Ubah kontrak: "No. kontrak baru" + centang Ganti kontrak / Adendum kontrak (v5.22.0). */
 function kformTerkaitHtml(F, O) {
   if (!O) {
     const g = daftarGrup(), gb = F.grupBaru || {};
@@ -168,8 +212,16 @@ function kformTerkaitHtml(F, O) {
   }
   const k = O.k, boleh = String(S.me.role || '').toUpperCase() === 'ADMIN' || (KD.t(S.me.alias) && KD.t(S.me.alias) === KD.t(k.PIC));
   if (KD.t(k.Grup) || !boleh) return '';
-  return `<div class="sect"><div class="eyebrow">Adendum</div>
-   <label class="of"><span>No. kontrak adendum (baru)</span><input class="inp mono" id="fAdd" value="${esc(F.adendum || '')}" maxlength="120" autocomplete="off" placeholder="isi hanya bila ada adendum"><small>Nomor sekarang <span class="mono">${esc(k.NoKontrak)}</span> disimpan sebagai <b>nomor sebelum adendum</b> (adendum ke-${KD.adendumKe(O) + 1}). Baris sheet unit yang masih memakai nomor lama tetap dikenali. Nilai yang berubah diisi di kotak Nilai kontrak.</small></label></div>`;
+  return `<div class="sect"><div class="eyebrow">Nomor berganti</div>
+   <label class="of"><span>No. kontrak baru</span><input class="inp mono" id="fAdd" value="${esc(F.adendum || '')}" maxlength="120" autocomplete="off" placeholder="isi hanya bila nomornya berganti"><small>Nomor awal <span class="mono">${esc(k.NoKontrak)}</span> tetap tersimpan dan tetap bisa dicari.</small></label>
+   <div id="fJnBox" ${KD.t(F.adendum) ? '' : 'hidden'}><div class="muted" style="font-size:12.5px;margin:4px 0 8px">Pilih salah satu.</div>${centangNomor('fJn', F.jenisNomor || '', kunciGanti(k))}<div class="muted" id="fJnKet" style="font-size:12.5px;margin-top:8px" aria-live="polite"></div></div></div>`;
+}
+/** Akibat pilihan, satu kalimat di bawah centang. */
+function ketNomorBaru(F) {
+  const no = KD.t(F.adendum), O = S.kfmOrig, ada = dupeLokal(no);
+  if (F.jenisNomor === 'ADENDUM') return ada ? '' : `Kontraknya tetap satu. Nomornya jadi <span class="mono">${esc(no)}</span> (adendum ke-${KD.adendumKe(O) + 1}). Nilai yang berubah diisi di kotak Nilai kontrak.`;
+  if (F.jenisNomor !== 'GANTI') return '';
+  return ada ? `<span class="mono">${esc(ada.k.NoKontrak)}</span> sudah ada di SKM (${esc(ada.k.KontrakID)}). Hanya dikaitkan, datanya tidak ditimpa.` : `Kontrak <span class="mono">${esc(no)}</span> dibuat baru: customer, judul, tahun, nilai, PIC dan SO/MI disalin. BAST mulai dari tahap awal.`;
 }
 function bindKFormTerkait(root, F) {
   const q = s => root.querySelector(s);
@@ -177,7 +229,11 @@ function bindKFormTerkait(root, F) {
   if (q('#fgJenis')) q('#fgJenis').onchange = () => { F.grupBaru.jenis = q('#fgJenis').value; renderKForm(false); };
   if (q('#fgNilai')) q('#fgNilai').oninput = () => { const el = q('#fgNilai'); if (/^[\d.]*$/.test(el.value)) el.value = ribuan(el.value.replace(/\./g, '')); F.grupBaru.nilai = el.value.replace(/\./g, ''); };
   if (q('#fgPer')) q('#fgPer').oninput = () => { F.grupBaru.perikatan = q('#fgPer').value; };
-  if (q('#fAdd')) q('#fAdd').oninput = () => { F.adendum = q('#fAdd').value; };
+  if (q('#fAdd')) {
+    const segar = () => { const ada = !!KD.t(F.adendum); q('#fJnBox').hidden = !ada; q('#fJnKet').innerHTML = ada ? ketNomorBaru(F) : ''; };
+    q('#fAdd').oninput = () => { F.adendum = q('#fAdd').value; segar(); };
+    ikatCentang(root, j => { F.jenisNomor = j; segar(); root.querySelectorAll('.ferr').forEach(e => e.remove()); }); segar();
+  }
 }
 /** Simpan kontrak baru yang langsung masuk BAKD / BAST Eksepsi (lewat server). */
 async function simpanKontrakGrup(F, f, err) {

@@ -103,7 +103,7 @@ function posisiSheetHtml(kid) {
   if (!p) return `<div id="posSheet" class="muted" style="font-size:12px;margin-top:10px"><span class="bspin" style="width:10px;height:10px"></span> Memuat posisi di sheet unit…</div>`;
   return `<div id="posSheet" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">${p.posisi.length ? p.posisi.map(x => `<div class="note info" style="font-size:12px">${ic('sync', 's')}<span class="tx"><b>${esc(x.Nama)}</b> · tab ${esc(x.Tab)} · baris ${x.Baris.map(esc).join(', ') || '—'} · terakhir ditulis ${esc(waktuPendek(x.Waktu))}${x.Nilai.KENDALA_UMUM ? ` · <span class="mono">${esc(x.Nilai.KENDALA_UMUM)}</span>` : ''}</span></div>`).join('')
     : (p.luarFF || []).length ? p.luarFF.map(z => `<div class="note warn" style="font-size:12px">${ic('warn', 's')}<span class="tx"><b>${esc(z.Nama)}</b>: ${ketLuarFF(z)}.</span></div>`).join('')
-    : indukSaja(kid) ? catatanInduk(kid)
+    : indukSaja(kid) ? catatanInduk(kid) : asalGanti(kid).length ? catatanGanti(kid)
     : `<div class="note warn" style="font-size:12px">${ic('warn', 's')}<span class="tx">Belum ditemukan di sheet unit yang sudah ditulis (biasanya penulisan nomornya berbeda, atau SKM belum menulis ke sheet itu).</span></div>`}
    ${p.push.length ? `<details><summary class="muted" style="cursor:pointer;font-size:12px;font-weight:600">Riwayat di sheet unit bulan ini (${p.push.length})</summary><div class="tbl-wrap" style="margin-top:6px"><table class="t" style="font-size:12px"><thead><tr><th>Waktu</th><th>Sheet · baris</th><th>Kolom</th><th>Lama → baru</th></tr></thead><tbody>
      ${p.push.map(r => `<tr><td class="tnum">${esc(waktuPendek(r.Waktu))}</td><td>${esc((p.nama[r.TargetID] || r.TargetID).split(' ')[0])} · ${esc(r.Baris)}</td><td>${esc(labelField(r.Field))}</td><td class="mono" style="font-size:12.5px"><span class="diff-old">${esc(r.NilaiLama) || 'Kosong'}</span> → <span class="diff-new">${esc(r.NilaiBaru) || 'Kosong'}</span></td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>`;
@@ -905,8 +905,23 @@ function bindAntrian() {
   };
   const gantiNomor = a => {
     const opsiK = kontrakAktif().slice(0, 3000).map(x => `<option value="${esc(x.k.KontrakID)}">${esc(x.k.NoKontrak)} · ${esc(custName(x.k))}</option>`).join('');
-    modal('Ini kontrak lama, ganti nomor', `<div class="muted">Nomor <span class="mono">${esc(a.NoKontrak)}</span> dari sheet akan dikenali sebagai kontrak di bawah, dan dicatat sebagai nomor lainnya.</div><label class="of"><span>Kontraknya di SKM (ketik nomor atau nama)</span><input class="inp" id="anK" list="anKl" placeholder="K-000123"><datalist id="anKl">${opsiK}</datalist></label>`,
-      [{ l: 'Batal' }, { l: 'Samakan', pri: true, fn: async d => { const kid = d.querySelector('#anK').value.trim(); if (!kontrak(kid)) { toast('Pilih kontrak dari daftar (ID K-…).', true); return false; } try { const r = await call('antrian.alias', { id: a.AntrianID, kid, saring: S.antrF }); D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); selesaiPilih([a.AntrianID]); pakaiAntr(r); toast('Nomor disimpan sebagai nomor lain dari ' + kid + '.'); } catch (e) { modalGagal(e); } } }]);
+    let jenis = '';
+    modal('Ini kontrak lama, ganti nomor', `<div class="muted">Nomor <span class="mono">${esc(a.NoKontrak)}</span> dari sheet milik kontrak di bawah.</div><label class="of"><span>Kontraknya di SKM (ketik nomor atau nama)</span><input class="inp" id="anK" list="anKl" placeholder="K-000123"><datalist id="anKl">${opsiK}</datalist></label>
+      ${centangNomor('anJn', '', '')}<div class="muted" id="anKet" style="font-size:12.5px" aria-live="polite"></div>`,
+      [{ l: 'Batal' }, { l: 'Simpan', pri: true, fn: async d => {
+        const kid = d.querySelector('#anK').value.trim(), b = kontrak(kid); if (!b) { toast('Pilih kontrak dari daftar (ID K-…).', true); return false; }
+        const kunci = jenis === 'GANTI' ? kunciGanti(b.k) : ''; if (kunci) { toast(kunci, true); return false; }
+        if (jenis && D.antre.some(x => x.kid === kid)) { toast('Perubahan sebelumnya di kontrak itu masih disimpan. Coba lagi sebentar.', true); return false; }
+        const lama = b.k.NoKontrak;
+        try {
+          const r = await call('antrian.alias', { id: a.AntrianID, kid, jenis, saring: S.antrF });
+          if (r.bundles) terimaHasilGrup(r); else { D.base[r.bundle.k.KontrakID] = r.bundle; hitungSemuaView(); }
+          delete S.posisi[kid]; selesaiPilih([a.AntrianID]); pakaiAntr(r);
+          toast(jenis === 'GANTI' ? `${lama} cancel, diganti ${r.baru.k.NoKontrak}.` : jenis === 'ADENDUM' ? `Adendum dicatat. Nomor ${lama} sekarang ${r.bundle.k.NoKontrak}.` : 'Nomor disimpan sebagai nomor lain dari ' + kid + '.');
+        } catch (e) { modalGagal(e); return false; } } }]);
+    const d = document.querySelector('#overlay-root .scrim:last-child'), ket = () => { const b = kontrak(d.querySelector('#anK').value.trim()), no = `<span class="mono">${b ? esc(b.k.NoKontrak) : 'Kontrak awal'}</span>`;
+      d.querySelector('#anKet').innerHTML = jenis === 'GANTI' ? `${no} jadi CANCEL dan diganti nomor dari Antrean.` : jenis === 'ADENDUM' ? `Nomor dari Antrean jadi nomor adendum ${no}.` : 'Tanpa centang: hanya beda penulisan, seperti sekarang.'; };
+    ikatCentang(d, j => { jenis = j; ket(); }); d.querySelector('#anK').addEventListener('input', ket); ket();
   };
   if ($a('#anDaftar')) $a('#anDaftar').onclick = () => daftarkan([...S.antrSel]);
   if ($a('#anAbai')) $a('#anAbai').onclick = () => abaikan([...S.antrSel]);

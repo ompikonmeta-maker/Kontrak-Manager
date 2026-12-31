@@ -32,7 +32,7 @@ const buat = (g, t, no, f) => ok(g.api(t, 'kontrak.op', { op: 'kontrak.buat', da
 test('KD: awalan UPDATE SI, pecah sel, peran hitung', () => {
   assert.equal(KD.awalanSI('BAKD', 'BAKD/12', { nilai: 'Kompulir' }), 'BAST diproses dengan BAKD BAKD/12 tahap Kompulir');
   assert.equal(KD.awalanSI('PRECEDING', 'P-1', { nilai: 'Revisi', kondisi: 'KENDALA:REV' }), 'BAST Preceding P-1 kendala Revisi');
-  assert.equal(KD.awalanSI('ADENDUM', 'ADD-1', { nilai: 'Kompulir' }), 'BAST diproses berdasarkan nomor kontrak addendum ADD-1 tahap Kompulir');
+  assert.equal(KD.awalanSI('ADENDUM', 'ADD-1', { nilai: 'Kompulir' }), 'Kontrak adendum ADD-1 tahap Kompulir');
   assert.deepEqual(KD.pecahSel('KL-001 / KL-002; KL-003\nKL-004'), ['KL-001', 'KL-002', 'KL-003', 'KL-004']);
   const list = [
     { KontrakID: 'K-1', Grup: 'BAKD', NilaiKontrak: '900' }, { KontrakID: 'K-2', IndukID: 'K-1', Ikut: 'BAKD', NilaiKontrak: '900' },

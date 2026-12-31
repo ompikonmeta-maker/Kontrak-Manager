@@ -19,7 +19,8 @@ var Repo = (function () {
       'CustID', 'EndCustID', 'CustMirip',
       'IndukID', 'Ikut', 'Grup', 'KodeGrup',
       'PicPindah',     // v5.21.1: "PIC lama → PIC baru" dari perpindahan PIC otomatis terakhir (KD.picPindah)
-      'UbahAkhir'],    // v5.21.2: "akun~waktu~apa", perubahan terakhir selain pembagian PIC (KD.ubahAkhir)
+      'UbahAkhir',     // v5.21.2: "akun~waktu~apa", perubahan terakhir selain pembagian PIC (KD.ubahAkhir)
+      'PenggantiID'],  // v5.22.0: Ganti kontrak → KontrakID penggantinya (kontrak ini cancel & diarsipkan; baris sheet-nya mengikuti pengganti)
                          // v5.10.0: kontrak terkait (pengikut → induk BAKD/Eksepsi/preceding) · v5.9.0: nama customer baku (tab Customer) + nama mirip yang menunggu keputusan
     OrderInternal: ['OrderID', 'KontrakID', 'JenisOrder', 'NoOrder', 'NoOrderNorm', 'JenisLayanan', 'JenisPekerjaan', 'JumlahLokasi', 'Keterangan', 'Dihapus',
       'CreatedAt', 'CreatedBy', 'UpdatedAt', 'UpdatedBy', 'Version'],

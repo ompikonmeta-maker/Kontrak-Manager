@@ -131,7 +131,7 @@ AKSI['notif.putus'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
   var data = {}; try { data = JSON.parse(n0.Data || '{}'); } catch (e) { data = {}; }
   if (pilih === 'TETAP_FF' && data.field && data.tab) {
     // sel kolom yang diisi SKM: jejak dihapus → Update berikutnya menulis lagi nilai SKM (SO-FF)
-    var js = Repo.semua('JejakSel').map(bersih_), sisa = js.filter(function (j) { return !(j.TargetID === n0.TargetID && j.Tab === data.tab && j.KontrakID === n0.KontrakID && j.Field === data.field); });
+    var js = Repo.semua('JejakSel').map(bersih_), sisa = js.filter(function (j) { return !(j.TargetID === n0.TargetID && j.Tab === data.tab && j.KontrakID === (data.asal || n0.KontrakID) && j.Field === data.field); });
     if (sisa.length !== js.length) Repo.gantiSemua('JejakSel', sisa);
   }
   Notif.selesai(function (r) { return r.Kunci === n0.Kunci; }, 'PUTUS:' + pilih, ctx.user.Username);

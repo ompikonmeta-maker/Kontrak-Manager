@@ -22,6 +22,7 @@ const artiIstilah = (...k) => k.map(x => `<b>${x}</b>: ${esc(ISTILAH[x])}`).join
 const namaBast = id => { const m = /-B(\d+)$/.exec(String(id || '')); return m ? 'BAST ' + m[1] : String(id || ''); };
 function kelompokSI(v) {
   let x = String(v || '').trim(); if (!x) return '';
+  x = x.replace(/^Kontrak (?:pengganti|adendum) \S.*? (?:kendala|tahap) /, '');
   x = x.replace(/^BAST (?:diproses dengan BAKD|Preceding|diproses berdasarkan nomor kontrak addendum) .+? (?:kendala|tahap) /, '');
   x = x.split(';')[0].replace(/\s+tanggal\b.*$/i, '').trim();
   if (/^BAST DONE$/i.test(x)) return labelTahap('BAST_DONE') === 'BAST_DONE' ? 'BAST Done' : labelTahap('BAST_DONE');
@@ -87,7 +88,12 @@ function cocokCari(b, q) {
   if ((teksCari(k) + ' ' + k.PIC).toLowerCase().indexOf(ql) >= 0) return true;
   if (qn.length >= 4 && String(k.NoKontrakNorm).indexOf(qn) >= 0) return true;
   if (KD.hidup(b.order).some(o => String(o.NoOrder).toLowerCase().indexOf(ql) >= 0)) return true;
-  return !!aliasCocok(b, q);
+  return !!aliasCocok(b, q) || !!asalCocok(b, q);
+}
+/** v5.22.0: nomor kontrak awal yang dicari → kontrak penggantinya ikut ditemukan. */
+function asalCocok(b, q) {
+  const ql = q.toLowerCase(), qn = KD.normKey(q);
+  return asalGanti(b.k.KontrakID).find(x => String(x.k.NoKontrak).toLowerCase().indexOf(ql) >= 0 || (qn.length >= 4 && String(x.k.NoKontrakNorm).indexOf(qn) >= 0) || !!aliasCocok(x, q)) || null;
 }
 /* v5.5.0 · isi mentah "(blank)" dari impor ditampilkan "Kosong" (5A); nomor sangat panjang dipotong di tengah (11J); kendala = chip oranye (3D) */
 const kosongBlank = v => /^\s*\(?blank\)?\s*$/i.test(String(v == null ? '' : v)) && String(v).trim() ? 'Kosong' : v;
@@ -194,7 +200,8 @@ function olehUbah(k) {
 }
 const selUbah = k => { const u = ubahK(k); return `<td class="ktb" title="${esc(u.waktu + (u.apa ? ' · ' + u.apa : ''))}"><span class="tnum">${esc(wkt(u.waktu))}</span>${olehUbah(k).filter(Boolean).map(x => `<span class="sub" title="${esc(x + (u.apa ? ' · ' + u.apa : ''))}">${esc(x)}</span>`).join('')}</td>`; };
 function aliasHit(b) {
-  const a = aliasCocok(b, S.kf.q.trim()); if (!a) return '';
+  const q = S.kf.q.trim(), a = aliasCocok(b, q);
+  if (!a) { const x = q && String(b.k.NoKontrak).toLowerCase().indexOf(q.toLowerCase()) < 0 && asalCocok(b, q); return x ? `<span class="ahit">${ic('link', 's')}<span>Menggantikan <span class="mono">${tandai(x.k.NoKontrak, q)}</span> (cancel)</span></span>` : ''; }
   return `<span class="ahit">${ic('sync', 's')}<span>Ditemukan lewat <b>nomor lama</b> <span class="mono">${tandai(a.NoAsli, S.kf.q.trim())}</span> · ${SUMBER_ALIAS[a.Sumber] || a.Sumber} ${esc(wkt(a.CreatedAt))} oleh ${esc(namaUser(a.CreatedBy))}</span></span>`;
 }
 
@@ -203,8 +210,9 @@ const PER_HAL = 40;
 const KF_LABEL = { tahap: 'Tahap', kend: 'Kendala aktif', ku: 'UPDATE SI', pic: 'PIC', uic: 'UIC', cust: 'Jenis customer', seg: 'Segment', sheet: 'Sheet unit', pop: 'Populasi', bln: 'Sertim AR' };   // bln (v5.20.1): dari batang Takeout / kartu Close bulan ini di Beranda
 /* v5.17.3 · filter Sheet unit. S.ada = { TargetID: Set(angka ID kontrak) } dari sheet.ringkas (Cek terakhir tiap sheet); null = belum dimuat. */
 const nomorKid = kid => Number(String(kid).replace(/^K-0*/, ''));
-const sheetDari = kid => { const n = nomorKid(kid); return (D.targets || []).filter(t => S.ada && S.ada[t.TargetID] && S.ada[t.TargetID].has(n)).length; };
-function cocokSheet(kid, v) { if (!S.ada) return true; if (v === '__none') return !sheetDari(kid); if (v === '__banyak') return sheetDari(kid) > 1; const s = S.ada[v]; return !!s && s.has(nomorKid(kid)); }
+const nomorSheet = kid => [kid].concat(asalGanti(kid).map(b => b.k.KontrakID)).map(nomorKid);   // v5.22.0: kontrak pengganti = baris nomor awalnya
+const sheetDari = kid => { const l = nomorSheet(kid); return (D.targets || []).filter(t => S.ada && S.ada[t.TargetID] && l.some(n => S.ada[t.TargetID].has(n))).length; };
+function cocokSheet(kid, v) { if (!S.ada) return true; if (v === '__none') return !sheetDari(kid); if (v === '__banyak') return sheetDari(kid) > 1; const s = S.ada[v]; return !!s && nomorSheet(kid).some(n => s.has(n)); }
 function opsiSheet() {
   if (!S.ada) return `<option value="">${S.adaGagal ? 'Gagal dimuat. Buka Filter lagi' : 'Memuat…'}</option>`;
   const ts = D.targets || []; return opsi(ts.map(t => [t.TargetID, t.Nama + (t.Aktif ? '' : ' (nonaktif)')]).concat(ts.length > 1 ? [['__banyak', '(Ada di lebih dari satu sheet)']] : [], [['__none', '(Tidak ada di sheet mana pun)']]), S.kf.sheet, 'Semua');
@@ -419,7 +427,7 @@ function diarsipCocok(q) {
   if (q.length < 3 || S.kf.st === 'ARSIP') return '';
   const xs = semuaKontrak().filter(b => KD.bool(b.k.Arsip) && cocokCari(b, q));
   if (!xs.length) return '';
-  return `<div class="card arsres"><h2>${ic('log', 's')} Kontrak diarsipkan <small>${xs.length} cocok · diarsipkan manual (mis. dobel/batal), tidak ikut daftar &amp; sinkron${can('kontrak.update') ? ' · bisa dikembalikan dari panel detail' : ''}</small></h2>
+  return `<div class="card arsres"><h2>${ic('log', 's')} Kontrak diarsipkan <small>${xs.length} cocok · diarsipkan manual (mis. dobel/batal/diganti), tidak ikut daftar${can('kontrak.update') ? ' · bisa dikembalikan dari panel detail' : ''}</small></h2>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Kontrak</th><th>Status</th><th>Alasan arsip</th><th>PIC</th></tr></thead><tbody>
    ${xs.slice(0, 30).map(b => `<tr class="click" data-k="${esc(b.k.KontrakID)}"><td><span class="no">${esc(b.k.NoKontrak)}</span><span class="sub"><b style="color:var(--fg);font-weight:600">${esc(custName(b.k))}</b> · ${esc(b.k.JudulKontrak)}</span>${aliasHit(b)}</td><td>${statusPill(b)}</td><td class="muted">${esc(b.k.AlasanArsip || '—')}</td><td>${esc(b.k.PIC || '—')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -573,7 +581,7 @@ function renderDrawer(opening, swap) {
 ${KD.bool(k.Arsip) ? `<div class="of" style="min-width:210px;margin-top:8px"><span>PIC ${tip('Kontrak diarsipkan: kembalikan ke aktif dulu untuk mengubah.', 1)}</span><div style="font-weight:600;padding:12px 12px 4px">${esc(k.PIC || 'Belum ada PIC')}</div></div>` : `<label class="of" style="min-width:210px;margin-top:8px"><span>PIC ${tip(infoPic(k), 1)}</span><select class="inp" id="dpic" ${!lama && can('pic.atur') && !KD.bool(k.Arsip) && !ikutGrup(k) ? '' : 'disabled'} ${ikutGrup(k) ? `title="PIC ikut ${esc(namaGrup(k))}"` : ''}>${opsi(picList().concat(k.PIC && picList().indexOf(k.PIC) < 0 ? [k.PIC] : []), k.PIC, '— Tanpa PIC —')}</select>${tandaSv(k.KontrakID, 'PIC')}</label>`}
       </div>
       ${k.InfoSumber ? `<button type="button" class="dsrc" id="dsrc" title="${esc(k.InfoSumber)}">${ic('sync', 's')}<span><b>Dari sheet unit:</b> ${esc(k.InfoSumber)}</span>${ic('chevR', 's')}</button>` : ''}
-     ${aliasBanner(b)}${lamaBanner(b)}${KD.bool(k.Arsip) ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx"><b>Diarsipkan · ${esc(KD.LABEL_ARSIP[KD.jenisArsip(k)] === 'Kendala' ? 'karena kendala' : KD.LABEL_ARSIP[KD.jenisArsip(k)])}</b>: ${esc(k.AlasanArsip)}. ${KD.jenisArsip(k) === 'PINDAH' ? 'Ke sheet unit hanya ditulis sekali: UIC ' + esc(k.UIC) + ' dan UPDATE SI dikosongkan. Bila kontrak kembali ke FF, klik <b>Buka lagi</b>.' : (KD.arsipTulis(k) ? 'Nilai akhirnya ditulis sekali ke sheet unit, lalu dilewati.' : 'Tidak dikirim ke sheet unit.') + ' ' + (KD.jenisArsip(k) === 'KENDALA' ? 'Bila ternyata tetap butuh BAST, klik <b>Buka lagi</b>.' : 'Tidak tampil di daftar dan tidak bisa diubah sampai dikembalikan.')}</span></div>` : ''}
+     ${aliasBanner(b)}${lamaBanner(b)}${gantiBanner(b)}${KD.bool(k.Arsip) && !KD.t(k.PenggantiID) ? `<div class="note warn" style="margin-top:12px">${ic('warn', 's')}<span class="tx"><b>Diarsipkan · ${esc(KD.LABEL_ARSIP[KD.jenisArsip(k)] === 'Kendala' ? 'karena kendala' : KD.LABEL_ARSIP[KD.jenisArsip(k)])}</b>: ${esc(k.AlasanArsip)}. ${KD.jenisArsip(k) === 'PINDAH' ? 'Ke sheet unit hanya ditulis sekali: UIC ' + esc(k.UIC) + ' dan UPDATE SI dikosongkan. Bila kontrak kembali ke FF, klik <b>Buka lagi</b>.' : (KD.arsipTulis(k) ? 'Nilai akhirnya ditulis sekali ke sheet unit, lalu dilewati.' : 'Tidak dikirim ke sheet unit.') + ' ' + (KD.jenisArsip(k) === 'KENDALA' ? 'Bila ternyata tetap butuh BAST, klik <b>Buka lagi</b>.' : 'Tidak tampil di daftar dan tidak bisa diubah sampai dikembalikan.')}</span></div>` : ''}
      </div>
      <div class="dtabs" role="tablist">${[['detail', 'Detail']].concat(KD.t(k.Grup) ? [['anggota', 'Kontrak <span class="pill p-dim" style="font-size:12.5px;padding:0 7px">' + anggotaDari(k.KontrakID).length + '</span>']] : [], [['sheet', 'Sheet unit'], ['riwayat', 'Riwayat']]).map(([v, l]) => { const nn = v === 'sheet' && S.notif ? S.notif.list.filter(n => n.KontrakID === k.KontrakID && ['DIUBAH_LUAR', 'PINDAH_UIC', 'KEMBALI_FF', 'DATA_BERUBAH'].indexOf(n.Jenis) >= 0).length : 0;
        return `<button role="tab" data-dtab="${v}" class="${S.dtab === v ? 'on' : ''}">${l}${nn ? ` <span class="pill p-warn" style="font-size:12.5px;padding:0 7px">${nn}</span>` : ''}</button>`; }).join('')}</div>
@@ -656,7 +664,7 @@ function dProses(b, ro) {
     <div class="card"><h2>Tampil di sheet unit ${tip('Beginilah tulisan yang akan muncul di sheet unit. Kalau ada kendala, kendalanya ditulis lebih dulu.', 1)}</h2>
      <div class="muted" style="font-size:12.5px;margin-top:-6px">Akan ditulis ke sheet seperti ini (tanggal mengikuti format sheet):</div>
      <div class="push">
-      <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(k.UIC) || '—'}</span></div>
+      <div class="pushrow"><span class="k">UIC</span><span class="v">${esc(akhirGanti(b).k.UIC) || '—'}</span></div>
       <div class="pushrow main"><span class="k">UPDATE SI</span><span class="v" id="dpushSI">${esc(siTampil(b))}</span></div>
      </div>
      ${posisiSheetHtml(k.KontrakID)}</div>
@@ -747,6 +755,8 @@ function kalimatLog(l, kid) {
       return (/baku baru/.test(c) ? `mencatat <b>${v(l.baru)}</b> sebagai nama baku ${sp} baru` : `menyamakan nama ${sp} ke nama baku <b>${v(l.baru)}</b>`) + ek; }
     // v5.10.0: kontrak saling terkait
     case 'ADENDUM': return `mencatat <b>${esc(l.catatan || 'adendum')}</b>: nomor ${v(l.lama)} → <b>${v(l.baru)}</b>`;
+    case 'GANTI_KONTRAK': return l.field === 'Menggantikan' ? `mencatat kontrak ini sebagai pengganti <b>${esc(l.lama)}</b>` : `mengganti kontrak ini dengan <b>${esc(l.baru)}</b>. Kontrak ini cancel, tidak dihapus`;
+    case 'LEPAS_GANTI': return 'melepas kaitan ke kontrak pengganti';
     case 'GABUNG_GRUP': return `memasukkan kontrak ke <b>${esc(l.field)} ${esc(l.baru)}</b>`;
     case 'TAUT_PRECEDING': return `menautkan ke kontrak preceding <b>${esc(l.baru)}</b>`;
     case 'KELUAR_GRUP': return `mengeluarkan kontrak dari ${esc(l.lama)}`;
@@ -1026,6 +1036,7 @@ function bukaArsipModal(b, luar) {   // luar = dari tombol notif (PIC tidak pind
   const kid = b.k.KontrakID, kend = KD.arsipBukaPic(b.k), pindah = KD.jenisArsip(b.k) === 'PINDAH';
   modal(kend ? 'Buka lagi ' + esc(kid) + '?' : 'Kembalikan ' + esc(kid) + ' dari arsip?', (pindah ? `<div class="muted" style="font-size:13px">Kontrak kembali ke FF: UIC <b>SO-FF</b>, Update detil dikosongkan, kontrak aktif lagi. Status FF ditulis lagi ke sheet unit pada penulisan berikutnya.</div>`
       : kend ? `<div class="muted" style="font-size:13px">Kendala ${esc(b.k.AlasanArsip)} diselesaikan, UIC kembali <b>SO-FF</b>, Update detil dikosongkan, kontrak aktif lagi.</div>` : '<div class="muted" style="font-size:13px">Kontrak kembali tampil di daftar aktif.</div>') +
+      (KD.t(b.k.PenggantiID) ? `<div class="note info" style="font-size:12.5px">${ic('info', 's')}<span class="tx">Kaitan ke kontrak pengganti <span class="mono">${esc((kontrak(b.k.PenggantiID) || { k: { NoKontrak: b.k.PenggantiID } }).k.NoKontrak)}</span> dilepas. Kontrak penggantinya tetap ada.</span></div>` : '') +
       `<label class="of"><span>Keterangan (boleh kosong)</span><input class="inp" id="mUa" maxlength="200" placeholder="mis. dikonfirmasi PIC Mansol: kembali ke FF"></label>`,
     [{ l: 'Batal' }, { l: kend ? 'Buka lagi' : 'Kembalikan', pri: true, fn: d => { delete S.updDraft[kid]; const da = { catatan: d.querySelector('#mUa').value.trim() }; if (jalankanOp('kontrak.unarsip', kid, luar ? da : dariDetail(da))) { toast(kend ? kid + ' dibuka lagi.' : kid + ' dikembalikan dari arsip.'); renderDrawer(false); } } }]);
 }
@@ -1146,7 +1157,7 @@ function dupeLokal(no) {
 /** v5.13.1: di HP yang bergulir panelnya (.drawer), di laptop isinya (.dbody). Dulu selalu .dbody → di HP form meloncat ke atas setiap digambar ulang. */
 const gulungForm = root => root && root.querySelector(layarHP() ? '.drawer' : '.dbody');
 /** Pesan salah → kotaknya (urutan penting: yang lebih khusus dulu). */
-const KF_KOTAK = [[/adendum/i, '#fAdd'], [/perikatan/i, '#fgPer'], [/nilai total/i, '#fgNilai'], [/pilih jenis/i, '#fgJenis'], [/no\. order|jenis order|lokasi order/i, '#fSoTeks,[data-o][data-f="NoOrder"]'],
+const KF_KOTAK = [[/adendum|nomor baru|ganti kontrak/i, '#fAdd'], [/perikatan/i, '#fgPer'], [/nilai total/i, '#fgNilai'], [/pilih jenis/i, '#fgJenis'], [/no\. order|jenis order|lokasi order/i, '#fSoTeks,[data-o][data-f="NoOrder"]'],
   [/^(no\. kontrak|nomor)/i, '#fNo'], [/judul/i, '#fJudul'], [/tahun/i, '#fTahun'], [/nilai kontrak/i, '#fNilai'], [/jumlah lokasi/i, '#fLok']];
 /** v5.13.1: salah isi → kotaknya merah, pesan tepat di bawahnya, form bergulir ke sana (dulu pesan ada di dasar form, tidak terlihat di HP). */
 function tunjukErrForm(m) {
@@ -1229,6 +1240,18 @@ function bindKForm() {
   bindKFormTerkait(root, F);
   q('#kfSave').onclick = simpanKontrak;
 }
+/** v5.22.0: simpan Ganti kontrak (lewat server). Perubahan lain di form disimpan sendiri dulu, supaya jelas masuk ke kontrak yang mana. */
+async function simpanGanti(F, O, f, no, err) {
+  const kid = O.k.KontrakID, lain = KD.FIELD_KONTRAK.some(c => String(f[c] ?? '') !== String(O.k[c] ?? '')) || F.soTeks.trim() !== KD.hidup(O.order).map(o => KD.teksOrder(o)).join(', ');
+  if (lain) return err('Ada isian lain yang juga berubah. Kosongkan nomor baru, Simpan dulu, lalu buka form ini lagi untuk Ganti kontrak.');
+  if (D.antre.some(a => a.kid === kid)) return err('Perubahan sebelumnya masih disimpan. Tunggu sebentar, lalu Ganti kontrak lagi.');
+  const btn = document.querySelector('#kform-root #kfSave'); if (btn) busy(btn, true, 'Menyimpan…');
+  try {
+    const r = await kirimGanti(kid, no); closeKForm();
+    if (S.page === 'kontrak') rerenderKontrak(); if (typeof perbaruiBadge === 'function') perbaruiBadge();
+    setTimeout(() => openDrawer(r.baru.k.KontrakID), 320);
+  } catch (e) { if (btn) busy(btn, false); err(e.pesan || e.message || String(e)); }
+}
 function simpanKontrak() {
   const F = S.kfm, O = S.kfmOrig, err = m => { renderKForm(false); tunjukErrForm(m); };
   const d = dupeLokal(F.NoKontrak);
@@ -1236,7 +1259,13 @@ function simpanKontrak() {
   const f = {}; KD.FIELD_KONTRAK.forEach(c => { if (c in F) f[c] = F[c]; });
   if (!O && F.grup) { delete f.NilaiKontrak; delete f.PIC; return simpanKontrakGrup(F, f, err); }   // v5.10.0
   const add = O ? KD.t(F.adendum) : '';
-  if (add) { const da = dupeLokal(add); if (da) return err(`No. kontrak adendum sudah terdaftar sebagai ${da.k.KontrakID}.`); if (KD.normKey(F.NoKontrak) !== O.k.NoKontrakNorm) return err('Koreksi nomor dan adendum tidak bisa sekaligus. Simpan salah satu dulu.'); }
+  if (add) {
+    if (KD.normKey(add) === O.k.NoKontrakNorm) return err('Nomor baru sama dengan nomor sekarang.');
+    if (F.jenisNomor !== 'GANTI' && F.jenisNomor !== 'ADENDUM') return err('Pilih dulu: Ganti kontrak atau Adendum kontrak.');
+    if (KD.normKey(F.NoKontrak) !== O.k.NoKontrakNorm) return err('Koreksi nomor dan nomor baru tidak bisa sekaligus. Simpan salah satu dulu.');
+    if (F.jenisNomor === 'GANTI') return simpanGanti(F, O, f, add, err);
+    const da = dupeLokal(add); if (da) return err(`No. kontrak adendum sudah terdaftar sebagai ${da.k.KontrakID}.`);
+  }
   try {
     if (!O) {
       const kid = jalankanOp('kontrak.buat', null, { f, orders: F.orders, buatBast: F.buatBast, dokTagih: F.buatBast ? (F.dokTagih || '') : '' }, { lempar: true });

@@ -93,16 +93,33 @@ function syncLogTerbaru_(n) {
 }
 /** Indeks kontrak untuk pencocokan nomor: aktif (bundle), nomor lama, arsip tahunan, diarsipkan manual. */
 function indeksSync_() {
-  var semuaB = bundleSemua_(), byNorm = {}, out = {};
+  var semuaB = bundleSemua_(), byNorm = {}, out = {}, alias = Repo.semua('KontrakAlias'), milik = {};
+  alias.forEach(function (a) { milik[a.AliasNorm] = a.KontrakID; });
   Object.keys(semuaB).forEach(function (kid) { var b = semuaB[kid], ada = byNorm[b.k.NoKontrakNorm]; if (!ada || (KD.jenisArsip(ada.k) === 'DOBEL' && KD.bool(ada.k.Arsip))) byNorm[b.k.NoKontrakNorm] = b; });   // nomor sama: yang digabung (Dobel) kalah
   Repo.semua('Indeks').forEach(function (r) { if (r.Lokasi && r.Lokasi !== 'AKTIF') out[r.NoKontrakNorm] = { status: 'ARSIP', kid: r.KontrakID }; });
   // F4b.2: diarsipkan "Selesai" / karena kendala → nilai akhirnya tetap ditulis sekali (lalu dilewati lewat jejak sel); Dobel/Batal → dilewati
-  var stArsip = function (b) { return !KD.bool(b.k.Arsip) ? { status: 'AKTIF', bundle: b } : KD.arsipTulis(b.k) ? { status: 'AKTIF', bundle: b, arsip: true, pindah: KD.jenisArsip(b.k) === 'PINDAH' } : { status: 'DIARSIPKAN', kid: b.k.KontrakID, dobel: KD.jenisArsip(b.k) === 'DOBEL' }; };
+  var dasar = function (b) { return !KD.bool(b.k.Arsip) ? { status: 'AKTIF', bundle: b } : KD.arsipTulis(b.k) ? { status: 'AKTIF', bundle: b, arsip: true, pindah: KD.jenisArsip(b.k) === 'PINDAH' } : { status: 'DIARSIPKAN', kid: b.k.KontrakID, dobel: KD.jenisArsip(b.k) === 'DOBEL' }; };
+  // v5.22.0 · Ganti kontrak: baris nomor awal terus diisi, mengikuti kontrak penggantinya (tahap, kendala, UIC, BAST)
+  var stArsip = function (b) {
+    if (!KD.t(b.k.PenggantiID) || !KD.bool(b.k.Arsip)) return dasar(b);
+    var r = b, lihat = {};
+    while (r && KD.t(r.k.PenggantiID) && KD.bool(r.k.Arsip) && !lihat[r.k.KontrakID]) {
+      lihat[r.k.KontrakID] = 1; r = semuaB[r.k.PenggantiID];
+      if (r && KD.bool(r.k.Arsip) && KD.jenisArsip(r.k) === 'DOBEL') r = semuaB[milik[r.k.NoKontrakNorm]];   // pengganti digabung ke kontrak lain
+    }
+    var x = r && !lihat[r.k.KontrakID] ? dasar(r) : null;
+    if (!x || x.status !== 'AKTIF') return { status: 'DIARSIPKAN', kid: b.k.KontrakID };   // pengganti sudah pindah ke arsip tahunan (nilai akhirnya sudah tertulis) / dibatalkan
+    var k = {}, c; for (c in b.k) k[c] = b.k[c];
+    ['TahapKontrak', 'StatusKontrak', 'KendalaDetil', 'UIC', 'PIC', 'PerluVerifikasi', 'Arsip', 'JenisArsip'].forEach(function (f) { k[f] = r.k[f]; });
+    k.KendalaUmum = SKD.siNomor('GANTI', r);
+    x.bundle = { k: k, bast: r.bast, kend: r.kend, order: b.order, alias: b.alias, riwayatKid: r.k.KontrakID }; x.ganti = r.k.KontrakID; x.gantiNo = r.k.NoKontrak;
+    return x;
+  };
   Object.keys(byNorm).forEach(function (nk) { out[nk] = stArsip(byNorm[nk]); });
-  Repo.semua('KontrakAlias').forEach(function (a) {
+  alias.forEach(function (a) {
     if (out[a.AliasNorm] && !out[a.AliasNorm].dobel) return;   // v4.7.0: nomor kontrak dobel yang sudah digabung → dikenali sebagai kontrak tujuan
     var b = semuaB[a.KontrakID];
-    if (b) { out[a.AliasNorm] = stArsip(b); if (a.Sumber === 'ADENDUM') out[a.AliasNorm].adendum = true; }   // v5.10.0: nomor sebelum adendum
+    if (b) { out[a.AliasNorm] = stArsip(b); if (a.Sumber === 'ADENDUM' && !out[a.AliasNorm].ganti) out[a.AliasNorm].adendum = true; }   // v5.10.0: nomor sebelum adendum
   });
   return out;
 }
@@ -779,14 +796,24 @@ AKSI['antrian.daftar'] = { izin: 'kontrak.daftar', ubah: true, fn: function (ctx
   out.bundles = bundles; out.antrian = ctx.payload.ringkas ? null : daftarAntrian_(ctx.payload.saring);   // ringkas: kiriman di tengah (mendaftarkan >100 nomor)
   return out;
 } };
-/** Nomor di sheet = kontrak yang sudah ada dengan penulisan berbeda → simpan sebagai nomor lama (alias). */
+/** v5.22.0: nomor yang baru dicatat (adendum / kontrak pengganti) keluar dari Antrean. Hasil: jumlah baris yang keluar. */
+function antrianKeluar_(nk, kid, status, ctx) {
+  var ubah = {}, n = 0;
+  Repo.semua('Antrian').forEach(function (a) { if (a.NoKontrakNorm === nk && (a.Status === 'BARU' || a.Status === 'MIRIP')) { ubah[a.AntrianID] = { Status: status, KontrakID: kid, DiprosesOleh: ctx.user.Username, DiprosesPada: Repo.sekarang() }; n++; } });
+  if (n) { Repo.ubahBanyak('Antrian', ubah); try { tutupAntrian_(); Notif.simpan(); } catch (e) { Notif.lupakan(); } }
+  return n;
+}
+/** Nomor di sheet = kontrak yang sudah ada dengan penulisan berbeda → simpan sebagai nomor lama (alias). v5.22.0: jenis GANTI / ADENDUM = nomor baru kontrak itu. */
 AKSI['antrian.alias'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) {
   var a = Repo.cari('Antrian', String(ctx.payload.id || '')), kid = String(ctx.payload.kid || '');
   wajib_(a && (a.Status === 'BARU' || a.Status === 'MIRIP'), 'Nomor ini sudah diproses.');
   var row = Repo.besarBaca('Kontrak', kid); wajib_(row, 'Kontrak tidak ditemukan.', 'TIDAK_ADA'); cekTerlihat_(ctx, row);
+  var jenis = String(ctx.payload.jenis || '');
+  if (jenis === 'GANTI') { var rg = gantiKontrak_(ctx, kid, a.NoKontrak); rg.antrian = daftarAntrian_(ctx.payload.saring); return rg; }
   var semuaB = bundleSemua_(), lama = semuaB[kid];
   lama.alias = Repo.semua('KontrakAlias').filter(function (x) { return x.KontrakID === kid; }).map(bersih_);
-  var hasil = KD.jalankan('alias.tambah', lama, { NoAsli: a.NoKontrak, sumber: 'ANTRIAN', catatan: 'dari Antrean ' + a.AntrianID }, ctxKD_(ctx));
+  if (jenis === 'ADENDUM') { var da = cariNomor_(a.NoKontrakNorm, kid); if (da) throw Repo.galat('DOBEL', 'No. kontrak adendum: ' + pesanDobel_(da)); }
+  var hasil = jenis === 'ADENDUM' ? KD.jalankan('kontrak.ubah', lama, { f: {}, adendum: a.NoKontrak }, ctxKD_(ctx)) : KD.jalankan('alias.tambah', lama, { NoAsli: a.NoKontrak, sumber: 'ANTRIAN', catatan: 'dari Antrean ' + a.AntrianID }, ctxKD_(ctx));
   var seq = terapkanHasil_(lama, hasil, ctx);
   Repo.ubah('Antrian', a.AntrianID, { Status: 'DIALIASKAN', KontrakID: kid, DiprosesOleh: ctx.user.Username, DiprosesPada: Repo.sekarang() });
   return { bundle: hasil.bundle, seq: seq, antrian: daftarAntrian_(ctx.payload.saring) };

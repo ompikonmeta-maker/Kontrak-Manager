@@ -148,6 +148,13 @@ var SKD = (function () {
     var f = s(fmt) || 'dd/MM/yyyy';
     return f.replace('yyyy', m[1]).replace('MMM', BLN[+m[2] - 1]).replace('MM', m[2]).replace('dd', m[3]);
   }
+  /** v5.22.0: UPDATE SI di baris sheet yang masih memakai nomor awal. jenis GANTI | ADENDUM; b = kontrak yang benar (pengganti / sesudah adendum). */
+  function siNomor(jenis, b) {
+    var k = b.k, awal = (jenis === 'GANTI' ? 'Kontrak pengganti ' : 'Kontrak adendum ') + t(k.NoKontrak), dep = s(k.KendalaUmum);
+    if (!dep) return awal;
+    if (t(k.IndukID) || t(k.Grup)) return awal + ', ' + dep;   // sudah berawalan BAKD / preceding
+    return awal + (s(k.StatusKontrak) !== 'CLOSE' && (b.kend || []).some(function (x) { return x.Status === 'AKTIF'; }) ? ' kendala ' : ' tahap ') + dep;
+  }
   function hidup(r) { return (r || []).filter(function (x) { return s(x.Dihapus).toUpperCase() !== 'TRUE'; }); }
   /** Nilai satu field TULIS untuk satu kontrak (sama untuk semua target, §8.4). null = jangan tulis (alarm). */
   function nilaiField(b, field, ref, o, hit) {
@@ -156,11 +163,7 @@ var SKD = (function () {
     if (field === 'UPDATE_SI') {
       if (!k.KendalaUmum) return null;
       var dep = s(k.KendalaUmum);
-      // v5.10.0: baris sheet masih memakai nomor sebelum adendum → "BAST diproses berdasarkan nomor kontrak addendum [no] tahap/kendala …"
-      if (hit && hit.adendum && !t(k.IndukID) && !t(k.Grup)) {
-        var kend = s(k.StatusKontrak) !== 'CLOSE' && (b.kend || []).some(function (x) { return x.Status === 'AKTIF'; });
-        dep = 'BAST diproses berdasarkan nomor kontrak addendum ' + t(k.NoKontrak) + ' ' + (kend ? 'kendala ' : 'tahap ') + dep;
-      }
+      if (hit && hit.adendum) dep = siNomor('ADENDUM', b);   // baris sheet masih memakai nomor sebelum adendum → "Kontrak adendum [no] tahap/kendala …"
       return dep + (t(k.KendalaDetil) ? '; ' + t(k.KendalaDetil) : '');   // F4a.2: "Kendala/Tahap; Update detil"
     }
     if (field === 'KENDALA_UMUM') return k.KendalaUmum ? s(k.KendalaUmum) : null;
@@ -178,7 +181,7 @@ var SKD = (function () {
       return cl.length + '/' + bast.length + ' BAST' + (lok ? ' · ' + cak + '/' + lok + ' lokasi' : '');
     }
     if (field.indexOf('TGL_TAHAP:') === 0) {
-      var kode = field.slice(10), rw = (o.riwayat || []).filter(function (r) { return r.KontrakID === k.KontrakID && r.KodeTahap === kode; }).map(function (r) { return s(r.Masuk); }).sort();
+      var kode = field.slice(10), rw = (o.riwayat || []).filter(function (r) { return r.KontrakID === (b.riwayatKid || k.KontrakID) && r.KodeTahap === kode; }).map(function (r) { return s(r.Masuk); }).sort();
       return rw.length ? fmtTanggal(rw[rw.length - 1], o.fmtTgl) : '';
     }
     return '';
@@ -360,7 +363,7 @@ var SKD = (function () {
 
   return { TIDAK_ADA: TIDAK_ADA, fieldLama: fieldLama, normHeader: normHeader, normKey: normKey, huruf: huruf, FIELD: FIELD, infoField: infoField, arahField: arahField, sarankan: sarankan,
            cariBarisHeader: cariBarisHeader, petakan: petakan, validasi: validasi, polaRegex: polaRegex, tabCocok: tabCocok, pilihTab: pilihTab,
-           fmtTanggal: fmtTanggal, nilaiField: nilaiField, multiNomor: multiNomor, pecahSel: pecahSel, cekMulti: cekMulti, rencana: rencana,
+           fmtTanggal: fmtTanggal, nilaiField: nilaiField, siNomor: siNomor, multiNomor: multiNomor, pecahSel: pecahSel, cekMulti: cekMulti, rencana: rencana,
            SARING: SARING, bukanFF: bukanFF, longgar: longgar, daftarCari: daftarCari, saringAntrian: saringAntrian };
 })();
 if (typeof module !== 'undefined') module.exports = SKD;

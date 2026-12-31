@@ -66,7 +66,7 @@ test('UI v5.10.0: BAKD dari daftar, detail induk & kontrak terkait, adendum, pre
     const c = KN(g, 'KL.C/2026').KontrakID;
     await page.evaluate(kid => openDrawer(kid), c); await page.waitForSelector('#sheet-root #editK');
     await page.click('#sheet-root #editK'); await page.waitForSelector('#kform-root #fAdd');
-    await page.fill('#kform-root #fAdd', 'KL.C-ADD1/2026'); await page.click('#kform-root #kfSave');
+    await page.fill('#kform-root #fAdd', 'KL.C-ADD1/2026'); await page.check('#kform-root #fJnADENDUM'); await page.click('#kform-root #kfSave');
     await tunggu(page, () => !document.querySelector('#kform-root'));
     await tunggu(page, kid => { const x = D.base[kid]; return x && x.k.NoKontrak === 'KL.C-ADD1/2026' && !D.antre.length; }, c);
     assert.equal(KN(g, 'KL.C-ADD1/2026').KontrakID, c);

@@ -83,7 +83,7 @@ function notifSinkron_(id, r, galat) {
   var kirim = function (o) { cur[o.kunci] = 1; if (o.buat !== false) Notif.kirim(o); };
   urut.forEach(function (kid) {
     var g = grup[kid], x0 = g.first, b0 = perBaris[x0.r] || { baca: {}, sel: {} }, hit = r.idx[SKD.normKey(x0.raw)] || {};
-    var aktif = hit.status === 'AKTIF' && hit.bundle, k = aktif ? hit.bundle.k : null;
+    var aktif = hit.status === 'AKTIF' && hit.bundle, k = aktif ? hit.bundle.k : null, kidN = hit.ganti || kid, ketG = hit.ganti ? ' (diganti ' + hit.gantiNo + ')' : '';   // v5.22.0: notif baris nomor awal → kontrak penggantinya
     var tulis = {};
     if (aktif) (x0.sel || []).forEach(function (s) { tulis[s.field] = [s.now, s.next === undefined || s.next === null ? '' : s.next, s.act]; });
     else Object.keys(b0.sel || {}).forEach(function (f) { tulis[f] = [String(b0.sel[f].v || ''), '', x0.st]; });
@@ -94,22 +94,22 @@ function notifSinkron_(id, r, galat) {
       g.rows.forEach(function (row) {
         (row.sel || []).forEach(function (s) {
           if (s.act !== 'LUAR' || lihat[s.field + '|' + s.now]) return; lihat[s.field + '|' + s.now] = 1;
-          var lok = k.NoKontrak + ' · ' + t.Nama + ' · tab ' + r.tab + ' baris ' + row.r + ' · ' + (judulKol[s.field] || labelFieldSrv_(s.field)) + ' (' + (huruf[s.field] || '') + ')';
+          var lok = k.NoKontrak + ketG + ' · ' + t.Nama + ' · tab ' + r.tab + ' baris ' + row.r + ' · ' + (judulKol[s.field] || labelFieldSrv_(s.field)) + ' (' + (huruf[s.field] || '') + ')';
           if (open && s.field === 'UIC' && !ffIsh(s.now))
-            kirim({ jenis: 'PINDAH_UIC', kunci: 'PINDAH|' + id + '|' + kid + '|UIC|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: 'Kontrak dipindah ke unit lain di sheet',
+            kirim({ jenis: 'PINDAH_UIC', kunci: 'PINDAH|' + id + '|' + kidN + '|UIC|' + s.now, untuk: Notif.gabung(pic, admin), kid: kidN, tid: id, judul: 'Kontrak dipindah ke unit lain di sheet',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Konfirmasi ke PIC unit terkait. Sel tidak ditimpa SKM.',
-              data: { tab: r.tab, r: row.r, field: 'UIC', now: s.now, saran: uicDariSheet_(s.now, tj) } });
+              data: { tab: r.tab, r: row.r, field: 'UIC', now: s.now, asal: kid, saran: uicDariSheet_(s.now, tj) } });
           else if (open)
-            kirim({ jenis: 'DIUBAH_LUAR', kunci: 'LUAR|' + id + '|' + kid + '|' + s.field + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: labelFieldSrv_(s.field) + ' diubah di luar SKM',
+            kirim({ jenis: 'DIUBAH_LUAR', kunci: 'LUAR|' + id + '|' + kidN + '|' + s.field + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kidN, tid: id, judul: labelFieldSrv_(s.field) + ' diubah di luar SKM',
               pesan: 'Ada yang mengubah kolom ' + (judulKol[s.field] || labelFieldSrv_(s.field)) + ' langsung di sheet. SKM tidak menimpanya. Cek dan pilih mana yang benar. ' + lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '.', data: { tab: r.tab, r: row.r, field: s.field, now: s.now } });
           else if (s.field === 'UIC' && ffIsh(s.now))
-            kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kid + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kid, tid: id, judul: KD.bool(k.Arsip) && k.StatusKontrak !== 'CLOSE' ? 'Kontrak diarsipkan ditandai FF lagi di sheet' : 'Kontrak Closed ditandai FF lagi di sheet',
+            kirim({ jenis: 'KEMBALI_FF', kunci: 'KFF|' + id + '|' + kidN + '|' + s.now, untuk: Notif.gabung(pic, admin), kid: kidN, tid: id, judul: KD.bool(k.Arsip) && k.StatusKontrak !== 'CLOSE' ? 'Kontrak diarsipkan ditandai FF lagi di sheet' : 'Kontrak Closed ditandai FF lagi di sheet',
               pesan: lok + ': "' + s.next + '" → "' + s.now + '" · ' + pelaku(row.r, s.field) + '. Konfirmasi ke PIC unit terkait kenapa kontrak ini dibuka lagi.', data: { tab: r.tab, r: row.r, now: s.now, lokasi: 'AKTIF' } });
         });
       });
       // data kontrak berubah di sheet (dibanding Cek sebelumnya); data SKM dianggap tetap
       var p0 = prev[kid];
-      if (open) Object.keys(BANDING_).forEach(function (f) {
+      if (open && !hit.ganti) Object.keys(BANDING_).forEach(function (f) {
         var v = (b0.baca || {})[f]; if (v === undefined || !String(v).trim()) return;
         var skm = nilaiSkm_(hit.bundle, f); if (!String(skm).trim() || samaNilai_(f, v, skm)) return;
         var pv = p0 && p0.b ? p0.b[f] : undefined, berubah = pv !== undefined && String(pv).trim() && !samaNilai_(f, pv, v);
@@ -144,10 +144,10 @@ function notifSinkron_(id, r, galat) {
   // baris kontrak OPEN yang kini di luar filter FF (kolom penanda diganti unit lain)
   (r.luar || []).forEach(function (x) {
     var h = r.idx[SKD.normKey(x.kunci)]; if (!h || h.status !== 'AKTIF' || h.bundle.k.StatusKontrak === 'CLOSE' || h.arsip || grup[h.bundle.k.KontrakID]) return;   // masih ada baris FF → bukan pindah
-    var k = h.bundle.k;
-    kirim({ jenis: 'PINDAH_UIC', kunci: 'PINDAH|' + id + '|' + k.KontrakID + '|FILTER|' + String(x.fv || '').trim(), untuk: Notif.gabung(Notif.pic(k.PIC), admin), kid: k.KontrakID, tid: id,
+    var k = h.bundle.k, kn = h.ganti || k.KontrakID;
+    kirim({ jenis: 'PINDAH_UIC', kunci: 'PINDAH|' + id + '|' + kn + '|FILTER|' + String(x.fv || '').trim(), untuk: Notif.gabung(Notif.pic(k.PIC), admin), kid: kn, tid: id,
       judul: 'Kontrak dipindah ke unit lain di sheet',
-      pesan: k.NoKontrak + ' · ' + t.Nama + ' · tab ' + r.tab + ' baris ' + x.r + ' · kolom ' + (filter ? filter.judul : '') + ': "' + String(x.fv || '').trim() + '" (bukan FF). SKM berhenti menulis baris ini. Konfirmasi ke PIC unit terkait.',
+      pesan: k.NoKontrak + (h.ganti ? ' (diganti ' + h.gantiNo + ')' : '') + ' · ' + t.Nama + ' · tab ' + r.tab + ' baris ' + x.r + ' · kolom ' + (filter ? filter.judul : '') + ': "' + String(x.fv || '').trim() + '" (bukan FF). SKM berhenti menulis baris ini. Konfirmasi ke PIC unit terkait.',
       data: { tab: r.tab, r: x.r, filter: true, now: String(x.fv || '').trim(), judulFilter: filter ? filter.judul : '', saran: uicDariSheet_(x.fv, tj) } });
   });
   Notif.selesai(function (n) { return n.TargetID === id && JENIS_SHEET_.indexOf(n.Jenis) >= 0 && !cur[n.Kunci]; });

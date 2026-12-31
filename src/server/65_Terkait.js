@@ -4,6 +4,7 @@
  *   BAKD / BAST Eksepsi : satu kontrak "induk" (Kontrak.Grup = BAKD|EKSEPSI, KodeGrup = BAKD-0007 / EKS-0003) memegang BAST;
  *                  kontrak terkait (Ikut = BAKD|EKSEPSI, IndukID) menyalin tahap, status, UPDATE SI, nilai total & PIC dari induk.
  *   Preceding    : kendala "BAST Preceding" di kontrak perpanjangan → kontrak preceding (induk); perpanjangan Ikut = PRECEDING.
+ *   Ganti kontrak (v5.22.0) : kontrak awal cancel & diarsipkan, PenggantiID = kontrak benarnya; baris sheet nomor awal mengikuti pengganti (indeksSync_).
  * Pengikut tidak punya proses BAST sendiri (KD menolak op BAST/kendala); server menyalin dari induk setiap induk berubah (ikutInduk_).
  */
 var KOL_IKUT_ = ['TahapKontrak', 'StatusKontrak', 'SisaLokasi', 'KendalaUmum', 'KendalaDetil', 'TglStatusBerubah', 'TglClose', 'UIC', 'NilaiKontrak', 'PIC', 'NoKontrak', 'KodeGrup'];
@@ -218,6 +219,53 @@ AKSI['preceding.atur'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx
   var seq = Repo.feedTambah({ bundles: [indukB, pb] });
   return { induk: indukB, bundles: [indukB, pb], dibuat: dibuat, seq: seq };
 } };
+
+/**
+ * v5.22.0 · Ganti kontrak: kontrak `kid` cancel dan diganti kontrak bernomor `no`. Kontrak awal diarsipkan (riwayat, BAST, SO/MI tetap), PenggantiID = kontrak pengganti.
+ * Nomor sudah ada di SKM → hanya dikaitkan. Belum ada → dibuat, data & SO/MI disalin, BAST mulai dari tahap awal. Semua syarat dicek sebelum ada yang ditulis.
+ */
+function gantiKontrak_(ctx, kid, no) {
+  var c = ctxKD_(ctx), ref = c.ref, pb = bundleKid_(kid), k0; no = KD.t(no);
+  wajibAktif_(pb, kid); cekTerlihat_(ctx, pb.k); k0 = pb.k;
+  wajib_(String(c.role).toUpperCase() === 'ADMIN' || (KD.t(c.alias) && KD.t(c.alias) === KD.t(k0.PIC)), 'Hanya ADMIN atau PIC kontrak ini yang bisa mencatat ganti kontrak.', 'IZIN_DITOLAK');
+  wajib_(no, 'Isi nomor kontrak barunya dulu.'); wajib_(no.length <= 120, 'No. kontrak baru terlalu panjang.');
+  wajib_(KD.normKey(no) !== k0.NoKontrakNorm, 'Nomor baru sama dengan nomor sekarang.');
+  wajib_(!KD.t(k0.IndukID), k0.NoKontrak + ' sedang ikut ' + (k0.Ikut === 'PRECEDING' ? 'kontrak preceding' : KD.LABEL_IKUT[k0.Ikut] + ' ' + k0.KodeGrup) + '. Keluarkan dulu, baru diganti.', 'SUDAH_IKUT');
+  wajib_(!KD.t(k0.Grup), k0.NoKontrak + ' adalah nomor ' + KD.LABEL_GRUP[k0.Grup] + ', tidak bisa diganti dari sini.', 'SUDAH_IKUT');
+  wajib_(k0.StatusKontrak !== 'CLOSE', k0.NoKontrak + ' sudah Closed, jadi tidak bisa diganti.', 'SUDAH_CLOSE');
+  var ikutP = pengikut_(kid), ada = cariNomor_(KD.normKey(no)), baruB = null, hB = null, dibuat = !ada;
+  if (ada) {
+    wajib_(ada.KontrakID !== kid, 'Nomor itu sudah tercatat sebagai nomor lain dari kontrak ini sendiri.');
+    wajib_(ada.lokasi === 'AKTIF', 'Kontrak ' + no + ' tersimpan di arsip ' + String(ada.lokasi).replace('ARSIP_', '') + '. Buka kembali dulu dari arsip.', 'DI_ARSIP');
+    baruB = bundleKid_(ada.KontrakID); wajibAktif_(baruB, ada.KontrakID); cekTerlihat_(ctx, baruB.k);
+    wajib_(!KD.t(baruB.k.Grup), 'Kontrak ' + no + ' adalah nomor ' + KD.LABEL_GRUP[baruB.k.Grup] + ', bukan kontrak.', 'SUDAH_IKUT');
+    wajib_(baruB.k.IndukID !== kid, 'Kontrak ' + no + ' masih ikut kontrak ini sebagai preceding. Lepas preceding dulu, baru diganti.', 'SUDAH_IKUT');
+    wajib_(!ikutP.length || !KD.t(baruB.k.IndukID), ikutP.length + ' kontrak lain ikut ' + k0.NoKontrak + ' sebagai preceding, sedangkan ' + no + ' sendiri ikut kontrak lain. Lepas preceding dulu.', 'SUDAH_IKUT');
+    no = baruB.k.NoKontrak;
+  } else {
+    var f = {}; ['JudulKontrak', 'TahunProject', 'Populasi', 'NamaPelanggan', 'EndCustomer', 'Segment', 'NilaiKontrak', 'JumlahLokasi', 'PIC', 'SOBelum'].forEach(function (x) { f[x] = k0[x]; });
+    f.NoKontrak = no; f.UIC = 'SO-FF'; f.JudulKontrak = KD.t(k0.JudulKontrak) || no;
+    hB = KD.jalankan('kontrak.buat', null, { f: f, orders: KD.hidup(pb.order), sumber: 'GANTI', catatan: 'menggantikan ' + k0.NoKontrak }, c);
+    baruB = hB.bundle;
+  }
+  // kontrak awal: kendala CANCEL (mengarsipkan). Tanpa BAST / kendala CANCEL nonaktif → diarsipkan sebagai Batal.
+  var kc = ref.KD.CANCEL, h = kc && kc.Aktif && KD.hidup(pb.bast).length ? KD.jalankan('kendala.pilih', pb, { Jenis: 'CANCEL', UpdateDetil: 'diganti dengan kontrak ' + no, UIC: KD.t(k0.UIC) || 'SO-FF' }, c)
+    : { bundle: KD.salin(pb), log: [], riwayat: [], alias: [] }, k = h.bundle.k, ket = 'diganti dengan kontrak ' + no;
+  if (!KD.bool(k.Arsip)) { k.Arsip = 'TRUE'; k.JenisArsip = 'BATAL'; h.log.push({ aksi: 'ARSIP_KONTRAK', entitas: 'Kontrak', id: kid, field: 'Arsip', lama: 'tidak', baru: 'ya', catatan: ket }); }
+  k.AlasanArsip = (k.JenisArsip === 'KENDALA' ? kc.Label : 'Batal') + ' — ' + ket;
+  k.PenggantiID = baruB.k.KontrakID; k.UbahAkhir = KD.tulisUbahAkhir(c.user, c.now, 'Ganti kontrak');
+  k.UpdatedAt = c.now; k.UpdatedBy = c.user; k.Version = String(Domain.num(k0.Version, 0) + 1);
+  h.log.unshift({ aksi: 'GANTI_KONTRAK', entitas: 'Kontrak', id: kid, field: 'Diganti', lama: k0.NoKontrak, baru: no, catatan: dibuat ? 'kontrak pengganti baru' : 'kontrak pengganti sudah ada di SKM' });
+
+  if (hB) terapkanHasil_(null, hB, ctx, { tanpaFeed: true });
+  Repo.tulisLog({ user: c.user, aksi: 'GANTI_KONTRAK', entitas: 'Kontrak', id: baruB.k.KontrakID, field: 'Menggantikan', lama: k0.NoKontrak, baru: no, catatan: k0.KontrakID });
+  // kontrak yang ikut kontrak awal sebagai preceding → ikut kontrak pengganti
+  var kontrak = ikutP.map(function (x) { return jadikanPengikut_(bundleKid_(x.KontrakID), baruB, 'PRECEDING', ctx, ref, 'preceding ' + k0.NoKontrak + ' diganti'); });
+  terapkanHasil_(pb, h, ctx, { tanpaFeed: true });
+  var n = antrianKeluar_(KD.normKey(no), baruB.k.KontrakID, dibuat ? 'DIDAFTARKAN' : 'DIALIASKAN', ctx), bundles = [baruB, h.bundle];
+  return { baru: baruB, bundles: bundles, kontrak: kontrak, dibuat: dibuat, seq: Repo.feedTambah({ bundles: bundles, kontrak: kontrak, muatRef: n > 0 }) };
+}
+AKSI['ganti.atur'] = { izin: 'kontrak.update', ubah: true, fn: function (ctx) { return gantiKontrak_(ctx, String(ctx.payload.kid || ''), ctx.payload.no); } };
 
 /** v5.10.0 · migrasi data: kendala bawaan "BAST Preceding". */
 function migrasiF510_(catatan, oleh) {

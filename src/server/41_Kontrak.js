@@ -364,6 +364,7 @@ AKSI['kontrak.op'] = { izin: 'kontrak.lihat', ubah: true, fn: function (ctx) {
     if (hasil.kosong) return { bundle: lama, seq: Repo.seq(), tempKid: p.tempKid || '' };
   }
   var seq = terapkanHasil_(lama, hasil, ctx);
+  if (hasil.adendum && antrianKeluar_(hasil.bundle.k.NoKontrakNorm, hasil.bundle.k.KontrakID, 'DIALIASKAN', ctx)) seq = Repo.feedTambah({ muatRef: true });
   return { bundle: hasil.bundle, seq: seq, tempKid: p.tempKid || '', ikut: hasil.ikut || [], adendum: hasil.adendum || 0 };
 } };
 

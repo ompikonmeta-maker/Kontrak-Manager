@@ -1510,3 +1510,12 @@ mark.cr{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 1px}
   .grp .pr .pp:empty{display:none}
 }
 @container grp (max-width:560px){.grp .pr{grid-template-areas:"bar ck pm pa" "bar ck pt pt" "bar ck pp pp"}}
+
+/* v5.22.0 · centang Ganti kontrak / Adendum kontrak */
+.ceknomor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cekn{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--soft);cursor:pointer;min-height:44px}
+.cekn .chk{flex:none;margin-top:2px}
+.cekn b{display:block;font-size:13.5px} .cekn small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+.cekn:has(:checked){box-shadow:inset 0 0 0 2px var(--teal)}
+.cekn:has(:disabled){cursor:not-allowed}
+@media(max-width:560px){.ceknomor{grid-template-columns:minmax(0,1fr)}}

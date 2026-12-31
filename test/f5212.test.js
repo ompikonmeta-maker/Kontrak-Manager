@@ -31,9 +31,9 @@ test('migrasi skema 17: yang tertutup pembagian PIC dikembalikan dari Log, yang 
   op(t, kid[1], 'kontrak.pic', { PIC: 'omPik' });                                                                                                          // hanya dibagi PIC
   op(tu, kid[2], 'kontrak.ubah', { f: { NilaiKontrak: '5' } });                                                                                             // terakhir memang Unggul
   R.flushLog(); const kolom = 'UbahAkhir', lain = () => kid.map(k => { const x = Object.assign({}, K(g, k)); delete x[kolom]; delete x._row; return x; }), dulu = J(lain()), c2 = K(g, kid[2]).UbahAkhir;
-  const sh = g.ctx.SpreadsheetApp.openById(R.idDb()).getSheetByName('Kontrak'), n = sh.getLastColumn(); assert.equal(sh.getRange(1, n, 1, 1).getValues()[0][0], kolom);
-  const ulang = () => { sh.getRange(1, n, sh.getLastRow(), 1).setValues(Array.from({ length: sh.getLastRow() }, () => [''])); g.props.SKEMA_TERPASANG = '16'; R.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '16' }); R.ubah('_Meta', 'F5212_DATA', { Nilai: '' }); R.lupakan('Kontrak'); g.baru(); g.ctx.doGet({ parameter: {} }); };
-  for (let i = 0; i < 2; i++) { ulang(); assert.equal(g.props.SKEMA_TERPASANG, '17');
+  const sh = g.ctx.SpreadsheetApp.openById(R.idDb()).getSheetByName('Kontrak'), n = sh.getLastColumn() - 1; assert.equal(sh.getRange(1, n, 1, 1).getValues()[0][0], kolom);
+  const ulang = () => { sh.getRange(1, n, sh.getLastRow(), 2).setValues(Array.from({ length: sh.getLastRow() }, () => ['', ''])); g.props.SKEMA_TERPASANG = '16'; R.ubah('_Meta', 'SKEMA_VERSI', { Nilai: '16' }); R.ubah('_Meta', 'F5212_DATA', { Nilai: '' }); R.lupakan('Kontrak'); g.baru(); g.ctx.doGet({ parameter: {} }); };
+  for (let i = 0; i < 2; i++) { ulang(); assert.equal(g.props.SKEMA_TERPASANG, '18');
     const h = kid.map(k => K(g, k)[kolom]); assert.equal(h[0].split('~')[0], 'unggul'); assert.equal(h[0].split('~')[2], benar.split('~')[2]); assert.equal(h[1], ''); assert.equal(h[2].split('~')[0], 'unggul'); assert.equal(h[2].split('~')[1], c2.split('~')[1]); assert.equal(h[3], ''); assert.deepEqual(J(lain()), dulu); }
 });
 test('migrasi: Log tidak terbaca → isi sama dengan UpdatedAt/UpdatedBy, tidak gagal', () => {

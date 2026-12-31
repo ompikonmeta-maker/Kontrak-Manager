@@ -8,9 +8,9 @@
 var APP = {
   NAMA: 'Status-Kontrak Manager',
   NAMA_LAMA: 'Status Kontrak Manager',   // nama bawaan lama di Config; dibaca sebagai NAMA (v5.0.0)
-  VERSI: '5.21.3',
+  VERSI: '5.22.0',
   FASE: 'UI5',
-  SKEMA: 17,                // versi skema database yang dibutuhkan kode ini
+  SKEMA: 18,                // versi skema database yang dibutuhkan kode ini
   TZ: 'Asia/Jakarta',
   NAMA_DB: 'SKM_DB',
   NAMA_FOLDER: 'si_SKM'     // v5.6.0: semua file SKM (database, log, arsip, backup, laporan) di folder ini

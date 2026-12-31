@@ -815,6 +815,12 @@ bagian simpan yang dikunci dipersingkat.
 - Dugaan yang belum diverifikasi: alamat bingkai Google pengguna berganti (mis. versi baru dipasang, atau akun Google/profil Chrome lain). Dicek pengguna di H114.
 - Uji pengguna H113–H114 — belum.
 
+## v5.22.0 · Ganti kontrak (31 Des 2026)
+- Masukan pengguna: "ada kondisi kontrak awalnya cancel dan ganti menggunakan kontrak lain … kita akan menulis kontrak benarnya menggunakan kontrak apa tanpa menghapus kontrak yg cancel itu", dua centang di bawah nomor; sheet unit hanya kenal nomor awal, jadi barisnya harus berisi "kontrak pengganti [no]" / "kontrak adendum [no]". EX tidak perlu dikhususkan, tidak ada menu tambahan. Mockup rev 4: "Build sesuai usul", "semua Q saya jawab ya".
+- Tes otomatis: 378 lulus, 0 gagal (75 berkas). Tiga tes lama disesuaikan karena kolom baru dan centang baru di form. Sheet unit dan script penerima dijalankan sebagai tiruan.
+- Belum dicoba di akun Google asli, sheet unit asli, atau data asli.
+- Uji pengguna H157–H161 — belum.
+
 ## v5.21.3 · Kontrak ikut preceding masih tertulis Open (31 Des 2026)
 - Laporan pengguna (gambar): TEL.1224-0077 (preceding) Closed, EX TEL.1224-0077 tertulis Takeout, UIC AR, 0 hari, tetapi Open.
 - Diulang di tiruan: baris yang sama persis muncul bila kontrak EX ditautkan ke preceding yang sudah Closed. Di database statusnya sudah CLOSE; hanya label dan umurnya yang salah. Diperbaiki.

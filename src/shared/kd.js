@@ -259,7 +259,7 @@ var KD = (function () {
   var PESAN_PERIKATAN = 'Isi No. BAKD Perikatan dulu, baru BAST bisa diproses.';
   /** UPDATE SI dengan awalan. jenis: BAKD | PRECEDING | ADENDUM. p: hasil evalPush ({nilai, kondisi}). */
   function awalanSI(jenis, no, p) {
-    var a = jenis === 'BAKD' ? 'BAST diproses dengan BAKD ' : jenis === 'PRECEDING' ? 'BAST Preceding ' : jenis === 'ADENDUM' ? 'BAST diproses berdasarkan nomor kontrak addendum ' : '';
+    var a = jenis === 'BAKD' ? 'BAST diproses dengan BAKD ' : jenis === 'PRECEDING' ? 'BAST Preceding ' : jenis === 'ADENDUM' ? 'Kontrak adendum ' : '';
     return a ? a + t(no) + ' ' + kataSI(p) + s(p.nilai) : s(p.nilai);
   }
   /** Kolom kontrak pengikut yang disalin dari induk (server). indukB = bundle induk lengkap. */
@@ -466,7 +466,7 @@ var KD = (function () {
       else if (/_(BAST|DOKTAGIH)$/.test(a)) x = 'BAST';
       else if (/_KENDALA$/.test(a)) x = 'Kendala';
       else if (/_ORDER$/.test(a)) x = 'SO/MI';
-      else if (a === 'ADENDUM' || a === 'TAMBAH_ALIAS') x = LABEL.NoKontrak;
+      else if (a === 'ADENDUM' || a === 'TAMBAH_ALIAS' || a === 'LEPAS_GANTI') x = LABEL.NoKontrak;
       else if (a === 'ARSIP_KONTRAK') x = 'Arsip';
       if (x && ada.indexOf(x) < 0) ada.push(x);
     });
@@ -601,6 +601,8 @@ var KD = (function () {
         if (s(k.StatusKontrak) !== 'CLOSE' && t(k.UIC) !== 'SO-FF') { lg('ATUR_UIC', 'Kontrak', k.KontrakID, 'UIC', k.UIC, 'SO-FF', 'otomatis: kontrak dibuka lagi'); k.UIC = 'SO-FF'; }
         kosongkanDetil(k, ctx, lg);
       }
+      // v5.22.0: kontrak awal dibuka lagi → kaitan ke kontrak pengganti dilepas (kontrak penggantinya tetap ada)
+      if (t(k.PenggantiID)) { lg('LEPAS_GANTI', 'Kontrak', k.KontrakID, 'Kontrak pengganti', k.PenggantiID, '', 'dibuka lagi'); k.PenggantiID = ''; }
       var jLama = s(k.JenisArsip);
       k.Arsip = 'FALSE'; k.AlasanArsip = ''; k.JenisArsip = ''; lg('ARSIP_KONTRAK', 'Kontrak', k.KontrakID, 'Arsip', 'ya', 'tidak', olehKendala ? 'dibuka lagi (arsip ' + (jLama === 'PINDAH' ? 'pindah unit' : 'karena kendala') + ')' + (t(data.catatan) ? ': ' + t(data.catatan) : '') : 'dikembalikan dari arsip');
     } else if (op === 'alias.tambah') {

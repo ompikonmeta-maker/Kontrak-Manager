@@ -1,7 +1,15 @@
 # SPEC — Status Kontrak Manager
 
-Versi 1.75 · 31 Des 2026 · Pemilik: omPik (Unit Fulfillment)
+Versi 1.76 · 31 Des 2026 · Pemilik: omPik (Unit Fulfillment)
 Referensi konsep: BAA.flow (BAA Generator). Mockup UI yang disetujui: `mockup/mockup.html` (desain "Orbit").
+
+**v5.22.0** (31 Des, minor; mockup rev 4 https://claude.ai/artifact/DboECBWZuSvjVBXt8Pipqk, salinan `mockup/ganti-kontrak-rev4.html`; Q1, Q2, Q4, Q7 = ya; tanpa penanganan khusus EX dan tanpa menu baru) · **Ganti kontrak**. **Skema 18**: Kontrak + `PenggantiID` (di kontrak awal, KontrakID penggantinya; terisi hanya selama kontrak awal diarsipkan).
+- Form Ubah kontrak: "No. kontrak baru" + dua centang (satu aktif): **Ganti kontrak** (kontrak awal cancel, diganti kontrak lain) dan **Adendum kontrak** (seperti v5.10.0). Tampil hanya untuk ADMIN dan PIC kontrak itu.
+- Aksi `ganti.atur {kid, no}` (`gantiKontrak_`, 65_Terkait.js). Semua syarat dicek sebelum menulis: kontrak awal aktif, belum Closed, bukan nomor kelompok, tidak ikut kelompok / preceding; nomor tujuan bukan nomor sendiri, tidak diarsipkan, bukan nomor kelompok. Nomor baru → kontrak dibuat (judul, tahun, nilai, customer, segment, lokasi, PIC, SO/MI disalin; UIC SO-FF; BAST tahap awal). Nomor sudah ada (boleh sudah Closed) → hanya dikaitkan. Kontrak awal: kendala CANCEL dan arsip (tanpa BAST atau CANCEL nonaktif → arsip jenis Batal), Update detil "diganti dengan kontrak …". Kontrak lain yang ikut kontrak awal sebagai preceding pindah ke pengganti.
+- Sheet unit (`indeksSync_`): baris nomor awal memakai BAST, tahap, kendala, UIC, PIC kontrak pengganti yang terakhir (rantai pengganti, adendum pengganti, dan pengganti yang digabung ikut diikuti). UPDATE SI = `SKD.siNomor`: "Kontrak pengganti [no] tahap/kendala …"; adendum: "Kontrak adendum [no] tahap/kendala …" (mengganti "BAST diproses berdasarkan nomor kontrak addendum …"). Pengganti yang ikut BAKD / preceding: "Kontrak pengganti [no], BAST Preceding …". Baris yang memakai nomor barunya = kontrak biasa. Pengganti pindah ke arsip tahunan → baris tidak ditulis lagi, nilai terakhir tetap. Notif baris nomor awal masuk ke kontrak pengganti; DATA_BERUBAH tidak dibuat.
+- Antrean: `antrian.alias` + `jenis` '' | GANTI | ADENDUM. Nomor yang dicatat lewat form ikut keluar dari Antrean (`antrianKeluar_`).
+- Dibuka lagi (`kontrak.unarsip`) → `PenggantiID` dikosongkan, Log LEPAS_GANTI. Log GANTI_KONTRAK dicatat di kedua kontrak.
+- Laporan: kontrak awal = cancel (aturan lama), pengganti = kontrak biasa. Script penerima tetap v4.
 
 **v5.21.3** (31 Des, patch, laporan pengguna: preceding sudah Closed, kontrak EX-nya masih tertulis Open) · **Label kontrak yang ikut induk = status induknya**. Data (`Kontrak.StatusKontrak`) sudah benar sejak v5.10.0; label di layar dihitung ulang dari BAST milik kontrak itu sendiri yang berhenti. Sekarang `KD.statusKontrak` memakai status tersimpan bila `IndukID` terisi; umur (`agingInfo`, `agingKontrak`) memakai BAST induk (`bastUmur`); `hitungBast` dan `bastLewat` = 0 untuk pengikut (angka "lewat batas" Beranda dan Tim per PIC, label parsial). Pemeriksaan pagi tidak menagih umur BAST dan kendala milik pengikut (sudah diwakili induk, sama dengan halaman Perlu Perhatian). Skema tetap 17, script penerima tidak berubah.
 
